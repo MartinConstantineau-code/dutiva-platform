@@ -10,7 +10,7 @@ fun resolveCoachAction(
 ): CoachConfirmation? {
     val action = message.suggestedAction ?: return null
     if (message.isUser || !message.isPersisted || message.actionExecuted || state.syncStatus != FinancialSyncStatus.CONFIRMED) return null
-    val amount = exactCoachCents(action.amount) ?: return null
+    val amount = exactCoachCents(action.amountCents) ?: return null
     val target = when (action.type) {
         CoachActionType.LOG_SPEND, CoachActionType.IMPULSE_PAUSE -> {
             val candidates = listOf(CoachTarget("general", "General")) + state.budgets.filter { it.id != "general" }
@@ -19,8 +19,8 @@ fun resolveCoachAction(
         }
         CoachActionType.SAVINGS_DEPOSIT -> {
             val goals = state.savingsGoals.map { goal ->
-                CoachTarget(goal.id, goal.name, exactStoredCoachCents(goal.currentAmount)
-                    .takeIf { (exactStoredCoachCents(goal.targetAmount) ?: 0L) > 0L })
+                CoachTarget(goal.id, goal.name, exactStoredCoachCents(goal.currentAmountCents)
+                    .takeIf { (exactStoredCoachCents(goal.targetAmountCents) ?: 0L) > 0L })
             }
             val named = uniqueCoachTarget(goals, action.title)
             val isGenericSavingsLabel = action.categoryName.trim().equals("Savings", ignoreCase = true)
@@ -32,10 +32,10 @@ fun resolveCoachAction(
             named?.takeIf { goal -> categoryMatches.all { it.id == goal.id } }
         }
         CoachActionType.UPDATE_BUCKET_LIMIT -> uniqueCoachTarget(state.budgets.map {
-            CoachTarget(it.id, it.name, exactStoredCoachCents(it.monthlyLimit))
+            CoachTarget(it.id, it.name, exactStoredCoachCents(it.monthlyLimitCents))
         }, action.title)?.takeIf { it.name.equals(action.categoryName, ignoreCase = true) }
         CoachActionType.UPDATE_MONTHLY_BUDGET ->
-            CoachTarget("incomeBaselineMonthly", "Monthly income", exactStoredCoachCents(state.profile.incomeBaselineMonthly))
+            CoachTarget("incomeBaselineMonthly", "Monthly income", exactStoredCoachCents(state.profile.incomeBaselineMonthlyCents))
     } ?: return null
     val chosenAccount = if (action.type == CoachActionType.LOG_SPEND) selectedAccount else null
     return runCatching {

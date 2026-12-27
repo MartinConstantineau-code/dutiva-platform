@@ -93,7 +93,7 @@ import com.example.ui.components.PersonalSectionTabs
 import com.example.ui.components.SectionHeader
 import com.example.ui.components.formatCurrency
 import com.example.ui.components.formatShortDate
-import com.example.ui.components.parseCanadianAmount
+import com.example.ui.components.parseCanadianAmountCents
 import com.example.ui.components.localDateMillisToUtcPickerMillis
 import com.example.ui.components.utcPickerMillisToLocalNoon
 import com.example.ui.theme.LocalKindBudgetColors
@@ -105,13 +105,13 @@ fun AccountsAndRecurringScreen(
     recurringRules: List<RecurringRule>,
     reminders: List<SubscriptionReminder>,
     budgets: List<BudgetCategory>,
-    onAddAccount: (name: String, type: CashAccountType, balance: Double, creditLimit: Double) -> Unit,
-    onReconcileAccount: (account: CashAccount, actualBalance: Double, logAdjustment: Boolean) -> Unit,
-    onPayCreditCard: (fromLiquid: CashAccount, toCard: CashAccount, amount: Double) -> Unit,
+    onAddAccount: (name: String, type: CashAccountType, balanceCents: Long, creditLimitCents: Long) -> Unit,
+    onReconcileAccount: (account: CashAccount, actualBalanceCents: Long, logAdjustment: Boolean) -> Unit,
+    onPayCreditCard: (fromLiquid: CashAccount, toCard: CashAccount, amountCents: Long) -> Unit,
     onDeleteAccount: (accountId: String) -> Unit,
     onAddRecurringRule: (
         title: String,
-        amount: Double,
+        amountCents: Long,
         entryType: TransactionEntryType,
         categoryId: String,
         categoryName: String,
@@ -219,7 +219,7 @@ fun AccountsAndRecurringScreen(
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                         Text(
-                                            text = formatCurrency(summary.netSpendableCash),
+                                            text = formatCurrency(summary.netSpendableCashCents),
                                             style = MaterialTheme.typography.displaySmall,
                                             fontWeight = FontWeight.Bold,
                                             color = MaterialTheme.colorScheme.onSurface
@@ -258,18 +258,18 @@ fun AccountsAndRecurringScreen(
                                 ) {
                                     MiniStatPill(
                                         label = stringResource(R.string.ui_acct_chequing_cash),
-                                        value = formatCurrency(summary.totalLiquidCash, false),
+                                        value = formatCurrency(summary.totalLiquidCashCents, false),
                                         modifier = Modifier.weight(1f)
                                     )
                                     MiniStatPill(
                                         label = stringResource(R.string.ui_acct_credit_cards),
-                                        value = formatCurrency(summary.totalCreditCardOwed, false),
+                                        value = formatCurrency(summary.totalCreditCardOwedCents, false),
                                         modifier = Modifier.weight(1f)
                                     )
-                                    if (summary.totalSavingsCash > 0.0) {
+                                    if (summary.totalSavingsCashCents > 0L) {
                                         MiniStatPill(
                                             label = stringResource(R.string.ui_acct_savings),
-                                            value = formatCurrency(summary.totalSavingsCash, false),
+                                            value = formatCurrency(summary.totalSavingsCashCents, false),
                                             modifier = Modifier.weight(1f)
                                         )
                                     }
@@ -288,7 +288,7 @@ fun AccountsAndRecurringScreen(
                                                 fontWeight = FontWeight.SemiBold
                                             )
                                             Text(
-                                                text = "${formatCurrency(summary.creditCardPayoffReserve, false)} / ${formatCurrency(summary.totalCreditCardOwed, false)}",
+                                                text = "${formatCurrency(summary.creditCardPayoffReserveCents, false)} / ${formatCurrency(summary.totalCreditCardOwedCents, false)}",
                                                 style = MaterialTheme.typography.labelMedium,
                                                 fontWeight = FontWeight.Bold,
                                                 color = if (summary.isCreditCardCovered) {
@@ -313,7 +313,7 @@ fun AccountsAndRecurringScreen(
                                             } else {
                                                 stringResource(
                                                     R.string.ui_acct_shortfall_msg,
-                                                    formatCurrency(summary.creditCardShortfall)
+                                                    formatCurrency(summary.creditCardShortfallCents)
                                                 )
                                             },
                                             style = MaterialTheme.typography.bodySmall,
@@ -367,7 +367,7 @@ fun AccountsAndRecurringScreen(
                             AccountCard(
                                 account = acct,
                                 canPayCard = acct.parsedType() == CashAccountType.CREDIT_CARD &&
-                                    acct.balance > 0.005 &&
+                                    acct.balanceCents > 0L &&
                                     liquidAccounts.isNotEmpty(),
                                 onReconcile = { reconcilingAccount = acct },
                                 onPayCard = { payingCard = acct },
@@ -418,7 +418,7 @@ fun AccountsAndRecurringScreen(
                                             text = stringResource(
                                                 R.string.ui_acct_payday_meta,
                                                 nextPayday.title,
-                                                formatCurrency(nextPayday.amount)
+                                                formatCurrency(nextPayday.amountCents)
                                             ),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
@@ -473,7 +473,7 @@ fun AccountsAndRecurringScreen(
                                 accountName = accounts.firstOrNull { it.id == rule.accountId }?.name,
                                 radarMatchName = if (rule.parsedEntryType() == TransactionEntryType.EXPENSE &&
                                     rule.parsedCadence() == RecurringCadence.MONTHLY) {
-                                    findExactBillReminderMatch(reminders, rule.title, rule.amount, rule.nextDueAtMillis)?.name
+                                    findExactBillReminderMatch(reminders, rule.title, rule.amountCents, rule.nextDueAtMillis)?.name
                                 } else null,
                                 onToggleAutoLog = { onToggleRecurringAutoLog(rule, it) },
                                 onLogNow = { onLogRecurringNow(rule) },
@@ -683,7 +683,7 @@ private fun AccountCard(
                     )
                 }
                 Text(
-                    text = formatCurrency(account.balance),
+                    text = formatCurrency(account.balanceCents),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
@@ -792,7 +792,7 @@ private fun RecurringRuleCard(
                     }
                 }
                 Text(
-                    text = (if (isIncome) "+" else "") + formatCurrency(rule.amount),
+                    text = (if (isIncome) "+" else "") + formatCurrency(rule.amountCents),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = if (isIncome) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
@@ -842,15 +842,15 @@ private fun RecurringRuleCard(
 @Composable
 private fun AddCashAccountDialog(
     onDismiss: () -> Unit,
-    onSave: (name: String, type: CashAccountType, balance: Double, creditLimit: Double) -> Unit
+    onSave: (name: String, type: CashAccountType, balanceCents: Long, creditLimitCents: Long) -> Unit
 ) {
     var name by remember { mutableStateOf("") }
     var type by remember { mutableStateOf(CashAccountType.CHEQUING) }
     var balanceText by remember { mutableStateOf("") }
     var limitText by remember { mutableStateOf("") }
-    val balance = parseCanadianAmount(balanceText) ?: 0.0
-    val limit = parseCanadianAmount(limitText) ?: 0.0
-    val valid = name.trim().isNotEmpty() && balanceText.isNotBlank() && parseCanadianAmount(balanceText) != null
+    val balanceCents = parseCanadianAmountCents(balanceText) ?: 0L
+    val limitCents = parseCanadianAmountCents(limitText) ?: 0L
+    val valid = name.trim().isNotEmpty() && balanceText.isNotBlank() && parseCanadianAmountCents(balanceText) != null
 
     WorkflowSheetDialog(
         onDismissRequest = onDismiss,
@@ -916,7 +916,7 @@ private fun AddCashAccountDialog(
         },
         confirmButton = {
             Button(
-                onClick = { onSave(name.trim(), type, balance, limit) },
+                onClick = { onSave(name.trim(), type, balanceCents, limitCents) },
                 enabled = valid,
                 modifier = Modifier.heightIn(min = 48.dp)
             ) { Text(stringResource(R.string.ui_save_account)) }
@@ -931,12 +931,12 @@ private fun AddCashAccountDialog(
 private fun ReconcileAccountDialog(
     account: CashAccount,
     onDismiss: () -> Unit,
-    onConfirm: (actualBalance: Double, logAdjustment: Boolean) -> Unit
+    onConfirm: (actualBalanceCents: Long, logAdjustment: Boolean) -> Unit
 ) {
-    var actualText by remember(account.id) { mutableStateOf("%.2f".format(account.balance)) }
+    var actualText by remember(account.id) { mutableStateOf("%.2f".format(account.balanceCents / 100.0)) }
     var logAdjustment by remember { mutableStateOf(false) }
-    val parsed = parseCanadianAmount(actualText)
-    val diff = if (parsed != null) parsed - account.balance else 0.0
+    val parsed = parseCanadianAmountCents(actualText)
+    val diff = if (parsed != null) parsed - account.balanceCents else 0L
 
     WorkflowSheetDialog(
         onDismissRequest = onDismiss,
@@ -944,7 +944,7 @@ private fun ReconcileAccountDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    text = stringResource(R.string.ui_acct_match_tracked, formatCurrency(account.balance)),
+                    text = stringResource(R.string.ui_acct_match_tracked, formatCurrency(account.balanceCents)),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -959,7 +959,7 @@ private fun ReconcileAccountDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.fillMaxWidth()
                 )
-                if (parsed != null && kotlin.math.abs(diff) >= 0.01) {
+                if (parsed != null && kotlin.math.abs(diff) > 0L) {
                     Text(
                         text = stringResource(
                             R.string.ui_acct_match_diff,
@@ -1009,11 +1009,11 @@ private fun PayCreditCardDialog(
     card: CashAccount,
     liquidAccounts: List<CashAccount>,
     onDismiss: () -> Unit,
-    onConfirm: (fromLiquid: CashAccount, amount: Double) -> Unit
+    onConfirm: (fromLiquid: CashAccount, amountCents: Long) -> Unit
 ) {
     var selectedFrom by remember { mutableStateOf(liquidAccounts.first()) }
-    var amountText by remember(card.id) { mutableStateOf("%.2f".format(card.balance)) }
-    val amount = parseCanadianAmount(amountText)
+    var amountText by remember(card.id) { mutableStateOf("%.2f".format(card.balanceCents / 100.0)) }
+    val amount = parseCanadianAmountCents(amountText)
 
     WorkflowSheetDialog(
         onDismissRequest = onDismiss,
@@ -1030,7 +1030,7 @@ private fun PayCreditCardDialog(
                         FilterChip(
                             selected = selectedFrom.id == acct.id,
                             onClick = { selectedFrom = acct },
-                            label = { Text("${acct.name} (${formatCurrency(acct.balance, false)})") },
+                            label = { Text("${acct.name} (${formatCurrency(acct.balanceCents, false)})") },
                             modifier = Modifier.heightIn(min = 48.dp)
                         )
                     }
@@ -1040,11 +1040,11 @@ private fun PayCreditCardDialog(
                     onValueChange = { amountText = it },
                     label = { Text(stringResource(R.string.ui_payment_amount)) },
                     supportingText = {
-                        if (amount != null && amount > card.balance) {
+                        if (amount != null && amount > card.balanceCents) {
                             Text(stringResource(R.string.ui_payment_cannot_be_more_than_card_balance))
                         }
                     },
-                    isError = amount != null && amount > card.balance,
+                    isError = amount != null && amount > card.balanceCents,
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.fillMaxWidth()
@@ -1058,8 +1058,8 @@ private fun PayCreditCardDialog(
         },
         confirmButton = {
             Button(
-                onClick = { amount?.takeIf { it > 0.0 }?.let { onConfirm(selectedFrom, it) } },
-                enabled = amount != null && amount > 0.0 && amount <= card.balance,
+                onClick = { amount?.takeIf { it > 0L }?.let { onConfirm(selectedFrom, it) } },
+                enabled = amount != null && amount > 0L && amount <= card.balanceCents,
                 modifier = Modifier.heightIn(min = 48.dp)
             ) { Text(stringResource(R.string.ui_record_payment)) }
         },
@@ -1078,7 +1078,7 @@ private fun AddRecurringRuleDialog(
     onDismiss: () -> Unit,
     onSave: (
         title: String,
-        amount: Double,
+        amountCents: Long,
         entryType: TransactionEntryType,
         categoryId: String,
         categoryName: String,
@@ -1099,7 +1099,7 @@ private fun AddRecurringRuleDialog(
     var showDatePicker by remember { mutableStateOf(false) }
     var autoLog by remember { mutableStateOf(false) }
 
-    val amount = parseCanadianAmount(amountText)
+    val amount = parseCanadianAmountCents(amountText)
     val quickNextDueMillis = remember(daysAhead) {
         val cal = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, daysAhead) }
         noonOfLocalDayMillis(
@@ -1114,7 +1114,7 @@ private fun AddRecurringRuleDialog(
     } else {
         rawNextDueMillis
     }
-    val valid = title.trim().isNotEmpty() && amount != null && amount > 0.0
+    val valid = title.trim().isNotEmpty() && amount != null && amount > 0L
     val radarMatch = remember(reminders, title, amount, nextDueMillis, entryType, cadence) {
         if (entryType == TransactionEntryType.EXPENSE && cadence == RecurringCadence.MONTHLY && amount != null) {
             findExactBillReminderMatch(reminders, title, amount, nextDueMillis)

@@ -59,7 +59,16 @@
           "branch": "devin/1798325200-kindbudget-sync-compaction",
           "head": "2ee879292647e9e00dad3500eb54d614493f9ddb"
         }
-      ]
+      ],
+      "ported_unmerged_draft_stack": {
+        "pull_requests": "21-29 consolidated",
+        "source_base_commit": "3455069fb679a9c36bc8aca6f224cc9d7abd63d1",
+        "source_top_branch": "devin/1798325200-kindbudget-sync-compaction",
+        "source_top_commit": "2ee879292647e9e00dad3500eb54d614493f9ddb",
+        "port_model": "single preservation branch applying the consolidated main-to-top diff; individual PR branch/review granularity remains in the source repository",
+        "target_file_count_at_top": 281,
+        "parity": "working-tree bytes, executable modes and tracked file set match the source top commit exactly"
+      }
     },
     {
       "name": "nova",

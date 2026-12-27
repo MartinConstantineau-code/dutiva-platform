@@ -1,6 +1,5 @@
 package com.example.data
 
-import com.example.finance.BudgetMoney
 import java.math.BigDecimal
 import java.math.RoundingMode
 
@@ -13,14 +12,12 @@ fun parseCoachAmount(raw: String): Long? {
     }.getOrNull()?.takeIf { it in 1L..100_000_000L }
 }
 
-fun exactCoachCents(amount: Double): Long? = runCatching {
-    BigDecimal.valueOf(amount).movePointRight(2).setScale(0, RoundingMode.UNNECESSARY).longValueExact()
-}.getOrNull()?.takeIf { it in 1L..100_000_000L }
+fun exactCoachCents(amountCents: Long): Long? =
+    amountCents.takeIf { it in 1L..100_000_000L }
 
-/** Existing records can be zero or exceed the proposal cap, but must still be exact cents. */
-fun exactStoredCoachCents(amount: Double): Long? = runCatching {
-    BigDecimal.valueOf(amount).movePointRight(2).setScale(0, RoundingMode.UNNECESSARY).longValueExact()
-}.getOrNull()?.takeIf { it in 0L..1_000_000_000L }
+/** Existing records can be zero or exceed the proposal cap, but stay integer cents. */
+fun exactStoredCoachCents(amountCents: Long): Long? =
+    amountCents.takeIf { it in 0L..1_000_000_000L }
 
 data class CoachTarget(val id: String, val name: String, val expectedCents: Long? = null)
 
@@ -35,8 +32,6 @@ data class CoachConfirmation(
     val accountId: String? = null,
     val accountName: String? = null
 ) {
-    val amount: Double get() = BudgetMoney.dollars(amountCents)
-
     fun validate(): CoachConfirmation {
         require(messageId.matches(Regex("[a-zA-Z0-9_-]{1,122}")))
         require(amountCents in 1L..100_000_000L)

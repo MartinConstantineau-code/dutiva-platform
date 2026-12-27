@@ -36,8 +36,9 @@ class PaydayPlanningTest {
         assertFalse(PaydayPlan.validDates(LocalDate.of(1999, 12, 31), today))
         assertTrue(runCatching { PaydayPlan(today, today, -1, emptyMap()) }.isFailure)
         assertTrue(runCatching { PaydayPlan(today, today, 1, mapOf(PaydayAllocation.DEBT to -1L)) }.isFailure)
-        assertNull(existingAmountCents(Double.NaN))
-        assertEquals(100L, existingAmountCents(1.0))
+        assertNull(existingAmountCents(0L))
+        assertNull(existingAmountCents(1_000_000_001L))
+        assertEquals(100L, existingAmountCents(100L))
     }
 
     @Test fun billScheduleHandlesLeapYearsMonthEndsAndOverdueReview() {

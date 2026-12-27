@@ -63,6 +63,7 @@ import com.example.data.KindBudgetCoreRepository
 import com.example.data.MoodTag
 import com.example.data.ParsedInteracEntry
 import com.example.data.PaydayCadence
+import com.example.finance.CanadianLocale
 import com.example.data.RecurringCadence
 import com.example.data.RecurringRule
 import com.example.data.RecurringRuleStore
@@ -171,12 +172,12 @@ internal class CoachActionExecutionGuard {
 data class ReceiptSplitEntry(
     val categoryId: String,
     val categoryName: String,
-    val amount: Double
+    val amountCents: Long
 )
 
 data class FavoriteSpendTemplate(
     val title: String,
-    val amount: Double,
+    val amountCents: Long,
     val categoryId: String,
     val categoryName: String,
     val moodTag: MoodTag,
@@ -281,34 +282,34 @@ sealed interface KindBudgetUiState {
                 val freshStartRecently = profile.freshStartMillis > 0L &&
                     (asOfMillis - profile.freshStartMillis) in 0L until (3L * 86_400_000L)
                 val hadGap = gapDays != null && gapDays >= 3 && !freshStartRecently
-                val shiftedPastBudget = totalMonthlyBudget > 0.0 && remainingThisMonth < 0.0
+                val shiftedPastBudget = (totalMonthlyBudgetCents ?: 0L) > 0L && (remainingThisMonthCents ?: 0L) < 0L
                 return hadGap || shiftedPastBudget
             }
 
-        private fun sumCents(amounts: Iterable<Double>): Long = BudgetMoney.sum(amounts)
-        private fun amountOrUnavailable(block: () -> Long): Double =
-            runCatching { BudgetMoney.dollars(block()) }.getOrDefault(Double.NaN)
+        private fun sumCents(amounts: Iterable<Long>): Long =
+            amounts.fold(0L) { total, amount -> Math.addExact(total, amount) }
+        private fun exactOrUnavailable(block: () -> Long): Long? = runCatching(block).getOrNull()
 
         private val planCents: Long get() =
-            if (budgets.isNotEmpty()) sumCents(budgets.map { it.monthlyLimit })
-            else BudgetMoney.cents(profile.monthlyIncome)
+            if (budgets.isNotEmpty()) sumCents(budgets.map { it.monthlyLimitCents })
+            else profile.monthlyIncomeCents
 
         private fun entryCents(type: TransactionEntryType, preTaxOnly: Boolean = false): Long =
             sumCents(thisMonthTransactions.filter {
                 it.parsedEntryType() == type && (!preTaxOnly || it.isPreTaxIncome)
-            }.map { it.amount })
+            }.map { it.amountCents })
 
-        val totalMonthlyBudget: Double get() = amountOrUnavailable { planCents }
-        val thisMonthExpenses: Double get() = amountOrUnavailable { entryCents(TransactionEntryType.EXPENSE) }
-        val thisMonthRefunds: Double get() = amountOrUnavailable { entryCents(TransactionEntryType.REFUND) }
-        val thisMonthIncome: Double get() = amountOrUnavailable { entryCents(TransactionEntryType.INCOME) }
-        val thisMonthPreTaxIncome: Double get() = amountOrUnavailable { entryCents(TransactionEntryType.INCOME, true) }
+        val totalMonthlyBudgetCents: Long? get() = exactOrUnavailable { planCents }
+        val thisMonthExpensesCents: Long? get() = exactOrUnavailable { entryCents(TransactionEntryType.EXPENSE) }
+        val thisMonthRefundsCents: Long? get() = exactOrUnavailable { entryCents(TransactionEntryType.REFUND) }
+        val thisMonthIncomeCents: Long? get() = exactOrUnavailable { entryCents(TransactionEntryType.INCOME) }
+        val thisMonthPreTaxIncomeCents: Long? get() = exactOrUnavailable { entryCents(TransactionEntryType.INCOME, true) }
 
         private val taxCents: Long get() = if (profile.taxAwareEnabled)
-            BudgetMoney.reserve(entryCents(TransactionEntryType.INCOME, true), profile.taxSetAsidePercent)
+            BudgetMoney.reserve(entryCents(TransactionEntryType.INCOME, true), profile.taxSetAsideBasisPoints)
             else 0L
 
-        val taxSetAsideThisMonth: Double get() = amountOrUnavailable { taxCents }
+        val taxSetAsideThisMonthCents: Long? get() = exactOrUnavailable { taxCents }
 
         val yearStartMillis: Long
             get() {
@@ -329,27 +330,27 @@ sealed interface KindBudgetUiState {
                     it.isTaxDeductible
             }
 
-        val ytdTaxDeductibleTotal: Double
-            get() = amountOrUnavailable { sumCents(ytdTaxDeductibleTransactions.map { it.amount }) }
+        val ytdTaxDeductibleTotalCents: Long?
+            get() = exactOrUnavailable { sumCents(ytdTaxDeductibleTransactions.map { it.amountCents }) }
 
-        val ytdDeductibleByCategory: Map<String, Double>
+        val ytdDeductibleByCategoryCents: Map<String, Long>
             get() = ytdTaxDeductibleTransactions
                 .groupBy { it.taxCategory?.takeIf { c -> c.isNotBlank() } ?: "General tax review" }
-                .mapValues { (_, list) -> amountOrUnavailable { sumCents(list.map { it.amount }) } }
+                .mapValues { (_, list) -> sumCents(list.map { it.amountCents }) }
 
         private val ytdPreTaxCents: Long get() = sumCents(transactions.filter {
             it.occurredAtMillis in yearStartMillis..asOfMillis &&
                 it.parsedEntryType() == TransactionEntryType.INCOME && it.isPreTaxIncome
-        }.map { it.amount })
+        }.map { it.amountCents })
 
-        val ytdPreTaxIncomeTotal: Double get() = amountOrUnavailable { ytdPreTaxCents }
+        val ytdPreTaxIncomeTotalCents: Long? get() = exactOrUnavailable { ytdPreTaxCents }
 
-        val ytdEstimatedTaxReserve: Double get() =
-            amountOrUnavailable { BudgetMoney.reserve(ytdPreTaxCents, profile.taxSetAsidePercent) }
+        val ytdEstimatedTaxReserveCents: Long? get() =
+            exactOrUnavailable { BudgetMoney.reserve(ytdPreTaxCents, profile.taxSetAsideBasisPoints) }
 
         /** Net spending this cycle (expenses minus any refunds logged). */
-        val totalSpentThisMonth: Double
-            get() = amountOrUnavailable { (entryCents(TransactionEntryType.EXPENSE) - entryCents(TransactionEntryType.REFUND)).coerceAtLeast(0L) }
+        val totalSpentThisMonthCents: Long?
+            get() = exactOrUnavailable { (entryCents(TransactionEntryType.EXPENSE) - entryCents(TransactionEntryType.REFUND)).coerceAtLeast(0L) }
 
         /**
          * Unhandled recurring bills (excluding free trials) for this month, including earlier due dates.
@@ -360,9 +361,9 @@ sealed interface KindBudgetUiState {
             get() = PersonalCashPlan.unhandledBills(reminders, transactions, asOfMillis)
 
         private val billCents: Long get() = if (profile.reserveBillsInSafeToSpend)
-            sumCents(upcomingBillsThisMonth.map { it.amount }) else 0L
+            sumCents(upcomingBillsThisMonth.map { it.amountCents }) else 0L
 
-        val reservedUpcomingBills: Double get() = amountOrUnavailable { billCents }
+        val reservedUpcomingBillsCents: Long? get() = exactOrUnavailable { billCents }
 
         private val remainderCents: Long? by lazy {
             runCatching {
@@ -371,7 +372,7 @@ sealed interface KindBudgetUiState {
                     entryCents(TransactionEntryType.REFUND), billCents, taxCents)
             }.getOrNull()
         }
-        val remainingThisMonth: Double get() = remainderCents?.let(BudgetMoney::dollars) ?: Double.NaN
+        val remainingThisMonthCents: Long? get() = remainderCents
         val hasValidEstimate: Boolean get() = planCentsOrNull()?.let { it > 0 } == true && remainderCents != null
         private fun planCentsOrNull(): Long? = runCatching { planCents }.getOrNull()
         val confirmedEstimate: Boolean get() = hasValidEstimate && syncStatus == FinancialSyncStatus.CONFIRMED
@@ -399,10 +400,10 @@ sealed interface KindBudgetUiState {
             }.getOrNull()
             val protectedCash = if (syncStatus == FinancialSyncStatus.CONFIRMED && earmarked != null) {
                 runCatching {
-                    val bills = sumCents(upcomingBillsThisMonth.map { it.amount })
+                    val bills = sumCents(upcomingBillsThisMonth.map { it.amountCents })
                     var debtMins = 0L
                     for (debt in debts) {
-                        if (!debt.paidOff && debt.currentBalance > 0.0) {
+                        if (!debt.paidOff && debt.currentBalanceCents > 0L) {
                             val min = requireNotNull(PersonalCashPlan.outstandingMinimum(debt, transactions, asOfMillis))
                             debtMins = Math.addExact(debtMins, min)
                         }
@@ -419,19 +420,17 @@ sealed interface KindBudgetUiState {
             )
         }
 
-        val safeToSpendToday: Double
-            get() = cashPosition.dailyCents?.let(BudgetMoney::dollars) ?: Double.NaN
+        val safeToSpendTodayCents: Long?
+            get() = cashPosition.dailyCents
 
-        val unspentBucketRoom: Double
+        val unspentBucketRoomCents: Long
             get() {
-                val totalRoomCents = budgets.sumOf { bucket ->
-                    val limitCents = runCatching { BudgetMoney.cents(bucket.monthlyLimit) }.getOrDefault(0L)
-                    val spent = spentForCategory(bucket)
-                    val spentCents = if (spent.isFinite()) runCatching { BudgetMoney.cents(spent) }.getOrDefault(0L) else 0L
-                    (limitCents - spentCents).coerceAtLeast(0L)
+                val totalRoomCents = budgets.fold(0L) { total, bucket ->
+                    val spentCents = spentForCategoryCents(bucket) ?: 0L
+                    Math.addExact(total, (bucket.monthlyLimitCents - spentCents).coerceAtLeast(0L))
                 }
                 val wholePlanCap = remainderCents?.coerceAtLeast(0L) ?: 0L
-                return BudgetMoney.dollars(minOf(totalRoomCents, wholePlanCap))
+                return minOf(totalRoomCents, wholePlanCap)
             }
 
         val adhdPatterns: List<AdhdSpendingPattern>
@@ -452,10 +451,10 @@ sealed interface KindBudgetUiState {
                 return grouped.values
                     .mapNotNull { list ->
                         val latest = list.maxByOrNull { it.occurredAtMillis } ?: return@mapNotNull null
-                        if (latest.title.isBlank() || latest.amount <= 0.0) return@mapNotNull null
+                        if (latest.title.isBlank() || latest.amountCents <= 0L) return@mapNotNull null
                         FavoriteSpendTemplate(
                             title = latest.title.trim(),
-                            amount = latest.amount,
+                            amountCents = latest.amountCents,
                             categoryId = latest.categoryId,
                             categoryName = latest.categoryName,
                             moodTag = latest.parsedMoodTag(),
@@ -508,14 +507,14 @@ sealed interface KindBudgetUiState {
         val checkedInToday: Boolean
             get() = profile.recentCheckInDays.contains(todayDayKey)
 
-        val totalSavedAcrossJars: Double
-            get() = BudgetMoney.dollars(BudgetMoney.sumSafe(savingsGoals.map { it.currentAmount }))
+        val totalSavedAcrossJarsCents: Long?
+            get() = exactOrUnavailable { sumCents(savingsGoals.map { it.currentAmountCents }) }
 
-        val totalSavingsTarget: Double
-            get() = BudgetMoney.dollars(BudgetMoney.sumSafe(savingsGoals.map { it.targetAmount }))
+        val totalSavingsTargetCents: Long?
+            get() = exactOrUnavailable { sumCents(savingsGoals.map { it.targetAmountCents }) }
 
-        val totalDebtRemaining: Double
-            get() = BudgetMoney.dollars(BudgetMoney.sumSafe(debts.filter { !it.paidOff }.map { it.currentBalance }))
+        val totalDebtRemainingCents: Long?
+            get() = exactOrUnavailable { sumCents(debts.filter { !it.paidOff }.map { it.currentBalanceCents }) }
 
         val activeCoolingItems: List<ImpulseItem>
             get() = impulseItems.filter { it.parsedStatus() == ImpulseStatus.COOLING }
@@ -528,28 +527,28 @@ sealed interface KindBudgetUiState {
                 compareBy<DebtItem> { it.paidOff }
                     .thenBy { debt ->
                         when (debtStrategy) {
-                            DebtStrategy.SNOWBALL -> debt.currentBalance
-                            DebtStrategy.AVALANCHE -> -debt.aprPercent
+                            DebtStrategy.SNOWBALL -> debt.currentBalanceCents
+                            DebtStrategy.AVALANCHE -> -debt.aprBasisPoints
                         }
                     }
             )
 
-        fun spentForCategory(budget: BudgetCategory): Double {
+        fun spentForCategoryCents(budget: BudgetCategory): Long? {
             val matching = thisMonthTransactions.filter {
                 it.categoryId == budget.id ||
                     ((it.categoryId.isBlank() || budgets.none { b -> b.id == it.categoryId }) &&
                         budgets.count { b -> b.name.equals(it.categoryName, ignoreCase = true) } == 1 &&
                         it.categoryName.equals(budget.name, ignoreCase = true))
             }
-            return amountOrUnavailable {
-                val expenses = sumCents(matching.filter { it.parsedEntryType() == TransactionEntryType.EXPENSE }.map { it.amount })
-                val refunds = sumCents(matching.filter { it.parsedEntryType() == TransactionEntryType.REFUND }.map { it.amount })
+            return exactOrUnavailable {
+                val expenses = sumCents(matching.filter { it.parsedEntryType() == TransactionEntryType.EXPENSE }.map { it.amountCents })
+                val refunds = sumCents(matching.filter { it.parsedEntryType() == TransactionEntryType.REFUND }.map { it.amountCents })
                 (expenses - refunds).coerceAtLeast(0L)
             }
         }
 
         val budgetLimitCues: List<BudgetLimitCue>
-            get() = computeBudgetLimitCues(budgets) { spentForCategory(it) }
+            get() = computeBudgetLimitCues(budgets) { spentForCategoryCents(it) ?: 0L }
     }
 }
 
@@ -715,11 +714,11 @@ class KindBudgetViewModel(
             )
             val mapped = persisted.entries.map { entry ->
                 val actionType = entry.parsedActionType()
-                val action = if (!entry.isUser && actionType != null && !entry.actionTitle.isNullOrBlank() && entry.actionAmount?.let(::exactCoachCents) != null) {
+                val action = if (!entry.isUser && actionType != null && !entry.actionTitle.isNullOrBlank() && entry.actionAmountCents != null) {
                     CoachSuggestedAction(
                         type = actionType,
                         title = entry.actionTitle,
-                        amount = entry.actionAmount,
+                        amountCents = entry.actionAmountCents,
                         categoryName = entry.actionCategory ?: "General"
                     )
                 } else null
@@ -798,7 +797,7 @@ class KindBudgetViewModel(
                     try {
                         val ok = logTransactionInternal(
                             title = rule.title,
-                            amount = rule.amount,
+                            amountCents = rule.amountCents,
                             categoryId = rule.categoryId.ifBlank { "general" },
                             categoryName = rule.categoryName.ifBlank { "General" },
                             moodTag = MoodTag.ESSENTIAL,
@@ -846,8 +845,8 @@ class KindBudgetViewModel(
     fun addCashAccount(
         name: String,
         type: CashAccountType,
-        balance: Double,
-        creditLimit: Double = 0.0
+        balanceCents: Long,
+        creditLimitCents: Long = 0L
     ) {
         val repo = cashAccountRepository ?: return
         viewModelScope.launch {
@@ -856,8 +855,8 @@ class KindBudgetViewModel(
                 val newId = repo.addAccount(
                     name = name,
                     type = type,
-                    balance = balance,
-                    creditLimit = creditLimit,
+                    balanceCents = balanceCents,
+                    creditLimitCents = creditLimitCents,
                     defaultAccount = isFirst
                 )
                 if (isFirst || _defaultAccountId.value.isNullOrBlank()) {
@@ -874,19 +873,19 @@ class KindBudgetViewModel(
 
     fun reconcileCashAccount(
         account: CashAccount,
-        actualBalance: Double,
+        actualBalanceCents: Long,
         logAdjustment: Boolean
     ) {
         val repo = cashAccountRepository ?: return
         viewModelScope.launch {
             try {
-                val delta = repo.reconcileBalance(account.id, actualBalance)
-                val absDelta = kotlin.math.abs(delta)
-                if (logAdjustment && absDelta >= 0.01) {
-                    val isExpense = if (account.parsedType().isLiability) delta > 0.0 else delta < 0.0
+                val deltaCents = repo.reconcileBalance(account.id, actualBalanceCents)
+                val absDeltaCents = kotlin.math.abs(deltaCents)
+                if (logAdjustment && absDeltaCents > 0L) {
+                    val isExpense = if (account.parsedType().isLiability) deltaCents > 0L else deltaCents < 0L
                     logTransactionInternal(
                         title = "${account.name} Balance Check-In",
-                        amount = absDelta,
+                        amountCents = absDeltaCents,
                         categoryId = "general",
                         categoryName = "General",
                         moodTag = MoodTag.PLANNED,
@@ -896,7 +895,7 @@ class KindBudgetViewModel(
                         accountId = null // Balance already reconciled to exact figure
                     )
                 } else {
-                    emitToast("Matched ${account.name} to $${"%.2f".format(actualBalance)}.")
+                    emitToast("Matched ${account.name} to ${CanadianLocale.formatCurrency(actualBalanceCents)}.")
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -909,17 +908,17 @@ class KindBudgetViewModel(
     fun recordCreditCardPayment(
         fromLiquidAccount: CashAccount,
         toCreditCard: CashAccount,
-        amount: Double
+        amountCents: Long
     ) {
         val repo = cashAccountRepository ?: return
-        if (amount <= 0.0) return
+        if (amountCents <= 0L) return
         viewModelScope.launch {
             try {
-                repo.recordCreditCardPayment(fromLiquidAccount.id, toCreditCard.id, amount)
+                repo.recordCreditCardPayment(fromLiquidAccount.id, toCreditCard.id, amountCents)
                 repository.awardTokens(currentUserId, TOKENS_DEBT_PAYMENT)
                 triggerCelebration(
                     title = "Card Payment Recorded!",
-                    subtitle = "Moved $${"%.2f".format(amount)} from ${fromLiquidAccount.name} to ${toCreditCard.name}.",
+                    subtitle = "Moved $${"%.2f".format(amountCents / 100.0)} from ${fromLiquidAccount.name} to ${toCreditCard.name}.",
                     tokens = TOKENS_DEBT_PAYMENT
                 )
             } catch (e: CancellationException) {
@@ -952,7 +951,7 @@ class KindBudgetViewModel(
 
     fun addRecurringRule(
         title: String,
-        amount: Double,
+        amountCents: Long,
         entryType: TransactionEntryType,
         categoryId: String,
         categoryName: String,
@@ -966,7 +965,7 @@ class KindBudgetViewModel(
             try {
                 repo.addRule(
                     title = title,
-                    amount = amount,
+                    amountCents = amountCents,
                     entryType = entryType,
                     categoryId = categoryId,
                     categoryName = categoryName,
@@ -992,7 +991,7 @@ class KindBudgetViewModel(
                 val nextDue = advanceNextDueMillis(rule.nextDueAtMillis, rule.parsedCadence(), recurrenceAnchorDay(rule))
                 logTransactionInternal(
                     title = rule.title,
-                    amount = rule.amount,
+                    amountCents = rule.amountCents,
                     categoryId = rule.categoryId.ifBlank { "general" },
                     categoryName = rule.categoryName.ifBlank { "General" },
                     moodTag = MoodTag.ESSENTIAL,
@@ -1058,7 +1057,7 @@ class KindBudgetViewModel(
     fun logParsedInteracEntry(
         entry: ParsedInteracEntry,
         overrideTitle: String = entry.title,
-        overrideAmount: Double = entry.amount,
+        overrideAmountCents: Long = entry.amountCents,
         overrideEntryType: TransactionEntryType = entry.entryType,
         overrideCategoryId: String? = null,
         overrideCategoryName: String? = null,
@@ -1074,7 +1073,7 @@ class KindBudgetViewModel(
         }?.id ?: _defaultAccountId.value
         logTransaction(
             title = overrideTitle.trim().ifBlank { entry.title },
-            amount = overrideAmount,
+            amountCents = overrideAmountCents,
             categoryId = matchedBucket?.id ?: overrideCategoryId ?: "general",
             categoryName = matchedBucket?.name ?: overrideCategoryName ?: entry.suggestedCategory,
             moodTag = entry.moodTag,
@@ -1289,17 +1288,17 @@ class KindBudgetViewModel(
         }
     }
 
-    fun updateMonthlyIncome(amount: Double) {
+    fun updateMonthlyIncome(amountCents: Long) {
         viewModelScope.launch {
-            repository.updatePreferences(currentUserId, monthlyIncome = amount)
+            repository.updatePreferences(currentUserId, monthlyIncomeCents = amountCents)
                 .onSuccess { _snackbarMessage.value = "Monthly baseline updated." }
                 .onFailure { showError(it) }
         }
     }
 
-    fun updateIncomeBaseline(amount: Double) {
+    fun updateIncomeBaseline(amountCents: Long) {
         viewModelScope.launch {
-            repository.updatePreferences(currentUserId, incomeBaselineMonthly = amount)
+            repository.updatePreferences(currentUserId, incomeBaselineMonthlyCents = amountCents)
                 .onSuccess { _snackbarMessage.value = "Monthly income baseline updated." }
                 .onFailure { showError(it) }
         }
@@ -1355,12 +1354,12 @@ class KindBudgetViewModel(
         }
     }
 
-    fun updateTaxSettings(enabled: Boolean? = null, setAsidePercent: Double? = null) {
+    fun updateTaxSettings(enabled: Boolean? = null, setAsideBasisPoints: Long? = null) {
         viewModelScope.launch {
             repository.updatePreferences(
                 userId = currentUserId,
                 taxAwareEnabled = enabled,
-                taxSetAsidePercent = setAsidePercent
+                taxSetAsideBasisPoints = setAsideBasisPoints
             ).onSuccess {
                 if (enabled != null) {
                     _snackbarMessage.value = if (enabled) {
@@ -1373,59 +1372,59 @@ class KindBudgetViewModel(
         }
     }
 
-    fun sweepUnspentRoomToSavings(goal: SavingsGoal, amount: Double) {
-        if (amount <= 0.0) return
+    fun sweepUnspentRoomToSavings(goal: SavingsGoal, amountCents: Long) {
+        if (amountCents <= 0L) return
         viewModelScope.launch {
             val previousFraction = goal.progressFraction()
-            val newAmount = (goal.currentAmount + amount).coerceAtMost(10_000_000.0)
-            val newFraction = if (goal.targetAmount > 0.0) (newAmount / goal.targetAmount).toFloat().coerceIn(0f, 1f) else 0f
+            val newAmountCents = (goal.currentAmountCents + amountCents).coerceAtMost(1_000_000_000L)
+            val newFraction = if (goal.targetAmountCents > 0L) (newAmountCents.toDouble() / goal.targetAmountCents).toFloat().coerceIn(0f, 1f) else 0f
             val crossedMicro = SavingsMilestones.newlyCrossed(previousFraction, newFraction)
-            repository.contributeToSavingsGoal(currentUserId, goal, amount)
+            repository.contributeToSavingsGoal(currentUserId, goal, amountCents)
                 .onSuccess {
                     val bonus = 30L + (crossedMicro?.bonusTokens ?: 0L)
                     repository.awardTokens(currentUserId, bonus)
                     recordUndo(
-                        label = "Swept $${"%.2f".format(amount)} into ${goal.name}",
-                        action = UndoAction.SavingsContributed(goal = goal, amount = amount),
+                        label = "Swept $${"%.2f".format(amountCents / 100.0)} into ${goal.name}",
+                        action = UndoAction.SavingsContributed(goal = goal, amountCents = amountCents),
                         showUndoToast = true
                     )
                     triggerCelebration(
                         title = "End-of-Month Savings Sweep!",
-                        subtitle = "Swept $${"%.2f".format(amount)} of unspent room into ${goal.name}!",
+                        subtitle = "Swept $${"%.2f".format(amountCents / 100.0)} of unspent room into ${goal.name}!",
                         tokens = bonus,
                         milestoneHighlight = true,
                         affirmation = "Turning leftover cushion into future peace is a massive win.",
                         animationOverride = RewardAnimation.CONFETTI_BLOOM,
                         kind = CelebrationKind.SAVINGS,
                         microReward = true,
-                        badgeLabel = "+$${"%.0f".format(amount)} saved"
+                        badgeLabel = "+${CanadianLocale.formatCurrency(amountCents)} saved"
                     )
                 }
                 .onFailure { showError(it) }
         }
     }
 
-    fun rolloverSurplusToBucket(targetBucket: BudgetCategory, amount: Double) {
-        if (amount <= 0.0) return
-        val oldLimit = targetBucket.monthlyLimit
-        val newLimit = (oldLimit + amount).coerceAtMost(1_000_000.0)
+    fun rolloverSurplusToBucket(targetBucket: BudgetCategory, amountCents: Long) {
+        if (amountCents <= 0L) return
+        val oldLimitCents = targetBucket.monthlyLimitCents
+        val newLimitCents = (oldLimitCents + amountCents).coerceAtMost(100_000_000L)
         viewModelScope.launch {
-            repository.updateBudgetLimit(currentUserId, targetBucket.id, newLimit)
+            repository.updateBudgetLimit(currentUserId, targetBucket.id, newLimitCents)
                 .onSuccess {
                     repository.awardTokens(currentUserId, 15L)
                     recordUndo(
-                        label = "Rolled +$${"%.0f".format(amount)} into ${targetBucket.name}",
+                        label = "Rolled +${CanadianLocale.formatCurrency(amountCents)} into ${targetBucket.name}",
                         action = UndoAction.BucketLimitChanged(
                             bucketId = targetBucket.id,
                             bucketName = targetBucket.name,
-                            oldLimit = oldLimit,
-                            newLimit = newLimit
+                            oldLimitCents = oldLimitCents,
+                            newLimitCents = newLimitCents
                         ),
                         showUndoToast = true
                     )
                     triggerCelebration(
                         title = "Bucket Cushion Rolled Over!",
-                        subtitle = "Added +$${"%.0f".format(amount)} cushion to ${targetBucket.name} (now $${"%.0f".format(newLimit)}).",
+                        subtitle = "Added +${CanadianLocale.formatCurrency(amountCents)} cushion to ${targetBucket.name} (now ${CanadianLocale.formatCurrency(newLimitCents)}).",
                         tokens = 15L
                     )
                 }
@@ -1530,7 +1529,7 @@ class KindBudgetViewModel(
             ).onSuccess {
                 val reward = if (alreadyDone) 10L else 25L
                 repository.awardTokens(currentUserId, reward)
-                val underBudget = ready.totalMonthlyBudget > 0.0 && ready.remainingThisMonth >= 0.0
+                val underBudget = (ready.totalMonthlyBudgetCents ?: 0L) > 0L && (ready.remainingThisMonthCents ?: -1L) >= 0L
                 val isUnderBudgetWin = noSpendDay || underBudget
                 triggerCelebration(
                     title = when {
@@ -1544,7 +1543,7 @@ class KindBudgetViewModel(
                             "Showing up on a $0 spend day is a huge consistency win."
                         )
                         underBudget -> {
-                            val remaining = "$${"%.2f".format(ready.remainingThisMonth)}"
+                            val remaining = "$${"%.2f".format((ready.remainingThisMonthCents ?: 0L) / 100.0)}"
                             coachText(
                                 R.string.reward_under_budget_checkin_subtitle,
                                 "$remaining still open in your monthly plan.",
@@ -1576,7 +1575,7 @@ class KindBudgetViewModel(
     }
 
     fun triggerFreshStartReset(
-        newBaselineBudget: Double? = null,
+        newBaselineBudgetCents: Long? = null,
         mode: FreshStartMode = FreshStartMode.ROUTINE_ONLY
     ) {
         viewModelScope.launch {
@@ -1592,20 +1591,20 @@ class KindBudgetViewModel(
             val result = when (mode) {
                 FreshStartMode.ROUTINE_ONLY -> repository.updatePreferences(
                     userId = currentUserId,
-                    monthlyIncome = newBaselineBudget,
+                    monthlyIncomeCents = newBaselineBudgetCents,
                     freshStartMillis = now,
                     freshStartResetsNumbers = false
                 )
                 FreshStartMode.RESET_MONTH_CYCLE -> repository.updatePreferences(
                     userId = currentUserId,
-                    monthlyIncome = newBaselineBudget,
+                    monthlyIncomeCents = newBaselineBudgetCents,
                     freshStartMillis = now,
                     freshStartResetsNumbers = true
                 )
                 FreshStartMode.RESET_ALL_NUMBERS -> repository.resetAllFinancialNumbers(
                     userId = currentUserId,
                     nowMillis = now,
-                    newBaselineBudget = newBaselineBudget
+                    newBaselineBudgetCents = newBaselineBudgetCents
                 ).onSuccess {
                     _undoStack.value = emptyList()
                     _redoStack.value = emptyList()
@@ -1618,7 +1617,7 @@ class KindBudgetViewModel(
                 }
                 val profile = (uiState.value as? KindBudgetUiState.Ready)?.profile
                 val subtitle = when (mode) {
-                    FreshStartMode.ROUTINE_ONLY -> if (newBaselineBudget != null) {
+                    FreshStartMode.ROUTINE_ONLY -> if (newBaselineBudgetCents != null) {
                         "Routine restarted from today and fallback budget updated. Existing spending and bills stay in your totals."
                     } else {
                         "Routine restarted from today. Existing spending and commitments remain safely in your monthly totals."
@@ -1645,13 +1644,13 @@ class KindBudgetViewModel(
         palette: CalmPalette,
         dyslexiaSpacing: Boolean,
         lowStimMode: Boolean,
-        monthlyIncome: Double,
-        incomeBaselineMonthly: Double = 0.0,
+        monthlyIncomeCents: Long,
+        incomeBaselineMonthlyCents: Long = 0L,
         paydayCadence: PaydayCadence,
         defaultCoolingHours: Long,
         loadStarterBuckets: Boolean,
         starterJarName: String?,
-        starterJarTarget: Double
+        starterJarTargetCents: Long
     ) {
         _appearanceOverrides.value = _appearanceOverrides.value.copy(
             calmPalette = palette,
@@ -1667,8 +1666,8 @@ class KindBudgetViewModel(
         viewModelScope.launch {
             repository.updatePreferences(
                 userId = currentUserId,
-                monthlyIncome = monthlyIncome,
-                incomeBaselineMonthly = incomeBaselineMonthly,
+                monthlyIncomeCents = monthlyIncomeCents,
+                incomeBaselineMonthlyCents = incomeBaselineMonthlyCents,
                 lowStimMode = lowStimMode,
                 defaultCoolingHours = defaultCoolingHours,
                 calmPalette = palette,
@@ -1682,13 +1681,13 @@ class KindBudgetViewModel(
                         repository.seedCalmStarterBuckets(currentUserId)
                     }
                 }
-                if (!starterJarName.isNullOrBlank() && starterJarTarget > 0.0) {
+                if (!starterJarName.isNullOrBlank() && starterJarTargetCents > 0L) {
                     repository.addSavingsGoal(
                         userId = currentUserId,
                         name = starterJarName.trim(),
                         iconKey = "savings",
-                        targetAmount = starterJarTarget,
-                        initialAmount = 0.0
+                        targetAmountCents = starterJarTargetCents,
+                        initialAmountCents = 0L
                     )
                 }
                 repository.awardTokens(currentUserId, 25L)
@@ -1732,9 +1731,9 @@ class KindBudgetViewModel(
         }
     }
 
-    fun addBudgetBucket(name: String, iconKey: String, colorKey: String, monthlyLimit: Double) {
+    fun addBudgetBucket(name: String, iconKey: String, colorKey: String, monthlyLimitCents: Long) {
         viewModelScope.launch {
-            repository.addBudgetCategory(currentUserId, name, iconKey, colorKey, monthlyLimit)
+            repository.addBudgetCategory(currentUserId, name, iconKey, colorKey, monthlyLimitCents)
                 .onSuccess { newId ->
                     repository.awardTokens(currentUserId, 10L)
                     recordUndo(
@@ -1747,7 +1746,7 @@ class KindBudgetViewModel(
                                 name = name.trim(),
                                 iconKey = iconKey,
                                 colorKey = colorKey,
-                                monthlyLimit = monthlyLimit
+                                monthlyLimitCents = monthlyLimitCents
                             )
                         )
                     )
@@ -1761,20 +1760,20 @@ class KindBudgetViewModel(
         }
     }
 
-    fun updateBudgetLimit(budgetId: String, newLimit: Double) {
+    fun updateBudgetLimit(budgetId: String, newLimitCents: Long) {
         val ready = uiState.value as? KindBudgetUiState.Ready
         val existing = ready?.budgets?.firstOrNull { it.id == budgetId }
         viewModelScope.launch {
-            repository.updateBudgetLimit(currentUserId, budgetId, newLimit)
+            repository.updateBudgetLimit(currentUserId, budgetId, newLimitCents)
                 .onSuccess {
                     if (existing != null) {
                         recordUndo(
-                            label = "Updated ${existing.name} limit to $${"%.0f".format(newLimit)}",
+                            label = "Updated ${existing.name} limit to ${CanadianLocale.formatCurrency(newLimitCents)}",
                             action = UndoAction.BucketLimitChanged(
                                 bucketId = budgetId,
                                 bucketName = existing.name,
-                                oldLimit = existing.monthlyLimit,
-                                newLimit = newLimit
+                                oldLimitCents = existing.monthlyLimitCents,
+                                newLimitCents = newLimitCents
                             )
                         )
                     } else {
@@ -1788,23 +1787,23 @@ class KindBudgetViewModel(
     fun transferBudgetBetweenBuckets(
         fromBucket: BudgetCategory,
         toBucket: BudgetCategory,
-        amount: Double
+        amountCents: Long
     ) {
         viewModelScope.launch {
-            repository.transferBudgetBetweenBuckets(currentUserId, fromBucket, toBucket, amount)
+            repository.transferBudgetBetweenBuckets(currentUserId, fromBucket, toBucket, amountCents)
                 .onSuccess {
                     repository.awardTokens(currentUserId, 10L)
                     recordUndo(
-                        label = "Moved $${"%.0f".format(amount)} from ${fromBucket.name} to ${toBucket.name}",
+                        label = "Moved ${CanadianLocale.formatCurrency(amountCents)} from ${fromBucket.name} to ${toBucket.name}",
                         action = UndoAction.BucketTransfer(
                             fromBucket = fromBucket,
                             toBucket = toBucket,
-                            amount = amount
+                            amountCents = amountCents
                         )
                     )
                     triggerCelebration(
                         title = "Flexible Bucket Rebalance!",
-                        subtitle = "Moved $${"%.0f".format(amount)} from ${fromBucket.name} to ${toBucket.name} — zero guilt.",
+                        subtitle = "Moved ${CanadianLocale.formatCurrency(amountCents)} from ${fromBucket.name} to ${toBucket.name} — zero guilt.",
                         tokens = 10L,
                         affirmation = "Adjusting your plan to fit real life is smart budgeting, never failure."
                     )
@@ -1822,7 +1821,7 @@ class KindBudgetViewModel(
         val catName = matchedBucket?.name ?: template.categoryName.ifBlank { "General" }
         logTransaction(
             title = template.title,
-            amount = template.amount,
+            amountCents = template.amountCents,
             categoryId = catId,
             categoryName = catName,
             moodTag = template.moodTag,
@@ -1851,7 +1850,7 @@ class KindBudgetViewModel(
 
     fun logTransaction(
         title: String,
-        amount: Double,
+        amountCents: Long,
         categoryId: String,
         categoryName: String,
         moodTag: MoodTag,
@@ -1866,7 +1865,7 @@ class KindBudgetViewModel(
         viewModelScope.launch {
             logTransactionInternal(
                 title = title,
-                amount = amount,
+                amountCents = amountCents,
                 categoryId = categoryId,
                 categoryName = categoryName,
                 moodTag = moodTag,
@@ -1883,7 +1882,7 @@ class KindBudgetViewModel(
 
     private suspend fun logTransactionInternal(
         title: String,
-        amount: Double,
+        amountCents: Long,
         categoryId: String,
         categoryName: String,
         moodTag: MoodTag,
@@ -1906,7 +1905,7 @@ class KindBudgetViewModel(
         repository.addTransaction(
             userId = currentUserId,
             title = title,
-            amount = amount,
+            amountCents = amountCents,
             categoryId = categoryId,
             categoryName = categoryName,
             moodTag = moodTag,
@@ -1928,7 +1927,7 @@ class KindBudgetViewModel(
                 id = newId,
                 userId = currentUserId,
                 title = title.trim(),
-                amount = amount,
+                amountCents = amountCents,
                 categoryId = categoryId.ifBlank { "general" },
                 categoryName = categoryName.trim().ifEmpty { "General" },
                 moodTag = moodTag.name,
@@ -1947,7 +1946,7 @@ class KindBudgetViewModel(
                 TransactionEntryType.EXPENSE -> "Logged"
             }
             recordUndo(
-                label = "$typeVerb ${snapshot.title} ($${"%.2f".format(amount)})",
+                label = "$typeVerb ${snapshot.title} ($${"%.2f".format(amountCents / 100.0)})",
                 action = UndoAction.TransactionCreated(transactionId = newId, snapshot = snapshot)
             )
             val startOfCurrentMonthMs = java.util.Calendar.getInstance().apply {
@@ -1961,36 +1960,37 @@ class KindBudgetViewModel(
             val matchedBucket = if (isCurrentMonthExpense) {
                 ready?.budgets?.firstOrNull {
                     it.id == categoryId || it.name.equals(categoryName, ignoreCase = true)
-                }?.takeIf { it.monthlyLimit > 0.0 }
+                }?.takeIf { it.monthlyLimitCents > 0L }
             } else null
-            val bucketRemainingAfter = matchedBucket?.let { bucket ->
-                bucket.monthlyLimit - ((ready?.spentForCategory(bucket) ?: 0.0) + amount)
+            val bucketRemainingAfterCents = matchedBucket?.let { bucket ->
+                val spentCents = ready?.spentForCategoryCents(bucket) ?: return@let null
+                bucket.monthlyLimitCents - (spentCents + amountCents)
             }
-            val monthRemainingAfter = if (isCurrentMonthExpense && ready != null && ready.totalMonthlyBudget > 0.0) {
-                ready.remainingThisMonth - amount
+            val monthRemainingAfterCents = if (isCurrentMonthExpense && ready != null && (ready.totalMonthlyBudgetCents ?: 0L) > 0L) {
+                ready.remainingThisMonthCents?.minus(amountCents)
             } else null
             val stayedUnderBudget = isCurrentMonthExpense && (
-                (bucketRemainingAfter != null && bucketRemainingAfter >= 0.0 && (monthRemainingAfter == null || monthRemainingAfter >= 0.0)) ||
-                    (bucketRemainingAfter == null && monthRemainingAfter != null && monthRemainingAfter >= 0.0)
+                (bucketRemainingAfterCents != null && bucketRemainingAfterCents >= 0L && (monthRemainingAfterCents == null || monthRemainingAfterCents >= 0L)) ||
+                    (bucketRemainingAfterCents == null && monthRemainingAfterCents != null && monthRemainingAfterCents >= 0L)
                 )
 
             val (headline, sub) = when (entryType) {
-                TransactionEntryType.REFUND -> "Refund Credited!" to "Credited +$${"%.2f".format(amount)} back to $categoryName."
-                TransactionEntryType.TRANSFER -> "Transfer Logged!" to "Moved $${"%.2f".format(amount)} ($title)."
+                TransactionEntryType.REFUND -> "Refund Credited!" to "Credited +$${"%.2f".format(amountCents / 100.0)} back to $categoryName."
+                TransactionEntryType.TRANSFER -> "Transfer Logged!" to "Moved $${"%.2f".format(amountCents / 100.0)} ($title)."
                 TransactionEntryType.INCOME -> {
                     val taxNote = if (isPreTaxIncome && ready?.profile?.taxAwareEnabled == true) {
-                        val pct = ready.profile.taxSetAsidePercent
-                        val reserve = amount * (pct / 100.0)
-                        " ($${"%.2f".format(reserve)} reserved for taxes at ${"%.0f".format(pct)}%)"
+                        val basisPoints = ready.profile.taxSetAsideBasisPoints
+                        val reserveCents = BudgetMoney.reserve(amountCents, basisPoints)
+                        " ($${"%.2f".format(reserveCents / 100.0)} reserved for taxes at ${"%.2f".format(basisPoints / 100.0).trimEnd('0').trimEnd('.')}%)"
                     } else ""
-                    "Income Logged!" to "+$${"%.2f".format(amount)} added to your month$taxNote."
+                    "Income Logged!" to "+$${"%.2f".format(amountCents / 100.0)} added to your month$taxNote."
                 }
                 TransactionEntryType.EXPENSE -> when {
-                    stayedUnderBudget && matchedBucket != null && bucketRemainingAfter != null -> {
-                        "Still Under Budget!" to "$${"%.2f".format(bucketRemainingAfter)} left in ${matchedBucket.name} this month."
+                    stayedUnderBudget && matchedBucket != null && bucketRemainingAfterCents != null -> {
+                        "Still Under Budget!" to "$${"%.2f".format(bucketRemainingAfterCents / 100.0)} left in ${matchedBucket.name} this month."
                     }
-                    stayedUnderBudget && monthRemainingAfter != null -> {
-                        "On Track & Under Budget!" to "$${"%.2f".format(monthRemainingAfter)} remaining in your monthly plan."
+                    stayedUnderBudget && monthRemainingAfterCents != null -> {
+                        "On Track & Under Budget!" to "$${"%.2f".format(monthRemainingAfterCents / 100.0)} remaining in your monthly plan."
                     }
                     else -> {
                         val taxSub = if (isTaxDeductible) " Flagged for tax review, not confirmed as deductible." else " Tracking builds clarity — zero judgment, pure progress."
@@ -2023,7 +2023,7 @@ class KindBudgetViewModel(
     fun duplicateTransaction(tx: SpendTransaction) {
         logTransaction(
             title = tx.title,
-            amount = tx.amount,
+            amountCents = tx.amountCents,
             categoryId = tx.categoryId,
             categoryName = tx.categoryName,
             moodTag = tx.parsedMoodTag(),
@@ -2044,7 +2044,7 @@ class KindBudgetViewModel(
         }
         logTransaction(
             title = cleanTitle,
-            amount = tx.amount,
+            amountCents = tx.amountCents,
             categoryId = tx.categoryId,
             categoryName = tx.categoryName,
             moodTag = MoodTag.PLANNED,
@@ -2060,7 +2060,7 @@ class KindBudgetViewModel(
     fun updateTransaction(
         transactionId: String,
         title: String,
-        amount: Double,
+        amountCents: Long,
         categoryId: String,
         categoryName: String,
         moodTag: MoodTag,
@@ -2078,7 +2078,7 @@ class KindBudgetViewModel(
                 userId = currentUserId,
                 transactionId = transactionId,
                 title = title,
-                amount = amount,
+                amountCents = amountCents,
                 categoryId = categoryId,
                 categoryName = categoryName,
                 moodTag = moodTag,
@@ -2092,7 +2092,7 @@ class KindBudgetViewModel(
                 if (before != null) {
                     val after = before.copy(
                         title = title.trim(),
-                        amount = amount,
+                        amountCents = amountCents,
                         categoryId = categoryId.ifBlank { "general" },
                         categoryName = categoryName.trim().ifEmpty { "General" },
                         moodTag = moodTag.name,
@@ -2124,7 +2124,7 @@ class KindBudgetViewModel(
         moodTag: MoodTag,
         note: String?
     ) {
-        val validSplits = splits.filter { it.amount > 0.0 }
+        val validSplits = splits.filter { it.amountCents > 0L }
         if (validSplits.isEmpty()) return
         viewModelScope.launch {
             val created = mutableListOf<Pair<String, SpendTransaction>>()
@@ -2146,7 +2146,7 @@ class KindBudgetViewModel(
                 val res = repository.addTransaction(
                     userId = currentUserId,
                     title = splitTitle,
-                    amount = split.amount,
+                    amountCents = split.amountCents,
                     categoryId = split.categoryId,
                     categoryName = split.categoryName,
                     moodTag = moodTag,
@@ -2159,7 +2159,7 @@ class KindBudgetViewModel(
                         id = newId,
                         userId = currentUserId,
                         title = splitTitle,
-                        amount = split.amount,
+                        amountCents = split.amountCents,
                         categoryId = split.categoryId,
                         categoryName = split.categoryName,
                         moodTag = moodTag.name,
@@ -2196,7 +2196,7 @@ class KindBudgetViewModel(
                 .onSuccess {
                     if (snapshot != null) {
                         recordUndo(
-                            label = "Deleted ${snapshot.title} ($${"%.2f".format(snapshot.amount)})",
+                            label = "Deleted ${snapshot.title} ($${"%.2f".format(snapshot.amountCents / 100.0)})",
                             action = UndoAction.TransactionDeleted(snapshot = snapshot)
                         )
                     } else {
@@ -2238,7 +2238,7 @@ class KindBudgetViewModel(
                     userId = currentUserId,
                     transactionId = tx.id,
                     title = tx.title,
-                    amount = tx.amount,
+                    amountCents = tx.amountCents,
                     categoryId = targetBucket.id,
                     categoryName = targetBucket.name,
                     moodTag = tx.parsedMoodTag(),
@@ -2289,7 +2289,7 @@ class KindBudgetViewModel(
                     userId = currentUserId,
                     transactionId = tx.id,
                     title = tx.title,
-                    amount = tx.amount,
+                    amountCents = tx.amountCents,
                     categoryId = tx.categoryId,
                     categoryName = tx.categoryName,
                     moodTag = tx.parsedMoodTag(),
@@ -2322,24 +2322,24 @@ class KindBudgetViewModel(
     fun addSavingsGoal(
         name: String,
         iconKey: String,
-        targetAmount: Double,
-        initialAmount: Double,
+        targetAmountCents: Long,
+        initialAmountCents: Long,
         targetDateMillis: Long = 0L
     ) {
         viewModelScope.launch {
-            addSavingsGoalInternal(name, iconKey, targetAmount, initialAmount, targetDateMillis)
+            addSavingsGoalInternal(name, iconKey, targetAmountCents, initialAmountCents, targetDateMillis)
         }
     }
 
     private suspend fun addSavingsGoalInternal(
         name: String,
         iconKey: String,
-        targetAmount: Double,
-        initialAmount: Double,
+        targetAmountCents: Long,
+        initialAmountCents: Long,
         targetDateMillis: Long = 0L
     ): Boolean {
         var succeeded = false
-        repository.addSavingsGoal(currentUserId, name, iconKey, targetAmount, initialAmount, targetDateMillis)
+        repository.addSavingsGoal(currentUserId, name, iconKey, targetAmountCents, initialAmountCents, targetDateMillis)
             .onSuccess { newId ->
                 succeeded = true
                 repository.awardTokens(currentUserId, 15L)
@@ -2352,17 +2352,17 @@ class KindBudgetViewModel(
                             userId = currentUserId,
                             name = name.trim(),
                             iconKey = iconKey,
-                            targetAmount = targetAmount,
-                            currentAmount = initialAmount,
+                            targetAmountCents = targetAmountCents,
+                            currentAmountCents = initialAmountCents,
                             targetDateMillis = targetDateMillis
                         )
                     )
                 )
-                val hasInitialDeposit = initialAmount > 0.0
+                val hasInitialDeposit = initialAmountCents > 0L
                 triggerCelebration(
                     title = if (hasInitialDeposit) "Savings Jar Started!" else "New Savings Jar!",
                     subtitle = if (hasInitialDeposit) {
-                        "$name planted with $${"%.2f".format(initialAmount)} already saved."
+                        "$name planted with $${"%.2f".format(initialAmountCents / 100.0)} already saved."
                     } else {
                         "$name is planted and ready to grow."
                     },
@@ -2370,29 +2370,29 @@ class KindBudgetViewModel(
                     animationOverride = if (hasInitialDeposit) RewardAnimation.CONFETTI_BLOOM else null,
                     kind = if (hasInitialDeposit) CelebrationKind.SAVINGS else CelebrationKind.GENERAL,
                     microReward = hasInitialDeposit,
-                    badgeLabel = if (hasInitialDeposit) "+$${"%.0f".format(initialAmount)} saved" else null
+                    badgeLabel = if (hasInitialDeposit) "+${CanadianLocale.formatCurrency(initialAmountCents)} saved" else null
                 )
             }
             .onFailure { showError(it) }
         return succeeded
     }
 
-    fun contributeToSavings(goal: SavingsGoal, amount: Double) {
+    fun contributeToSavings(goal: SavingsGoal, amountCents: Long) {
         viewModelScope.launch {
-            contributeToSavingsInternal(goal, amount)
+            contributeToSavingsInternal(goal, amountCents)
         }
     }
 
-    private suspend fun contributeToSavingsInternal(goal: SavingsGoal, amount: Double): Boolean {
+    private suspend fun contributeToSavingsInternal(goal: SavingsGoal, amountCents: Long): Boolean {
         val previousFraction = goal.progressFraction()
-        val newAmount = (goal.currentAmount + amount).coerceAtMost(10_000_000.0)
-        val newFraction = if (goal.targetAmount > 0.0) {
-            (newAmount / goal.targetAmount).toFloat().coerceIn(0f, 1f)
+        val newAmountCents = (goal.currentAmountCents + amountCents).coerceAtMost(1_000_000_000L)
+        val newFraction = if (goal.targetAmountCents > 0L) {
+            (newAmountCents.toDouble() / goal.targetAmountCents).toFloat().coerceIn(0f, 1f)
         } else 0f
         val crossedMicro = SavingsMilestones.newlyCrossed(previousFraction, newFraction)
 
         var succeeded = false
-        repository.contributeToSavingsGoal(currentUserId, goal, amount)
+        repository.contributeToSavingsGoal(currentUserId, goal, amountCents)
             .onSuccess { crossedMajor ->
                 succeeded = true
                 val bonusTokens = when {
@@ -2403,8 +2403,8 @@ class KindBudgetViewModel(
                 }
                 repository.awardTokens(currentUserId, bonusTokens)
                 recordUndo(
-                    label = "Added $${"%.2f".format(amount)} to ${goal.name}",
-                    action = UndoAction.SavingsContributed(goal = goal, amount = amount)
+                    label = "Added $${"%.2f".format(amountCents / 100.0)} to ${goal.name}",
+                    action = UndoAction.SavingsContributed(goal = goal, amountCents = amountCents)
                 )
 
                 val headline = when {
@@ -2413,15 +2413,15 @@ class KindBudgetViewModel(
                 }
                 val detail = when {
                     crossedMicro != null -> "${goal.name} just crossed ${crossedMicro.percent}%!"
-                    else -> "Added $${"%.2f".format(amount)} to ${goal.name}."
+                    else -> "Added $${"%.2f".format(amountCents / 100.0)} to ${goal.name}."
                 }
                 val affirmation = crossedMicro?.affirmation
-                    ?: SavingsMilestones.depositAffirmationFor((newAmount * 100).toInt())
+                    ?: SavingsMilestones.depositAffirmationFor((newAmountCents / 100).toInt())
 
-                val savedBadge = if (amount % 1.0 == 0.0) {
-                    "+$${"%.0f".format(amount)} saved"
+                val savedBadge = if (amountCents % 100L == 0L) {
+                    "+$${"%.0f".format(amountCents / 100.0)} saved"
                 } else {
-                    "+$${"%.2f".format(amount)} saved"
+                    "+$${"%.2f".format(amountCents / 100.0)} saved"
                 }
                 triggerCelebration(
                     title = headline,
@@ -2474,20 +2474,20 @@ class KindBudgetViewModel(
 
     fun addDebt(
         name: String,
-        originalBalance: Double,
-        currentBalance: Double,
-        aprPercent: Double,
-        minimumPayment: Double,
+        originalBalanceCents: Long,
+        currentBalanceCents: Long,
+        aprBasisPoints: Long,
+        minimumPaymentCents: Long,
         dueDayOfMonth: Long
     ) {
         viewModelScope.launch {
             repository.addDebt(
                 userId = currentUserId,
                 name = name,
-                originalBalance = originalBalance,
-                currentBalance = currentBalance,
-                aprPercent = aprPercent,
-                minimumPayment = minimumPayment,
+                originalBalanceCents = originalBalanceCents,
+                currentBalanceCents = currentBalanceCents,
+                aprBasisPoints = aprBasisPoints,
+                minimumPaymentCents = minimumPaymentCents,
                 dueDayOfMonth = dueDayOfMonth
             ).onSuccess { newId ->
                 repository.awardTokens(currentUserId, 15L)
@@ -2499,12 +2499,12 @@ class KindBudgetViewModel(
                             id = newId,
                             userId = currentUserId,
                             name = name.trim(),
-                            originalBalance = originalBalance,
-                            currentBalance = currentBalance,
-                            aprPercent = aprPercent,
-                            minimumPayment = minimumPayment,
+                            originalBalanceCents = originalBalanceCents,
+                            currentBalanceCents = currentBalanceCents,
+                            aprBasisPoints = aprBasisPoints,
+                            minimumPaymentCents = minimumPaymentCents,
                             dueDayOfMonth = dueDayOfMonth,
-                            paidOff = currentBalance <= 0.0
+                            paidOff = currentBalanceCents <= 0L
                         )
                     )
                 )
@@ -2519,37 +2519,37 @@ class KindBudgetViewModel(
 
     fun logDebtPayment(
         debt: DebtItem,
-        paymentAmount: Double,
+        paymentAmountCents: Long,
         fromAccountId: String? = null,
         budgetCategoryId: String? = null,
         budgetCategoryName: String? = null,
-        balanceReductionAmount: Double? = null
+        balanceReductionAmountCents: Long? = null
     ) {
         viewModelScope.launch {
             repository.logDebtPayment(
                 userId = currentUserId,
                 debt = debt,
-                paymentAmount = paymentAmount,
+                paymentAmountCents = paymentAmountCents,
                 fromAccountId = fromAccountId,
                 budgetCategoryId = budgetCategoryId,
                 budgetCategoryName = budgetCategoryName,
-                balanceReductionAmount = balanceReductionAmount
+                balanceReductionAmountCents = balanceReductionAmountCents
             )
                 .onSuccess { outcome ->
                     val paidOff = outcome.paidOff
                     val tokens = if (paidOff) TOKENS_DEBT_PAYMENT + 100L else TOKENS_DEBT_PAYMENT
                     repository.awardTokens(currentUserId, tokens)
                     recordUndo(
-                        label = "Logged $${"%.2f".format(paymentAmount)} payment on ${debt.name}",
+                        label = "Logged $${"%.2f".format(paymentAmountCents / 100.0)} payment on ${debt.name}",
                         action = UndoAction.DebtPaymentLogged(
                             debt = debt,
-                            paymentAmount = paymentAmount,
+                            paymentAmountCents = paymentAmountCents,
                             fromAccountId = fromAccountId,
                             budgetCategoryId = budgetCategoryId,
                             budgetCategoryName = budgetCategoryName,
                             createdTransactionId = outcome.createdTransactionId,
                             previousLastPaidMonthKey = outcome.previousLastPaidMonthKey,
-                            balanceReductionAmount = outcome.balanceReductionAmount
+                            balanceReductionAmountCents = outcome.balanceReductionAmountCents
                         )
                     )
                     triggerCelebration(
@@ -2568,7 +2568,7 @@ class KindBudgetViewModel(
         debt: DebtItem,
         statementClosedEpochDay: Long,
         statementDueEpochDay: Long,
-        minimumPayment: Double
+        minimumPaymentCents: Long
     ) {
         viewModelScope.launch {
             repository.recordDebtStatement(
@@ -2576,7 +2576,7 @@ class KindBudgetViewModel(
                 debt = debt,
                 statementClosedEpochDay = statementClosedEpochDay,
                 statementDueEpochDay = statementDueEpochDay,
-                minimumPayment = minimumPayment
+                minimumPaymentCents = minimumPaymentCents
             )
                 .onSuccess { emitToast("Updated statement dates for ${debt.name}.") }
                 .onFailure { showError(it) }
@@ -2604,7 +2604,7 @@ class KindBudgetViewModel(
 
     fun startImpulsePause(
         itemName: String,
-        estimatedPrice: Double,
+        estimatedPriceCents: Long,
         categoryName: String,
         reasonOne: String,
         reasonTwo: String,
@@ -2614,7 +2614,7 @@ class KindBudgetViewModel(
         viewModelScope.launch {
             startImpulsePauseInternal(
                 itemName = itemName,
-                estimatedPrice = estimatedPrice,
+                estimatedPriceCents = estimatedPriceCents,
                 categoryName = categoryName,
                 reasonOne = reasonOne,
                 reasonTwo = reasonTwo,
@@ -2626,7 +2626,7 @@ class KindBudgetViewModel(
 
     private suspend fun startImpulsePauseInternal(
         itemName: String,
-        estimatedPrice: Double,
+        estimatedPriceCents: Long,
         categoryName: String,
         reasonOne: String,
         reasonTwo: String,
@@ -2637,7 +2637,7 @@ class KindBudgetViewModel(
         repository.createImpulsePause(
             userId = currentUserId,
             itemName = itemName,
-            estimatedPrice = estimatedPrice,
+            estimatedPriceCents = estimatedPriceCents,
             categoryName = categoryName,
             reasonOne = reasonOne,
             reasonTwo = reasonTwo,
@@ -2663,15 +2663,15 @@ class KindBudgetViewModel(
                     var rolledAffirmation: String? = null
                     if (optionalSavingsGoal != null) {
                         val oldFrac = optionalSavingsGoal.progressFraction()
-                        val newFrac = if (optionalSavingsGoal.targetAmount > 0.0) {
-                            ((optionalSavingsGoal.currentAmount + item.estimatedPrice) / optionalSavingsGoal.targetAmount)
+                        val newFrac = if (optionalSavingsGoal.targetAmountCents > 0L) {
+                            ((optionalSavingsGoal.currentAmountCents + item.estimatedPriceCents).toDouble() / optionalSavingsGoal.targetAmountCents)
                                 .toFloat().coerceIn(0f, 1f)
                         } else 0f
                         val micro = SavingsMilestones.newlyCrossed(oldFrac, newFrac)
                         val milestone = repository.contributeToSavingsGoal(
                             currentUserId,
                             optionalSavingsGoal,
-                            item.estimatedPrice
+                            item.estimatedPriceCents
                         ).getOrNull() ?: 0L
                         if (milestone > 0L) {
                             totalTokens += 50L
@@ -2684,14 +2684,14 @@ class KindBudgetViewModel(
                     repository.awardTokens(
                         userId = currentUserId,
                         deltaTokens = totalTokens,
-                        extraImpulseSaved = item.estimatedPrice
+                        extraImpulseSavedCents = item.estimatedPriceCents
                     )
                     triggerCelebration(
                         title = "Impulse Shield Victory!",
                         subtitle = if (optionalSavingsGoal != null) {
-                            "Saved $${"%.2f".format(item.estimatedPrice)} & rolled it into ${optionalSavingsGoal.name}!"
+                            "Saved $${"%.2f".format(item.estimatedPriceCents / 100.0)} & rolled it into ${optionalSavingsGoal.name}!"
                         } else {
-                            "You kept $${"%.2f".format(item.estimatedPrice)} in your pocket!"
+                            "You kept $${"%.2f".format(item.estimatedPriceCents / 100.0)} in your pocket!"
                         },
                         tokens = totalTokens,
                         milestoneHighlight = true,
@@ -2699,7 +2699,7 @@ class KindBudgetViewModel(
                         animationOverride = RewardAnimation.CONFETTI_BLOOM,
                         kind = CelebrationKind.SAVINGS,
                         microReward = true,
-                        badgeLabel = "+$${"%.0f".format(item.estimatedPrice)} saved"
+                        badgeLabel = "+${CanadianLocale.formatCurrency(item.estimatedPriceCents)} saved"
                     )
                 }
                 .onFailure { showError(it) }
@@ -2717,7 +2717,7 @@ class KindBudgetViewModel(
                     repository.addTransaction(
                         userId = currentUserId,
                         title = item.itemName,
-                        amount = item.estimatedPrice,
+                        amountCents = item.estimatedPriceCents,
                         categoryId = matchedCategory?.id ?: "general",
                         categoryName = matchedCategory?.name ?: item.categoryName,
                         moodTag = MoodTag.PLANNED,
@@ -2863,7 +2863,7 @@ class KindBudgetViewModel(
                 val result = repository.addTransaction(
                     userId = currentUserId,
                     title = draft.title,
-                    amount = draft.amount,
+                    amountCents = draft.amountCents,
                     categoryId = catId,
                     categoryName = catName,
                     moodTag = draft.moodTag,
@@ -2876,7 +2876,7 @@ class KindBudgetViewModel(
                         id = newId,
                         userId = currentUserId,
                         title = draft.title,
-                        amount = draft.amount,
+                        amountCents = draft.amountCents,
                         categoryId = catId,
                         categoryName = catName,
                         moodTag = draft.moodTag.name,
@@ -2997,9 +2997,9 @@ class KindBudgetViewModel(
                     ?: state.savingsGoals.firstOrNull()
                 val fullText = aiService.streamKindMirrorReflection(
                     itemName = item.itemName,
-                    price = item.estimatedPrice,
+                    priceCents = item.estimatedPriceCents,
                     reasons = listOf(item.reasonOne, item.reasonTwo, item.reasonThree),
-                    safeToSpendToday = if (state.confirmedEstimate) state.safeToSpendToday else Double.NaN,
+                    safeToSpendTodayCents = if (state.confirmedEstimate) state.safeToSpendTodayCents else null,
                     topSavingsGoal = topGoal,
                     preferOnDevice = _preferOnDeviceAi.value && _localAiStatus.value is LocalAiStatus.Ready,
                     onPartialText = { partial ->
@@ -3311,7 +3311,7 @@ class KindBudgetViewModel(
                         text = replyText,
                         actionType = action?.type,
                         actionTitle = action?.title,
-                        actionAmount = action?.amount,
+                        actionAmountCents = action?.amountCents,
                         actionCategory = action?.categoryName,
                         sentAtMillis = now + 1L,
                         messageId = botId
@@ -3380,7 +3380,7 @@ class KindBudgetViewModel(
                 text = pending.text,
                 actionType = action?.type,
                 actionTitle = action?.title,
-                actionAmount = action?.amount,
+                actionAmountCents = action?.amountCents,
                 actionCategory = action?.categoryName,
                 sentAtMillis = pending.sentAtMillis.takeIf { it > 0L } ?: System.currentTimeMillis(),
                 messageId = pending.id
@@ -3434,7 +3434,7 @@ class KindBudgetViewModel(
                 val afterCents = (confirmation.target.expectedCents ?: 0L) + confirmation.amountCents
                 val pct = if (goalCents > 0L) ((afterCents * 100L) / goalCents).coerceIn(0L, 100L) else 0L
                 val milestone = receipt.savingsMajorMilestone
-                val formatted = "$${"%.2f".format(java.util.Locale.US, confirmation.amount)}"
+                val formatted = "$${"%.2f".format(java.util.Locale.US, confirmation.amountCents / 100.0)}"
                 triggerCelebration(
                     title = if (milestone > 0L) "${confirmation.target.name} hit $milestone%!" else "Savings Added!",
                     subtitle = if (goalCents > 0L) {
@@ -3457,18 +3457,19 @@ class KindBudgetViewModel(
             CoachActionType.LOG_SPEND -> {
                 val matchedBucket = state.budgets.firstOrNull { it.id == confirmation.target.id }
                 val underBucket = matchedBucket?.takeIf {
-                    it.monthlyLimit > 0.0 &&
-                        (state.spentForCategory(it) + confirmation.amount) <= it.monthlyLimit
+                    it.monthlyLimitCents > 0L &&
+                        state.spentForCategoryCents(it)?.let { spent -> spent + confirmation.amountCents <= it.monthlyLimitCents } == true
                 }
-                val monthUnder = state.totalMonthlyBudget > 0.0 &&
-                    (state.remainingThisMonth - confirmation.amount) >= 0.0
+                val monthUnder = (state.totalMonthlyBudgetCents ?: 0L) > 0L &&
+                    state.remainingThisMonthCents?.let { it - confirmation.amountCents >= 0L } == true
                 if (underBucket != null || monthUnder) {
-                    val leftRoom = if (underBucket != null) {
-                        (underBucket.monthlyLimit - (state.spentForCategory(underBucket) + confirmation.amount)).coerceAtLeast(0.0)
+                    val leftRoomCents = if (underBucket != null) {
+                        val spent = state.spentForCategoryCents(underBucket) ?: 0L
+                        (underBucket.monthlyLimitCents - (spent + confirmation.amountCents)).coerceAtLeast(0L)
                     } else {
-                        (state.remainingThisMonth - confirmation.amount).coerceAtLeast(0.0)
+                        ((state.remainingThisMonthCents ?: 0L) - confirmation.amountCents).coerceAtLeast(0L)
                     }
-                    val roomText = "$${"%.0f".format(java.util.Locale.US, leftRoom)}"
+                    val roomText = CanadianLocale.formatCurrency(leftRoomCents)
                     triggerCelebration(
                         title = if (underBucket != null) "Still Under Budget!" else "On Track & Under Budget!",
                         subtitle = if (underBucket != null) {
@@ -3587,7 +3588,7 @@ class KindBudgetViewModel(
 
     fun addSubscriptionReminder(
         name: String,
-        amount: Double,
+        amountCents: Long,
         dueDayOfMonth: Long,
         isFreeTrial: Boolean,
         trialEndMillis: Long
@@ -3596,7 +3597,7 @@ class KindBudgetViewModel(
             repository.addSubscriptionReminder(
                 userId = currentUserId,
                 name = name,
-                amount = amount,
+                amountCents = amountCents,
                 dueDayOfMonth = dueDayOfMonth,
                 isFreeTrial = isFreeTrial,
                 trialEndMillis = trialEndMillis
@@ -3858,7 +3859,7 @@ class KindBudgetViewModel(
         val createdDebtIds = mutableListOf<String>()
         val savingsDepositDeltas = mutableListOf<SmartDropDeltaRecord>()
         val debtPaymentDeltas = mutableListOf<SmartDropDeltaRecord>()
-        var previousMonthlyIncome: Double? = null
+        var previousMonthlyIncomeCents: Long? = null
 
         val bucketPaletteCycle = listOf("sage", "honey", "lavender", "terracotta")
 
@@ -3872,7 +3873,7 @@ class KindBudgetViewModel(
                     name = draft.name,
                     iconKey = draft.iconKey,
                     colorKey = colorKey,
-                    monthlyLimit = draft.monthlyLimit
+                    monthlyLimitCents = draft.monthlyLimitCents
                 )
                 val createdId = res.getOrNull()
                 if (createdId != null) {
@@ -3884,7 +3885,7 @@ class KindBudgetViewModel(
                         name = draft.name,
                         iconKey = draft.iconKey,
                         colorKey = colorKey,
-                        monthlyLimit = draft.monthlyLimit
+                        monthlyLimitCents = draft.monthlyLimitCents
                     )
                 } else {
                     unavailableBucketNames += draft.name.trim().lowercase()
@@ -3905,7 +3906,7 @@ class KindBudgetViewModel(
             val res = repository.addTransaction(
                 userId = currentUserId,
                 title = draft.title,
-                amount = draft.amount,
+                amountCents = draft.amountCents,
                 categoryId = matched?.id ?: "general",
                 categoryName = matched?.name ?: draft.categoryName,
                 moodTag = draft.moodTag,
@@ -3936,7 +3937,7 @@ class KindBudgetViewModel(
             val res = repository.addSubscriptionReminder(
                 userId = currentUserId,
                 name = draft.name,
-                amount = draft.amount,
+                amountCents = draft.amountCents,
                 dueDayOfMonth = draft.dueDayOfMonth,
                 isFreeTrial = draft.isFreeTrial,
                 trialEndMillis = trialEndMs
@@ -3957,10 +3958,10 @@ class KindBudgetViewModel(
             } ?: state.savingsGoals.firstOrNull { it.name.equals(draft.jarName, ignoreCase = true) }
 
             if (existingGoal != null && !draft.isNewJar) {
-                val res = repository.contributeToSavingsGoal(currentUserId, existingGoal, draft.amount)
+                val res = repository.contributeToSavingsGoal(currentUserId, existingGoal, draft.amountCents)
                 if (res.isSuccess) {
                     savingsUpdated++
-                    savingsDepositDeltas.add(SmartDropDeltaRecord(existingGoal.id, draft.amount))
+                    savingsDepositDeltas.add(SmartDropDeltaRecord(existingGoal.id, draft.amountCents))
                 } else {
                     noteFailure(res.exceptionOrNull())
                 }
@@ -3969,8 +3970,8 @@ class KindBudgetViewModel(
                     userId = currentUserId,
                     name = draft.jarName,
                     iconKey = "savings",
-                    targetAmount = maxOf(draft.targetAmount ?: (draft.amount * 2.0), draft.amount, 100.0),
-                    initialAmount = draft.amount
+                    targetAmountCents = maxOf(draft.targetAmountCents ?: (draft.amountCents * 2L), draft.amountCents, 10_000L),
+                    initialAmountCents = draft.amountCents
                 )
                 val createdId = res.getOrNull()
                 if (createdId != null) {
@@ -3989,10 +3990,10 @@ class KindBudgetViewModel(
             } ?: state.debts.firstOrNull { it.name.equals(draft.name, ignoreCase = true) }
 
             if (existingDebt != null && draft.isPaymentOnExisting) {
-                val res = repository.logDebtPayment(currentUserId, existingDebt, draft.amount)
+                val res = repository.logDebtPayment(currentUserId, existingDebt, draft.amountCents)
                 if (res.isSuccess) {
                     debtsUpdated++
-                    debtPaymentDeltas.add(SmartDropDeltaRecord(existingDebt.id, draft.amount))
+                    debtPaymentDeltas.add(SmartDropDeltaRecord(existingDebt.id, draft.amountCents))
                 } else {
                     noteFailure(res.exceptionOrNull())
                 }
@@ -4000,10 +4001,10 @@ class KindBudgetViewModel(
                 val res = repository.addDebt(
                     userId = currentUserId,
                     name = draft.name,
-                    originalBalance = draft.amount,
-                    currentBalance = draft.amount,
-                    aprPercent = draft.aprPercent,
-                    minimumPayment = draft.minimumPayment,
+                    originalBalanceCents = draft.amountCents,
+                    currentBalanceCents = draft.amountCents,
+                    aprBasisPoints = draft.aprBasisPoints,
+                    minimumPaymentCents = draft.minimumPaymentCents,
                     dueDayOfMonth = draft.dueDayOfMonth
                 )
                 val createdId = res.getOrNull()
@@ -4018,14 +4019,14 @@ class KindBudgetViewModel(
 
         // 6. Optional Monthly Income baseline update
         val incomeDraft = plan.incomeUpdate
-        if (incomeDraft != null && incomeDraft.selected && incomeDraft.monthlyAmount > 0.0) {
+        if (incomeDraft != null && incomeDraft.selected && incomeDraft.monthlyAmountCents > 0L) {
             val res = repository.updatePreferences(
                 userId = currentUserId,
-                monthlyIncome = incomeDraft.monthlyAmount
+                monthlyIncomeCents = incomeDraft.monthlyAmountCents
             )
             if (res.isSuccess) {
                 incomeUpdated = true
-                previousMonthlyIncome = state.profile.monthlyIncome
+                previousMonthlyIncomeCents = state.profile.monthlyIncomeCents
             } else {
                 noteFailure(res.exceptionOrNull())
             }
@@ -4059,7 +4060,7 @@ class KindBudgetViewModel(
                 createdDebtIds = createdDebtIds,
                 savingsDepositDeltas = savingsDepositDeltas,
                 debtPaymentDeltas = debtPaymentDeltas,
-                previousMonthlyIncome = previousMonthlyIncome
+                previousMonthlyIncomeCents = previousMonthlyIncomeCents
             )
             smartDropHistoryStore?.let { store ->
                 _smartDropHistory.value = store.recordBatch(currentUserId, batchRecord)
@@ -4102,13 +4103,13 @@ class KindBudgetViewModel(
                     repository.deleteDebt(currentUserId, id)
                 }
                 batch.savingsDepositDeltas.forEach { delta ->
-                    repository.revertSavingsContribution(currentUserId, delta.id, delta.amount)
+                    repository.revertSavingsContribution(currentUserId, delta.id, delta.amountCents)
                 }
                 batch.debtPaymentDeltas.forEach { delta ->
-                    repository.revertDebtPayment(currentUserId, delta.id, delta.amount)
+                    repository.revertDebtPayment(currentUserId, delta.id, delta.amountCents)
                 }
-                batch.previousMonthlyIncome?.let { prev ->
-                    repository.updatePreferences(currentUserId, monthlyIncome = prev)
+                batch.previousMonthlyIncomeCents?.let { prev ->
+                    repository.updatePreferences(currentUserId, monthlyIncomeCents = prev)
                 }
                 smartDropHistoryStore?.let { store ->
                     _smartDropHistory.value = store.removeBatch(currentUserId, batch.id)
@@ -4212,12 +4213,12 @@ class KindBudgetViewModel(
             is UndoAction.BucketDeleted -> {
                 val b = action.snapshot
                 val newId = repository.addBudgetCategory(
-                    currentUserId, b.name, b.iconKey, b.colorKey, b.monthlyLimit
+                    currentUserId, b.name, b.iconKey, b.colorKey, b.monthlyLimitCents
                 ).getOrThrow()
                 action.copy(snapshot = b.copy(id = newId))
             }
             is UndoAction.BucketLimitChanged -> {
-                repository.updateBudgetLimit(currentUserId, action.bucketId, action.oldLimit).getOrThrow()
+                repository.updateBudgetLimit(currentUserId, action.bucketId, action.oldLimitCents).getOrThrow()
                 action
             }
             is UndoAction.BucketTransfer -> {
@@ -4228,7 +4229,7 @@ class KindBudgetViewModel(
                     currentUserId,
                     fromBucket = currentTo,
                     toBucket = currentFrom,
-                    amount = action.amount
+                    amountCents = action.amountCents
                 ).getOrThrow()
                 action
             }
@@ -4239,12 +4240,12 @@ class KindBudgetViewModel(
             is UndoAction.SavingsGoalDeleted -> {
                 val g = action.snapshot
                 val newId = repository.addSavingsGoal(
-                    currentUserId, g.name, g.iconKey, g.targetAmount, g.currentAmount, g.targetDateMillis
+                    currentUserId, g.name, g.iconKey, g.targetAmountCents, g.currentAmountCents, g.targetDateMillis
                 ).getOrThrow()
                 action.copy(snapshot = g.copy(id = newId))
             }
             is UndoAction.SavingsContributed -> {
-                repository.revertSavingsContribution(currentUserId, action.goal.id, action.amount).getOrThrow()
+                repository.revertSavingsContribution(currentUserId, action.goal.id, action.amountCents).getOrThrow()
                 action
             }
             is UndoAction.DebtCreated -> {
@@ -4254,7 +4255,7 @@ class KindBudgetViewModel(
             is UndoAction.DebtDeleted -> {
                 val d = action.snapshot
                 val newId = repository.addDebt(
-                    currentUserId, d.name, d.originalBalance, d.currentBalance, d.aprPercent, d.minimumPayment, d.dueDayOfMonth
+                    currentUserId, d.name, d.originalBalanceCents, d.currentBalanceCents, d.aprBasisPoints, d.minimumPaymentCents, d.dueDayOfMonth
                 ).getOrThrow()
                 action.copy(snapshot = d.copy(id = newId))
             }
@@ -4262,7 +4263,7 @@ class KindBudgetViewModel(
                 repository.revertDebtPayment(
                     userId = currentUserId,
                     debtId = action.debt.id,
-                    amountToAddBack = action.balanceReductionAmount ?: action.paymentAmount,
+                    amountToAddBackCents = action.balanceReductionAmountCents ?: action.paymentAmountCents,
                     linkedTransactionId = action.createdTransactionId,
                     previousLastPaidMonthKey = action.previousLastPaidMonthKey
                 ).getOrThrow()
@@ -4280,7 +4281,7 @@ class KindBudgetViewModel(
                 val newId = repository.addSubscriptionReminder(
                     currentUserId,
                     r.name,
-                    r.amount,
+                    r.amountCents,
                     r.dueDayOfMonth,
                     r.isFreeTrial,
                     r.trialEndMillis,
@@ -4294,7 +4295,7 @@ class KindBudgetViewModel(
                 val newId = repository.createImpulsePause(
                     userId = currentUserId,
                     itemName = item.itemName,
-                    estimatedPrice = item.estimatedPrice,
+                    estimatedPriceCents = item.estimatedPriceCents,
                     categoryName = item.categoryName,
                     reasonOne = item.reasonOne.ifBlank { "Restored paused item" },
                     reasonTwo = item.reasonTwo.ifBlank { "Protecting my budget" },
@@ -4349,7 +4350,7 @@ class KindBudgetViewModel(
             is UndoAction.BucketCreated -> {
                 val b = action.snapshot
                 val newId = repository.addBudgetCategory(
-                    currentUserId, b.name, b.iconKey, b.colorKey, b.monthlyLimit
+                    currentUserId, b.name, b.iconKey, b.colorKey, b.monthlyLimitCents
                 ).getOrThrow()
                 action.copy(bucketId = newId, snapshot = b.copy(id = newId))
             }
@@ -4358,7 +4359,7 @@ class KindBudgetViewModel(
                 action
             }
             is UndoAction.BucketLimitChanged -> {
-                repository.updateBudgetLimit(currentUserId, action.bucketId, action.newLimit).getOrThrow()
+                repository.updateBudgetLimit(currentUserId, action.bucketId, action.newLimitCents).getOrThrow()
                 action
             }
             is UndoAction.BucketTransfer -> {
@@ -4369,14 +4370,14 @@ class KindBudgetViewModel(
                     currentUserId,
                     fromBucket = currentFrom,
                     toBucket = currentTo,
-                    amount = action.amount
+                    amountCents = action.amountCents
                 ).getOrThrow()
                 action
             }
             is UndoAction.SavingsGoalCreated -> {
                 val g = action.snapshot
                 val newId = repository.addSavingsGoal(
-                    currentUserId, g.name, g.iconKey, g.targetAmount, g.currentAmount, g.targetDateMillis
+                    currentUserId, g.name, g.iconKey, g.targetAmountCents, g.currentAmountCents, g.targetDateMillis
                 ).getOrThrow()
                 action.copy(goalId = newId, snapshot = g.copy(id = newId))
             }
@@ -4387,14 +4388,14 @@ class KindBudgetViewModel(
             is UndoAction.SavingsContributed -> {
                 val ready = uiState.value as? KindBudgetUiState.Ready
                 val currentGoal = ready?.savingsGoals?.firstOrNull { it.id == action.goal.id } ?: action.goal
-                val error = repository.contributeToSavingsGoal(currentUserId, currentGoal, action.amount).exceptionOrNull()
+                val error = repository.contributeToSavingsGoal(currentUserId, currentGoal, action.amountCents).exceptionOrNull()
                 if (error != null) throw error
                 action
             }
             is UndoAction.DebtCreated -> {
                 val d = action.snapshot
                 val newId = repository.addDebt(
-                    currentUserId, d.name, d.originalBalance, d.currentBalance, d.aprPercent, d.minimumPayment, d.dueDayOfMonth
+                    currentUserId, d.name, d.originalBalanceCents, d.currentBalanceCents, d.aprBasisPoints, d.minimumPaymentCents, d.dueDayOfMonth
                 ).getOrThrow()
                 action.copy(debtId = newId, snapshot = d.copy(id = newId))
             }
@@ -4408,16 +4409,16 @@ class KindBudgetViewModel(
                 val outcome = repository.logDebtPayment(
                     userId = currentUserId,
                     debt = currentDebt,
-                    paymentAmount = action.paymentAmount,
+                    paymentAmountCents = action.paymentAmountCents,
                     fromAccountId = action.fromAccountId,
                     budgetCategoryId = action.budgetCategoryId,
                     budgetCategoryName = action.budgetCategoryName,
-                    balanceReductionAmount = action.balanceReductionAmount
+                    balanceReductionAmountCents = action.balanceReductionAmountCents
                 ).getOrThrow()
                 action.copy(
                     createdTransactionId = outcome.createdTransactionId,
                     previousLastPaidMonthKey = outcome.previousLastPaidMonthKey,
-                    balanceReductionAmount = outcome.balanceReductionAmount
+                    balanceReductionAmountCents = outcome.balanceReductionAmountCents
                 )
             }
             is UndoAction.ReminderHandledToggled -> {
@@ -4444,7 +4445,7 @@ class KindBudgetViewModel(
         return repository.addTransaction(
             userId = currentUserId,
             title = tx.title,
-            amount = tx.amount,
+            amountCents = tx.amountCents,
             categoryId = tx.categoryId,
             categoryName = tx.categoryName,
             moodTag = tx.parsedMoodTag(),
@@ -4463,7 +4464,7 @@ class KindBudgetViewModel(
             userId = currentUserId,
             transactionId = txId,
             title = tx.title,
-            amount = tx.amount,
+            amountCents = tx.amountCents,
             categoryId = tx.categoryId,
             categoryName = tx.categoryName,
             moodTag = tx.parsedMoodTag(),

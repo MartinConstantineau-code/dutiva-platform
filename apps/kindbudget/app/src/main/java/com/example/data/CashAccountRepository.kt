@@ -1,7 +1,6 @@
 package com.example.data
 
 import android.util.Log
-import com.example.finance.BudgetMoney
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.DocumentSnapshot
@@ -22,15 +21,15 @@ interface CashAccountStore {
     suspend fun addAccount(
         name: String,
         type: CashAccountType,
-        balance: Double,
-        creditLimit: Double = 0.0,
+        balanceCents: Long,
+        creditLimitCents: Long = 0L,
         defaultAccount: Boolean = false
     ): String
-    suspend fun reconcileBalance(accountId: String, actualBalance: Double): Double
+    suspend fun reconcileBalance(accountId: String, actualBalanceCents: Long): Long
     suspend fun recordCreditCardPayment(
         fromLiquidAccountId: String,
         toCreditCardId: String,
-        amount: Double,
+        amountCents: Long,
         operationId: String? = null,
         rewardTokens: Long = 0L
     ): String
@@ -71,19 +70,15 @@ class CashAccountRepository(private val db: FirebaseFirestore) : CashAccountStor
     override suspend fun addAccount(
         name: String,
         type: CashAccountType,
-        balance: Double,
-        creditLimit: Double,
+        balanceCents: Long,
+        creditLimitCents: Long,
         defaultAccount: Boolean
     ): String {
         val uid = requireUserId()
         val cleanName = name.trim().take(60)
         require(cleanName.isNotEmpty()) { "Account name cannot be empty." }
-        val balanceCents = BudgetMoney.exactSignedCents(balance)
         require(kotlin.math.abs(balanceCents) <= 1_000_000_000L) { "Account balance is too large." }
-        val limitCents = BudgetMoney.nonNegativeCents(creditLimit)
-        require(limitCents <= 1_000_000_000L) { "Credit limit is too large." }
-        val safeBalance = BudgetMoney.dollars(balanceCents)
-        val safeLimit = BudgetMoney.dollars(limitCents)
+        require(creditLimitCents in 0..1_000_000_000L) { "Credit limit is too large." }
         val docRef = accountsCollection(uid).document()
         val nowMillis = System.currentTimeMillis()
         try {
@@ -92,8 +87,8 @@ class CashAccountRepository(private val db: FirebaseFirestore) : CashAccountStor
                     "userId" to uid,
                     "name" to cleanName,
                     "accountType" to type.name,
-                    "balance" to safeBalance,
-                    "creditLimit" to safeLimit,
+                    "balanceCents" to balanceCents,
+                    "creditLimitCents" to creditLimitCents,
                     "defaultAccount" to defaultAccount,
                     "lastReconciledAtMillis" to nowMillis,
                     "createdAt" to FieldValue.serverTimestamp(),
@@ -110,7 +105,7 @@ class CashAccountRepository(private val db: FirebaseFirestore) : CashAccountStor
      * Reconciles an account to [actualBalance] inside a transaction and returns the delta
      * (`actualBalance - previousBalance`) so the caller can optionally record an adjustment entry.
      */
-    override suspend fun reconcileBalance(accountId: String, actualBalance: Double): Double {
+    override suspend fun reconcileBalance(accountId: String, actualBalanceCents: Long): Long {
         val uid = requireUserId()
         val ref = accountsCollection(uid).document(accountId)
         val nowMillis = System.currentTimeMillis()
@@ -118,19 +113,17 @@ class CashAccountRepository(private val db: FirebaseFirestore) : CashAccountStor
             return db.runTransaction { tx ->
                 val snap = tx.get(ref)
                 if (!snap.exists()) throw IllegalStateException("Account no longer exists.")
-                val previousCents = BudgetMoney.signedCents(snap.getDouble("balance") ?: 0.0)
-                val actualCents = BudgetMoney.exactSignedCents(actualBalance)
-                require(kotlin.math.abs(actualCents) <= 1_000_000_000L) { "Account balance is too large." }
-                val clamped = BudgetMoney.dollars(actualCents)
+                val previousCents = snap.getLong("balanceCents") ?: 0L
+                require(kotlin.math.abs(actualBalanceCents) <= 1_000_000_000L) { "Account balance is too large." }
                 tx.update(
                     ref,
                     mapOf(
-                        "balance" to clamped,
+                        "balanceCents" to actualBalanceCents,
                         "lastReconciledAtMillis" to nowMillis,
                         "updatedAt" to FieldValue.serverTimestamp()
                     )
                 )
-                BudgetMoney.dollars(actualCents - previousCents)
+                actualBalanceCents - previousCents
             }.await()
         } catch (e: Exception) {
             throw handleFirestoreError(e, "reconcileBalance")
@@ -144,13 +137,13 @@ class CashAccountRepository(private val db: FirebaseFirestore) : CashAccountStor
     override suspend fun recordCreditCardPayment(
         fromLiquidAccountId: String,
         toCreditCardId: String,
-        amount: Double,
+        amountCents: Long,
         operationId: String?,
         rewardTokens: Long
     ): String {
         val uid = requireUserId()
-        val paymentCents = BudgetMoney.positiveCents(amount)
-        require(paymentCents <= 1_000_000_000L) { "Payment is too large." }
+        val paymentCents = amountCents
+        require(paymentCents in 1..1_000_000_000L) { "Payment is too large." }
         val fromRef = accountsCollection(uid).document(fromLiquidAccountId)
         val toRef = accountsCollection(uid).document(toCreditCardId)
         val cleanOperationId = operationId?.trim()?.takeIf { it.isNotEmpty() }
@@ -167,7 +160,7 @@ class CashAccountRepository(private val db: FirebaseFirestore) : CashAccountStor
                     val samePayment = priorPayment.getString("transferToAccountId") == toCreditCardId &&
                         priorPayment.getString("accountId") == fromLiquidAccountId &&
                         priorPayment.getString("entryType") == TransactionEntryType.TRANSFER.name &&
-                        runCatching { BudgetMoney.cents(requireNotNull(priorPayment.getDouble("amount"))) }.getOrNull() == paymentCents &&
+                        priorPayment.getLong("amountCents") == paymentCents &&
                         priorPayment.getLong("accountBalanceDeltaCents") == -paymentCents
                     require(samePayment) { "A different card payment already uses this operation. Start a new reviewed payment." }
                     return@runTransaction txRef.id
@@ -182,8 +175,8 @@ class CashAccountRepository(private val db: FirebaseFirestore) : CashAccountStor
                 if (!fromType.isLiquidSpendingCash || toType != CashAccountType.CREDIT_CARD) {
                     throw IllegalStateException("Choose a chequing or cash account and a credit card.")
                 }
-                val fromCents = BudgetMoney.signedCents(fromSnap.getDouble("balance") ?: 0.0)
-                val cardCents = BudgetMoney.signedCents(toSnap.getDouble("balance") ?: 0.0)
+                val fromCents = fromSnap.getLong("balanceCents") ?: 0L
+                val cardCents = toSnap.getLong("balanceCents") ?: 0L
                 if (cardCents <= 0L) {
                     throw IllegalStateException("This credit card already has no balance owed. Confirm the balance before recording another payment.")
                 }
@@ -196,14 +189,14 @@ class CashAccountRepository(private val db: FirebaseFirestore) : CashAccountStor
                 tx.update(
                     fromRef,
                     mapOf(
-                        "balance" to BudgetMoney.dollars(nextFromCents),
+                        "balanceCents" to nextFromCents,
                         "updatedAt" to FieldValue.serverTimestamp()
                     )
                 )
                 tx.update(
                     toRef,
                     mapOf(
-                        "balance" to BudgetMoney.dollars(nextCardCents),
+                        "balanceCents" to nextCardCents,
                         "updatedAt" to FieldValue.serverTimestamp()
                     )
                 )
@@ -225,7 +218,7 @@ class CashAccountRepository(private val db: FirebaseFirestore) : CashAccountStor
                     mapOf(
                         "userId" to uid,
                         "title" to "Card payment: $toName".take(80),
-                        "amount" to BudgetMoney.dollars(paymentCents),
+                        "amountCents" to paymentCents,
                         "categoryId" to "transfer",
                         "categoryName" to "Transfer",
                         "moodTag" to MoodTag.PLANNED.name,
@@ -264,7 +257,8 @@ class CashAccountRepository(private val db: FirebaseFirestore) : CashAccountStor
                     payment.getString("entryType") == TransactionEntryType.TRANSFER.name) {
                     "That payment is missing its account linkage and cannot be safely reversed."
                 }
-                val amountCents = BudgetMoney.positiveCents(payment.getDouble("amount") ?: 0.0)
+                val amountCents = payment.getLong("amountCents") ?: 0L
+                require(amountCents > 0L) { "That payment amount is invalid and cannot be safely reversed." }
                 require(payment.getLong("accountBalanceDeltaCents") == -amountCents) {
                     "That payment was changed. Review activity instead of reversing it."
                 }
@@ -277,14 +271,14 @@ class CashAccountRepository(private val db: FirebaseFirestore) : CashAccountStor
                     CashAccountType.fromRaw(cardSnap.getString("accountType")) == CashAccountType.CREDIT_CARD) {
                     "Account types changed. Review activity instead of reversing."
                 }
-                val fromCents = BudgetMoney.signedCents(fromSnap.getDouble("balance") ?: 0.0)
-                val cardCents = BudgetMoney.signedCents(cardSnap.getDouble("balance") ?: 0.0)
+                val fromCents = fromSnap.getLong("balanceCents") ?: 0L
+                val cardCents = cardSnap.getLong("balanceCents") ?: 0L
                 tx.update(fromRef, mapOf(
-                    "balance" to BudgetMoney.dollars(fromCents + amountCents),
+                    "balanceCents" to fromCents + amountCents,
                     "updatedAt" to FieldValue.serverTimestamp()
                 ))
                 tx.update(cardRef, mapOf(
-                    "balance" to BudgetMoney.dollars(cardCents + amountCents),
+                    "balanceCents" to cardCents + amountCents,
                     "updatedAt" to FieldValue.serverTimestamp()
                 ))
                 tx.delete(paymentRef)

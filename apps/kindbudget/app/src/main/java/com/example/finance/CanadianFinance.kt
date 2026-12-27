@@ -40,14 +40,14 @@ object CanadianLocale {
     fun current(deviceLocale: Locale = Locale.getDefault()): Locale =
         if (deviceLocale.language == "fr") french else english
 
-    fun formatCurrency(amount: Double, showCents: Boolean = true, locale: Locale = current()): String {
-        if (!amount.isFinite()) return "—"
+    /** Exact-cent presentation boundary; monetary calculations remain integer cents before this point. */
+    fun formatCurrency(amountCents: Long, showCents: Boolean = true, locale: Locale = current()): String {
         val digits = if (showCents) 2 else 0
         return NumberFormat.getCurrencyInstance(current(locale)).apply {
             currency = Currency.getInstance(BASE_CURRENCY)
             minimumFractionDigits = digits
             maximumFractionDigits = digits
-        }.format(amount)
+        }.format(BigDecimal.valueOf(amountCents, 2))
     }
 }
 
@@ -191,7 +191,7 @@ object CanadianSalesTax {
 /** Explicit distinction between statutory limits and a user's verified personal room. */
 data class RegisteredPlanAnnualLimit(
     val accountType: CanadianAccountType,
-    val amountCad: Long,
+    val amountCents: Long,
     val description: String,
     val source: TaxRuleSource
 )
@@ -202,11 +202,11 @@ object CanadianRegisteredPlanRules {
     )
 
     private val limits = listOf(
-        RegisteredPlanAnnualLimit(CanadianAccountType.TFSA, 7000, "Annual dollar limit, not personal room",
+        RegisteredPlanAnnualLimit(CanadianAccountType.TFSA, 700_000L, "Annual dollar limit, not personal room",
             source("ca-tfsa-2026.1", "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/tax-free-savings-account/contributing/calculate-room.html")),
-        RegisteredPlanAnnualLimit(CanadianAccountType.FHSA, 8000, "Participation room in the year the first FHSA is opened",
+        RegisteredPlanAnnualLimit(CanadianAccountType.FHSA, 800_000L, "Participation room in the year the first FHSA is opened",
             source("ca-fhsa-2026.1", "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/first-home-savings-account/contributing-your-fhsa.html")),
-        RegisteredPlanAnnualLimit(CanadianAccountType.RRSP, 33810, "Annual dollar ceiling, not personal deduction limit or contribution room",
+        RegisteredPlanAnnualLimit(CanadianAccountType.RRSP, 3_381_000L, "Annual dollar ceiling, not personal deduction limit or contribution room",
             source("ca-rrsp-2026.1", "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/rrsps-related-plans/contributing-a-rrsp-prpp/contributions-affect-your-rrsp-prpp-deduction-limit.html"))
     )
 

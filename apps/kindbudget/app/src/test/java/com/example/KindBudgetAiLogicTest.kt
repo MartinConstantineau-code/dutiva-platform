@@ -60,12 +60,12 @@ class KindBudgetAiLogicTest {
 
         val nonExpenses = listOf(
             SpendTransaction(
-                id = "inc1", title = "Freelance", amount = 500.0,
+                id = "inc1", title = "Freelance", amountCents = testCents(500.0),
                 entryType = TransactionEntryType.INCOME.name,
                 occurredAtMillis = millisFor(2026, Calendar.MAY, 2, 23, 0)
             ),
             SpendTransaction(
-                id = "ref1", title = "Amazon Return", amount = 10.0,
+                id = "ref1", title = "Amazon Return", amountCents = testCents(10.0),
                 entryType = TransactionEntryType.REFUND.name,
                 occurredAtMillis = millisFor(2026, Calendar.MAY, 2, 23, 30)
             )
@@ -76,9 +76,9 @@ class KindBudgetAiLogicTest {
     @Test
     fun adhdPatternDetector_exactlyFifteenDollarsIsNotAnUnderFifteenDrip() {
         val txs = listOf(
-            SpendTransaction(id = "1", title = "Bookshop", amount = 15.0, moodTag = MoodTag.TREAT.name, occurredAtMillis = millisFor(2026, Calendar.MAY, 4, 10, 0)),
-            SpendTransaction(id = "2", title = "Bakery", amount = 6.0, moodTag = MoodTag.TREAT.name, occurredAtMillis = millisFor(2026, Calendar.MAY, 4, 11, 0)),
-            SpendTransaction(id = "3", title = "Tea Shop", amount = 5.0, moodTag = MoodTag.TREAT.name, occurredAtMillis = millisFor(2026, Calendar.MAY, 4, 12, 0))
+            SpendTransaction(id = "1", title = "Bookshop", amountCents = testCents(15.0), moodTag = MoodTag.TREAT.name, occurredAtMillis = millisFor(2026, Calendar.MAY, 4, 10, 0)),
+            SpendTransaction(id = "2", title = "Bakery", amountCents = testCents(6.0), moodTag = MoodTag.TREAT.name, occurredAtMillis = millisFor(2026, Calendar.MAY, 4, 11, 0)),
+            SpendTransaction(id = "3", title = "Tea Shop", amountCents = testCents(5.0), moodTag = MoodTag.TREAT.name, occurredAtMillis = millisFor(2026, Calendar.MAY, 4, 12, 0))
         )
 
         assertFalse(AdhdPatternDetector.analyze(txs, asOfMillis = millisFor(2026, Calendar.MAY, 5, 12, 0)).any { it.kind == AdhdPatternKind.DOPAMINE_DRIPS })
@@ -87,17 +87,17 @@ class KindBudgetAiLogicTest {
     @Test
     fun adhdPatternDetector_repeatedMerchantRequiresThreeConsistentDatedObservations() {
         val insufficient = listOf(
-            SpendTransaction(id = "1", title = "Corner Coffee", amount = 6.0, occurredAtMillis = millisFor(2026, Calendar.APRIL, 17, 10, 0)),
-            SpendTransaction(id = "2", title = "Corner Coffee", amount = 5.0, occurredAtMillis = millisFor(2026, Calendar.APRIL, 17, 14, 0)),
-            SpendTransaction(id = "3", title = "Corner Coffee", amount = 5.0, occurredAtMillis = millisFor(2026, Calendar.APRIL, 24, 14, 0))
+            SpendTransaction(id = "1", title = "Corner Coffee", amountCents = testCents(6.0), occurredAtMillis = millisFor(2026, Calendar.APRIL, 17, 10, 0)),
+            SpendTransaction(id = "2", title = "Corner Coffee", amountCents = testCents(5.0), occurredAtMillis = millisFor(2026, Calendar.APRIL, 17, 14, 0)),
+            SpendTransaction(id = "3", title = "Corner Coffee", amountCents = testCents(5.0), occurredAtMillis = millisFor(2026, Calendar.APRIL, 24, 14, 0))
         )
         assertFalse(AdhdPatternDetector.analyze(insufficient, asOfMillis = millisFor(2026, Calendar.MAY, 5, 12, 0))
             .any { it.kind == AdhdPatternKind.RECURRING_DRAIN })
 
         val irregular = listOf(
-            SpendTransaction(id = "1", title = "Corner Coffee", amount = 6.0, occurredAtMillis = millisFor(2026, Calendar.APRIL, 1, 10, 0)),
-            SpendTransaction(id = "2", title = "Corner Coffee", amount = 5.0, occurredAtMillis = millisFor(2026, Calendar.APRIL, 2, 14, 0)),
-            SpendTransaction(id = "3", title = "Corner Coffee", amount = 5.0, occurredAtMillis = millisFor(2026, Calendar.APRIL, 24, 14, 0))
+            SpendTransaction(id = "1", title = "Corner Coffee", amountCents = testCents(6.0), occurredAtMillis = millisFor(2026, Calendar.APRIL, 1, 10, 0)),
+            SpendTransaction(id = "2", title = "Corner Coffee", amountCents = testCents(5.0), occurredAtMillis = millisFor(2026, Calendar.APRIL, 2, 14, 0)),
+            SpendTransaction(id = "3", title = "Corner Coffee", amountCents = testCents(5.0), occurredAtMillis = millisFor(2026, Calendar.APRIL, 24, 14, 0))
         )
         assertFalse(AdhdPatternDetector.analyze(irregular, asOfMillis = millisFor(2026, Calendar.MAY, 5, 12, 0))
             .any { it.kind == AdhdPatternKind.RECURRING_DRAIN })
@@ -109,30 +109,30 @@ class KindBudgetAiLogicTest {
         val txs = listOf(
             // Late-night impulse spend (11:30 PM Friday) + deductible
             SpendTransaction(
-                id = "1", title = "Late Ramen", amount = 12.0,
+                id = "1", title = "Late Ramen", amountCents = testCents(12.0),
                 moodTag = MoodTag.IMPULSE.name,
                 isTaxDeductible = true,
                 occurredAtMillis = millisFor(2026, Calendar.MAY, 1, 23, 30)
             ),
             // Two more small dopamine drips under $15 on weekday (average weekday total = $12 + $6 + $5 = $23)
             SpendTransaction(
-                id = "2", title = "Corner Coffee", amount = 6.0,
+                id = "2", title = "Corner Coffee", amountCents = testCents(6.0),
                 moodTag = MoodTag.TREAT.name,
                 occurredAtMillis = millisFor(2026, Calendar.MAY, 1, 10, 0)
             ),
             SpendTransaction(
-                id = "3", title = "Corner Coffee", amount = 5.0,
+                id = "3", title = "Corner Coffee", amountCents = testCents(5.0),
                 moodTag = MoodTag.TREAT.name,
                 occurredAtMillis = millisFor(2026, Calendar.APRIL, 24, 14, 0)
             ),
             SpendTransaction(
-                id = "3b", title = "Corner Coffee", amount = 5.0,
+                id = "3b", title = "Corner Coffee", amountCents = testCents(5.0),
                 moodTag = MoodTag.TREAT.name,
                 occurredAtMillis = millisFor(2026, Calendar.APRIL, 17, 14, 0)
             ),
             // Big Saturday spend ($80 -> avg weekend $80 > 1.25 * $23 and >= $20)
             SpendTransaction(
-                id = "4", title = "Weekend Market", amount = 80.0,
+                id = "4", title = "Weekend Market", amountCents = testCents(80.0),
                 moodTag = MoodTag.PLANNED.name,
                 occurredAtMillis = millisFor(2026, Calendar.MAY, 2, 13, 0)
             )
@@ -151,7 +151,7 @@ class KindBudgetAiLogicTest {
     fun adhdPatternDetector_surfacesTaxReadyWhenUnderFourPatternsAndTaxAwareEnabled() {
         val txs = listOf(
             SpendTransaction(
-                id = "1", title = "Home Office Desk", amount = 180.0,
+                id = "1", title = "Home Office Desk", amountCents = testCents(180.0),
                 isTaxDeductible = true,
                 occurredAtMillis = millisFor(2026, Calendar.MAY, 4, 11, 0) // Monday 11 AM
             )
@@ -179,7 +179,7 @@ class KindBudgetAiLogicTest {
             SubscriptionReminder(
                 id = "trial_soon",
                 name = "Cloud Pro Trial",
-                amount = 19.99,
+                amountCents = testCents(19.99),
                 isFreeTrial = true,
                 trialEndMillis = now + TimeUnit.DAYS.toMillis(2),
                 handled = false
@@ -188,7 +188,7 @@ class KindBudgetAiLogicTest {
             SubscriptionReminder(
                 id = "trial_done",
                 name = "Old Trial",
-                amount = 9.99,
+                amountCents = testCents(9.99),
                 isFreeTrial = true,
                 trialEndMillis = now + TimeUnit.DAYS.toMillis(1),
                 handled = true
@@ -197,7 +197,7 @@ class KindBudgetAiLogicTest {
             SubscriptionReminder(
                 id = "bill_paid",
                 name = "Water Bill",
-                amount = 45.0,
+                amountCents = testCents(45.0),
                 dueDayOfMonth = todayDom,
                 isFreeTrial = false,
                 handled = true,
@@ -207,7 +207,7 @@ class KindBudgetAiLogicTest {
             SubscriptionReminder(
                 id = "bill_reset",
                 name = "Netflix",
-                amount = 15.99,
+                amountCents = testCents(15.99),
                 dueDayOfMonth = todayDom,
                 isFreeTrial = false,
                 handled = true,
@@ -220,8 +220,8 @@ class KindBudgetAiLogicTest {
             DebtItem(
                 id = "d_due",
                 name = "Sapphire Card",
-                currentBalance = 1200.0,
-                minimumPayment = 45.0,
+                currentBalanceCents = testCents(1200.0),
+                minimumPaymentCents = testCents(45.0),
                 dueDayOfMonth = todayDom,
                 paidOff = false
             ),
@@ -229,8 +229,8 @@ class KindBudgetAiLogicTest {
             DebtItem(
                 id = "d_paid",
                 name = "Old Card",
-                currentBalance = 0.0,
-                minimumPayment = 25.0,
+                currentBalanceCents = testCents(0.0),
+                minimumPaymentCents = testCents(25.0),
                 dueDayOfMonth = todayDom,
                 paidOff = true
             )
@@ -238,17 +238,17 @@ class KindBudgetAiLogicTest {
 
         val transactions = listOf(
             // Already tracked as "Netflix" -> must NOT duplicate as DETECTED_RECURRING
-            SpendTransaction(id = "tx1", title = "Netflix!", amount = 15.99, occurredAtMillis = now),
+            SpendTransaction(id = "tx1", title = "Netflix!", amountCents = testCents(15.99), occurredAtMillis = now),
             // Three regularly spaced transactions -> suggestion, not automatic subscription
-            SpendTransaction(id = "tx2", title = "Spotify Duo", amount = 14.99, occurredAtMillis = now),
-            SpendTransaction(id = "tx6", title = "Spotify Duo", amount = 14.99, occurredAtMillis = now - TimeUnit.DAYS.toMillis(30)),
-            SpendTransaction(id = "tx7", title = "Spotify Duo", amount = 14.99, occurredAtMillis = now - TimeUnit.DAYS.toMillis(60)),
+            SpendTransaction(id = "tx2", title = "Spotify Duo", amountCents = testCents(14.99), occurredAtMillis = now),
+            SpendTransaction(id = "tx6", title = "Spotify Duo", amountCents = testCents(14.99), occurredAtMillis = now - TimeUnit.DAYS.toMillis(30)),
+            SpendTransaction(id = "tx7", title = "Spotify Duo", amountCents = testCents(14.99), occurredAtMillis = now - TimeUnit.DAYS.toMillis(60)),
             // Repeated similar amounts (2x within 15%) -> detected locally
-            SpendTransaction(id = "tx3", title = "Yoga Studio", amount = 40.0, occurredAtMillis = now),
-            SpendTransaction(id = "tx4", title = "Yoga Studio", amount = 42.0, occurredAtMillis = now),
+            SpendTransaction(id = "tx3", title = "Yoga Studio", amountCents = testCents(40.0), occurredAtMillis = now),
+            SpendTransaction(id = "tx4", title = "Yoga Studio", amountCents = testCents(42.0), occurredAtMillis = now),
             // Refund should NEVER be detected as a recurring charge
             SpendTransaction(
-                id = "tx5", title = "Amazon Prime", amount = 14.99,
+                id = "tx5", title = "Amazon Prime", amountCents = testCents(14.99),
                 entryType = TransactionEntryType.REFUND.name,
                 occurredAtMillis = now
             )
@@ -257,7 +257,7 @@ class KindBudgetAiLogicTest {
         val summary = AdhdTaxRadarEngine.analyze(reminders, debts, transactions, nowMillis = now)
 
         // Monthly recurring total includes paid monthly bills, excludes free trials.
-        assertEquals(60.99, summary.monthlyRecurringTotal, 0.01)
+        assertEquals(6_099L, summary.monthlyRecurringTotalCents)
         // Only Spotify has enough distinct, regularly spaced dates.
         assertEquals(1, summary.detectedRecurringCount)
         // Urgent items: Sapphire Card (0d), Netflix (0d), Cloud Pro Trial (~3d)
@@ -310,11 +310,17 @@ class KindBudgetAiLogicTest {
         assertNotNull(parsed)
         assertEquals(2, parsed!!.items.size)
         assertEquals("Coffee", parsed.items[0].title)
-        assertEquals(6.50, parsed.items[0].amount, 0.001)
+        assertEquals(650L, parsed.items[0].amountCents)
         assertEquals("Dining", parsed.items[0].categoryName)
         assertEquals("Bagel", parsed.items[1].title)
-        assertEquals(1.50, parsed.items[1].amount, 0.001)
+        assertEquals(150L, parsed.items[1].amountCents)
         assertTrue(parsed.items.all { it.note == "Parsed on-device" })
+    }
+
+    @Test
+    fun localBrainDumpParser_preservesOnDeviceAmountBounds() {
+        assertTrue(KindBudgetAiService.parseBrainDumpLocally("house $100001", listOf("Home")) == null)
+        assertTrue(KindBudgetAiService.parseBrainDumpLocally("coffee $6.505", listOf("Dining")) == null)
     }
 
     @Test
@@ -325,7 +331,7 @@ class KindBudgetAiLogicTest {
         assertNotNull(parsed)
         assertEquals(1, parsed!!.items.size)
         assertEquals("Iced Matcha", parsed.items[0].title)
-        assertEquals(6.50, parsed.items[0].amount, 0.001)
+        assertEquals(650L, parsed.items[0].amountCents)
         assertEquals(MoodTag.TREAT, parsed.items[0].moodTag)
     }
 
@@ -345,7 +351,7 @@ class KindBudgetAiLogicTest {
 
         assertNotNull(parsed)
         assertEquals("Loblaws #123", parsed!!.merchant)
-        assertEquals(22.60, parsed.totalAmount, 0.001)
+        assertEquals(2_260L, parsed.totalAmountCents)
         assertEquals("Groceries", parsed.categoryName)
         assertTrue(parsed.itemSummary.contains("on-device"))
 
@@ -398,14 +404,14 @@ class KindBudgetAiLogicTest {
         assertNotNull(spendAction)
         assertEquals(CoachActionType.LOG_SPEND, spendAction!!.type)
         assertEquals("Iced Matcha", spendAction.title)
-        assertEquals(6.50, spendAction.amount, 0.001)
+        assertEquals(650L, spendAction.amountCents)
         assertEquals("Treats", spendAction.categoryName)
 
         // Valid IMPULSE_PAUSE with lowercase type and fallback text when reply body is empty
         val pauseReply = service.parseCoachReply("[[ACTION:impulse_pause|Mechanical Keyboard|120|Fun]]")
         assertTrue(pauseReply.replyText.isNotBlank())
         assertEquals(CoachActionType.IMPULSE_PAUSE, pauseReply.suggestedAction?.type)
-        assertEquals(120.0, pauseReply.suggestedAction!!.amount, 0.001)
+        assertEquals(12_000L, pauseReply.suggestedAction!!.amountCents)
 
         // Invalid amount (0 or non-numeric) drops suggestedAction cleanly
         val badAmount = service.parseCoachReply("Nice job! [[ACTION:SAVINGS_DEPOSIT|Emergency|0|Savings]]")
@@ -422,30 +428,30 @@ class KindBudgetAiLogicTest {
             warmSummary = "Found everything cleanly.",
             expenses = listOf(
                 SmartDropExpenseDraft(
-                    title = "Trader Joe's", amount = 54.0, categoryName = "Groceries",
+                    title = "Trader Joe's", amountCents = testCents(54.0), categoryName = "Groceries",
                     moodTag = MoodTag.ESSENTIAL, isLikelyDuplicate = false, selected = true
                 ),
                 SmartDropExpenseDraft(
-                    title = "Duplicate Coffee", amount = 5.0, categoryName = "Treats",
+                    title = "Duplicate Coffee", amountCents = testCents(5.0), categoryName = "Treats",
                     moodTag = MoodTag.TREAT, isLikelyDuplicate = true, selected = false
                 )
             ),
             bills = listOf(
                 SmartDropBillDraft(
-                    name = "Internet", amount = 65.0, dueDayOfMonth = 15,
+                    name = "Internet", amountCents = testCents(65.0), dueDayOfMonth = 15,
                     isLikelyDuplicate = true, selected = false
                 )
             ),
             savings = listOf(
-                SmartDropSavingsDraft(jarName = "Rainy Day", amount = 100.0, selected = true)
+                SmartDropSavingsDraft(jarName = "Rainy Day", amountCents = testCents(100.0), selected = true)
             ),
             debts = listOf(
-                SmartDropDebtDraft(name = "Visa", amount = 250.0, selected = true)
+                SmartDropDebtDraft(name = "Visa", amountCents = testCents(250.0), selected = true)
             ),
             suggestedBuckets = listOf(
-                SmartDropBucketDraft(name = "Pets", monthlyLimit = 120.0, selected = false)
+                SmartDropBucketDraft(name = "Pets", monthlyLimitCents = testCents(120.0), selected = false)
             ),
-            incomeUpdate = SmartDropIncomeDraft(sourceLabel = "Payroll", monthlyAmount = 3200.0, selected = true)
+            incomeUpdate = SmartDropIncomeDraft(sourceLabel = "Payroll", monthlyAmountCents = testCents(3200.0), selected = true)
         )
 
         assertEquals(7, plan.totalDiscoveredCount)
@@ -546,19 +552,19 @@ class KindBudgetAiLogicTest {
         val state = KindBudgetUiState.Ready(
             profile = UserProfile(
                 displayName = "Sam Rivera",
-                monthlyIncome = 4200.0,
+                monthlyIncomeCents = testCents(4200.0),
                 taxAwareEnabled = true,
-                taxSetAsidePercent = 25.0
+                taxSetAsideBasisPoints = testBasisPoints(25.0)
             ),
             budgets = listOf(
-                BudgetCategory(id = "b1", name = "Groceries", monthlyLimit = 400.0),
-                BudgetCategory(id = "b2", name = "Fun & Dopamine", monthlyLimit = 100.0)
+                BudgetCategory(id = "b1", name = "Groceries", monthlyLimitCents = testCents(400.0)),
+                BudgetCategory(id = "b2", name = "Fun & Dopamine", monthlyLimitCents = testCents(100.0))
             ),
             transactions = listOf(
                 SpendTransaction(
                     id = "tx1",
                     title = "Late Night Arcade",
-                    amount = 85.0,
+                    amountCents = testCents(85.0),
                     categoryId = "b2",
                     categoryName = "Fun & Dopamine",
                     moodTag = MoodTag.IMPULSE.name,
@@ -567,35 +573,35 @@ class KindBudgetAiLogicTest {
                 SpendTransaction(
                     id = "tx2",
                     title = "Freelance Invoice",
-                    amount = 600.0,
+                    amountCents = testCents(600.0),
                     entryType = TransactionEntryType.INCOME.name,
                     isPreTaxIncome = true,
                     occurredAtMillis = now
                 )
             ),
             impulseItems = listOf(
-                ImpulseItem(id = "imp1", itemName = "Standing Desk", estimatedPrice = 240.0)
+                ImpulseItem(id = "imp1", itemName = "Standing Desk", estimatedPriceCents = testCents(240.0))
             ),
             reminders = listOf(
                 SubscriptionReminder(
                     id = "sub1",
                     name = "Design Pro Trial",
-                    amount = 29.0,
+                    amountCents = testCents(29.0),
                     isFreeTrial = true,
                     trialEndMillis = now + TimeUnit.DAYS.toMillis(2),
                     handled = false
                 )
             ),
             savingsGoals = listOf(
-                SavingsGoal(id = "g1", name = "Japan Trip", targetAmount = 2000.0, currentAmount = 500.0)
+                SavingsGoal(id = "g1", name = "Japan Trip", targetAmountCents = testCents(2000.0), currentAmountCents = testCents(500.0))
             ),
             debts = listOf(
                 DebtItem(
                     id = "d1",
                     name = "Blue Card",
-                    currentBalance = 1450.0,
-                    aprPercent = 21.5,
-                    minimumPayment = 45.0,
+                    currentBalanceCents = testCents(1450.0),
+                    aprBasisPoints = testBasisPoints(21.5),
+                    minimumPaymentCents = testCents(45.0),
                     dueDayOfMonth = todayDom,
                     paidOff = false
                 )
@@ -622,6 +628,35 @@ class KindBudgetAiLogicTest {
         assertTrue(block.contains("Saving for Japan in October"))
         assertTrue(block.contains("[Live Screen Context]"))
         assertTrue(block.contains("Checkout total $79.99"))
+    }
+
+
+    @Test
+    fun weeklyMoneyStoryPrompt_formatsExactSavingsTotals() {
+        val now = System.currentTimeMillis()
+        val state = KindBudgetUiState.Ready(
+            profile = UserProfile(displayName = "Sam Rivera", monthlyIncomeCents = 420_000L),
+            budgets = listOf(BudgetCategory(id = "b1", name = "Groceries", monthlyLimitCents = 40_000L)),
+            transactions = listOf(
+                SpendTransaction(
+                    id = "tx1", title = "Coffee", amountCents = 650L,
+                    categoryId = "b1", categoryName = "Groceries", occurredAtMillis = now
+                )
+            ),
+            savingsGoals = listOf(
+                SavingsGoal(id = "g1", name = "Emergency", targetAmountCents = 10_000L, currentAmountCents = 2_567L)
+            ),
+            debts = emptyList(),
+            impulseItems = emptyList(),
+            reminders = emptyList(),
+            debtStrategy = DebtStrategy.AVALANCHE,
+            asOfMillis = now
+        )
+
+        val prompt = KindBudgetAiService.buildWeeklyMoneyStoryPrompt(state)
+
+        assertTrue(prompt.contains("total $6.50"))
+        assertTrue(prompt.contains("savings allocations (not extra cash): $25.67 across 1 jars"))
     }
 
     @Test

@@ -8,7 +8,7 @@ import java.util.UUID
 
 data class SmartDropDeltaRecord(
     val id: String,
-    val amount: Double,
+    val amountCents: Long,
     val linkedTransactionId: String? = null
 )
 
@@ -25,7 +25,7 @@ data class SmartDropBatchRecord(
     val createdDebtIds: List<String> = emptyList(),
     val savingsDepositDeltas: List<SmartDropDeltaRecord> = emptyList(),
     val debtPaymentDeltas: List<SmartDropDeltaRecord> = emptyList(),
-    val previousMonthlyIncome: Double? = null,
+    val previousMonthlyIncomeCents: Long? = null,
     val atomicReceipt: Boolean = false
 )
 
@@ -86,7 +86,7 @@ class SmartDropHistoryStore(context: Context) {
             "savingsDepositDeltas",
             JSONArray().apply {
                 r.savingsDepositDeltas.forEach { d ->
-                    put(JSONObject().apply { put("id", d.id); put("amount", d.amount); d.linkedTransactionId?.let { put("linkedTransactionId", it) } })
+                    put(JSONObject().apply { put("id", d.id); put("amountCents", d.amountCents); d.linkedTransactionId?.let { put("linkedTransactionId", it) } })
                 }
             }
         )
@@ -94,12 +94,12 @@ class SmartDropHistoryStore(context: Context) {
             "debtPaymentDeltas",
             JSONArray().apply {
                 r.debtPaymentDeltas.forEach { d ->
-                    put(JSONObject().apply { put("id", d.id); put("amount", d.amount); d.linkedTransactionId?.let { put("linkedTransactionId", it) } })
+                    put(JSONObject().apply { put("id", d.id); put("amountCents", d.amountCents); d.linkedTransactionId?.let { put("linkedTransactionId", it) } })
                 }
             }
         )
-        if (r.previousMonthlyIncome != null) {
-            put("previousMonthlyIncome", r.previousMonthlyIncome)
+        if (r.previousMonthlyIncomeCents != null) {
+            put("previousMonthlyIncomeCents", r.previousMonthlyIncomeCents)
         }
     }
 
@@ -117,8 +117,10 @@ class SmartDropHistoryStore(context: Context) {
         createdDebtIds = readStringList(obj.optJSONArray("createdDebtIds")),
         savingsDepositDeltas = readDeltaList(obj.optJSONArray("savingsDepositDeltas")),
         debtPaymentDeltas = readDeltaList(obj.optJSONArray("debtPaymentDeltas")),
-        previousMonthlyIncome = if (obj.has("previousMonthlyIncome") && !obj.isNull("previousMonthlyIncome")) {
-            obj.optDouble("previousMonthlyIncome")
+        previousMonthlyIncomeCents = if (obj.has("previousMonthlyIncomeCents") && !obj.isNull("previousMonthlyIncomeCents")) {
+            obj.optLong("previousMonthlyIncomeCents")
+        } else if (obj.has("previousMonthlyIncome") && !obj.isNull("previousMonthlyIncome")) {
+            runCatching { com.example.finance.BudgetMoney.exactSignedCents(java.math.BigDecimal(requireNotNull(obj.opt("previousMonthlyIncome")).toString())) }.getOrNull()
         } else null
     )
 
@@ -138,9 +140,13 @@ class SmartDropHistoryStore(context: Context) {
             for (i in 0 until arr.length()) {
                 val o = arr.optJSONObject(i) ?: continue
                 val id = o.optString("id", "").trim()
-                val amount = o.optDouble("amount", 0.0)
-                if (id.isNotEmpty() && amount > 0.0) {
-                    add(SmartDropDeltaRecord(id, amount, o.optString("linkedTransactionId", "").takeIf { it.isNotBlank() }))
+                val amountCents = if (o.has("amountCents")) {
+                    o.optLong("amountCents")
+                } else {
+                    runCatching { com.example.finance.BudgetMoney.exactSignedCents(java.math.BigDecimal(o.opt("amount")?.toString() ?: "0")) }.getOrDefault(0L)
+                }
+                if (id.isNotEmpty() && amountCents > 0L) {
+                    add(SmartDropDeltaRecord(id, amountCents, o.optString("linkedTransactionId", "").takeIf { it.isNotBlank() }))
                 }
             }
         }

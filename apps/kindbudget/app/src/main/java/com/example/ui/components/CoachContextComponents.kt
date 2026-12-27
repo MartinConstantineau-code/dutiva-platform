@@ -105,7 +105,7 @@ fun CoachContextMemoryBanner(
                         fontWeight = FontWeight.SemiBold)
                     Text(
                         if (state.confirmedEstimate) {
-                            stringResource(R.string.coach_estimate_today, formatCurrency(state.safeToSpendToday))
+                            stringResource(R.string.coach_estimate_today, state.safeToSpendTodayCents?.let(::formatCurrency) ?: "—")
                         } else {
                             stringResource(R.string.coach_estimate_unconfirmed)
                         },
@@ -149,8 +149,8 @@ fun CoachContextMemoryBanner(
                             pluralStringResource(R.plurals.coach_entries, state.transactions.size, state.transactions.size),
                             pluralStringResource(R.plurals.coach_savings_jars, state.savingsGoals.size, state.savingsGoals.size),
                             pluralStringResource(R.plurals.coach_active_debts,
-                                state.debts.count { !it.paidOff && it.currentBalance > 0.0 },
-                                state.debts.count { !it.paidOff && it.currentBalance > 0.0 })
+                                state.debts.count { !it.paidOff && it.currentBalanceCents > 0.0 },
+                                state.debts.count { !it.paidOff && it.currentBalanceCents > 0.0 })
                         ).joinToString("\n"),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant

@@ -152,7 +152,7 @@ fun PaydayPlanScreen(state: KindBudgetUiState.Ready, onBack: () -> Unit, modifie
     val references = if (through != null && dateValid) {
         val month = YearMonth.from(today)
         val bills = state.reminders.filter { !it.isFreeTrial }.mapNotNull { reminder ->
-            val cents = existingAmountCents(reminder.amount) ?: return@mapNotNull null
+            val cents = existingAmountCents(reminder.amountCents) ?: return@mapNotNull null
             val handled = month.takeIf { state.upcomingBillsThisMonth.none { bill -> bill.id == reminder.id } }
                 ?: runCatching { YearMonth.parse(reminder.lastHandledMonthKey) }.getOrNull()
             RecurringObligation(reminder.id, reminder.name, ObligationKind.BILL, reminder.dueDayOfMonth.toInt(), cents, listOfNotNull(handled).toSet())
@@ -433,8 +433,8 @@ fun PaydayPlanScreen(state: KindBudgetUiState.Ready, onBack: () -> Unit, modifie
                                     if (goalsOpen) {
                                         state.savingsGoals.forEach { goal ->
                                             Text(goal.name, style = MaterialTheme.typography.titleSmall)
-                                            val remaining = (goal.targetAmount - goal.currentAmount).coerceAtLeast(0.0)
-                                            if (remaining.isFinite()) Text(stringResource(R.string.payday_goal_remaining, CanadianLocale.formatCurrency(remaining)))
+                                            val remaining = (goal.targetAmountCents - goal.currentAmountCents).coerceAtLeast(0L)
+                                            if (true) Text(stringResource(R.string.payday_goal_remaining, CanadianLocale.formatCurrency(remaining)))
                                         }
                                     }
                                 }
@@ -443,7 +443,7 @@ fun PaydayPlanScreen(state: KindBudgetUiState.Ready, onBack: () -> Unit, modifie
                                         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("payday_investments")) {
                                         Text(stringResource(if (investmentsOpen) R.string.payday_hide_investments else R.string.payday_show_investments))
                                     }
-                                    if (!investmentsOpen && investments.any { allocationValues[it] != 0L })
+                                    if (!investmentsOpen && investments.any { (allocationValues[it] ?: 0L) != 0L })
                                         Text(stringResource(R.string.payday_investment_amounts_present), style = MaterialTheme.typography.bodySmall)
                                 }
                                 if (investmentsOpen) {

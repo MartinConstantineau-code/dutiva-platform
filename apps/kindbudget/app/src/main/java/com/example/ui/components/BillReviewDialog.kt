@@ -18,9 +18,9 @@ fun BillReviewDialog(reminder: SubscriptionReminder, onDismiss: () -> Unit, onCo
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(reminder.name, style = MaterialTheme.typography.titleMedium)
-                Text(formatCurrency(reminder.amount), style = MaterialTheme.typography.titleMedium)
+                Text(formatCurrency(reminder.amountCents), style = MaterialTheme.typography.titleMedium)
                 Text(stringResource(R.string.payday_bill_confirmation))
-                Button(onClick = { onConfirm(true) }, enabled = !reminder.isFreeTrial && reminder.amount > 0,
+                Button(onClick = { onConfirm(true) }, enabled = !reminder.isFreeTrial && reminder.amountCents > 0L,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                     Text(stringResource(R.string.payday_log_payment))
                 }

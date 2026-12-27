@@ -1,7 +1,9 @@
 package com.example.ui.screens
 
 import android.content.ClipData
-import com.example.ui.components.parseCanadianAmount
+import com.example.ui.components.amountInputString
+import com.example.ui.components.parseCanadianAmountCents
+import com.example.ui.components.suggestedRolloverCents
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -134,7 +136,7 @@ import kotlinx.coroutines.launch
 import com.example.ui.components.SectionHeader
 import com.example.ui.components.SubtleBreathingCueDot
 import com.example.ui.components.UndoRedoQuickStrip
-import com.example.ui.components.evaluateAmountExpression
+import com.example.ui.components.evaluateAmountExpressionCents
 import com.example.ui.components.evaluateBudgetLimitCue
 import com.example.ui.components.formatCurrency
 import com.example.ui.components.formatExpressionPreview
@@ -175,9 +177,9 @@ private fun LogTypeFilter.localizedLabel(): String = when (this) {
 fun SpendBudgetScreen(
     state: KindBudgetUiState.Ready,
     onLoadStarterBuckets: () -> Unit,
-    onAddBucket: (name: String, iconKey: String, colorKey: String, limit: Double) -> Unit,
-    onUpdateBucketLimit: (budgetId: String, newLimit: Double) -> Unit,
-    onTransferBetweenBuckets: (fromBucket: BudgetCategory, toBucket: BudgetCategory, amount: Double) -> Unit,
+    onAddBucket: (name: String, iconKey: String, colorKey: String, limitCents: Long) -> Unit,
+    onUpdateBucketLimit: (budgetId: String, newLimitCents: Long) -> Unit,
+    onTransferBetweenBuckets: (fromBucket: BudgetCategory, toBucket: BudgetCategory, amountCents: Long) -> Unit,
     onDeleteBucket: (budgetId: String) -> Unit,
     onOpenLogSpend: () -> Unit,
     onOpenVoiceDump: (autoStartMic: Boolean) -> Unit,
@@ -186,7 +188,7 @@ fun SpendBudgetScreen(
     onUpdateTransaction: (
         txId: String,
         title: String,
-        amount: Double,
+        amountCents: Long,
         categoryId: String,
         categoryName: String,
         moodTag: MoodTag,
@@ -200,8 +202,8 @@ fun SpendBudgetScreen(
     onDeleteTransaction: (transactionId: String) -> Unit,
     onShowMessage: (String) -> Unit,
     modifier: Modifier = Modifier,
-    onSweepToSavings: (SavingsGoal, Double) -> Unit = { _, _ -> },
-    onRolloverToBucket: (BudgetCategory, Double) -> Unit = { _, _ -> },
+    onSweepToSavings: (SavingsGoal, Long) -> Unit = { _, _ -> },
+    onRolloverToBucket: (BudgetCategory, Long) -> Unit = { _, _ -> },
     undoStack: List<UndoRecord> = emptyList(),
     redoStack: List<UndoRecord> = emptyList(),
     isApplyingUndoRedo: Boolean = false,
@@ -251,7 +253,7 @@ fun SpendBudgetScreen(
     var showAddBucketDialog by remember { mutableStateOf(false) }
     var editingBucket by remember { mutableStateOf<BudgetCategory?>(null) }
     var editingTransaction by remember { mutableStateOf<SpendTransaction?>(null) }
-    var moveMoneyTarget by remember { mutableStateOf<Pair<BudgetCategory?, Double?>?>(null) }
+    var moveMoneyTarget by remember { mutableStateOf<Pair<BudgetCategory?, Long?>?>(null) }
     var showExportDialog by remember { mutableStateOf(false) }
     var showSweepDialog by remember { mutableStateOf(false) }
     var showRolloverDialog by remember { mutableStateOf(false) }
@@ -280,11 +282,11 @@ fun SpendBudgetScreen(
     val monthTotalSpent = remember(monthTransactions) {
         val expenses = monthTransactions
             .filter { it.parsedEntryType() == TransactionEntryType.EXPENSE }
-            .sumOf { it.amount }
+            .sumOf { it.amountCents }
         val refunds = monthTransactions
             .filter { it.parsedEntryType() == TransactionEntryType.REFUND }
-            .sumOf { it.amount }
-        (expenses - refunds).coerceAtLeast(0.0)
+            .sumOf { it.amountCents }
+        (expenses - refunds).coerceAtLeast(0L)
     }
     val monthCredits = remember(monthTransactions) {
         monthTransactions
@@ -292,20 +294,20 @@ fun SpendBudgetScreen(
                 val type = it.parsedEntryType()
                 type == TransactionEntryType.INCOME || type == TransactionEntryType.REFUND
             }
-            .sumOf { it.amount }
+            .sumOf { it.amountCents }
     }
 
     val spentByBucketIdForMonth = remember(state.budgets, monthTransactions, selectedMonthOffset, state.thisMonthTransactions) {
         state.budgets.associate { bucket ->
             val spent = if (selectedMonthOffset == 0) {
-                state.spentForCategory(bucket)
+                state.spentForCategoryCents(bucket) ?: 0L
             } else {
                 val matching = monthTransactions.filter {
                     it.categoryId == bucket.id || it.categoryName.equals(bucket.name, ignoreCase = true)
                 }
-                val exp = matching.filter { it.parsedEntryType() == TransactionEntryType.EXPENSE }.sumOf { it.amount }
-                val ref = matching.filter { it.parsedEntryType() == TransactionEntryType.REFUND }.sumOf { it.amount }
-                (exp - ref).coerceAtLeast(0.0)
+                val exp = matching.filter { it.parsedEntryType() == TransactionEntryType.EXPENSE }.sumOf { it.amountCents }
+                val ref = matching.filter { it.parsedEntryType() == TransactionEntryType.REFUND }.sumOf { it.amountCents }
+                (exp - ref).coerceAtLeast(0L)
             }
             bucket.id to spent
         }
@@ -366,8 +368,8 @@ fun SpendBudgetScreen(
         }
         when (sortMode) {
             LogSortMode.NEWEST -> matched.sortedByDescending { it.occurredAtMillis }
-            LogSortMode.HIGHEST -> matched.sortedByDescending { it.amount }
-            LogSortMode.LOWEST -> matched.sortedBy { it.amount }
+            LogSortMode.HIGHEST -> matched.sortedByDescending { it.amountCents }
+            LogSortMode.LOWEST -> matched.sortedBy { it.amountCents }
         }
     }
     val selectedTransactions = remember(filteredTransactions, selectedTxIds) {
@@ -407,10 +409,10 @@ fun SpendBudgetScreen(
                         else -> dateFmt.format(sampleCal.time)
                     }
                     val netDaySpent = (
-                        txs.filter { it.parsedEntryType() == TransactionEntryType.EXPENSE }.sumOf { it.amount } -
-                            txs.filter { it.parsedEntryType() == TransactionEntryType.REFUND }.sumOf { it.amount }
-                        ).coerceAtLeast(0.0)
-                    DayTransactionGroup(dayKey = dayKey, label = label, netSpent = netDaySpent, items = txs)
+                        txs.filter { it.parsedEntryType() == TransactionEntryType.EXPENSE }.sumOf { it.amountCents } -
+                            txs.filter { it.parsedEntryType() == TransactionEntryType.REFUND }.sumOf { it.amountCents }
+                        ).coerceAtLeast(0L)
+                    DayTransactionGroup(dayKey = dayKey, label = label, netSpentCents = netDaySpent, items = txs)
                 }
         }
     }
@@ -538,10 +540,10 @@ fun SpendBudgetScreen(
                     item {
                         ActivityMonthlyPulseCard(
                             monthLabel = selectedMonthLabel,
-                            monthSpent = monthTotalSpent,
+                            monthSpentCents = monthTotalSpent,
                             entryCount = monthTransactions.size,
-                            monthCredits = monthCredits,
-                            monthlyBudget = if (selectedMonthOffset == 0) state.totalMonthlyBudget else 0.0,
+                            monthCreditsCents = monthCredits,
+                            monthlyBudgetCents = if (selectedMonthOffset == 0) state.totalMonthlyBudgetCents else null,
                             lowStimMode = state.profile.lowStimMode,
                             onOpenLogSpend = onOpenLogSpend,
                             onOpenVoiceDump = { onOpenVoiceDump(true) },
@@ -965,9 +967,9 @@ fun SpendBudgetScreen(
                                         fontWeight = FontWeight.SemiBold,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
-                                    if (group.netSpent > 0.0) {
+                                    if (group.netSpentCents > 0L) {
                                         Text(
-                                            text = formatCurrency(group.netSpent),
+                                            text = formatCurrency(group.netSpentCents),
                                             style = MaterialTheme.typography.labelMedium,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -1039,7 +1041,7 @@ fun SpendBudgetScreen(
                                 canMoveRoom = state.budgets.size >= 2,
                                 onMoveRoom = {
                                     val top = state.budgetLimitCues.first()
-                                    val needed = (top.spent - top.limit).takeIf { it > 0.0 }
+                                    val needed = (top.spentCents - top.limitCents).takeIf { it > 0L }
                                     moveMoneyTarget = top.bucket to needed
                                 },
                                 onOpenCalmSettings = onOpenCalmSettings
@@ -1141,13 +1143,13 @@ fun SpendBudgetScreen(
                         }
                     } else {
                         items(state.budgets, key = { it.id }) { bucket ->
-                            val spent = spentByBucketIdForMonth[bucket.id] ?: 0.0
-                            val overage = (spent - bucket.monthlyLimit).coerceAtLeast(0.0)
+                            val spent = spentByBucketIdForMonth[bucket.id] ?: 0L
+                            val overage = (spent - bucket.monthlyLimitCents).coerceAtLeast(0L)
                             BudgetBucketCard(
                                 bucket = bucket,
-                                spent = spent,
+                                spentCents = spent,
                                 lowStimMode = state.profile.lowStimMode,
-                                canMoveMoney = state.budgets.size >= 2 && selectedMonthOffset == 0 && overage > 0.0,
+                                canMoveMoney = state.budgets.size >= 2 && selectedMonthOffset == 0 && overage > 0L,
                                 onCoverOverage = { moveMoneyTarget = bucket to overage },
                                 onViewTransactions = {
                                     selectedBucketFilter = bucket.name
@@ -1157,14 +1159,14 @@ fun SpendBudgetScreen(
                                 onDelete = { onDeleteBucket(bucket.id) }
                             )
                         }
-                        if (selectedMonthOffset == 0 && state.unspentBucketRoom >= 5.0) {
+                        if (selectedMonthOffset == 0 && (state.unspentBucketRoomCents) >= 500L) {
                             item {
                                 EndOfMonthRolloverCard(
-                                    unspentRoom = state.unspentBucketRoom,
+                                    unspentRoomCents = state.unspentBucketRoomCents,
                                     hasSavingsJars = state.savingsGoals.isNotEmpty(),
                                     onSweepToSavings = {
                                         if (state.savingsGoals.size == 1) {
-                                            onSweepToSavings(state.savingsGoals.first(), state.unspentBucketRoom)
+                                            onSweepToSavings(state.savingsGoals.first(), state.unspentBucketRoomCents)
                                         } else {
                                             showSweepDialog = true
                                         }
@@ -1276,7 +1278,7 @@ fun SpendBudgetScreen(
             budgets = state.budgets,
             spentByBucketId = spentByBucketIdForMonth,
             initialTargetBucket = targetBucket,
-            initialAmount = suggestedAmt,
+            initialAmountCents = suggestedAmt,
             onDismiss = { moveMoneyTarget = null },
             onConfirmTransfer = { from, to, amt ->
                 onTransferBetweenBuckets(from, to, amt)
@@ -1287,7 +1289,7 @@ fun SpendBudgetScreen(
 
     if (showSweepDialog && state.savingsGoals.isNotEmpty()) {
         SweepUnspentToSavingsDialog(
-            unspentRoom = state.unspentBucketRoom,
+            unspentRoomCents = state.unspentBucketRoomCents,
             savingsGoals = state.savingsGoals,
             onDismiss = { showSweepDialog = false },
             onConfirm = { goal, amount ->
@@ -1299,7 +1301,7 @@ fun SpendBudgetScreen(
 
     if (showRolloverDialog && state.budgets.isNotEmpty()) {
         RolloverSurplusToBucketDialog(
-            unspentRoom = state.unspentBucketRoom,
+            unspentRoomCents = state.unspentBucketRoomCents,
             budgets = state.budgets,
             onDismiss = { showRolloverDialog = false },
             onConfirm = { bucket, amount ->
@@ -1310,20 +1312,20 @@ fun SpendBudgetScreen(
     }
 
     if (showExportDialog) {
-        val monthCsv = remember(monthTransactions, state.savingsGoals, selectedMonthLabel, state.profile.taxSetAsidePercent) {
+        val monthCsv = remember(monthTransactions, state.savingsGoals, selectedMonthLabel, state.profile.taxSetAsideBasisPoints) {
             CsvExportUtils.buildExpensesAndSavingsCsv(
                 transactions = monthTransactions,
                 savingsGoals = state.savingsGoals,
                 periodLabel = selectedMonthLabel,
-                taxSetAsidePercent = state.profile.taxSetAsidePercent
+                taxSetAsideBasisPoints = state.profile.taxSetAsideBasisPoints
             )
         }
-        val allCsv = remember(state.transactions, state.savingsGoals, state.profile.taxSetAsidePercent) {
+        val allCsv = remember(state.transactions, state.savingsGoals, state.profile.taxSetAsideBasisPoints) {
             CsvExportUtils.buildExpensesAndSavingsCsv(
                 transactions = state.transactions,
                 savingsGoals = state.savingsGoals,
                 periodLabel = "All History",
-                taxSetAsidePercent = state.profile.taxSetAsidePercent
+                taxSetAsideBasisPoints = state.profile.taxSetAsideBasisPoints
             )
         }
         WorkflowSheetDialog(
@@ -1389,20 +1391,20 @@ fun SpendBudgetScreen(
                             showExportDialog = false
                             val monthIncome = monthTransactions
                                 .filter { it.parsedEntryType() == TransactionEntryType.INCOME }
-                                .sumOf { it.amount }
+                                .sumOf { it.amountCents }
                             val monthRefunds = monthTransactions
                                 .filter { it.parsedEntryType() == TransactionEntryType.REFUND }
-                                .sumOf { it.amount }
+                                .sumOf { it.amountCents }
                             val monthTaxDed = monthTransactions
                                 .filter { it.isTaxDeductible }
-                                .sumOf { it.amount }
+                                .sumOf { it.amountCents }
                             val snapshotText = buildString {
                                 appendLine("KindBudget Snapshot — $selectedMonthLabel")
                                 appendLine("Net Spending: ${formatCurrency(monthTotalSpent)} (${monthTransactions.size} entries)")
-                                if (monthIncome > 0.0) appendLine("Extra Income: +${formatCurrency(monthIncome)}")
-                                if (monthRefunds > 0.0) appendLine("Refunds Credited: +${formatCurrency(monthRefunds)}")
-                                if (monthTaxDed > 0.0) appendLine("Expenses flagged for tax review: ${formatCurrency(monthTaxDed)}")
-                                appendLine("Safe-to-Spend Today: ${formatCurrency(state.safeToSpendToday)}")
+                                if (monthIncome > 0L) appendLine("Extra Income: +${formatCurrency(monthIncome)}")
+                                if (monthRefunds > 0L) appendLine("Refunds Credited: +${formatCurrency(monthRefunds)}")
+                                if (monthTaxDed > 0L) appendLine("Expenses flagged for tax review: ${formatCurrency(monthTaxDed)}")
+                                appendLine("Safe-to-Spend Today: ${state.safeToSpendTodayCents?.let(::formatCurrency) ?: "—"}")
                             }.trim()
                             clipboardScope.launch {
                                 clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("KindBudget snapshot", snapshotText)))
@@ -1438,17 +1440,17 @@ private data class MonthWindowInfo(
 private data class DayTransactionGroup(
     val dayKey: String,
     val label: String,
-    val netSpent: Double,
+    val netSpentCents: Long,
     val items: List<SpendTransaction>
 )
 
 @Composable
 private fun ActivityMonthlyPulseCard(
     monthLabel: String,
-    monthSpent: Double,
+    monthSpentCents: Long,
     entryCount: Int,
-    monthCredits: Double,
-    monthlyBudget: Double,
+    monthCreditsCents: Long,
+    monthlyBudgetCents: Long?,
     lowStimMode: Boolean,
     onOpenLogSpend: () -> Unit,
     onOpenVoiceDump: () -> Unit,
@@ -1456,8 +1458,8 @@ private fun ActivityMonthlyPulseCard(
     onOpenSmartDrop: () -> Unit
 ) {
     val entryLabel = pluralStringResource(R.plurals.ui_transaction_entries, entryCount, entryCount)
-    val progress = if (monthlyBudget > 0.0) (monthSpent / monthlyBudget).toFloat().coerceIn(0f, 1f) else 0f
-    val remaining = (monthlyBudget - monthSpent).coerceAtLeast(0.0)
+    val progress = if ((monthlyBudgetCents ?: 0L) > 0L) (monthSpentCents.toDouble() / requireNotNull(monthlyBudgetCents).toDouble()).toFloat().coerceIn(0f, 1f) else 0f
+    val remainingCents = ((monthlyBudgetCents ?: 0L) - monthSpentCents).coerceAtLeast(0L)
 
     Surface(
         shape = RoundedCornerShape(20.dp),
@@ -1486,13 +1488,13 @@ private fun ActivityMonthlyPulseCard(
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = formatCurrency(monthSpent),
+                            text = formatCurrency(monthSpentCents),
                             style = MaterialTheme.typography.displayMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(modifier = Modifier.height(2.dp))
-                        val creditsSuffix = if (monthCredits > 0.0) stringResource(R.string.ui_credited_suffix, formatCurrency(monthCredits)) else ""
+                        val creditsSuffix = if (monthCreditsCents > 0L) stringResource(R.string.ui_credited_suffix, formatCurrency(monthCreditsCents)) else ""
                         Text(
                             text = stringResource(R.string.ui_entries_in_month_format, entryLabel, monthLabel, creditsSuffix),
                             style = MaterialTheme.typography.bodySmall,
@@ -1501,8 +1503,8 @@ private fun ActivityMonthlyPulseCard(
                             overflow = TextOverflow.Ellipsis
                         )
                     }
-                    if (monthlyBudget > 0.0) {
-                        val underBudget = monthSpent <= monthlyBudget
+                    if ((monthlyBudgetCents ?: 0L) > 0L) {
+                        val underBudget = monthSpentCents <= (monthlyBudgetCents ?: 0L)
                         Surface(
                             shape = RoundedCornerShape(14.dp),
                             color = if (underBudget) {
@@ -1513,9 +1515,9 @@ private fun ActivityMonthlyPulseCard(
                         ) {
                             Text(
                                 text = if (underBudget) {
-                                    stringResource(R.string.ui_amount_left, formatCurrency(remaining, false))
+                                    stringResource(R.string.ui_amount_left, formatCurrency(remainingCents, false))
                                 } else {
-                                    stringResource(R.string.ui_amount_over, formatCurrency(monthSpent - monthlyBudget, false))
+                                    stringResource(R.string.ui_amount_over, formatCurrency(monthSpentCents - (monthlyBudgetCents ?: 0L), false))
                                 },
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.SemiBold,
@@ -1532,10 +1534,10 @@ private fun ActivityMonthlyPulseCard(
                     }
                 }
 
-                if (monthlyBudget > 0.0) {
+                if ((monthlyBudgetCents ?: 0L) > 0L) {
                     CalmBudgetCushionBar(
                         progress = progress,
-                        fillColor = if (monthSpent <= monthlyBudget) {
+                        fillColor = if (monthSpentCents <= (monthlyBudgetCents ?: 0L)) {
                             LocalKindBudgetColors.current.ring
                         } else {
                             LocalKindBudgetColors.current.gentleAlert
@@ -1654,7 +1656,7 @@ private fun QuickCaptureActionPill(
 @Composable
 private fun BudgetBucketCard(
     bucket: BudgetCategory,
-    spent: Double,
+    spentCents: Long,
     lowStimMode: Boolean,
     canMoveMoney: Boolean,
     onCoverOverage: () -> Unit,
@@ -1664,9 +1666,9 @@ private fun BudgetBucketCard(
 ) {
     val extended = LocalKindBudgetColors.current
     var menuExpanded by remember { mutableStateOf(false) }
-    val ratio = if (bucket.monthlyLimit > 0.0) (spent / bucket.monthlyLimit).toFloat() else 0f
-    val remaining = bucket.monthlyLimit - spent
-    val cue = remember(bucket, spent) { evaluateBudgetLimitCue(bucket, spent) }
+    val ratio = if (bucket.monthlyLimitCents > 0L) (spentCents.toDouble() / bucket.monthlyLimitCents.toDouble()).toFloat() else 0f
+    val remainingCents = bucket.monthlyLimitCents - spentCents
+    val cue = remember(bucket, spentCents) { evaluateBudgetLimitCue(bucket, spentCents) }
     val barColor = when (cue?.tier) {
         BudgetLimitTier.SHIFTED -> extended.gentleAlert
         BudgetLimitTier.NEAR_CAP -> extended.shieldLavender
@@ -1739,7 +1741,7 @@ private fun BudgetBucketCard(
                         }
                     }
                     Text(
-                        text = cue?.shortChipLabel ?: shameFreeBudgetStatus(remaining, bucket.monthlyLimit),
+                        text = cue?.shortChipLabel ?: shameFreeBudgetStatus(remainingCents, bucket.monthlyLimitCents),
                         style = MaterialTheme.typography.bodySmall,
                         color = if (cue != null) cueChipFg else MaterialTheme.colorScheme.onSurfaceVariant,
                         softWrap = true
@@ -1798,18 +1800,18 @@ private fun BudgetBucketCard(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = "${formatCurrency(spent)} spent",
+                    text = "${formatCurrency(spentCents)} spent",
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = "of ${formatCurrency(bucket.monthlyLimit, false)}",
+                    text = "of ${formatCurrency(bucket.monthlyLimitCents, false)}",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            if (canMoveMoney && remaining < 0.0) {
+            if (canMoveMoney && remainingCents < 0L) {
                 Spacer(modifier = Modifier.height(10.dp))
                 FilledTonalButton(
                     onClick = onCoverOverage,
@@ -1827,7 +1829,7 @@ private fun BudgetBucketCard(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "Cover ${formatCurrency(-remaining, false)} from another bucket",
+                        text = "Cover ${formatCurrency(-remainingCents, false)} from another bucket",
                         maxLines = 1,
                         softWrap = false,
                         overflow = TextOverflow.Ellipsis
@@ -1894,9 +1896,9 @@ private fun SpendTransactionCard(
     }
 
     val amountText = when {
-        isTransfer -> "⇄ ${formatCurrency(tx.amount)}"
-        isCredit -> "+${formatCurrency(tx.amount)}"
-        else -> formatCurrency(tx.amount)
+        isTransfer -> "⇄ ${formatCurrency(tx.amountCents)}"
+        isCredit -> "+${formatCurrency(tx.amountCents)}"
+        else -> formatCurrency(tx.amountCents)
     }
     val amountColor = when {
         isTransfer -> MaterialTheme.colorScheme.onSurfaceVariant
@@ -2121,15 +2123,15 @@ private fun SpendTransactionCard(
 @Composable
 private fun AddBudgetBucketDialog(
     onDismiss: () -> Unit,
-    onSave: (name: String, iconKey: String, limit: Double) -> Unit
+    onSave: (name: String, iconKey: String, limitCents: Long) -> Unit
 ) {
     var name by remember { mutableStateOf("") }
     var limitText by remember { mutableStateOf("") }
     var selectedIcon by remember { mutableStateOf("groceries") }
     val iconChoices = listOf("groceries", "home", "sparkles", "coffee", "heart", "car", "umbrella")
 
-    val parsedLimit = parseCanadianAmount(limitText)
-    val valid = name.trim().isNotEmpty() && parsedLimit != null && parsedLimit > 0.0
+    val parsedLimit = parseCanadianAmountCents(limitText)
+    val valid = name.trim().isNotEmpty() && parsedLimit != null && parsedLimit > 0L
 
     WorkflowSheetDialog(
         onDismissRequest = onDismiss,
@@ -2200,10 +2202,10 @@ private fun AddBudgetBucketDialog(
 private fun EditBucketLimitDialog(
     bucket: BudgetCategory,
     onDismiss: () -> Unit,
-    onSave: (Double) -> Unit
+    onSave: (Long) -> Unit
 ) {
-    var limitText by remember(bucket.id) { mutableStateOf(bucket.monthlyLimit.toInt().toString()) }
-    val parsed = parseCanadianAmount(limitText)
+    var limitText by remember(bucket.id) { mutableStateOf(java.math.BigDecimal.valueOf(bucket.monthlyLimitCents, 2).stripTrailingZeros().toPlainString()) }
+    val parsed = parseCanadianAmountCents(limitText)
 
     WorkflowSheetDialog(
         onDismissRequest = onDismiss,
@@ -2221,7 +2223,7 @@ private fun EditBucketLimitDialog(
         confirmButton = {
             Button(
                 onClick = { parsed?.let(onSave) },
-                enabled = parsed != null && parsed > 0.0
+                enabled = parsed != null && parsed > 0L
             ) {
                 Text(stringResource(R.string.ui_save))
             }
@@ -2243,7 +2245,7 @@ private fun EditTransactionDialog(
     onLogRefund: () -> Unit,
     onSave: (
         title: String,
-        amount: Double,
+        amountCents: Long,
         categoryId: String,
         categoryName: String,
         moodTag: MoodTag,
@@ -2256,7 +2258,7 @@ private fun EditTransactionDialog(
     ) -> Unit
 ) {
     var title by remember(tx.id) { mutableStateOf(tx.title) }
-    var amountText by remember(tx.id) { mutableStateOf("%.2f".format(tx.amount)) }
+    var amountText by remember(tx.id) { mutableStateOf("%.2f".format(tx.amountCents / 100.0)) }
     var selectedCategoryName by remember(tx.id) { mutableStateOf(tx.categoryName) }
     var selectedMood by remember(tx.id) { mutableStateOf(tx.parsedMoodTag()) }
     var selectedEntryType by remember(tx.id) { mutableStateOf(tx.parsedEntryType()) }
@@ -2267,9 +2269,9 @@ private fun EditTransactionDialog(
     var occurredAtMillis by remember(tx.id) { mutableLongStateOf(tx.occurredAtMillis) }
     var showDatePicker by remember { mutableStateOf(false) }
 
-    val parsedAmount = evaluateAmountExpression(amountText)
-    val showMathPreview = isMathExpression(amountText) && parsedAmount != null && parsedAmount > 0.0
-    val valid = title.trim().isNotEmpty() && parsedAmount != null && parsedAmount > 0.0
+    val parsedAmount = evaluateAmountExpressionCents(amountText)
+    val showMathPreview = isMathExpression(amountText) && parsedAmount != null && parsedAmount > 0L
+    val valid = title.trim().isNotEmpty() && parsedAmount != null && parsedAmount > 0L
 
     WorkflowSheetDialog(
         onDismissRequest = onDismiss,
@@ -2580,7 +2582,7 @@ private fun EditTransactionDialog(
 
 @Composable
 private fun EndOfMonthRolloverCard(
-    unspentRoom: Double,
+    unspentRoomCents: Long,
     hasSavingsJars: Boolean,
     onSweepToSavings: () -> Unit,
     onRolloverToBucket: () -> Unit
@@ -2618,7 +2620,7 @@ private fun EndOfMonthRolloverCard(
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "${formatCurrency(unspentRoom, false)} Unspent Bucket Room",
+                        text = "${formatCurrency(unspentRoomCents)} Unspent Bucket Room",
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                         color = extended.onSparkGoldContainer
@@ -2666,14 +2668,14 @@ private fun EndOfMonthRolloverCard(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SweepUnspentToSavingsDialog(
-    unspentRoom: Double,
+    unspentRoomCents: Long,
     savingsGoals: List<SavingsGoal>,
     onDismiss: () -> Unit,
-    onConfirm: (SavingsGoal, Double) -> Unit
+    onConfirm: (SavingsGoal, Long) -> Unit
 ) {
     var selectedGoalId by remember { mutableStateOf(savingsGoals.first().id) }
-    var amountText by remember { mutableStateOf("%.0f".format(unspentRoom.coerceAtMost(500.0))) }
-    val amount = parseCanadianAmount(amountText)
+    var amountText by remember { mutableStateOf(amountInputString(unspentRoomCents.coerceAtMost(50_000L))) }
+    val amount = parseCanadianAmountCents(amountText)
     val selectedGoal = savingsGoals.firstOrNull { it.id == selectedGoalId } ?: savingsGoals.first()
 
     WorkflowSheetDialog(
@@ -2682,7 +2684,7 @@ private fun SweepUnspentToSavingsDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    text = "Move unspent bucket cushion (${formatCurrency(unspentRoom, false)} available) into a Savings Jar for +35 Sparks!",
+                    text = "Move unspent bucket cushion (${formatCurrency(unspentRoomCents)} available) into a Savings Jar for +35 Sparks!",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -2712,7 +2714,7 @@ private fun SweepUnspentToSavingsDialog(
         confirmButton = {
             Button(
                 onClick = { amount?.let { onConfirm(selectedGoal, it) } },
-                enabled = amount != null && amount > 0.0,
+                enabled = amount != null && amount > 0L && amount <= unspentRoomCents,
                 modifier = Modifier.heightIn(min = 48.dp)
             ) {
                 Text(stringResource(R.string.ui_sweep_now))
@@ -2727,14 +2729,14 @@ private fun SweepUnspentToSavingsDialog(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun RolloverSurplusToBucketDialog(
-    unspentRoom: Double,
+    unspentRoomCents: Long,
     budgets: List<BudgetCategory>,
     onDismiss: () -> Unit,
-    onConfirm: (BudgetCategory, Double) -> Unit
+    onConfirm: (BudgetCategory, Long) -> Unit
 ) {
     var selectedBucketId by remember { mutableStateOf(budgets.first().id) }
-    var amountText by remember { mutableStateOf("%.0f".format((unspentRoom * 0.5).coerceAtLeast(10.0))) }
-    val amount = parseCanadianAmount(amountText)
+    var amountText by remember { mutableStateOf(amountInputString(suggestedRolloverCents(unspentRoomCents))) }
+    val amount = parseCanadianAmountCents(amountText)
     val selectedBucket = budgets.firstOrNull { it.id == selectedBucketId } ?: budgets.first()
 
     WorkflowSheetDialog(
@@ -2773,7 +2775,7 @@ private fun RolloverSurplusToBucketDialog(
         confirmButton = {
             Button(
                 onClick = { amount?.let { onConfirm(selectedBucket, it) } },
-                enabled = amount != null && amount > 0.0,
+                enabled = amount != null && amount > 0L && amount <= unspentRoomCents,
                 modifier = Modifier.heightIn(min = 48.dp)
             ) {
                 Text(stringResource(R.string.ui_roll_over))

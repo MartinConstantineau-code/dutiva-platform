@@ -89,18 +89,18 @@ class LocalFinanceBackupInstrumentedTest {
           wrappingKeyAlias = alias,
         )
       )
-      .addMigrations(LocalFinanceDatabase.MIGRATION_1_2)
+      .addMigrations(LocalFinanceDatabase.MIGRATION_1_2, LocalFinanceDatabase.MIGRATION_2_3, LocalFinanceDatabase.MIGRATION_3_4)
       .allowMainThreadQueries()
       .build()
 
   private fun budgetPayload(id: String, owner: String, name: String): JSONObject =
     LocalFinanceSerialization.encodeBudget(
-      BudgetCategory(id = id, userId = owner, name = name, monthlyLimit = 425.75, createdAt = timestamp(100L), updatedAt = timestamp(100L))
+      BudgetCategory(id = id, userId = owner, name = name, monthlyLimitCents = 42_575L, createdAt = timestamp(100L), updatedAt = timestamp(100L))
     )
 
   private fun profilePayload(owner: String): JSONObject =
     LocalFinanceSerialization.encodeProfile(
-      UserProfile(id = owner, userId = owner, displayName = "Instrumented owner", monthlyIncome = 4_000.0, createdAt = timestamp(100L), updatedAt = timestamp(100L))
+      UserProfile(id = owner, userId = owner, displayName = "Instrumented owner", monthlyIncomeCents = 400_000L, createdAt = timestamp(100L), updatedAt = timestamp(100L))
     )
 
   private fun timestamp(value: Long) = Timestamp(Date(value))

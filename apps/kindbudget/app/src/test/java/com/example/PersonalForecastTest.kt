@@ -94,11 +94,11 @@ class PersonalForecastTest {
     }
 
     @Test fun goalPaceRoundsUpAndHandlesShortOrMissingDeadline() {
-        assertEquals(334L, goalPace(10.0, 0.0, today.plusDays(21), today)?.weeklyCents)
-        assertEquals(999L, goalPace(10.0, 0.01, today.plusDays(2), today)?.weeklyCents)
-        assertNull(goalPace(10.0, 0.0, today, today)?.weeklyCents)
-        assertNull(goalPace(10.0, 0.0, null, today)?.weeklyCents)
-        assertEquals(0L, goalPace(10.0, 11.0, today.plusDays(21), today)?.gapCents)
-        assertNull(goalPace(Double.NaN, 0.0, today.plusDays(21), today))
+        assertEquals(334L, goalPace(1_000L, 0L, today.plusDays(21), today)?.weeklyCents)
+        assertEquals(999L, goalPace(1_000L, 1L, today.plusDays(2), today)?.weeklyCents)
+        assertNull(goalPace(1_000L, 0L, today, today)?.weeklyCents)
+        assertNull(goalPace(1_000L, 0L, null, today)?.weeklyCents)
+        assertEquals(0L, goalPace(1_000L, 1_100L, today.plusDays(21), today)?.gapCents)
+        assertNull(goalPace(0L, 0L, today.plusDays(21), today))
     }
 }

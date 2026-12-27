@@ -39,7 +39,7 @@ object AdhdPatternDetector {
         val cutoff = asOfMillis - java.util.concurrent.TimeUnit.DAYS.toMillis(90)
         val expenses = transactions.filter {
             it.parsedEntryType() == TransactionEntryType.EXPENSE &&
-                it.amount.isFinite() && it.amount > 0 && it.occurredAtMillis in cutoff..asOfMillis
+                it.amountCents > 0L && it.occurredAtMillis in cutoff..asOfMillis
         }
         if (expenses.isEmpty()) return emptyList()
 
@@ -63,7 +63,7 @@ object AdhdPatternDetector {
             hour >= 21 || hour < 5
         }
         if (lateNight.size >= 3 && lateNight.map { localEpochDay(it.occurredAtMillis) }.distinct().size >= 2) {
-            val lateTotalCents = runCatching { BudgetMoney.sum(lateNight.map { it.amount }) }.getOrNull() ?: return emptyList()
+            val lateTotalCents = runCatching { lateNight.fold(0L) { total, tx -> Math.addExact(total, tx.amountCents) } }.getOrNull() ?: return emptyList()
             val lateTotal = BudgetMoney.dollars(lateTotalCents)
             val lateImpulseOrTreat = lateNight.count {
                 it.parsedMoodTag() == MoodTag.IMPULSE || it.parsedMoodTag() == MoodTag.TREAT
@@ -85,10 +85,10 @@ object AdhdPatternDetector {
         }
 
         // 2. Small Dopamine Drips (under $15)
-        val smallDrips = expenses.filter { it.amount >= 0.01 && it.amount < 15.0 &&
+        val smallDrips = expenses.filter { it.amountCents in 1..1499 &&
             it.parsedMoodTag() in setOf(MoodTag.IMPULSE, MoodTag.TREAT) }
         if (smallDrips.size >= 3) {
-            val dripTotal = BudgetMoney.dollars(runCatching { BudgetMoney.sum(smallDrips.map { it.amount }) }.getOrNull() ?: return emptyList())
+            val dripTotal = BudgetMoney.dollars(runCatching { smallDrips.fold(0L) { total, tx -> Math.addExact(total, tx.amountCents) } }.getOrNull() ?: return emptyList())
             patterns.add(
                 AdhdSpendingPattern(
                     id = "dopamine_drips",
@@ -111,7 +111,7 @@ object AdhdPatternDetector {
             cal.timeInMillis = tx.occurredAtMillis
             val dow = cal.get(Calendar.DAY_OF_WEEK)
             val dayKey = "${cal.get(Calendar.YEAR)}-${cal.get(Calendar.DAY_OF_YEAR)}"
-            val cents = runCatching { BudgetMoney.cents(tx.amount) }.getOrNull() ?: return@forEach
+            val cents = tx.amountCents
             if (dow == Calendar.SATURDAY || dow == Calendar.SUNDAY) {
                 weekendTotalCents = Math.addExact(weekendTotalCents, cents)
                 weekendDays.add(dayKey)
@@ -154,9 +154,9 @@ object AdhdPatternDetector {
             .groupBy { it.title.trim().lowercase(Locale.US) }
             .values
             .filter { it.size >= 3 && hasConsistentCadence(it) }
-            .maxByOrNull { list -> runCatching { BudgetMoney.sum(list.map { it.amount }) }.getOrDefault(0L) }
+            .maxByOrNull { list -> list.fold(0L) { total, tx -> Math.addExact(total, tx.amountCents) } }
         if (topSpot != null) {
-            val spotTotal = BudgetMoney.dollars(runCatching { BudgetMoney.sum(topSpot.map { it.amount }) }.getOrNull() ?: return emptyList())
+            val spotTotal = BudgetMoney.dollars(runCatching { topSpot.fold(0L) { total, tx -> Math.addExact(total, tx.amountCents) } }.getOrNull() ?: return emptyList())
             val displayName = topSpot.first().title
             patterns.add(
                 AdhdSpendingPattern(
@@ -174,7 +174,7 @@ object AdhdPatternDetector {
         if (taxAwareEnabled) {
             val deductibles = expenses.filter { it.isTaxDeductible }
             if (deductibles.isNotEmpty()) {
-                val dedTotal = BudgetMoney.dollars(runCatching { BudgetMoney.sum(deductibles.map { it.amount }) }.getOrNull() ?: return emptyList())
+                val dedTotal = BudgetMoney.dollars(runCatching { deductibles.fold(0L) { total, tx -> Math.addExact(total, tx.amountCents) } }.getOrNull() ?: return emptyList())
                 patterns.add(
                     AdhdSpendingPattern(
                         id = "tax_wins",

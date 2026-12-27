@@ -154,11 +154,11 @@ data class UserProfile(
     @DocumentId val id: String = "",
     val userId: String = "",
     val displayName: String = "",
-    val monthlyIncome: Double = 0.0,
-    val incomeBaselineMonthly: Double = 0.0,
+    val monthlyIncomeCents: Long = 0L,
+    val incomeBaselineMonthlyCents: Long = 0L,
     val sparkTokens: Long = 25L,
     val totalTokensEarned: Long = 25L,
-    val totalImpulseSaved: Double = 0.0,
+    val totalImpulseSavedCents: Long = 0L,
     val activeAnimation: String = RewardAnimation.STARBURST.name,
     val unlockedAnimations: List<String> = listOf(RewardAnimation.STARBURST.name),
     val lowStimMode: Boolean = false,
@@ -186,7 +186,7 @@ data class UserProfile(
     val recentCheckInDays: List<String> = emptyList(),
     val gentleRemindersEnabled: Boolean = false,
     val taxAwareEnabled: Boolean = false,
-    val taxSetAsidePercent: Double = 25.0,
+    val taxSetAsideBasisPoints: Long = 2_500L,
     // An unset province is intentionally unknown, never inferred from device location.
     val canadianProvinceCode: String = "",
     @ServerTimestamp val createdAt: Timestamp? = null,
@@ -228,13 +228,10 @@ data class BudgetCategory(
     val name: String = "",
     val iconKey: String = "groceries",
     val colorKey: String = "sage",
-    val monthlyLimit: Double = 300.0,
+    val monthlyLimitCents: Long = 30_000L,
     @ServerTimestamp val createdAt: Timestamp? = null,
     @ServerTimestamp val updatedAt: Timestamp? = null
 ) {
-    @Exclude
-    fun monthlyLimitCents(): Long =
-        if (monthlyLimit.isFinite() && monthlyLimit > 0.0) BudgetMoney.cents(monthlyLimit) else 0L
 }
 
 @Keep
@@ -243,7 +240,7 @@ data class SpendTransaction(
     @DocumentId val id: String = "",
     val userId: String = "",
     val title: String = "",
-    val amount: Double = 0.0,
+    val amountCents: Long = 0L,
     val categoryId: String = "",
     val categoryName: String = "",
     val moodTag: String = MoodTag.PLANNED.name,
@@ -269,18 +266,14 @@ data class SpendTransaction(
     @Exclude
     fun parsedEntryType(): TransactionEntryType = TransactionEntryType.fromRaw(entryType)
 
-    @Exclude
-    fun amountCents(): Long =
-        if (amount.isFinite() && amount > 0.0) BudgetMoney.cents(amount) else 0L
-
     /**
      * Exact signed cent impact on net spending totals: expenses add, refunds subtract,
      * and income/transfers do not alter spending totals.
      */
     @Exclude
     fun signedBudgetImpactCents(): Long = when (parsedEntryType()) {
-        TransactionEntryType.EXPENSE -> amountCents()
-        TransactionEntryType.REFUND -> -amountCents()
+        TransactionEntryType.EXPENSE -> amountCents
+        TransactionEntryType.REFUND -> -amountCents
         TransactionEntryType.INCOME, TransactionEntryType.TRANSFER -> 0L
     }
 }
@@ -292,41 +285,28 @@ data class SavingsGoal(
     val userId: String = "",
     val name: String = "",
     val iconKey: String = "savings",
-    val targetAmount: Double = 500.0,
-    val currentAmount: Double = 0.0,
+    val targetAmountCents: Long = 50_000L,
+    val currentAmountCents: Long = 0L,
     val highestMilestonePct: Long = 0L,
     val targetDateMillis: Long = 0L,
     @ServerTimestamp val createdAt: Timestamp? = null,
     @ServerTimestamp val updatedAt: Timestamp? = null
 ) {
     @Exclude
-    fun targetAmountCents(): Long =
-        if (targetAmount.isFinite() && targetAmount > 0.0) BudgetMoney.cents(targetAmount) else 0L
-
-    @Exclude
-    fun currentAmountCents(): Long =
-        if (currentAmount.isFinite() && currentAmount > 0.0) BudgetMoney.cents(currentAmount) else 0L
-
-    @Exclude
     fun remainingAmountCents(): Long =
-        (targetAmountCents() - currentAmountCents()).coerceAtLeast(0L)
-
-    @Exclude
-    fun remainingAmount(): Double = BudgetMoney.dollars(remainingAmountCents())
+        (targetAmountCents - currentAmountCents).coerceAtLeast(0L)
 
     @Exclude
     fun hasReachedTarget(): Boolean =
-        targetAmountCents() > 0L && currentAmountCents() >= targetAmountCents()
+        targetAmountCents > 0L && currentAmountCents >= targetAmountCents
 
     fun progressFraction(): Float =
-        if (targetAmount <= 0.0 || !targetAmount.isFinite() || !currentAmount.isFinite()) 0f
-        else (currentAmount / targetAmount).toFloat().coerceIn(0f, 1f)
+        if (targetAmountCents <= 0L || currentAmountCents <= 0L) 0f
+        else (currentAmountCents.toDouble() / targetAmountCents.toDouble()).toFloat().coerceIn(0f, 1f)
 
     fun progressPercentInt(): Int {
-        val targetCents = targetAmountCents()
-        val currentCents = currentAmountCents()
-        if (targetCents <= 0L || currentCents <= 0L) return 0
-        return BudgetMoney.percentFloor(currentCents, targetCents).coerceIn(0, 100)
+        if (targetAmountCents <= 0L || currentAmountCents <= 0L) return 0
+        return BudgetMoney.percentFloor(currentAmountCents, targetAmountCents).coerceIn(0, 100)
     }
 
     fun milestonePercent(): Long {
@@ -344,10 +324,10 @@ data class SavingsGoal(
      * Calculates the exact calm per-payday amount needed to hit [targetDateMillis],
      * or null if no target date is set or the jar is already funded.
      */
-    fun suggestedPerPayday(cadence: PaydayCadence, nowMillis: Long = System.currentTimeMillis()): Double? {
+    fun suggestedPerPaydayCents(cadence: PaydayCadence, nowMillis: Long = System.currentTimeMillis()): Long? {
         if (targetDateMillis <= 0L) return null
-        val remaining = (targetAmount - currentAmount).coerceAtLeast(0.0)
-        if (remaining <= 0.0) return 0.0
+        val remainingCents = remainingAmountCents()
+        if (remainingCents <= 0L) return 0L
         val daysLeft = ((targetDateMillis - nowMillis) / 86_400_000.0).coerceAtLeast(1.0)
         val paydaysLeft = when (cadence) {
             PaydayCadence.WEEKLY -> (daysLeft / 7.0)
@@ -355,7 +335,7 @@ data class SavingsGoal(
             PaydayCadence.MONTHLY -> (daysLeft / 30.44)
             PaydayCadence.VARIABLE -> (daysLeft / 15.0)
         }.coerceAtLeast(1.0)
-        return remaining / paydaysLeft
+        return kotlin.math.ceil(remainingCents / paydaysLeft).toLong()
     }
 
     fun daysUntilTarget(nowMillis: Long = System.currentTimeMillis()): Int? {
@@ -371,10 +351,10 @@ data class DebtItem(
     @DocumentId val id: String = "",
     val userId: String = "",
     val name: String = "",
-    val originalBalance: Double = 1000.0,
-    val currentBalance: Double = 1000.0,
-    val aprPercent: Double = 18.0,
-    val minimumPayment: Double = 35.0,
+    val originalBalanceCents: Long = 100_000L,
+    val currentBalanceCents: Long = 100_000L,
+    val aprBasisPoints: Long = 1_800L,
+    val minimumPaymentCents: Long = 3_500L,
     val dueDayOfMonth: Long = 15L,
     val statementClosedEpochDay: Long? = null,
     val statementDueEpochDay: Long? = null,
@@ -387,8 +367,8 @@ data class DebtItem(
         paidOff || (lastPaidMonthKey.isNotBlank() && lastPaidMonthKey == monthKey)
 
     fun paidFraction(): Float =
-        if (originalBalance <= 0.0) 0f
-        else ((originalBalance - currentBalance) / originalBalance).toFloat().coerceIn(0f, 1f)
+        if (originalBalanceCents <= 0L) 0f
+        else ((originalBalanceCents - currentBalanceCents).toDouble() / originalBalanceCents.toDouble()).toFloat().coerceIn(0f, 1f)
 }
 
 @Keep
@@ -397,7 +377,7 @@ data class ImpulseItem(
     @DocumentId val id: String = "",
     val userId: String = "",
     val itemName: String = "",
-    val estimatedPrice: Double = 0.0,
+    val estimatedPriceCents: Long = 0L,
     val categoryName: String = "Fun & Dopamine",
     val reasonOne: String = "",
     val reasonTwo: String = "",
@@ -418,7 +398,7 @@ data class SubscriptionReminder(
     @DocumentId val id: String = "",
     val userId: String = "",
     val name: String = "",
-    val amount: Double = 0.0,
+    val amountCents: Long = 0L,
     val dueDayOfMonth: Long = 1L,
     @get:PropertyName("isFreeTrial")
     val isFreeTrial: Boolean = false,
@@ -462,7 +442,7 @@ data class CoachChatEntry(
     val text: String = "",
     val actionType: String? = null,
     val actionTitle: String? = null,
-    val actionAmount: Double? = null,
+    val actionAmountCents: Long? = null,
     val actionCategory: String? = null,
     val actionExecuted: Boolean = false,
     val sentAtMillis: Long = 0L,

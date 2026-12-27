@@ -92,7 +92,7 @@ fun CanadianFinanceSettings(provinceCode: String, onProvinceSelected: (String) -
                         CanadianAccountType.RRSP -> R.string.ca_rrsp_ceiling
                         else -> R.string.ca_tfsa_annual_limit
                     }
-                    Text(stringResource(label, CanadianLocale.formatCurrency(limit.amountCad.toDouble(), false),
+                    Text(stringResource(label, CanadianLocale.formatCurrency(limit.amountCents, false),
                         limit.source.validFrom.year), style = MaterialTheme.typography.bodyMedium)
                     TextButton(onClick = { uriHandler.openUri(limit.source.officialUrl) }) {
                         Text(stringResource(R.string.ca_cra_account_rules, account.abbreviation(locale)))

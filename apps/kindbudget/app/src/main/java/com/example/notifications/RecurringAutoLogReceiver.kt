@@ -69,7 +69,7 @@ class RecurringAutoLogReceiver : BroadcastReceiver() {
                         repository.addTransaction(
                             userId = uid,
                             title = rule.title,
-                            amount = rule.amount,
+                            amountCents = rule.amountCents,
                             categoryId = rule.categoryId.ifBlank { "general" },
                             categoryName = rule.categoryName.ifBlank { "General" },
                             moodTag = MoodTag.ESSENTIAL,

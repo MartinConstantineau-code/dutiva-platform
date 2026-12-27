@@ -81,14 +81,14 @@ sealed interface UndoAction {
     data class BucketLimitChanged(
         val bucketId: String,
         val bucketName: String,
-        val oldLimit: Double,
-        val newLimit: Double
+        val oldLimitCents: Long,
+        val newLimitCents: Long
     ) : UndoAction
 
     data class BucketTransfer(
         val fromBucket: BudgetCategory,
         val toBucket: BudgetCategory,
-        val amount: Double
+        val amountCents: Long
     ) : UndoAction
 
     data class SavingsGoalCreated(
@@ -102,7 +102,7 @@ sealed interface UndoAction {
 
     data class SavingsContributed(
         val goal: SavingsGoal,
-        val amount: Double
+        val amountCents: Long
     ) : UndoAction
 
     data class DebtCreated(
@@ -116,13 +116,13 @@ sealed interface UndoAction {
 
     data class DebtPaymentLogged(
         val debt: DebtItem,
-        val paymentAmount: Double,
+        val paymentAmountCents: Long,
         val fromAccountId: String? = null,
         val budgetCategoryId: String? = null,
         val budgetCategoryName: String? = null,
         val createdTransactionId: String? = null,
         val previousLastPaidMonthKey: String = "",
-        val balanceReductionAmount: Double? = null
+        val balanceReductionAmountCents: Long? = null
     ) : UndoAction
 
     data class ReminderHandledToggled(

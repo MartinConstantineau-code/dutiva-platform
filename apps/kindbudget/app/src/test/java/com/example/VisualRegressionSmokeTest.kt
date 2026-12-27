@@ -129,18 +129,18 @@ class VisualRegressionSmokeTest {
                 accounts = listOf(
                     CashAccount(
                         id = "chequing", userId = "preview", name = "Chequing",
-                        accountType = CashAccountType.CHEQUING.name, balance = 842.35,
+                        accountType = CashAccountType.CHEQUING.name, balanceCents = testCents(842.35),
                         defaultAccount = true
                     ),
                     CashAccount(
                         id = "card", userId = "preview", name = "Credit card",
-                        accountType = CashAccountType.CREDIT_CARD.name, balance = 640.0,
-                        creditLimit = 2000.0
+                        accountType = CashAccountType.CREDIT_CARD.name, balanceCents = testCents(640.0),
+                        creditLimitCents = testCents(2000.0)
                     )
                 ),
                 recurringRules = listOf(
                     RecurringRule(
-                        id = "rent", userId = "preview", title = "Rent", amount = 1200.0,
+                        id = "rent", userId = "preview", title = "Rent", amountCents = testCents(1200.0),
                         entryType = TransactionEntryType.EXPENSE.name,
                         categoryId = "essentials", categoryName = "Essentials",
                         accountId = "chequing", cadence = RecurringCadence.MONTHLY.name,
@@ -256,20 +256,20 @@ class VisualRegressionSmokeTest {
             profile = UserProfile(
                 userId = "preview",
                 displayName = "Preview",
-                monthlyIncome = 2400.0,
+                monthlyIncomeCents = testCents(2400.0),
                 onboardingCompleted = true,
                 lowStimMode = lowStim
             ),
             budgets = listOf(
-                BudgetCategory(id = "essentials", userId = "preview", name = "Essentials", monthlyLimit = 600.0),
-                BudgetCategory(id = "joy", userId = "preview", name = "Joy", monthlyLimit = 180.0)
+                BudgetCategory(id = "essentials", userId = "preview", name = "Essentials", monthlyLimitCents = testCents(600.0)),
+                BudgetCategory(id = "joy", userId = "preview", name = "Joy", monthlyLimitCents = testCents(180.0))
             ),
             transactions = listOf(
                 SpendTransaction(
                     id = "groceries",
                     userId = "preview",
                     title = "Groceries",
-                    amount = 42.18,
+                    amountCents = testCents(42.18),
                     categoryId = "essentials",
                     categoryName = "Essentials",
                     moodTag = MoodTag.ESSENTIAL.name,
@@ -280,7 +280,7 @@ class VisualRegressionSmokeTest {
                     id = "paycheque",
                     userId = "preview",
                     title = "Paycheque",
-                    amount = 1200.0,
+                    amountCents = testCents(1200.0),
                     categoryId = "income",
                     categoryName = "Income",
                     moodTag = MoodTag.PLANNED.name,
@@ -293,8 +293,8 @@ class VisualRegressionSmokeTest {
                     id = "buffer",
                     userId = "preview",
                     name = "Emergency buffer",
-                    targetAmount = 1000.0,
-                    currentAmount = 275.0
+                    targetAmountCents = testCents(1000.0),
+                    currentAmountCents = testCents(275.0)
                 )
             ),
             debts = listOf(
@@ -302,10 +302,10 @@ class VisualRegressionSmokeTest {
                     id = "card",
                     userId = "preview",
                     name = "Credit card",
-                    originalBalance = 1200.0,
-                    currentBalance = 640.0,
-                    aprPercent = 19.99,
-                    minimumPayment = 45.0,
+                    originalBalanceCents = testCents(1200.0),
+                    currentBalanceCents = testCents(640.0),
+                    aprBasisPoints = testBasisPoints(19.99),
+                    minimumPaymentCents = testCents(45.0),
                     dueDayOfMonth = 15L
                 )
             ),

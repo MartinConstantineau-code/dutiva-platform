@@ -1,6 +1,6 @@
 package com.example.ui.screens
 
-import com.example.ui.components.parseCanadianAmount
+import com.example.ui.components.parseCanadianAmountCents
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -112,23 +112,23 @@ import com.example.ui.theme.LocalKindBudgetColors
 @Composable
 fun GoalsDebtScreen(
     state: KindBudgetUiState.Ready,
-    onAddSavingsGoal: (name: String, iconKey: String, target: Double, initial: Double, targetDateMillis: Long) -> Unit,
-    onContributeToSavings: (goal: SavingsGoal, amount: Double) -> Unit,
+    onAddSavingsGoal: (name: String, iconKey: String, targetCents: Long, initialCents: Long, targetDateMillis: Long) -> Unit,
+    onContributeToSavings: (goal: SavingsGoal, amountCents: Long) -> Unit,
     onCelebrateMilestone: (goal: SavingsGoal, milestone: SavingsMicroMilestone) -> Unit,
     onDeleteSavingsGoal: (goalId: String) -> Unit,
     onOpenCalmSettings: () -> Unit,
     onSelectDebtStrategy: (DebtStrategy) -> Unit,
-    onAddDebt: (name: String, original: Double, current: Double, apr: Double, minPay: Double, dueDay: Long) -> Unit,
+    onAddDebt: (name: String, originalCents: Long, currentCents: Long, aprBasisPoints: Long, minPayCents: Long, dueDay: Long) -> Unit,
     onLogDebtPayment: (
         debt: DebtItem,
-        amount: Double,
+        amountCents: Long,
         fromAccountId: String?,
         budgetCategoryId: String?,
         budgetCategoryName: String?,
-        balanceReduction: Double
+        balanceReductionCents: Long
     ) -> Unit,
     modifier: Modifier = Modifier,
-    onRecordDebtStatement: (DebtItem, Long, Long, Double) -> Unit = { _, _, _, _ -> },
+    onRecordDebtStatement: (DebtItem, Long, Long, Long) -> Unit = { _, _, _, _ -> },
     onDeleteDebt: (debtId: String) -> Unit,
     undoStack: List<UndoRecord> = emptyList(),
     redoStack: List<UndoRecord> = emptyList(),
@@ -207,8 +207,8 @@ fun GoalsDebtScreen(
                 // Visual Savings Garden Hero Card with Ring/Liquid Visualizer + Daily Affirmation
                 item {
                     SavingsGardenHeroCard(
-                        totalSaved = state.totalSavedAcrossJars,
-                        totalTarget = state.totalSavingsTarget,
+                        totalSavedCents = state.totalSavedAcrossJarsCents ?: 0L,
+                        totalTargetCents = state.totalSavingsTargetCents ?: 0L,
                         goals = state.savingsGoals,
                         lowStimMode = state.profile.lowStimMode
                     )
@@ -355,8 +355,8 @@ fun GoalsDebtScreen(
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
-                                    text = if (accountsSummary != null && (accountsSummary.totalLiquidCash > 0.0 || accountsSummary.totalSavingsCash > 0.0 || accountsSummary.totalCreditCardOwed > 0.0)) {
-                                        stringResource(R.string.ui_net_spendable_savings_format, formatCurrency(accountsSummary.netSpendableCash, false), formatCurrency(accountsSummary.totalSavingsCash, false))
+                                    text = if (accountsSummary != null && (accountsSummary.totalLiquidCashCents > 0L || accountsSummary.totalSavingsCashCents > 0L || accountsSummary.totalCreditCardOwedCents > 0L)) {
+                                        stringResource(R.string.ui_net_spendable_savings_format, formatCurrency(accountsSummary.netSpendableCashCents, false), formatCurrency(accountsSummary.totalSavingsCashCents, false))
                                     } else {
                                         stringResource(R.string.ui_track_accounts_bills)
                                     },
@@ -387,7 +387,7 @@ fun GoalsDebtScreen(
                 }
 
                 // Tucked Timeline Simulator so Savings Jars stay high and clutter-free
-                if (state.savingsGoals.any { it.targetAmount > it.currentAmount }) {
+                if (state.savingsGoals.any { it.targetAmountCents > it.currentAmountCents }) {
                     item {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Surface(
@@ -552,7 +552,7 @@ fun GoalsDebtScreen(
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = formatCurrency(state.totalDebtRemaining),
+                                text = state.totalDebtRemainingCents?.let(::formatCurrency) ?: "—",
                                 style = MaterialTheme.typography.displayMedium,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
@@ -602,7 +602,7 @@ fun GoalsDebtScreen(
                     }
                 }
 
-                if (state.sortedDebts.any { !it.paidOff && it.currentBalance > 0.0 }) {
+                if (state.sortedDebts.any { !it.paidOff && it.currentBalanceCents > 0L }) {
                     item {
                         DebtPayoffSimulatorCard(
                             debts = state.sortedDebts,
@@ -702,7 +702,7 @@ fun GoalsDebtScreen(
     payingDebt?.let { debt ->
         DebtPaymentDialog(
             debt = debt,
-            suggestedMinimum = com.example.finance.PersonalCashPlan.outstandingMinimum(debt, state.transactions, state.asOfMillis)?.let { it / 100.0 },
+            suggestedMinimumCents = com.example.finance.PersonalCashPlan.outstandingMinimum(debt, state.transactions, state.asOfMillis),
             sourceAccounts = cashAccounts.filter { !it.parsedType().isLiability },
             defaultAccountId = defaultAccountId,
             budgets = state.budgets,
@@ -790,8 +790,8 @@ private fun DebtCard(
                     Text(
                         text = stringResource(
                             R.string.ui_debt_apr_min_format,
-                            debt.aprPercent,
-                            formatCurrency(debt.minimumPayment)
+                            debt.aprBasisPoints / 100.0,
+                            formatCurrency(debt.minimumPaymentCents)
                         ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -814,7 +814,7 @@ private fun DebtCard(
                 verticalAlignment = Alignment.Bottom
             ) {
                 Text(
-                    text = formatCurrency(debt.currentBalance),
+                    text = formatCurrency(debt.currentBalanceCents),
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
@@ -879,7 +879,7 @@ private fun DebtCard(
             }
             if (!debt.paidOff) {
                 TextButton(onClick = onStatement) { Text(stringResource(R.string.ui_debt_record_statement)) }
-                if (minimum != null) Text(stringResource(R.string.ui_debt_min_remaining, formatCurrency(minimum.remainingCents / 100.0)),
+                if (minimum != null) Text(stringResource(R.string.ui_debt_min_remaining, formatCurrency(minimum.remainingCents)),
                     style = MaterialTheme.typography.bodySmall)
             }
         }
@@ -892,16 +892,16 @@ private fun AddSavingsGoalDialog(
     paydayCadence: PaydayCadence,
     taxAwareEnabled: Boolean,
     onDismiss: () -> Unit,
-    onSave: (name: String, iconKey: String, target: Double, initial: Double, targetDateMillis: Long) -> Unit
+    onSave: (name: String, iconKey: String, targetCents: Long, initialCents: Long, targetDateMillis: Long) -> Unit
 ) {
     var name by remember { mutableStateOf("") }
     var iconKey by remember { mutableStateOf("savings") }
     var targetText by remember { mutableStateOf("") }
     var initialText by remember { mutableStateOf("0") }
     var selectedDatePreset by remember { mutableIntStateOf(0) } // 0=None, 1=3m, 2=6m, 3=1y, 4=Tax Day
-    val target = parseCanadianAmount(targetText)
-    val initial = parseCanadianAmount(initialText) ?: 0.0
-    val valid = name.trim().isNotEmpty() && target != null && target > 0.0
+    val target = parseCanadianAmountCents(targetText)
+    val initialCents = parseCanadianAmountCents(initialText) ?: 0L
+    val valid = name.trim().isNotEmpty() && target != null && target > 0L
     val extended = LocalKindBudgetColors.current
 
     val targetDateMillis = remember(selectedDatePreset) {
@@ -928,14 +928,14 @@ private fun AddSavingsGoalDialog(
         }
     }
 
-    val previewGoal = remember(target, initial, targetDateMillis) {
+    val previewGoal = remember(target, initialCents, targetDateMillis) {
         SavingsGoal(
-            targetAmount = (target ?: 0.0).coerceAtLeast(0.0),
-            currentAmount = initial.coerceAtLeast(0.0),
+            targetAmountCents = (target ?: 0L).coerceAtLeast(0L),
+            currentAmountCents = initialCents.coerceAtLeast(0L),
             targetDateMillis = targetDateMillis
         )
     }
-    val previewPerPayday = previewGoal.suggestedPerPayday(paydayCadence)
+    val previewPerPayday = previewGoal.suggestedPerPaydayCents(paydayCadence)
 
     val quickIdeas = buildList {
         if (taxAwareEnabled) {
@@ -1051,7 +1051,7 @@ private fun AddSavingsGoalDialog(
                         )
                     }
                 }
-                if (previewPerPayday != null && previewPerPayday > 0.0) {
+                if (previewPerPayday != null && previewPerPayday > 0L) {
                     val cadenceUnit = when (paydayCadence) {
                         PaydayCadence.WEEKLY -> "week"
                         PaydayCadence.BIWEEKLY -> "paycheck"
@@ -1083,8 +1083,8 @@ private fun AddSavingsGoalDialog(
                         }
                     }
                 }
-                if (target != null && target > 0.0) {
-                    val firstSeedAmount = (target * 0.05).coerceAtLeast(1.0)
+                if (target != null && target > 0L) {
+                    val firstSeedAmountCents = ((target * 5L + 99L) / 100L).coerceAtLeast(100L)
                     Surface(
                         shape = RoundedCornerShape(14.dp),
                         color = extended.sparkGoldContainer.copy(alpha = 0.75f),
@@ -1102,7 +1102,7 @@ private fun AddSavingsGoalDialog(
                                 modifier = Modifier.size(18.dp)
                             )
                             Text(
-                                text = "First 5% win (\"${SavingsMilestones.all.first().title}\") unlocks at just ${formatCurrency(firstSeedAmount, false)} — plus 7 more milestone celebrations!",
+                                text = "First 5% win (\"${SavingsMilestones.all.first().title}\") unlocks at just ${formatCurrency(firstSeedAmountCents, false)} — plus 7 more milestone celebrations!",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = extended.onSparkGoldContainer
                             )
@@ -1115,7 +1115,7 @@ private fun AddSavingsGoalDialog(
             Button(
                 onClick = {
                     target?.let {
-                        onSave(name.trim(), iconKey, it, initial.coerceAtLeast(0.0), targetDateMillis)
+                        onSave(name.trim(), iconKey, it, initialCents.coerceAtLeast(0L), targetDateMillis)
                     }
                 },
                 enabled = valid,
@@ -1136,7 +1136,7 @@ private fun AddSavingsGoalDialog(
 @Composable
 private fun AddDebtDialog(
     onDismiss: () -> Unit,
-    onSave: (name: String, original: Double, current: Double, apr: Double, minPay: Double, dueDay: Long) -> Unit
+    onSave: (name: String, originalCents: Long, currentCents: Long, aprBasisPoints: Long, minPayCents: Long, dueDay: Long) -> Unit
 ) {
     var name by remember { mutableStateOf("") }
     var balanceText by remember { mutableStateOf("") }
@@ -1144,11 +1144,11 @@ private fun AddDebtDialog(
     var minPayText by remember { mutableStateOf("35") }
     var dueDayText by remember { mutableStateOf("15") }
 
-    val balance = parseCanadianAmount(balanceText)
-    val apr = parseCanadianAmount(aprText) ?: 0.0
-    val minPay = parseCanadianAmount(minPayText) ?: 0.0
+    val balance = parseCanadianAmountCents(balanceText)
+    val aprBasisPoints = parseCanadianAmountCents(aprText) ?: 0L
+    val minPayCents = parseCanadianAmountCents(minPayText) ?: 0L
     val dueDay = (dueDayText.toLongOrNull() ?: 15L).coerceIn(1L, 31L)
-    val valid = name.trim().isNotEmpty() && balance != null && balance > 0.0
+    val valid = name.trim().isNotEmpty() && balance != null && balance > 0L
 
     WorkflowSheetDialog(
         onDismissRequest = onDismiss,
@@ -1203,7 +1203,7 @@ private fun AddDebtDialog(
             Button(
                 onClick = {
                     balance?.let {
-                        onSave(name.trim(), it, it, apr.coerceIn(0.0, 100.0), minPay.coerceAtLeast(0.0), dueDay)
+                        onSave(name.trim(), it, it, aprBasisPoints.coerceIn(0L, 10_000L), minPayCents.coerceAtLeast(0L), dueDay)
                     }
                 },
                 enabled = valid
@@ -1224,10 +1224,10 @@ private fun AmountInputDialog(
     initialAmount: String = "",
     confirmLabel: String,
     onDismiss: () -> Unit,
-    onConfirm: (Double) -> Unit
+    onConfirm: (Long) -> Unit
 ) {
     var text by remember { mutableStateOf(initialAmount) }
-    val amount = parseCanadianAmount(text)
+    val amount = parseCanadianAmountCents(text)
 
     WorkflowSheetDialog(
         onDismissRequest = onDismiss,
@@ -1252,7 +1252,7 @@ private fun AmountInputDialog(
         confirmButton = {
             Button(
                 onClick = { amount?.let(onConfirm) },
-                enabled = amount != null && amount > 0.0
+                enabled = amount != null && amount > 0L
             ) {
                 Text(confirmLabel)
             }
@@ -1267,28 +1267,28 @@ private fun AmountInputDialog(
 @Composable
 private fun DebtPaymentDialog(
     debt: DebtItem,
-    suggestedMinimum: Double?,
+    suggestedMinimumCents: Long?,
     sourceAccounts: List<CashAccount>,
     defaultAccountId: String?,
     budgets: List<BudgetCategory>,
     onDismiss: () -> Unit,
     onConfirm: (
-        amount: Double,
+        amountCents: Long,
         fromAccountId: String?,
         budgetCategoryId: String?,
         budgetCategoryName: String?,
-        balanceReduction: Double
+        balanceReductionCents: Long
     ) -> Unit
 ) {
     val initialAmount = remember(debt.id) {
-        val suggested = when {
-            suggestedMinimum != null && suggestedMinimum > 0.0 -> suggestedMinimum.coerceAtMost(debt.currentBalance)
-            suggestedMinimum == 0.0 -> 0.0
-            debt.minimumPayment > 0.0 -> debt.minimumPayment.coerceAtMost(debt.currentBalance)
-            debt.currentBalance > 0.0 -> debt.currentBalance
-            else -> 0.0
+        val suggestedCents = when {
+            suggestedMinimumCents != null && suggestedMinimumCents > 0L -> suggestedMinimumCents.coerceAtMost(debt.currentBalanceCents)
+            suggestedMinimumCents == 0L -> 0L
+            debt.minimumPaymentCents > 0L -> debt.minimumPaymentCents.coerceAtMost(debt.currentBalanceCents)
+            debt.currentBalanceCents > 0L -> debt.currentBalanceCents
+            else -> 0L
         }
-        if (suggested > 0.0) "%.2f".format(suggested) else ""
+        if (suggestedCents > 0L) "%.2f".format(suggestedCents / 100.0) else ""
     }
     var amountText by remember(debt.id) { mutableStateOf(initialAmount) }
     var separateReduction by remember(debt.id) { mutableStateOf(false) }
@@ -1301,10 +1301,10 @@ private fun DebtPaymentDialog(
     var countInBudget by remember(debt.id) { mutableStateOf(false) }
     var selectedBudget by remember(debt.id, budgets) { mutableStateOf(budgets.firstOrNull()) }
 
-    val amount = parseCanadianAmount(amountText)
-    val reduction = if (separateReduction) parseCanadianAmount(reductionText) else amount
-    val exceedsBalance = reduction != null && reduction > debt.currentBalance + 0.0001
-    val valid = amount != null && amount > 0.0 && reduction != null && reduction >= 0 && reduction <= amount && !exceedsBalance && (!countInBudget || selectedBudget != null)
+    val amount = parseCanadianAmountCents(amountText)
+    val reduction = if (separateReduction) parseCanadianAmountCents(reductionText) else amount
+    val exceedsBalance = reduction != null && reduction > debt.currentBalanceCents
+    val valid = amount != null && amount > 0L && reduction != null && reduction >= 0L && reduction <= amount && !exceedsBalance && (!countInBudget || selectedBudget != null)
 
     WorkflowSheetDialog(
         onDismissRequest = onDismiss,
@@ -1314,8 +1314,8 @@ private fun DebtPaymentDialog(
                 Text(
                     text = stringResource(
                         R.string.ui_debt_pay_subtitle,
-                        formatCurrency(debt.currentBalance),
-                        formatCurrency(debt.minimumPayment)
+                        formatCurrency(debt.currentBalanceCents),
+                        formatCurrency(debt.minimumPaymentCents)
                     ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -1365,7 +1365,7 @@ private fun DebtPaymentDialog(
                                 onClick = { selectedAccountId = account.id },
                                 label = {
                                     Text(
-                                        text = "${account.name} (${formatCurrency(account.balance, false)})",
+                                        text = "${account.name} (${formatCurrency(account.balanceCents, false)})",
                                         softWrap = true
                                     )
                                 },
@@ -1440,15 +1440,15 @@ private fun DebtPaymentDialog(
 }
 
 @Composable
-private fun DebtStatementDialog(debt: DebtItem, onDismiss: () -> Unit, onSave: (Long, Long, Double) -> Unit) {
+private fun DebtStatementDialog(debt: DebtItem, onDismiss: () -> Unit, onSave: (Long, Long, Long) -> Unit) {
     var closed by remember(debt.id) { mutableStateOf(debt.statementClosedEpochDay?.let { java.time.LocalDate.ofEpochDay(it).toString() }.orEmpty()) }
     var due by remember(debt.id) { mutableStateOf(debt.statementDueEpochDay?.let { java.time.LocalDate.ofEpochDay(it).toString() }.orEmpty()) }
-    var min by remember(debt.id) { mutableStateOf(debt.minimumPayment.toString()) }
+    var min by remember(debt.id) { mutableStateOf("%.2f".format(debt.minimumPaymentCents / 100.0)) }
     val c = runCatching { java.time.LocalDate.parse(closed).toEpochDay() }.getOrNull()
     val d = runCatching { java.time.LocalDate.parse(due).toEpochDay() }.getOrNull()
-    val m = parseCanadianAmount(min)
+    val m = parseCanadianAmountCents(min)
     val valid = c != null && d != null && m != null && c in 10957L..java.time.LocalDate.now().toEpochDay() &&
-        d > c && d <= c + 90 && m >= 0 && m <= 1_000_000
+        d > c && d <= c + 90 && m >= 0L && m <= 100_000_000L
     WorkflowSheetDialog(onDismissRequest = onDismiss, title = { Text(stringResource(R.string.ui_debt_record_statement)) },
         text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.ui_debt_statement_hint))

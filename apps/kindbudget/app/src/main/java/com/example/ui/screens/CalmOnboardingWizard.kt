@@ -1,6 +1,6 @@
 package com.example.ui.screens
 
-import com.example.ui.components.parseCanadianAmount
+import com.example.ui.components.parseCanadianAmountCents
 import androidx.compose.runtime.key
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.ui.res.stringResource
@@ -72,7 +72,7 @@ import com.example.ui.components.CalmProgressBar
 import com.example.ui.theme.LocalKindBudgetColors
 import com.example.ui.theme.swatchSpec
 
-private data class StarterJarPreset(val name: String, val target: Double)
+private data class StarterJarPreset(val name: String, val targetCents: Long)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -86,13 +86,13 @@ fun CalmOnboardingWizard(
         palette: CalmPalette,
         dyslexiaSpacing: Boolean,
         lowStimMode: Boolean,
-        monthlyIncome: Double,
-        incomeBaselineMonthly: Double,
+        monthlyIncomeCents: Long,
+        incomeBaselineMonthlyCents: Long,
         paydayCadence: PaydayCadence,
         defaultCoolingHours: Long,
         loadStarterBuckets: Boolean,
         starterJarName: String?,
-        starterJarTarget: Double
+        starterJarTargetCents: Long
     ) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -101,21 +101,21 @@ fun CalmOnboardingWizard(
     var dyslexiaSpacing by remember { mutableStateOf(profile.dyslexiaSpacing) }
     var lowStimMode by remember { mutableStateOf(profile.lowStimMode) }
     var cadence by remember { mutableStateOf(profile.currentPaydayCadence()) }
-    var budgetText by remember { mutableStateOf(if (profile.monthlyIncome > 0) java.math.BigDecimal.valueOf(profile.monthlyIncome).stripTrailingZeros().toPlainString().replace('.', java.text.DecimalFormatSymbols.getInstance().decimalSeparator) else "") }
-    var incomeBaselineText by remember { mutableStateOf(if (profile.incomeBaselineMonthly > 0) java.math.BigDecimal.valueOf(profile.incomeBaselineMonthly).stripTrailingZeros().toPlainString().replace('.', java.text.DecimalFormatSymbols.getInstance().decimalSeparator) else "") }
+    var budgetText by remember { mutableStateOf(if (profile.monthlyIncomeCents > 0) java.math.BigDecimal.valueOf(profile.monthlyIncomeCents, 2).stripTrailingZeros().toPlainString().replace('.', java.text.DecimalFormatSymbols.getInstance().decimalSeparator) else "") }
+    var incomeBaselineText by remember { mutableStateOf(if (profile.incomeBaselineMonthlyCents > 0) java.math.BigDecimal.valueOf(profile.incomeBaselineMonthlyCents, 2).stripTrailingZeros().toPlainString().replace('.', java.text.DecimalFormatSymbols.getInstance().decimalSeparator) else "") }
     var loadStarterBuckets by remember { mutableStateOf(false) }
     var coolingHours by remember { mutableLongStateOf(profile.defaultCoolingHours) }
     var selectedJar by remember { mutableStateOf<StarterJarPreset?>(null) }
     val starterJars = listOf(
-        StarterJarPreset(stringResource(R.string.starter_jar_emergency), 500.0),
-        StarterJarPreset(stringResource(R.string.starter_jar_peace), 300.0),
-        StarterJarPreset(stringResource(R.string.starter_jar_joy), 200.0)
+        StarterJarPreset(stringResource(R.string.starter_jar_emergency), 50_000L),
+        StarterJarPreset(stringResource(R.string.starter_jar_peace), 30_000L),
+        StarterJarPreset(stringResource(R.string.starter_jar_joy), 20_000L)
     )
 
-    val parsedBudget = if (budgetText.isBlank()) 0.0 else parseCanadianAmount(budgetText)
-    val validBudget = parsedBudget != null && parsedBudget.isFinite() && parsedBudget in 0.0..10_000_000.0
-    val parsedIncomeBaseline = if (incomeBaselineText.isBlank()) 0.0 else parseCanadianAmount(incomeBaselineText)
-    val validIncomeBaseline = parsedIncomeBaseline != null && parsedIncomeBaseline.isFinite() && parsedIncomeBaseline in 0.0..10_000_000.0
+    val parsedBudget = if (budgetText.isBlank()) 0L else parseCanadianAmountCents(budgetText)
+    val validBudget = parsedBudget != null && parsedBudget in 0L..1_000_000_000L
+    val parsedIncomeBaseline = if (incomeBaselineText.isBlank()) 0L else parseCanadianAmountCents(incomeBaselineText)
+    val validIncomeBaseline = parsedIncomeBaseline != null && parsedIncomeBaseline in 0L..1_000_000_000L
 
     val fallbackName = stringResource(R.string.onboarding_friend)
     val firstName = profile.displayName.trim().substringBefore(" ").ifEmpty { fallbackName }
@@ -451,7 +451,7 @@ fun CalmOnboardingWizard(
                                                 Text(
                                                     text = stringResource(
                                                         R.string.onboarding_goal_amount,
-                                                        CanadianLocale.formatCurrency(preset.target, false)
+                                                        CanadianLocale.formatCurrency(preset.targetCents, false)
                                                     ),
                                                     style = MaterialTheme.typography.labelLarge,
                                                     color = MaterialTheme.colorScheme.primary
@@ -496,13 +496,13 @@ fun CalmOnboardingWizard(
                                     selectedPalette,
                                     dyslexiaSpacing,
                                     lowStimMode,
-                                    parsedBudget ?: 0.0,
-                                    parsedIncomeBaseline ?: 0.0,
+                                    parsedBudget ?: 0L,
+                                    parsedIncomeBaseline ?: 0L,
                                     cadence,
                                     coolingHours,
                                     loadStarterBuckets,
                                     selectedJar?.name,
-                                    selectedJar?.target ?: 0.0
+                                    selectedJar?.targetCents ?: 0L
                                 )
                             }
                         },

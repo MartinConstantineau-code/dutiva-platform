@@ -11,7 +11,6 @@ import com.example.data.local.LocalFinanceCollections
 import com.example.data.local.LocalFinanceDatabase
 import com.example.data.local.LocalFinanceStore
 import com.example.data.local.LocalRecurringRuleRepository
-import com.example.finance.BudgetMoney
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -50,37 +49,37 @@ class LocalAccountRepositoriesTest {
 
   @Test
   fun `card payment updates both accounts atomically and reverse restores exact cents`() = runTest {
-    val chequing = accounts.addAccount("Everyday", CashAccountType.CHEQUING, 1000.0)
-    val card = accounts.addAccount("Visa", CashAccountType.CREDIT_CARD, 200.0, creditLimit = 3000.0)
+    val chequing = accounts.addAccount("Everyday", CashAccountType.CHEQUING, 100_000L)
+    val card = accounts.addAccount("Visa", CashAccountType.CREDIT_CARD, 20_000L, creditLimitCents = testCents(3000.0))
 
-    val paymentId = accounts.recordCreditCardPayment(chequing, card, 125.50, operationId = "reviewed-payment-1")
+    val paymentId = accounts.recordCreditCardPayment(chequing, card, 12_550L, operationId = "reviewed-payment-1")
 
     var current = accounts.observeAccounts(OWNER).first().associateBy { it.id }
-    assertEquals(87450L, BudgetMoney.signedCents(current.getValue(chequing).balance))
-    assertEquals(7450L, BudgetMoney.signedCents(current.getValue(card).balance))
+    assertEquals(87450L, current.getValue(chequing).balanceCents)
+    assertEquals(7450L, current.getValue(card).balanceCents)
     val payment = store.transact(OWNER) { it.getDocument(LocalFinanceCollections.TRANSACTIONS, paymentId) }
     assertNotNull(payment)
 
-    val repeatedId = accounts.recordCreditCardPayment(chequing, card, 125.50, operationId = "reviewed-payment-1")
+    val repeatedId = accounts.recordCreditCardPayment(chequing, card, 12_550L, operationId = "reviewed-payment-1")
     assertEquals(paymentId, repeatedId)
     current = accounts.observeAccounts(OWNER).first().associateBy { it.id }
-    assertEquals(87450L, BudgetMoney.signedCents(current.getValue(chequing).balance))
-    assertEquals(7450L, BudgetMoney.signedCents(current.getValue(card).balance))
+    assertEquals(87450L, current.getValue(chequing).balanceCents)
+    assertEquals(7450L, current.getValue(card).balanceCents)
 
     accounts.reverseCreditCardPayment(paymentId)
 
     current = accounts.observeAccounts(OWNER).first().associateBy { it.id }
-    assertEquals(100000L, BudgetMoney.signedCents(current.getValue(chequing).balance))
-    assertEquals(20000L, BudgetMoney.signedCents(current.getValue(card).balance))
+    assertEquals(100000L, current.getValue(chequing).balanceCents)
+    assertEquals(20000L, current.getValue(card).balanceCents)
     assertNull(store.transact(OWNER) { it.getDocument(LocalFinanceCollections.TRANSACTIONS, paymentId) })
   }
 
   @Test
   fun `recurring rules persist skip auto-log and delete locally`() = runTest {
-    val accountId = accounts.addAccount("Bills", CashAccountType.CHEQUING, 500.0)
+    val accountId = accounts.addAccount("Bills", CashAccountType.CHEQUING, 50_000L)
     val ruleId = rules.addRule(
       title = " Internet ",
-      amount = 79.99,
+      amountCents = testCents(79.99),
       entryType = TransactionEntryType.EXPENSE,
       categoryId = "bills",
       categoryName = "Bills",

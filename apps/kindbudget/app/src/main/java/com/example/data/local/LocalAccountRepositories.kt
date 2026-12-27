@@ -11,7 +11,6 @@ import com.example.data.RecurringRuleStore
 import com.example.data.SpendTransaction
 import com.example.data.TransactionEntryType
 import com.example.data.localDayOfMonth
-import com.example.finance.BudgetMoney
 import com.google.firebase.Timestamp
 import java.util.Date
 import java.util.UUID
@@ -54,16 +53,14 @@ class LocalCashAccountRepository(
     override suspend fun addAccount(
         name: String,
         type: CashAccountType,
-        balance: Double,
-        creditLimit: Double,
+        balanceCents: Long,
+        creditLimitCents: Long,
         defaultAccount: Boolean,
     ): String {
         val cleanName = name.trim().take(60)
         require(cleanName.isNotEmpty()) { "Account name cannot be empty." }
-        val balanceCents = BudgetMoney.exactSignedCents(balance)
         require(kotlin.math.abs(balanceCents) <= 1_000_000_000L) { "Account balance is too large." }
-        val limitCents = BudgetMoney.nonNegativeCents(creditLimit)
-        require(limitCents <= 1_000_000_000L) { "Credit limit is too large." }
+        require(creditLimitCents in 0..1_000_000_000L) { "Credit limit is too large." }
         val nowMillis = System.currentTimeMillis()
         val id = LocalFinanceStore.newDocumentId()
         val account = CashAccount(
@@ -71,8 +68,8 @@ class LocalCashAccountRepository(
             userId = ownerId,
             name = cleanName,
             accountType = type.name,
-            balance = BudgetMoney.dollars(balanceCents),
-            creditLimit = BudgetMoney.dollars(limitCents),
+            balanceCents = balanceCents,
+            creditLimitCents = creditLimitCents,
             defaultAccount = defaultAccount,
             lastReconciledAtMillis = nowMillis,
             createdAt = localTimestamp(nowMillis),
@@ -86,36 +83,35 @@ class LocalCashAccountRepository(
         return id
     }
 
-    override suspend fun reconcileBalance(accountId: String, actualBalance: Double): Double =
+    override suspend fun reconcileBalance(accountId: String, actualBalanceCents: Long): Long =
         store.transact(ownerId) { tx ->
             val document = tx.getDocument(LocalFinanceCollections.CASH_ACCOUNTS, accountId)
                 ?: throw IllegalStateException("Account no longer exists.")
             val account = decodeAccount(document)
-            val previousCents = BudgetMoney.signedCents(account.balance)
-            val actualCents = BudgetMoney.exactSignedCents(actualBalance)
-            require(kotlin.math.abs(actualCents) <= 1_000_000_000L) { "Account balance is too large." }
+            val previousCents = account.balanceCents
+            require(kotlin.math.abs(actualBalanceCents) <= 1_000_000_000L) { "Account balance is too large." }
             val nowMillis = System.currentTimeMillis()
             tx.upsertDocument(
                 LocalFinanceCollections.CASH_ACCOUNTS,
                 accountId,
                 LocalFinanceSerialization.encodeCashAccount(account.copy(
-                    balance = BudgetMoney.dollars(actualCents),
+                    balanceCents = actualBalanceCents,
                     lastReconciledAtMillis = nowMillis,
                     updatedAt = localTimestamp(nowMillis),
                 )),
             )
-            BudgetMoney.dollars(actualCents - previousCents)
+            actualBalanceCents - previousCents
         }
 
     override suspend fun recordCreditCardPayment(
         fromLiquidAccountId: String,
         toCreditCardId: String,
-        amount: Double,
+        amountCents: Long,
         operationId: String?,
         rewardTokens: Long,
     ): String {
-        val paymentCents = BudgetMoney.positiveCents(amount)
-        require(paymentCents <= 1_000_000_000L) { "Payment is too large." }
+        val paymentCents = amountCents
+        require(paymentCents in 1..1_000_000_000L) { "Payment is too large." }
         val cleanOperationId = operationId?.trim()?.takeIf { it.isNotEmpty() }
         require(cleanOperationId == null || cleanOperationId.matches(Regex("[a-zA-Z0-9_-]{1,128}"))) { "Invalid payment operation." }
         require(rewardTokens in 0..1_000L) { "Invalid reward." }
@@ -128,7 +124,7 @@ class LocalCashAccountRepository(
                 val samePayment = existing.transferToAccountId == toCreditCardId &&
                     existing.accountId == fromLiquidAccountId &&
                     existing.entryType == TransactionEntryType.TRANSFER.name &&
-                    runCatching { BudgetMoney.cents(existing.amount) }.getOrNull() == paymentCents &&
+                    existing.amountCents == paymentCents &&
                     existing.accountBalanceDeltaCents == -paymentCents
                 require(samePayment) { "A different card payment already uses this operation. Start a new reviewed payment." }
                 return@transact transactionId
@@ -143,8 +139,8 @@ class LocalCashAccountRepository(
             if (!from.parsedType().isLiquidSpendingCash || card.parsedType() != CashAccountType.CREDIT_CARD) {
                 throw IllegalStateException("Choose a chequing or cash account and a credit card.")
             }
-            val fromCents = BudgetMoney.signedCents(from.balance)
-            val cardCents = BudgetMoney.signedCents(card.balance)
+            val fromCents = from.balanceCents
+            val cardCents = card.balanceCents
             if (cardCents <= 0L) {
                 throw IllegalStateException("This credit card already has no balance owed. Confirm the balance before recording another payment.")
             }
@@ -153,7 +149,7 @@ class LocalCashAccountRepository(
                 LocalFinanceCollections.CASH_ACCOUNTS,
                 from.id,
                 LocalFinanceSerialization.encodeCashAccount(from.copy(
-                    balance = BudgetMoney.dollars(fromCents - paymentCents),
+                    balanceCents = fromCents - paymentCents,
                     updatedAt = localTimestamp(nowMillis),
                 )),
             )
@@ -161,7 +157,7 @@ class LocalCashAccountRepository(
                 LocalFinanceCollections.CASH_ACCOUNTS,
                 card.id,
                 LocalFinanceSerialization.encodeCashAccount(card.copy(
-                    balance = BudgetMoney.dollars(cardCents - paymentCents),
+                    balanceCents = cardCents - paymentCents,
                     updatedAt = localTimestamp(nowMillis),
                 )),
             )
@@ -185,7 +181,7 @@ class LocalCashAccountRepository(
                 id = transactionId,
                 userId = ownerId,
                 title = "Card payment: ${card.name.ifBlank { "Credit Card" }}".take(80),
-                amount = BudgetMoney.dollars(paymentCents),
+                amountCents = paymentCents,
                 categoryId = "transfer",
                 categoryName = "Transfer",
                 moodTag = MoodTag.PLANNED.name,
@@ -221,7 +217,8 @@ class LocalCashAccountRepository(
                 payment.entryType == TransactionEntryType.TRANSFER.name) {
                 "That payment is missing its account linkage and cannot be safely reversed."
             }
-            val amountCents = BudgetMoney.positiveCents(payment.amount)
+            val amountCents = payment.amountCents
+            require(amountCents > 0L) { "That payment amount is invalid and cannot be safely reversed." }
             require(payment.accountBalanceDeltaCents == -amountCents) {
                 "That payment was changed. Review activity instead of reversing it."
             }
@@ -240,7 +237,7 @@ class LocalCashAccountRepository(
                 LocalFinanceCollections.CASH_ACCOUNTS,
                 from.id,
                 LocalFinanceSerialization.encodeCashAccount(from.copy(
-                    balance = BudgetMoney.dollars(BudgetMoney.signedCents(from.balance) + amountCents),
+                    balanceCents = from.balanceCents + amountCents,
                     updatedAt = localTimestamp(nowMillis),
                 )),
             )
@@ -248,7 +245,7 @@ class LocalCashAccountRepository(
                 LocalFinanceCollections.CASH_ACCOUNTS,
                 card.id,
                 LocalFinanceSerialization.encodeCashAccount(card.copy(
-                    balance = BudgetMoney.dollars(BudgetMoney.signedCents(card.balance) + amountCents),
+                    balanceCents = card.balanceCents + amountCents,
                     updatedAt = localTimestamp(nowMillis),
                 )),
             )
@@ -299,7 +296,7 @@ class LocalRecurringRuleRepository(
 
     override suspend fun addRule(
         title: String,
-        amount: Double,
+        amountCents: Long,
         entryType: TransactionEntryType,
         categoryId: String,
         categoryName: String,
@@ -310,15 +307,14 @@ class LocalRecurringRuleRepository(
     ): String {
         val cleanTitle = title.trim().take(80)
         require(cleanTitle.isNotEmpty()) { "Schedule title cannot be empty." }
-        val amountCents = BudgetMoney.positiveCents(amount)
-        require(amountCents <= 100_000_000L) { "Amount must be $1,000,000 or less." }
+        require(amountCents in 1..100_000_000L) { "Amount must be $1,000,000 or less." }
         val nowMillis = System.currentTimeMillis()
         val id = LocalFinanceStore.newDocumentId()
         val rule = RecurringRule(
             id = id,
             userId = ownerId,
             title = cleanTitle,
-            amount = BudgetMoney.dollars(amountCents),
+            amountCents = amountCents,
             entryType = entryType.name,
             categoryId = categoryId.ifBlank { "general" }.take(128),
             categoryName = categoryName.ifBlank { "General" }.take(40),

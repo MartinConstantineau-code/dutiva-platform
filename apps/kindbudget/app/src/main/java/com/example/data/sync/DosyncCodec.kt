@@ -6,7 +6,16 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 internal const val DOSYNC_PROTOCOL = "dosync/1"
-internal const val DOSYNC_EPOCH = 1L
+internal const val DOSYNC_EPOCH = 2L
+internal const val DOSYNC_RESOLUTION_EPOCH = 3L
+internal const val DOSYNC_MIN_READ_EPOCH = 1L
+
+internal data class DosyncAtomicGroup(
+    val groupId: String,
+    val partIndex: Int,
+    val partCount: Int,
+    val operationCount: Int,
+)
 
 internal data class DosyncBatch(
     val batchId: String,
@@ -16,6 +25,7 @@ internal data class DosyncBatch(
     val parents: List<String>,
     val createdAtMillis: Long,
     val operations: List<LocalMutationEntity>,
+    val atomicGroup: DosyncAtomicGroup? = null,
 )
 
 internal data class DosyncHead(
@@ -24,6 +34,7 @@ internal data class DosyncHead(
     val sequence: Long,
     val lamport: Long,
     val updatedAtMillis: Long,
+    val signature: String = "",
 )
 
 /** Strict plaintext JSON codec carried inside authenticated sync objects. */
@@ -32,6 +43,8 @@ internal object DosyncCodec {
     private const val MAX_ID_CHARS = 128
     private const val ROOT_METADATA_BYTES_UPPER_BOUND = 16 * 1024
     internal const val MAX_BATCH_JSON_CHARS = 14 * 1024 * 1024
+    internal const val MAX_ATOMIC_GROUP_OPERATIONS = 10_000
+    internal const val MAX_ATOMIC_GROUP_PLAINTEXT_BYTES = 32 * 1024 * 1024
 
     fun encodeBatch(batch: DosyncBatch): ByteArray {
         validateBatch(batch)
@@ -44,9 +57,16 @@ internal object DosyncCodec {
             .put("epoch", batch.epoch)
             .put("lamport", batch.lamport)
             .put("parents", JSONArray().also { array -> batch.parents.forEach { array.put(it) } })
-            .put("schemaVersions", JSONObject().put("kindbudget-local", 2))
+            .put("schemaVersions", JSONObject().put("kindbudget-local", schemaVersionFor(batch)))
             .put("createdAtMillis", batch.createdAtMillis)
             .put("operations", operations)
+        batch.atomicGroup?.let { group ->
+            root.put("atomicGroup", JSONObject()
+                .put("groupId", group.groupId)
+                .put("partIndex", group.partIndex)
+                .put("partCount", group.partCount)
+                .put("operationCount", group.operationCount))
+        }
         val encoded = root.toString().toByteArray(Charsets.UTF_8)
         require(encoded.size <= MAX_BATCH_JSON_CHARS) { "Sync batch is too large" }
         return encoded
@@ -74,8 +94,19 @@ internal object DosyncCodec {
                     basePayloadHash = if (row.has("basePayloadHash")) row.getString("basePayloadHash") else "",
                     transactionId = if (row.has("transactionId")) row.getString("transactionId") else "",
                     resultRevision = if (row.has("resultRevision")) row.getLong("resultRevision") else row.getLong("baseRevision") + 1L,
+                    resolutionOfMutationId = if (row.has("resolutionOfMutationId")) row.getString("resolutionOfMutationId") else "",
+                    resolutionLocalRevision = if (row.has("resolutionLocalRevision")) row.getLong("resolutionLocalRevision") else 0L,
+                    resolutionLocalPayloadHash = if (row.has("resolutionLocalPayloadHash")) row.getString("resolutionLocalPayloadHash") else "",
                 )
             }
+        }
+        val atomicGroup = root.optJSONObject("atomicGroup")?.let { group ->
+            DosyncAtomicGroup(
+                groupId = group.getString("groupId"),
+                partIndex = group.getInt("partIndex"),
+                partCount = group.getInt("partCount"),
+                operationCount = group.getInt("operationCount"),
+            )
         }
         return DosyncBatch(
             batchId = root.getString("batchId"),
@@ -85,9 +116,13 @@ internal object DosyncCodec {
             parents = parents,
             createdAtMillis = root.getLong("createdAtMillis"),
             operations = operations,
+            atomicGroup = atomicGroup,
         ).also(::validateBatch)
     }
 
+
+    private fun schemaVersionFor(batch: DosyncBatch): Long =
+        if (batch.operations.any { it.resolutionOfMutationId.isNotEmpty() }) 4L else 3L
 
     /** Conservative serialized-size ceiling used before allocating one large batch string. */
     fun serializedSizeUpperBound(batch: DosyncBatch): Int {
@@ -95,7 +130,7 @@ internal object DosyncCodec {
         var operationsBytes = 2
         batch.operations.forEachIndexed { index, op ->
             if (index > 0) operationsBytes += 1
-            operationsBytes += operationJson(op).toString().toByteArray(Charsets.UTF_8).size
+            operationsBytes += serializedOperationBytes(op)
         }
         return operationsBytes + ROOT_METADATA_BYTES_UPPER_BOUND
     }
@@ -109,6 +144,8 @@ internal object DosyncCodec {
             .put("sequence", head.sequence)
             .put("lamport", head.lamport)
             .put("updatedAtMillis", head.updatedAtMillis)
+            .put("signatureAlgorithm", "SHA256withECDSA")
+            .put("signature", head.signature)
             .toString().toByteArray(Charsets.UTF_8)
     }
 
@@ -122,12 +159,19 @@ internal object DosyncCodec {
             sequence = root.getLong("sequence"),
             lamport = root.getLong("lamport"),
             updatedAtMillis = root.getLong("updatedAtMillis"),
-        ).also(::validateHead)
+            signature = root.getString("signature"),
+        ).also {
+            require(root.getString("signatureAlgorithm") == "SHA256withECDSA") { "Unsupported sync head signature" }
+            validateHead(it)
+        }
     }
 
 
-    private fun operationJson(op: LocalMutationEntity): JSONObject =
-        JSONObject()
+    fun serializedOperationBytes(op: LocalMutationEntity): Int =
+        operationJson(op).toString().toByteArray(Charsets.UTF_8).size
+
+    private fun operationJson(op: LocalMutationEntity): JSONObject {
+        val row = JSONObject()
             .put("mutationId", op.mutationId)
             .put("ownerId", op.ownerId)
             .put("collection", op.collection)
@@ -139,11 +183,22 @@ internal object DosyncCodec {
             .put("basePayloadHash", op.basePayloadHash)
             .put("transactionId", op.transactionId)
             .put("resultRevision", op.resultRevision)
+        if (op.resolutionOfMutationId.isNotEmpty()) {
+            row.put("resolutionOfMutationId", op.resolutionOfMutationId)
+                .put("resolutionLocalRevision", op.resolutionLocalRevision)
+                .put("resolutionLocalPayloadHash", op.resolutionLocalPayloadHash)
+        }
+        return row
+    }
 
     private fun validateBatch(batch: DosyncBatch) {
         validId(batch.batchId, "batch")
         validId(batch.deviceId, "device")
-        require(batch.epoch == DOSYNC_EPOCH) { "Unsupported sync epoch" }
+        require(batch.epoch in DOSYNC_MIN_READ_EPOCH..DOSYNC_RESOLUTION_EPOCH) { "Unsupported sync epoch" }
+        require(batch.atomicGroup == null || batch.epoch >= DOSYNC_EPOCH) { "Atomic group metadata requires epoch 2" }
+        require(batch.operations.none { it.resolutionOfMutationId.isNotEmpty() } || batch.epoch >= DOSYNC_RESOLUTION_EPOCH) {
+            "Resolution metadata requires epoch 3"
+        }
         require(batch.lamport in 1..1_000_000_000_000L) { "Invalid sync clock" }
         require(batch.createdAtMillis > 0L) { "Invalid sync timestamp" }
         require(batch.parents.size <= 4 && batch.parents.all { it.length in 1..MAX_ID_CHARS }) { "Invalid sync parents" }
@@ -162,6 +217,14 @@ internal object DosyncCodec {
             require(op.basePayloadHash.isEmpty() || op.basePayloadHash.matches(Regex("[0-9a-f]{64}"))) { "Invalid base payload hash" }
             require(op.baseRevision == 0L || op.basePayloadHash.isNotEmpty()) { "Missing base payload hash" }
             require(op.transactionId.length <= 128) { "Invalid transaction id" }
+            if (op.resolutionOfMutationId.isEmpty()) {
+                require(op.resolutionLocalRevision == 0L && op.resolutionLocalPayloadHash.isEmpty()) { "Resolution metadata requires a referenced conflict" }
+            } else {
+                validId(op.resolutionOfMutationId, "resolution mutation")
+                require(op.resolutionLocalRevision in 0..1_000_000_000L) { "Invalid resolution local revision" }
+                require(op.resolutionLocalPayloadHash.isEmpty() || op.resolutionLocalPayloadHash.matches(Regex("[0-9a-f]{64}"))) { "Invalid resolution local payload hash" }
+                require((op.resolutionLocalRevision == 0L) == op.resolutionLocalPayloadHash.isEmpty()) { "Incomplete resolution local state" }
+            }
             if (op.transactionId.isNotEmpty()) {
                 require(op.transactionId == previousTransactionGroup || op.transactionId !in seenTransactionGroups) {
                     "Atomic transaction group is not contiguous"
@@ -177,6 +240,16 @@ internal object DosyncCodec {
                 require(op.payloadJson == null) { "Delete must not carry a payload" }
             }
         }
+        batch.atomicGroup?.let { group ->
+            validId(group.groupId, "atomic transaction group")
+            require(group.partCount in 2..MAX_ATOMIC_GROUP_OPERATIONS) { "Invalid atomic group part count" }
+            require(group.partIndex in 0 until group.partCount) { "Invalid atomic group part index" }
+            require(group.operationCount in 1..MAX_ATOMIC_GROUP_OPERATIONS) { "Invalid atomic group operation count" }
+            require(batch.operations.isNotEmpty()) { "Atomic group part is empty" }
+            require(batch.operations.all { it.transactionId == group.groupId }) {
+                "Atomic group part must contain only its own transaction group"
+            }
+        }
     }
 
     private fun validateHead(head: DosyncHead) {
@@ -185,6 +258,7 @@ internal object DosyncCodec {
         require(head.sequence in 1..1_000_000_000L) { "Invalid head sequence" }
         require(head.lamport in 1..1_000_000_000_000L) { "Invalid head clock" }
         require(head.updatedAtMillis > 0L) { "Invalid head timestamp" }
+        require(head.signature.matches(Regex("[A-Za-z0-9+/]+={0,2}")) && head.signature.length in 16..256) { "Invalid sync head signature" }
     }
 
     private fun validId(value: String, label: String) {

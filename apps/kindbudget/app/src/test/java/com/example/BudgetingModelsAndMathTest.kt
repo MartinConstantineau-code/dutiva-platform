@@ -18,7 +18,9 @@ import com.example.data.UserProfile
 import com.example.data.currentCalendarMonthKey
 import com.example.ui.components.BudgetLimitTier
 import com.example.ui.components.computeBudgetLimitCues
-import com.example.ui.components.evaluateAmountExpression
+import com.example.ui.components.evaluateAmountExpressionCents
+import com.example.ui.components.scaledAmountCents
+import com.example.ui.components.suggestedRolloverCents
 import com.example.ui.components.evaluateBudgetLimitCue
 import com.example.ui.components.formatCountdown
 import com.example.ui.components.formatCurrency
@@ -110,8 +112,8 @@ class BudgetingModelsAndMathTest {
         val goal = SavingsGoal(
             id = "g1",
             name = "Emergency Cushion",
-            targetAmount = 1000.0,
-            currentAmount = 600.0,
+            targetAmountCents = testCents(1000.0),
+            currentAmountCents = testCents(600.0),
             targetDateMillis = in28Days
         )
         assertEquals(0.6f, goal.progressFraction(), 0.001f)
@@ -119,38 +121,38 @@ class BudgetingModelsAndMathTest {
         assertEquals(28, goal.daysUntilTarget(now))
 
         // Remaining $400 across 28 days: 4 weekly paydays -> $100/wk; 2 biweekly paydays -> $200/payday
-        assertEquals(100.0, goal.suggestedPerPayday(PaydayCadence.WEEKLY, now)!!, 0.01)
-        assertEquals(200.0, goal.suggestedPerPayday(PaydayCadence.BIWEEKLY, now)!!, 0.01)
+        assertEquals(10_000L, goal.suggestedPerPaydayCents(PaydayCadence.WEEKLY, now)!!)
+        assertEquals(20_000L, goal.suggestedPerPaydayCents(PaydayCadence.BIWEEKLY, now)!!)
         // Monthly: 28/30.44 < 1 so clamped to 1 payday -> $400
-        assertEquals(400.0, goal.suggestedPerPayday(PaydayCadence.MONTHLY, now)!!, 0.01)
+        assertEquals(40_000L, goal.suggestedPerPaydayCents(PaydayCadence.MONTHLY, now)!!)
 
         // No target date -> null
-        assertNull(goal.copy(targetDateMillis = 0L).suggestedPerPayday(PaydayCadence.BIWEEKLY, now))
+        assertNull(goal.copy(targetDateMillis = 0L).suggestedPerPaydayCents(PaydayCadence.BIWEEKLY, now))
         assertNull(goal.copy(targetDateMillis = 0L).daysUntilTarget(now))
 
         // Already funded -> 0.0 per payday and clamped 1.0f progress
-        val funded = goal.copy(currentAmount = 1200.0)
+        val funded = goal.copy(currentAmountCents = testCents(1200.0))
         assertEquals(1.0f, funded.progressFraction(), 0.001f)
         assertEquals(100L, funded.milestonePercent())
-        assertEquals(0.0, funded.suggestedPerPayday(PaydayCadence.WEEKLY, now)!!, 0.001)
+        assertEquals(0L, funded.suggestedPerPaydayCents(PaydayCadence.WEEKLY, now)!!)
 
-        // Past target date -> daysUntilTarget = 0, suggestedPerPayday = full remaining
+        // Past target date -> daysUntilTarget = 0, suggestedPerPaydayCents = full remaining
         val pastDue = goal.copy(targetDateMillis = now - TimeUnit.DAYS.toMillis(3))
         assertEquals(0, pastDue.daysUntilTarget(now))
-        assertEquals(400.0, pastDue.suggestedPerPayday(PaydayCadence.WEEKLY, now)!!, 0.01)
+        assertEquals(40_000L, pastDue.suggestedPerPaydayCents(PaydayCadence.WEEKLY, now)!!)
 
         // Zero target amount safe guard
-        assertEquals(0f, goal.copy(targetAmount = 0.0).progressFraction(), 0.001f)
+        assertEquals(0f, goal.copy(targetAmountCents = testCents(0.0)).progressFraction(), 0.001f)
     }
 
     // ---- DebtItem paidFraction ----
 
     @Test
     fun debtItem_paidFractionHandlesEdgeCases() {
-        assertEquals(0.25f, DebtItem(originalBalance = 1000.0, currentBalance = 750.0).paidFraction(), 0.001f)
-        assertEquals(1.0f, DebtItem(originalBalance = 500.0, currentBalance = 0.0).paidFraction(), 0.001f)
-        assertEquals(0.0f, DebtItem(originalBalance = 500.0, currentBalance = 600.0).paidFraction(), 0.001f)
-        assertEquals(0.0f, DebtItem(originalBalance = 0.0, currentBalance = 0.0).paidFraction(), 0.001f)
+        assertEquals(0.25f, DebtItem(originalBalanceCents = testCents(1000.0), currentBalanceCents = testCents(750.0)).paidFraction(), 0.001f)
+        assertEquals(1.0f, DebtItem(originalBalanceCents = testCents(500.0), currentBalanceCents = testCents(0.0)).paidFraction(), 0.001f)
+        assertEquals(0.0f, DebtItem(originalBalanceCents = testCents(500.0), currentBalanceCents = testCents(600.0)).paidFraction(), 0.001f)
+        assertEquals(0.0f, DebtItem(originalBalanceCents = testCents(0.0), currentBalanceCents = testCents(0.0)).paidFraction(), 0.001f)
     }
 
     // ---- SubscriptionReminder auto-resetting monthly bills vs free trials ----
@@ -160,7 +162,7 @@ class BudgetingModelsAndMathTest {
         val monthlyBill = SubscriptionReminder(
             id = "bill1",
             name = "Internet",
-            amount = 65.0,
+            amountCents = testCents(65.0),
             isFreeTrial = false,
             handled = true,
             lastHandledMonthKey = "2026-11"
@@ -176,7 +178,7 @@ class BudgetingModelsAndMathTest {
         val freeTrial = SubscriptionReminder(
             id = "trial1",
             name = "Streaming Trial",
-            amount = 14.99,
+            amountCents = testCents(14.99),
             isFreeTrial = true,
             handled = true,
             lastHandledMonthKey = "2026-11"
@@ -218,13 +220,13 @@ class BudgetingModelsAndMathTest {
         assertNull(SavingsMilestones.newlyCrossed(0.50f, 0.40f))
 
         // Amount needed rounds up cleanly to whole dollars
-        val goal = SavingsGoal(targetAmount = 500.0, currentAmount = 120.20)
+        val goal = SavingsGoal(targetAmountCents = testCents(500.0), currentAmountCents = testCents(120.20))
         val milestone25 = SavingsMilestones.all.first { it.percent == 25 } // $125 target
-        assertEquals(5.0, SavingsMilestones.amountNeededFor(goal, milestone25), 0.001)
+        assertEquals(500L, SavingsMilestones.amountNeededCentsFor(goal, milestone25))
 
         // Already past milestone returns 0.0
         val milestone15 = SavingsMilestones.all.first { it.percent == 15 } // $75 target
-        assertEquals(0.0, SavingsMilestones.amountNeededFor(goal, milestone15), 0.001)
+        assertEquals(0L, SavingsMilestones.amountNeededCentsFor(goal, milestone15))
 
         // Affirmation lookup handles negative seeds safely
         assertTrue(SavingsMilestones.depositAffirmationFor(-7).isNotBlank())
@@ -235,50 +237,50 @@ class BudgetingModelsAndMathTest {
 
     @Test
     fun budgetLimitCues_tierBoundariesAndPrioritySorting() {
-        val groceries = BudgetCategory(id = "b1", name = "Groceries", monthlyLimit = 400.0)
-        val funBucket = BudgetCategory(id = "b2", name = "Fun", monthlyLimit = 100.0)
-        val transit = BudgetCategory(id = "b3", name = "Transit", monthlyLimit = 200.0)
-        val dining = BudgetCategory(id = "b4", name = "Dining", monthlyLimit = 100.0)
-        val zeroBucket = BudgetCategory(id = "b5", name = "Flex", monthlyLimit = 0.0)
+        val groceries = BudgetCategory(id = "b1", name = "Groceries", monthlyLimitCents = testCents(400.0))
+        val funBucket = BudgetCategory(id = "b2", name = "Fun", monthlyLimitCents = testCents(100.0))
+        val transit = BudgetCategory(id = "b3", name = "Transit", monthlyLimitCents = testCents(200.0))
+        val dining = BudgetCategory(id = "b4", name = "Dining", monthlyLimitCents = testCents(100.0))
+        val zeroBucket = BudgetCategory(id = "b5", name = "Flex", monthlyLimitCents = testCents(0.0))
 
         // Below 75% or zero -> null
-        assertNull(evaluateBudgetLimitCue(groceries, 299.0))
-        assertNull(evaluateBudgetLimitCue(groceries, 0.0))
-        assertNull(evaluateBudgetLimitCue(zeroBucket, 50.0))
+        assertNull(evaluateBudgetLimitCue(groceries, testCents(299.0)))
+        assertNull(evaluateBudgetLimitCue(groceries, testCents(0.0)))
+        assertNull(evaluateBudgetLimitCue(zeroBucket, testCents(50.0)))
 
         // 75% -> APPROACHING
-        val approaching = evaluateBudgetLimitCue(groceries, 300.0)
+        val approaching = evaluateBudgetLimitCue(groceries, testCents(300.0))
         assertNotNull(approaching)
         assertEquals(BudgetLimitTier.APPROACHING, approaching!!.tier)
         assertEquals(75, approaching.percent)
-        assertEquals(100.0, approaching.remaining, 0.01)
+        assertEquals(10_000L, approaching.remainingCents)
 
         // 95% -> NEAR_CAP
-        val nearCap = evaluateBudgetLimitCue(transit, 190.0)
+        val nearCap = evaluateBudgetLimitCue(transit, testCents(190.0))
         assertNotNull(nearCap)
         assertEquals(BudgetLimitTier.NEAR_CAP, nearCap!!.tier)
         assertEquals(95, nearCap.percent)
 
         // 100% exactly -> still NEAR_CAP (not shifted yet)
-        assertEquals(BudgetLimitTier.NEAR_CAP, evaluateBudgetLimitCue(transit, 200.0)?.tier)
+        assertEquals(BudgetLimitTier.NEAR_CAP, evaluateBudgetLimitCue(transit, testCents(200.0))?.tier)
 
         // > 100% -> SHIFTED
-        val shifted = evaluateBudgetLimitCue(funBucket, 125.0)
+        val shifted = evaluateBudgetLimitCue(funBucket, testCents(125.0))
         assertNotNull(shifted)
         assertEquals(BudgetLimitTier.SHIFTED, shifted!!.tier)
-        assertEquals(-25.0, shifted.remaining, 0.01)
+        assertEquals(-2_500L, shifted.remainingCents)
         assertTrue(shifted.gentleMessage.contains("zero guilt", ignoreCase = true))
 
         // Sorting order: SHIFTED -> NEAR_CAP -> APPROACHING (and higher ratio first within same tier)
         val spentMap = mapOf(
-            "b1" to 300.0, // 75% APPROACHING
-            "b2" to 125.0, // 125% SHIFTED
-            "b3" to 192.0, // 96% NEAR_CAP
-            "b4" to 88.0,  // 88% APPROACHING
-            "b5" to 40.0   // ignored (limit 0)
+            "b1" to testCents(300.0), // 75% APPROACHING
+            "b2" to testCents(125.0), // 125% SHIFTED
+            "b3" to testCents(192.0), // 96% NEAR_CAP
+            "b4" to testCents(88.0),  // 88% APPROACHING
+            "b5" to testCents(40.0)   // ignored (limit 0)
         )
         val cues = computeBudgetLimitCues(listOf(groceries, funBucket, transit, dining, zeroBucket)) {
-            spentMap[it.id] ?: 0.0
+            spentMap[it.id] ?: 0L
         }
         assertEquals(listOf("b2", "b3", "b4", "b1"), cues.map { it.bucket.id })
     }
@@ -286,28 +288,45 @@ class BudgetingModelsAndMathTest {
     // ---- AmountMathUtils ----
 
     @Test
+    fun amountMathUtils_rolloverSuggestionNeverExceedsExactUnspentRoom() {
+        assertEquals(2_500L, suggestedRolloverCents(5_000L))
+        assertEquals(1_000L, suggestedRolloverCents(1_500L))
+        assertEquals(499L, suggestedRolloverCents(499L))
+        assertEquals(0L, suggestedRolloverCents(0L))
+    }
+
+    @Test
+    fun amountMathUtils_quickHelpersScaleExactCents() {
+        assertEquals(1_125L, scaledAmountCents(2_250L, 1L, 2L))
+        assertEquals(51L, scaledAmountCents(101L, 1L, 2L))
+        assertEquals(2_475L, scaledAmountCents(2_250L, 110L, 100L))
+        assertEquals(2_588L, scaledAmountCents(2_250L, 115L, 100L))
+        assertEquals(2_700L, scaledAmountCents(2_250L, 120L, 100L))
+    }
+
+    @Test
     fun amountMathUtils_evaluatesExpressionsPrecedenceAndEdgeCases() {
-        assertEquals(16.75, evaluateAmountExpression("12.50 + 4.25")!!, 0.001)
-        assertEquals(22.50, evaluateAmountExpression("$45 / 2")!!, 0.001)
-        assertEquals(21.46, evaluateAmountExpression("18.99 * 1.13")!!, 0.001)
+        assertEquals(1_675L, evaluateAmountExpressionCents("12.50 + 4.25")!!)
+        assertEquals(2_250L, evaluateAmountExpressionCents("$45 / 2")!!)
+        assertEquals(2_146L, evaluateAmountExpressionCents("18.99 * 1.13")!!)
         // Standard precedence: 10 + 5 * 2 = 20 (not 30)
-        assertEquals(20.0, evaluateAmountExpression("10 + 5 * 2")!!, 0.001)
+        assertEquals(2_000L, evaluateAmountExpressionCents("10 + 5 * 2")!!)
         // Unicode operators, x/X, commas, spaces
-        assertEquals(1500.0, evaluateAmountExpression("$1,000 + 250 × 2")!!, 0.001)
-        assertEquals(15.0, evaluateAmountExpression("60 ÷ 4")!!, 0.001)
-        assertEquals(12.0, evaluateAmountExpression("4x3")!!, 0.001)
+        assertEquals(150_000L, evaluateAmountExpressionCents("$1,000 + 250 × 2")!!)
+        assertEquals(1_500L, evaluateAmountExpressionCents("60 ÷ 4")!!)
+        assertEquals(1_200L, evaluateAmountExpressionCents("4x3")!!)
         // Unary minus
-        assertEquals(7.5, evaluateAmountExpression("-2.5 + 10")!!, 0.001)
+        assertEquals(750L, evaluateAmountExpressionCents("-2.5 + 10")!!)
         // Plain number fast path
-        assertEquals(42.99, evaluateAmountExpression("42.994")!!, 0.001)
+        assertNull(evaluateAmountExpressionCents("42.994"))
 
         // Invalid & divide-by-zero inputs return null
-        assertNull(evaluateAmountExpression(""))
-        assertNull(evaluateAmountExpression("   "))
-        assertNull(evaluateAmountExpression("10 / 0"))
-        assertNull(evaluateAmountExpression("12 +"))
-        assertNull(evaluateAmountExpression("12 ++ 4"))
-        assertNull(evaluateAmountExpression("abc + 5"))
+        assertNull(evaluateAmountExpressionCents(""))
+        assertNull(evaluateAmountExpressionCents("   "))
+        assertNull(evaluateAmountExpressionCents("10 / 0"))
+        assertNull(evaluateAmountExpressionCents("12 +"))
+        assertNull(evaluateAmountExpressionCents("12 ++ 4"))
+        assertNull(evaluateAmountExpressionCents("abc + 5"))
 
         // isMathExpression detection
         assertTrue(isMathExpression("12 + 4"))
@@ -316,7 +335,7 @@ class BudgetingModelsAndMathTest {
         assertFalse(isMathExpression("-12.50")) // leading minus alone is not a binary math expression
         assertFalse(isMathExpression(""))
 
-        assertEquals("= $16.75", formatExpressionPreview(16.75))
+        assertEquals("= $16.75", formatExpressionPreview(1_675L))
 
         // UTC DatePicker midnight -> local noon on the exact same calendar date
         val utcCal = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
@@ -335,8 +354,8 @@ class BudgetingModelsAndMathTest {
 
     @Test
     fun formatUtils_currencyCountdownOrdinalsAndShameFreeStatus() {
-        assertEquals("$1,234.56", formatCurrency(1234.56, showCents = true))
-        assertEquals("$1,235", formatCurrency(1234.56, showCents = false))
+        assertEquals("$1,234.56", formatCurrency(123_456L, showCents = true))
+        assertEquals("$1,235", formatCurrency(123_456L, showCents = false))
 
         assertEquals("Ready to decide", formatCountdown(0L))
         assertEquals("Ready to decide", formatCountdown(-5000L))
@@ -355,9 +374,9 @@ class BudgetingModelsAndMathTest {
         assertEquals("23rd", ordinalDay(23))
         assertEquals("31st", ordinalDay(31))
 
-        assertEquals("Flexible bucket", shameFreeBudgetStatus(remaining = 0.0, limit = 0.0))
-        assertTrue(shameFreeBudgetStatus(remaining = 45.0, limit = 100.0).contains("$45.00 left"))
-        assertTrue(shameFreeBudgetStatus(remaining = -15.0, limit = 100.0).contains("Shifted by $15.00"))
+        assertEquals("Flexible bucket", shameFreeBudgetStatus(remainingCents = 0L, limitCents = 0L))
+        assertTrue(shameFreeBudgetStatus(remainingCents = 4_500L, limitCents = 10_000L).contains("$45.00 left"))
+        assertTrue(shameFreeBudgetStatus(remainingCents = -1_500L, limitCents = 10_000L).contains("Shifted by $15.00"))
     }
 
     // ---- Debt Payoff Simulator ----
@@ -365,35 +384,35 @@ class BudgetingModelsAndMathTest {
     @Test
     fun simulateDebtPayoff_extraPaymentsAndAvalancheVsSnowballMath() {
         // Empty or all paid off returns 0 months, 0 interest
-        val paidOnly = listOf(DebtItem(id = "d0", currentBalance = 500.0, paidOff = true))
-        val emptyResult = simulateDebtPayoff(paidOnly, DebtStrategy.SNOWBALL, 100.0)
+        val paidOnly = listOf(DebtItem(id = "d0", currentBalanceCents = testCents(500.0), paidOff = true))
+        val emptyResult = simulateDebtPayoff(paidOnly, DebtStrategy.SNOWBALL, 10_000L)
         assertEquals(0, emptyResult.months)
-        assertEquals(0.0, emptyResult.totalInterest, 0.001)
+        assertEquals(0L, emptyResult.totalInterestCents)
         assertFalse(emptyResult.hitCap)
 
         // Two debts: smaller balance with low APR vs larger balance with high APR
         val debts = listOf(
-            DebtItem(id = "small", name = "Store Card", currentBalance = 800.0, aprPercent = 8.0, minimumPayment = 40.0),
-            DebtItem(id = "big", name = "High APR Card", currentBalance = 3000.0, aprPercent = 24.0, minimumPayment = 80.0)
+            DebtItem(id = "small", name = "Store Card", currentBalanceCents = testCents(800.0), aprBasisPoints = testBasisPoints(8.0), minimumPaymentCents = testCents(40.0)),
+            DebtItem(id = "big", name = "High APR Card", currentBalanceCents = testCents(3000.0), aprBasisPoints = testBasisPoints(24.0), minimumPaymentCents = testCents(80.0))
         )
 
-        val baselineSnowball = simulateDebtPayoff(debts, DebtStrategy.SNOWBALL, 0.0)
-        val boostedSnowball = simulateDebtPayoff(debts, DebtStrategy.SNOWBALL, 150.0)
-        val boostedAvalanche = simulateDebtPayoff(debts, DebtStrategy.AVALANCHE, 150.0)
+        val baselineSnowball = simulateDebtPayoff(debts, DebtStrategy.SNOWBALL, 0L)
+        val boostedSnowball = simulateDebtPayoff(debts, DebtStrategy.SNOWBALL, 15_000L)
+        val boostedAvalanche = simulateDebtPayoff(debts, DebtStrategy.AVALANCHE, 15_000L)
 
         assertFalse(baselineSnowball.hitCap)
         assertTrue("Extra payment should finish sooner", boostedSnowball.months < baselineSnowball.months)
-        assertTrue("Extra payment should save interest", boostedSnowball.totalInterest < baselineSnowball.totalInterest)
+        assertTrue("Extra payment should save interest", boostedSnowball.totalInterestCents < baselineSnowball.totalInterestCents)
         assertTrue(
             "Avalanche should pay less total interest than Snowball when higher-APR balance is larger",
-            boostedAvalanche.totalInterest < boostedSnowball.totalInterest
+            boostedAvalanche.totalInterestCents < boostedSnowball.totalInterestCents
         )
 
         // Underwater debt whose minimum payment is less than monthly interest hits the 360-month cap
         val underwater = listOf(
-            DebtItem(id = "u1", currentBalance = 100_000.0, aprPercent = 30.0, minimumPayment = 100.0)
+            DebtItem(id = "u1", currentBalanceCents = testCents(100_000.0), aprBasisPoints = testBasisPoints(30.0), minimumPaymentCents = testCents(100.0))
         )
-        val capResult = simulateDebtPayoff(underwater, DebtStrategy.AVALANCHE, 0.0)
+        val capResult = simulateDebtPayoff(underwater, DebtStrategy.AVALANCHE, 0L)
         assertTrue(capResult.hitCap)
         assertEquals(360, capResult.months)
     }

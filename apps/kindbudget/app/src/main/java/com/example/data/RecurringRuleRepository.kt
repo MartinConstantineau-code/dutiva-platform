@@ -1,7 +1,6 @@
 package com.example.data
 
 import android.util.Log
-import com.example.finance.BudgetMoney
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.DocumentSnapshot
@@ -22,7 +21,7 @@ interface RecurringRuleStore {
     suspend fun getRulesOnce(userId: String): List<RecurringRule>
     suspend fun addRule(
         title: String,
-        amount: Double,
+        amountCents: Long,
         entryType: TransactionEntryType,
         categoryId: String,
         categoryName: String,
@@ -78,7 +77,7 @@ class RecurringRuleRepository(private val db: FirebaseFirestore) : RecurringRule
 
     override suspend fun addRule(
         title: String,
-        amount: Double,
+        amountCents: Long,
         entryType: TransactionEntryType,
         categoryId: String,
         categoryName: String,
@@ -90,16 +89,14 @@ class RecurringRuleRepository(private val db: FirebaseFirestore) : RecurringRule
         val uid = requireUserId()
         val cleanTitle = title.trim().take(80)
         require(cleanTitle.isNotEmpty()) { "Schedule title cannot be empty." }
-        val amountCents = BudgetMoney.positiveCents(amount)
-        require(amountCents <= 100_000_000L) { "Amount must be $1,000,000 or less." }
-        val exactAmount = BudgetMoney.dollars(amountCents)
+        require(amountCents in 1..100_000_000L) { "Amount must be $1,000,000 or less." }
         val docRef = rulesCollection(uid).document()
         try {
             docRef.set(
                 hashMapOf(
                     "userId" to uid,
                     "title" to cleanTitle,
-                    "amount" to exactAmount,
+                    "amountCents" to amountCents,
                     "entryType" to entryType.name,
                     "categoryId" to categoryId.ifBlank { "general" }.take(128),
                     "categoryName" to categoryName.ifBlank { "General" }.take(40),

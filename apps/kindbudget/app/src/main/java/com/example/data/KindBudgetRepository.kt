@@ -2,7 +2,6 @@ package com.example.data
 
 import android.content.Context
 import com.example.R
-import com.example.finance.BudgetMoney
 import com.example.finance.PersonalCashPlan
 import com.google.firebase.firestore.MetadataChanges
 import com.google.firebase.Firebase
@@ -287,11 +286,11 @@ class KindBudgetRepository(
                 val payload = mapOf(
                     "userId" to uid,
                     "displayName" to safeName,
-                    "monthlyIncome" to 0.0,
-                    "incomeBaselineMonthly" to 0.0,
+                    "monthlyIncomeCents" to 0L,
+                    "incomeBaselineMonthlyCents" to 0L,
                     "sparkTokens" to 25L,
                     "totalTokensEarned" to 25L,
-                    "totalImpulseSaved" to 0.0,
+                    "totalImpulseSavedCents" to 0L,
                     "activeAnimation" to RewardAnimation.STARBURST.name,
                     "unlockedAnimations" to listOf(RewardAnimation.STARBURST.name),
                     "lowStimMode" to false,
@@ -318,7 +317,7 @@ class KindBudgetRepository(
                     "recentCheckInDays" to emptyList<String>(),
                     "gentleRemindersEnabled" to false,
                     "taxAwareEnabled" to false,
-                    "taxSetAsidePercent" to 25.0,
+                    "taxSetAsideBasisPoints" to 2_500L,
                     "canadianProvinceCode" to "",
                     "createdAt" to FieldValue.serverTimestamp(),
                     "updatedAt" to FieldValue.serverTimestamp()
@@ -340,8 +339,8 @@ class KindBudgetRepository(
 
     override suspend fun updatePreferences(
         userId: String,
-        monthlyIncome: Double?,
-        incomeBaselineMonthly: Double?,
+        monthlyIncomeCents: Long?,
+        incomeBaselineMonthlyCents: Long?,
         lowStimMode: Boolean?,
         focusMode: Boolean?,
         defaultCoolingHours: Long?,
@@ -364,7 +363,7 @@ class KindBudgetRepository(
         recentCheckInDays: List<String>?,
         gentleRemindersEnabled: Boolean?,
         taxAwareEnabled: Boolean?,
-        taxSetAsidePercent: Double?,
+        taxSetAsideBasisPoints: Long?,
         canadianProvinceCode: String?,
         showRewardFeedback: Boolean?
     ): Result<Unit> {
@@ -374,15 +373,13 @@ class KindBudgetRepository(
             val updates = mutableMapOf<String, Any>(
                 "updatedAt" to FieldValue.serverTimestamp()
             )
-            if (monthlyIncome != null) {
-                val incomeCents = BudgetMoney.nonNegativeCents(monthlyIncome)
-                require(incomeCents <= 1_000_000_000L) { "Monthly budget must be between 0 and 10,000,000" }
-                updates["monthlyIncome"] = BudgetMoney.dollars(incomeCents)
+            if (monthlyIncomeCents != null) {
+                require(monthlyIncomeCents in 0..1_000_000_000L) { "Monthly budget must be between 0 and 10,000,000" }
+                updates["monthlyIncomeCents"] = monthlyIncomeCents
             }
-            if (incomeBaselineMonthly != null) {
-                val baselineCents = BudgetMoney.nonNegativeCents(incomeBaselineMonthly)
-                require(baselineCents <= 1_000_000_000L) { "Monthly income baseline must be between 0 and 10,000,000" }
-                updates["incomeBaselineMonthly"] = BudgetMoney.dollars(baselineCents)
+            if (incomeBaselineMonthlyCents != null) {
+                require(incomeBaselineMonthlyCents in 0..1_000_000_000L) { "Monthly income baseline must be between 0 and 10,000,000" }
+                updates["incomeBaselineMonthlyCents"] = incomeBaselineMonthlyCents
             }
             if (lowStimMode != null) updates["lowStimMode"] = lowStimMode
             if (focusMode != null) {
@@ -431,8 +428,8 @@ class KindBudgetRepository(
                 require(canadianProvinceCode.isEmpty() || com.example.finance.CanadianProvince.fromCode(canadianProvinceCode) != null)
                 updates["canadianProvinceCode"] = canadianProvinceCode
             }
-            if (taxSetAsidePercent != null) {
-                updates["taxSetAsidePercent"] = taxSetAsidePercent.coerceIn(0.0, 60.0)
+            if (taxSetAsideBasisPoints != null) {
+                updates["taxSetAsideBasisPoints"] = taxSetAsideBasisPoints.coerceIn(0L, 6_000L)
             }
             try {
                 withTimeout(FIRESTORE_TIMEOUT_MS) { userDoc(uid).update(updates).await() }
@@ -458,20 +455,20 @@ class KindBudgetRepository(
     override suspend fun awardTokens(
         userId: String,
         deltaTokens: Long,
-        extraImpulseSaved: Double
+        extraImpulseSavedCents: Long
     ): Result<Unit> {
         val path = "users/$userId"
         return try {
             val uid = requireUserId(userId)
             require(deltaTokens >= 0L) { "Delta tokens must be non-negative" }
-            require(extraImpulseSaved >= 0.0) { "Impulse saved must be non-negative" }
+            require(extraImpulseSavedCents >= 0L) { "Impulse saved must be non-negative" }
             val updates = mutableMapOf<String, Any>(
                 "sparkTokens" to FieldValue.increment(deltaTokens),
                 "totalTokensEarned" to FieldValue.increment(deltaTokens),
                 "updatedAt" to FieldValue.serverTimestamp()
             )
-            if (extraImpulseSaved > 0.0) {
-                updates["totalImpulseSaved"] = FieldValue.increment(extraImpulseSaved)
+            if (extraImpulseSavedCents > 0L) {
+                updates["totalImpulseSavedCents"] = FieldValue.increment(extraImpulseSavedCents)
             }
             try {
                 withTimeout(FIRESTORE_TIMEOUT_MS) { userDoc(uid).update(updates).await() }
@@ -540,16 +537,14 @@ class KindBudgetRepository(
         name: String,
         iconKey: String,
         colorKey: String,
-        monthlyLimit: Double
+        monthlyLimitCents: Long
     ): Result<String> {
         val cleanName = name.trim().take(40)
         var path = "users/$userId/budgets"
         return try {
             val uid = requireUserId(userId)
             require(cleanName.isNotEmpty()) { "Bucket name cannot be empty" }
-            val limitCents = BudgetMoney.positiveCents(monthlyLimit)
-            require(limitCents <= 100_000_000L) { "Limit must be positive" }
-            val exactLimit = BudgetMoney.dollars(limitCents)
+            require(monthlyLimitCents in 1..100_000_000L) { "Limit must be positive" }
             val docRef = userDoc(uid).collection("budgets").document()
             path = docRef.path
             docRef.set(
@@ -558,7 +553,7 @@ class KindBudgetRepository(
                     "name" to cleanName,
                     "iconKey" to iconKey.trim().ifEmpty { "groceries" }.take(30),
                     "colorKey" to colorKey.trim().ifEmpty { "sage" }.take(20),
-                    "monthlyLimit" to exactLimit,
+                    "monthlyLimitCents" to monthlyLimitCents,
                     "createdAt" to FieldValue.serverTimestamp(),
                     "updatedAt" to FieldValue.serverTimestamp()
                 )
@@ -575,11 +570,11 @@ class KindBudgetRepository(
     override suspend fun seedCalmStarterBuckets(userId: String): Result<Unit> {
         val french = java.util.Locale.getDefault().language == "fr"
         val starters = listOf(
-            Triple(if (french) "Essentiels et factures" else "Essentials & Bills", "home", 1100.0) to "sage",
-            Triple(if (french) "Épicerie et alimentation" else "Groceries & Food", "groceries", 450.0) to "honey",
-            Triple(if (french) "Plaisir et dopamine" else "Fun & Dopamine", "sparkles", 200.0) to "lavender",
-            Triple(if (french) "Santé et soins" else "Health & Care", "heart", 150.0) to "terracotta",
-            Triple(if (french) "Réserve flexible" else "Flexible Buffer", "umbrella", 200.0) to "sage"
+            Triple(if (french) "Essentiels et factures" else "Essentials & Bills", "home", 110_000L) to "sage",
+            Triple(if (french) "Épicerie et alimentation" else "Groceries & Food", "groceries", 45_000L) to "honey",
+            Triple(if (french) "Plaisir et dopamine" else "Fun & Dopamine", "sparkles", 20_000L) to "lavender",
+            Triple(if (french) "Santé et soins" else "Health & Care", "heart", 15_000L) to "terracotta",
+            Triple(if (french) "Réserve flexible" else "Flexible Buffer", "umbrella", 20_000L) to "sage"
         )
         return try {
             val uid = requireUserId(userId)
@@ -593,7 +588,7 @@ class KindBudgetRepository(
                         "name" to triple.first,
                         "iconKey" to triple.second,
                         "colorKey" to color,
-                        "monthlyLimit" to triple.third,
+                        "monthlyLimitCents" to triple.third,
                         "createdAt" to FieldValue.serverTimestamp(),
                         "updatedAt" to FieldValue.serverTimestamp()
                     )
@@ -609,16 +604,15 @@ class KindBudgetRepository(
         }
     }
 
-    override suspend fun updateBudgetLimit(userId: String, budgetId: String, monthlyLimit: Double): Result<Unit> {
+    override suspend fun updateBudgetLimit(userId: String, budgetId: String, monthlyLimitCents: Long): Result<Unit> {
         val path = "users/$userId/budgets/$budgetId"
         return try {
             val uid = requireUserId(userId)
             require(budgetId.isNotBlank()) { "Budget ID is required" }
-            val limitCents = BudgetMoney.positiveCents(monthlyLimit)
-            require(limitCents <= 100_000_000L) { "Limit must be positive" }
+            require(monthlyLimitCents in 1..100_000_000L) { "Limit must be positive" }
             userDoc(uid).collection("budgets").document(budgetId).update(
                 mapOf(
-                    "monthlyLimit" to BudgetMoney.dollars(limitCents),
+                    "monthlyLimitCents" to monthlyLimitCents,
                     "updatedAt" to FieldValue.serverTimestamp()
                 )
             ).await()
@@ -635,24 +629,25 @@ class KindBudgetRepository(
         userId: String,
         fromBucket: BudgetCategory,
         toBucket: BudgetCategory,
-        amount: Double
+        amountCents: Long
     ): Result<Unit> {
         val path = "users/$userId/budgets"
         return try {
             val uid = requireUserId(userId)
             require(fromBucket.id.isNotBlank() && toBucket.id.isNotBlank()) { "Both buckets must be valid." }
             require(fromBucket.id != toBucket.id) { "Pick two different buckets to transfer between." }
-            val moved = BudgetMoney.positiveCents(amount)
+            val moved = amountCents
+            require(moved > 0L) { "Amount must be positive" }
             val fromRef = userDoc(uid).collection("budgets").document(fromBucket.id)
             val toRef = userDoc(uid).collection("budgets").document(toBucket.id)
             withTimeout(FIRESTORE_TIMEOUT_MS) {
                 db.runTransaction { tx ->
-                    val from = BudgetMoney.cents(requireNotNull(tx.get(fromRef).getDouble("monthlyLimit")))
-                    val to = BudgetMoney.cents(requireNotNull(tx.get(toRef).getDouble("monthlyLimit")))
+                    val from = requireNotNull(tx.get(fromRef).getLong("monthlyLimitCents"))
+                    val to = requireNotNull(tx.get(toRef).getLong("monthlyLimitCents"))
                     require(from - moved >= 1L) { "Leave at least one cent in the source bucket." }
                     require(to <= 100_000_000L - moved) { "The receiving bucket would exceed its limit." }
-                    tx.update(fromRef, mapOf("monthlyLimit" to BudgetMoney.dollars(from - moved), "updatedAt" to FieldValue.serverTimestamp()))
-                    tx.update(toRef, mapOf("monthlyLimit" to BudgetMoney.dollars(to + moved), "updatedAt" to FieldValue.serverTimestamp()))
+                    tx.update(fromRef, mapOf("monthlyLimitCents" to from - moved, "updatedAt" to FieldValue.serverTimestamp()))
+                    tx.update(toRef, mapOf("monthlyLimitCents" to to + moved, "updatedAt" to FieldValue.serverTimestamp()))
                 }.await()
             }
             Result.success(Unit)
@@ -686,7 +681,7 @@ class KindBudgetRepository(
     override suspend fun addTransaction(
         userId: String,
         title: String,
-        amount: Double,
+        amountCents: Long,
         categoryId: String,
         categoryName: String,
         moodTag: MoodTag,
@@ -708,9 +703,7 @@ class KindBudgetRepository(
         return try {
             val uid = requireUserId(userId)
             require(cleanTitle.isNotEmpty()) { "Title cannot be empty" }
-            val amountCents = BudgetMoney.positiveCents(amount)
-            require(amountCents <= 100_000_000L) { "Amount must be positive" }
-            val exactAmount = BudgetMoney.dollars(amountCents)
+            require(amountCents in 1..100_000_000L) { "Amount must be positive" }
             val safeOccurredAt = occurredAtMillis.takeIf { it > 0L } ?: System.currentTimeMillis()
             val transactions = userDoc(uid).collection("transactions")
             val docRef = transactions.document()
@@ -720,7 +713,7 @@ class KindBudgetRepository(
             val rawMap = mapOf(
                 "userId" to uid,
                 "title" to cleanTitle,
-                "amount" to exactAmount,
+                "amountCents" to amountCents,
                 "categoryId" to categoryId.ifBlank { "general" }.take(128),
                 "categoryName" to categoryName.trim().ifEmpty { "General" }.take(40),
                 "moodTag" to moodTag.name,
@@ -762,7 +755,7 @@ class KindBudgetRepository(
                             "This schedule changed. Review it again."
                         }
                         require(recurring.getString("title") == cleanTitle &&
-                            recurring.getDouble("amount") == exactAmount &&
+                            recurring.getLong("amountCents") == amountCents &&
                             recurring.getString("entryType") == entryType.name &&
                             recurring.getString("categoryId") == (categoryId.ifBlank { "general" }.take(128)) &&
                             recurring.getString("categoryName") == categoryName.trim().ifEmpty { "General" }.take(40) &&
@@ -775,7 +768,7 @@ class KindBudgetRepository(
                     }
                     val requestedAccountDelta = account?.let {
                         accountBalanceDeltaOverrideCents
-                            ?: transactionAccountBalanceDeltaCents(it, exactAmount, entryType)
+                            ?: transactionAccountBalanceDeltaCents(it, amountCents, entryType)
                     }
                     val accountDelta = if (account != null && safeOccurredAt > account.lastReconciledAtMillis) {
                         requestedAccountDelta
@@ -788,7 +781,7 @@ class KindBudgetRepository(
                         tx.update(
                             accountRef,
                             mapOf(
-                                "balance" to BudgetMoney.dollars(BudgetMoney.signedCents(account.balance) + accountDelta),
+                                "balanceCents" to account.balanceCents + accountDelta,
                                 "updatedAt" to FieldValue.serverTimestamp()
                             )
                         )
@@ -820,7 +813,7 @@ class KindBudgetRepository(
         userId: String,
         transactionId: String,
         title: String,
-        amount: Double,
+        amountCents: Long,
         categoryId: String,
         categoryName: String,
         moodTag: MoodTag,
@@ -837,16 +830,14 @@ class KindBudgetRepository(
             val uid = requireUserId(userId)
             require(transactionId.isNotBlank()) { "Transaction ID is required" }
             require(cleanTitle.isNotEmpty()) { "Title cannot be empty" }
-            val amountCents = BudgetMoney.positiveCents(amount)
-            require(amountCents <= 100_000_000L) { "Amount must be positive" }
-            val exactAmount = BudgetMoney.dollars(amountCents)
+            require(amountCents in 1..100_000_000L) { "Amount must be positive" }
             val cleanNote = note?.trim()?.take(200)?.takeIf { it.isNotEmpty() }
             val cleanTaxCat = if (isTaxDeductible && entryType == TransactionEntryType.EXPENSE) {
                 taxCategory?.trim()?.take(40)?.takeIf { it.isNotEmpty() }
             } else null
             val updates = mutableMapOf<String, Any>(
                 "title" to cleanTitle,
-                "amount" to exactAmount,
+                "amountCents" to amountCents,
                 "categoryId" to categoryId.ifBlank { "general" }.take(128),
                 "categoryName" to categoryName.trim().ifEmpty { "General" }.take(40),
                 "moodTag" to moodTag.name,
@@ -884,8 +875,8 @@ class KindBudgetRepository(
                         require(accountRef != null && account != null && transferRef != null && transferAccount != null) {
                             "A linked payment account is missing. Reconcile it manually instead of editing."
                         }
-                        val accountState = planEditedTransactionAccountState(account, existing, exactAmount, entryType, occurredAtMillis)
-                        val transferState = planEditedTransactionAccountState(transferAccount, existing, exactAmount, entryType, occurredAtMillis)
+                        val accountState = planEditedTransactionAccountState(account, existing, amountCents, entryType, occurredAtMillis)
+                        val transferState = planEditedTransactionAccountState(transferAccount, existing, amountCents, entryType, occurredAtMillis)
                         require(accountState.nextDeltaCents == transferState.nextDeltaCents) {
                             "This payment crosses different reconciliation dates. Reconcile the accounts instead of editing it."
                         }
@@ -893,15 +884,15 @@ class KindBudgetRepository(
                             updates + ("accountBalanceDeltaCents" to it)
                         } ?: (updates + ("accountBalanceDeltaCents" to FieldValue.delete()))
                         tx.update(transactionRef, writeUpdates)
-                        accountState.nextBalance?.let { balance ->
-                            tx.update(accountRef, mapOf("balance" to balance, "updatedAt" to FieldValue.serverTimestamp()))
+                        accountState.nextBalanceCents?.let { balanceCents ->
+                            tx.update(accountRef, mapOf("balanceCents" to balanceCents, "updatedAt" to FieldValue.serverTimestamp()))
                         }
-                        transferState.nextBalance?.let { balance ->
-                            tx.update(transferRef, mapOf("balance" to balance, "updatedAt" to FieldValue.serverTimestamp()))
+                        transferState.nextBalanceCents?.let { balanceCents ->
+                            tx.update(transferRef, mapOf("balanceCents" to balanceCents, "updatedAt" to FieldValue.serverTimestamp()))
                         }
                     } else {
                         val accountState = if (account != null) {
-                            planEditedTransactionAccountState(account, existing, exactAmount, entryType, occurredAtMillis)
+                            planEditedTransactionAccountState(account, existing, amountCents, entryType, occurredAtMillis)
                         } else null
                         if (accountState != null) {
                             writeUpdates = accountState.nextDeltaCents?.let {
@@ -909,11 +900,11 @@ class KindBudgetRepository(
                             } ?: (updates + ("accountBalanceDeltaCents" to FieldValue.delete()))
                         }
                         tx.update(transactionRef, writeUpdates)
-                        if (accountRef != null && accountState?.nextBalance != null) {
+                        if (accountRef != null && accountState?.nextBalanceCents != null) {
                             tx.update(
                                 accountRef,
                                 mapOf(
-                                    "balance" to accountState.nextBalance,
+                                    "balanceCents" to accountState.nextBalanceCents,
                                     "updatedAt" to FieldValue.serverTimestamp()
                                 )
                             )
@@ -965,11 +956,11 @@ class KindBudgetRepository(
                     }
                     if (accountHasEffect && delta != null) {
                         tx.update(accountRef, mapOf(
-                            "balance" to reverseTransactionAccountDelta(account, delta),
+                            "balanceCents" to reverseTransactionAccountDelta(account, delta),
                             "updatedAt" to FieldValue.serverTimestamp()
                         ))
                         tx.update(transferRef, mapOf(
-                            "balance" to reverseTransactionAccountDelta(transferAccount, delta),
+                            "balanceCents" to reverseTransactionAccountDelta(transferAccount, delta),
                             "updatedAt" to FieldValue.serverTimestamp()
                         ))
                     }
@@ -977,7 +968,7 @@ class KindBudgetRepository(
                     tx.update(
                         accountRef,
                         mapOf(
-                            "balance" to reverseTransactionAccountDelta(account, delta),
+                            "balanceCents" to reverseTransactionAccountDelta(account, delta),
                             "updatedAt" to FieldValue.serverTimestamp()
                         )
                     )
@@ -998,8 +989,8 @@ class KindBudgetRepository(
         userId: String,
         name: String,
         iconKey: String,
-        targetAmount: Double,
-        initialAmount: Double,
+        targetAmountCents: Long,
+        initialAmountCents: Long,
         targetDateMillis: Long
     ): Result<String> {
         val cleanName = name.trim().take(60)
@@ -1007,12 +998,10 @@ class KindBudgetRepository(
         return try {
             val uid = requireUserId(userId)
             require(cleanName.isNotEmpty()) { "Goal name cannot be empty" }
-            val targetCents = BudgetMoney.positiveCents(targetAmount)
-            require(targetCents <= 1_000_000_000L) { "Target must be positive" }
-            val initialCents = BudgetMoney.nonNegativeCents(initialAmount)
-            require(initialCents <= targetCents) { "Starting savings cannot exceed the goal target." }
-            val exactTarget = BudgetMoney.dollars(targetCents)
-            val safeInitial = BudgetMoney.dollars(initialCents)
+            val targetCents = targetAmountCents
+            require(targetCents in 1..1_000_000_000L) { "Target must be positive" }
+            val initialCents = initialAmountCents
+            require(initialCents in 0..targetCents) { "Starting savings cannot exceed the goal target." }
             val safeTargetDate = targetDateMillis.coerceAtLeast(0L)
             val pct = ((initialCents * 100L) / targetCents).toInt()
             val initialMilestone = when {
@@ -1029,8 +1018,8 @@ class KindBudgetRepository(
                     "userId" to uid,
                     "name" to cleanName,
                     "iconKey" to iconKey.trim().ifEmpty { "savings" }.take(30),
-                    "targetAmount" to exactTarget,
-                    "currentAmount" to safeInitial,
+                    "targetAmountCents" to targetCents,
+                    "currentAmountCents" to initialCents,
                     "highestMilestonePct" to initialMilestone,
                     "targetDateMillis" to safeTargetDate,
                     "createdAt" to FieldValue.serverTimestamp(),
@@ -1052,25 +1041,25 @@ class KindBudgetRepository(
     override suspend fun contributeToSavingsGoal(
         userId: String,
         goal: SavingsGoal,
-        depositAmount: Double
+        depositAmountCents: Long
     ): Result<Long> {
         val path = "users/$userId/savingsGoals/${goal.id}"
         return try {
             val uid = requireUserId(userId)
             require(goal.id.isNotBlank()) { "Goal ID is required" }
-            val deposit = BudgetMoney.positiveCents(depositAmount)
-            require(deposit <= 100_000_000L)
+            val deposit = depositAmountCents
+            require(deposit in 1..100_000_000L)
             val ref = userDoc(uid).collection("savingsGoals").document(goal.id)
             val crossedMilestone = withTimeout(FIRESTORE_TIMEOUT_MS) {
                 db.runTransaction { tx ->
                     val latest = tx.get(ref)
-                    val current = BudgetMoney.cents(requireNotNull(latest.getDouble("currentAmount")))
-                    val target = BudgetMoney.cents(requireNotNull(latest.getDouble("targetAmount")))
+                    val current = requireNotNull(latest.getLong("currentAmountCents"))
+                    val target = requireNotNull(latest.getLong("targetAmountCents"))
                     val previous = latest.getLong("highestMilestonePct") ?: 0L
                     require(current <= 1_000_000_000L - deposit) { "Deposit would exceed the savings limit." }
                     val updated = current + deposit
                     val reached = milestone(updated, target)
-                    tx.update(ref, mapOf("currentAmount" to BudgetMoney.dollars(updated),
+                    tx.update(ref, mapOf("currentAmountCents" to updated,
                         "highestMilestonePct" to maxOf(previous, reached), "updatedAt" to FieldValue.serverTimestamp()))
                     if (reached > previous) reached else 0L
                 }.await()
@@ -1089,21 +1078,22 @@ class KindBudgetRepository(
     override suspend fun revertSavingsContribution(
         userId: String,
         goalId: String,
-        amountToSubtract: Double
+        amountToSubtractCents: Long
     ): Result<Unit> {
         val path = "users/$userId/savingsGoals/$goalId"
         return try {
             val uid = requireUserId(userId)
             val docRef = userDoc(uid).collection("savingsGoals").document(goalId)
-            val subtract = BudgetMoney.positiveCents(amountToSubtract)
+            val subtract = amountToSubtractCents
+            require(subtract > 0L) { "Amount must be positive" }
             withTimeout(FIRESTORE_TIMEOUT_MS) {
                 db.runTransaction { tx ->
                     val latest = tx.get(docRef)
-                    val current = BudgetMoney.cents(requireNotNull(latest.getDouble("currentAmount")))
-                    val target = BudgetMoney.cents(requireNotNull(latest.getDouble("targetAmount")))
+                    val current = requireNotNull(latest.getLong("currentAmountCents"))
+                    val target = requireNotNull(latest.getLong("targetAmountCents"))
                     require(current >= subtract) { "Savings balance has changed; this undo cannot be applied." }
                     val updated = current - subtract
-                    tx.update(docRef, mapOf("currentAmount" to BudgetMoney.dollars(updated),
+                    tx.update(docRef, mapOf("currentAmountCents" to updated,
                         "highestMilestonePct" to milestone(updated, target), "updatedAt" to FieldValue.serverTimestamp()))
                 }.await()
             }
@@ -1138,10 +1128,10 @@ class KindBudgetRepository(
     override suspend fun addDebt(
         userId: String,
         name: String,
-        originalBalance: Double,
-        currentBalance: Double,
-        aprPercent: Double,
-        minimumPayment: Double,
+        originalBalanceCents: Long,
+        currentBalanceCents: Long,
+        aprBasisPoints: Long,
+        minimumPaymentCents: Long,
         dueDayOfMonth: Long
     ): Result<String> {
         val cleanName = name.trim().take(60)
@@ -1149,16 +1139,13 @@ class KindBudgetRepository(
         return try {
             val uid = requireUserId(userId)
             require(cleanName.isNotEmpty()) { "Debt name cannot be empty" }
-            val originalCents = BudgetMoney.positiveCents(originalBalance)
-            require(originalCents <= 1_000_000_000L) { "Balance must be positive" }
-            val currentCents = BudgetMoney.nonNegativeCents(currentBalance)
-            require(currentCents <= originalCents) { "Current balance cannot exceed the original balance." }
-            val exactOriginal = BudgetMoney.dollars(originalCents)
-            val safeCurrent = BudgetMoney.dollars(currentCents)
-            val safeApr = aprPercent.coerceIn(0.0, 100.0)
-            val minCents = BudgetMoney.nonNegativeCents(minimumPayment)
-            require(minCents <= 100_000_000L) { "Minimum payment is too large." }
-            val safeMin = BudgetMoney.dollars(minCents)
+            val originalCents = originalBalanceCents
+            require(originalCents in 1..1_000_000_000L) { "Balance must be positive" }
+            val currentCents = currentBalanceCents
+            require(currentCents in 0..originalCents) { "Current balance cannot exceed the original balance." }
+            val safeAprBasisPoints = aprBasisPoints.coerceIn(0L, 10_000L)
+            val minCents = minimumPaymentCents
+            require(minCents in 0..100_000_000L) { "Minimum payment is too large." }
             val safeDue = dueDayOfMonth.coerceIn(1L, 31L)
             val docRef = userDoc(uid).collection("debts").document()
             path = docRef.path
@@ -1166,12 +1153,12 @@ class KindBudgetRepository(
                 mapOf(
                     "userId" to uid,
                     "name" to cleanName,
-                    "originalBalance" to exactOriginal,
-                    "currentBalance" to safeCurrent,
-                    "aprPercent" to safeApr,
-                    "minimumPayment" to safeMin,
+                    "originalBalanceCents" to originalCents,
+                    "currentBalanceCents" to currentCents,
+                    "aprBasisPoints" to safeAprBasisPoints,
+                    "minimumPaymentCents" to minCents,
                     "dueDayOfMonth" to safeDue,
-                    "paidOff" to (safeCurrent <= 0.0),
+                    "paidOff" to (currentCents == 0L),
                     "createdAt" to FieldValue.serverTimestamp(),
                     "updatedAt" to FieldValue.serverTimestamp()
                 )
@@ -1194,19 +1181,19 @@ class KindBudgetRepository(
     override suspend fun logDebtPayment(
         userId: String,
         debt: DebtItem,
-        paymentAmount: Double,
+        paymentAmountCents: Long,
         fromAccountId: String?,
         budgetCategoryId: String?,
         budgetCategoryName: String?,
-        balanceReductionAmount: Double?
+        balanceReductionAmountCents: Long?
     ): Result<DebtPaymentOutcome> {
         val path = "users/$userId/debts/${debt.id}"
         return try {
             val uid = requireUserId(userId)
             require(debt.id.isNotBlank()) { "Debt ID is required" }
-            val paid = BudgetMoney.positiveCents(paymentAmount)
-            require(paid <= 100_000_000L)
-            val requestedReduction = balanceReductionAmount?.let { BudgetMoney.nonNegativeCents(it) }
+            val paid = paymentAmountCents
+            require(paid in 1..100_000_000L)
+            val requestedReduction = balanceReductionAmountCents
             val reduction = PersonalCashPlan.debtReductionCents(paid, requestedReduction)
             val cleanAccountId = fromAccountId?.trim()?.takeIf { it.isNotEmpty() }
             val cleanBudgetId = budgetCategoryId?.trim()?.takeIf { it.isNotEmpty() }
@@ -1219,7 +1206,7 @@ class KindBudgetRepository(
             val outcome = withTimeout(FIRESTORE_TIMEOUT_MS) {
                 db.runTransaction { tx ->
                     val debtSnap = tx.get(ref)
-                    val current = BudgetMoney.cents(requireNotNull(debtSnap.getDouble("currentBalance")))
+                    val current = requireNotNull(debtSnap.getLong("currentBalanceCents"))
                     val previousLastPaidMonthKey = debtSnap.getString("lastPaidMonthKey").orEmpty()
                     val debtName = debtSnap.getString("name")?.trim()?.takeIf { it.isNotEmpty() } ?: debt.name
                     require(reduction <= current) { "Balance reduction exceeds the latest debt balance. Review the amount." }
@@ -1233,7 +1220,7 @@ class KindBudgetRepository(
                         loaded
                     }
                     val updatedAccountCents = account?.let {
-                        val nextCents = BudgetMoney.signedCents(it.balance) - paid
+                        val nextCents = it.balanceCents - paid
                         require(kotlin.math.abs(nextCents) <= 1_000_000_000L) { "Account balance is too large." }
                         nextCents
                     }
@@ -1242,7 +1229,7 @@ class KindBudgetRepository(
                     tx.update(
                         ref,
                         mapOf(
-                            "currentBalance" to BudgetMoney.dollars(updated),
+                            "currentBalanceCents" to updated,
                             "paidOff" to (updated == 0L),
                             "lastPaidMonthKey" to paidMonthKey,
                             "updatedAt" to timestamp
@@ -1252,7 +1239,7 @@ class KindBudgetRepository(
                         tx.update(
                             accountRef,
                             mapOf(
-                                "balance" to BudgetMoney.dollars(updatedAccountCents),
+                                "balanceCents" to updatedAccountCents,
                                 "updatedAt" to timestamp
                             )
                         )
@@ -1261,7 +1248,7 @@ class KindBudgetRepository(
                     val txPayload = mutableMapOf<String, Any>(
                         "userId" to uid,
                         "title" to "Debt payment: $debtName".take(80),
-                        "amount" to BudgetMoney.dollars(paid),
+                        "amountCents" to paid,
                         "categoryId" to (if (hasBudget) cleanBudgetId.take(128) else "transfer"),
                         "categoryName" to (if (hasBudget) cleanBudgetName.take(40) else "Transfer"),
                         "moodTag" to MoodTag.PLANNED.name,
@@ -1284,7 +1271,7 @@ class KindBudgetRepository(
                         paidOff = updated == 0L,
                         createdTransactionId = txRef.id,
                         previousLastPaidMonthKey = previousLastPaidMonthKey,
-                        balanceReductionAmount = BudgetMoney.dollars(reduction)
+                        balanceReductionAmountCents = reduction
                     )
                 }.await()
             }
@@ -1304,7 +1291,7 @@ class KindBudgetRepository(
         debt: DebtItem,
         statementClosedEpochDay: Long,
         statementDueEpochDay: Long,
-        minimumPayment: Double
+        minimumPaymentCents: Long
     ): Result<Unit> {
         val path = "users/$userId/debts/${debt.id}"
         return try {
@@ -1315,8 +1302,8 @@ class KindBudgetRepository(
             require(statementDueEpochDay > statementClosedEpochDay && statementDueEpochDay <= statementClosedEpochDay + 90L) {
                 "Statement due date must be within 90 days after the closing date."
             }
-            val minCents = BudgetMoney.nonNegativeCents(minimumPayment)
-            require(minCents <= 100_000_000L) { "Minimum payment must be valid." }
+            val minCents = minimumPaymentCents
+            require(minCents in 0..100_000_000L) { "Minimum payment must be valid." }
             val docRef = userDoc(uid).collection("debts").document(debt.id)
             withTimeout(FIRESTORE_TIMEOUT_MS) {
                 db.runTransaction { tx ->
@@ -1326,7 +1313,7 @@ class KindBudgetRepository(
                         mapOf(
                             "statementClosedEpochDay" to statementClosedEpochDay,
                             "statementDueEpochDay" to statementDueEpochDay,
-                            "minimumPayment" to BudgetMoney.dollars(minCents),
+                            "minimumPaymentCents" to minCents,
                             "updatedAt" to FieldValue.serverTimestamp()
                         )
                     )
@@ -1346,7 +1333,7 @@ class KindBudgetRepository(
     override suspend fun revertDebtPayment(
         userId: String,
         debtId: String,
-        amountToAddBack: Double,
+        amountToAddBackCents: Long,
         linkedTransactionId: String?,
         previousLastPaidMonthKey: String
     ): Result<Unit> {
@@ -1354,13 +1341,14 @@ class KindBudgetRepository(
         return try {
             val uid = requireUserId(userId)
             val docRef = userDoc(uid).collection("debts").document(debtId)
-            val add = BudgetMoney.nonNegativeCents(amountToAddBack)
+            val add = amountToAddBackCents
+            require(add >= 0L) { "Amount must be non-negative" }
             val linkedTxRef = linkedTransactionId?.trim()?.takeIf { it.isNotEmpty() }?.let {
                 userDoc(uid).collection("transactions").document(it)
             }
             withTimeout(FIRESTORE_TIMEOUT_MS) {
                 db.runTransaction { tx ->
-                    val current = BudgetMoney.cents(requireNotNull(tx.get(docRef).getDouble("currentBalance")))
+                    val current = requireNotNull(tx.get(docRef).getLong("currentBalanceCents"))
                     require(current <= 1_000_000_000L - add) { "Undo would exceed the debt balance limit." }
                     val linkedTxSnap = linkedTxRef?.let(tx::get)
                     val linkedAccountId = linkedTxSnap?.takeIf { it.exists() }?.getString("accountId")?.takeIf { it.isNotBlank() }
@@ -1372,7 +1360,7 @@ class KindBudgetRepository(
                     tx.update(
                         docRef,
                         mapOf(
-                            "currentBalance" to BudgetMoney.dollars(updated),
+                            "currentBalanceCents" to updated,
                             "paidOff" to (updated == 0L),
                             "lastPaidMonthKey" to previousLastPaidMonthKey.take(10),
                             "updatedAt" to timestamp
@@ -1385,7 +1373,7 @@ class KindBudgetRepository(
                         tx.update(
                             linkedAccountRef,
                             mapOf(
-                                "balance" to reverseTransactionAccountDelta(linkedAccount, linkedDeltaCents),
+                                "balanceCents" to reverseTransactionAccountDelta(linkedAccount, linkedDeltaCents),
                                 "updatedAt" to timestamp
                             )
                         )
@@ -1423,7 +1411,7 @@ class KindBudgetRepository(
     override suspend fun createImpulsePause(
         userId: String,
         itemName: String,
-        estimatedPrice: Double,
+        estimatedPriceCents: Long,
         categoryName: String,
         reasonOne: String,
         reasonTwo: String,
@@ -1442,9 +1430,8 @@ class KindBudgetRepository(
             val r3 = reasonThree.trim().take(160)
             val safeHours = coolingHours.coerceIn(1L, 168L)
             require(cleanName.isNotEmpty()) { "Item name cannot be empty" }
-            val priceCents = BudgetMoney.positiveCents(estimatedPrice)
-            require(priceCents <= 100_000_000L) { "Estimated price must be positive" }
-            val exactPrice = BudgetMoney.dollars(priceCents)
+            val priceCents = estimatedPriceCents
+            require(priceCents in 1..100_000_000L) { "Estimated price must be positive" }
             require(r1.isNotEmpty() && r2.isNotEmpty() && r3.isNotEmpty()) {
                 "Please enter all three reasons before starting the cooling timer"
             }
@@ -1456,7 +1443,7 @@ class KindBudgetRepository(
                 mapOf(
                     "userId" to uid,
                     "itemName" to cleanName,
-                    "estimatedPrice" to exactPrice,
+                    "estimatedPriceCents" to priceCents,
                     "categoryName" to categoryName.trim().ifEmpty { "Fun & Dopamine" }.take(40),
                     "reasonOne" to r1,
                     "reasonTwo" to r2,
@@ -1552,7 +1539,7 @@ class KindBudgetRepository(
     override suspend fun addSubscriptionReminder(
         userId: String,
         name: String,
-        amount: Double,
+        amountCents: Long,
         dueDayOfMonth: Long,
         isFreeTrial: Boolean,
         trialEndMillis: Long,
@@ -1564,7 +1551,7 @@ class KindBudgetRepository(
         return try {
             val uid = requireUserId(userId)
             require(cleanName.isNotEmpty()) { "Reminder name cannot be empty" }
-            require(amount in 0.0..1_000_000.0) { "Amount must be non-negative" }
+            require(amountCents in 0..100_000_000L) { "Amount must be non-negative" }
             val safeDay = dueDayOfMonth.coerceIn(1L, 31L)
             val safeTrialEnd = trialEndMillis.coerceAtLeast(0L)
             val docRef = userDoc(uid).collection("reminders").document()
@@ -1573,7 +1560,7 @@ class KindBudgetRepository(
                 mapOf(
                     "userId" to uid,
                     "name" to cleanName,
-                    "amount" to amount,
+                    "amountCents" to amountCents,
                     "dueDayOfMonth" to safeDay,
                     "isFreeTrial" to isFreeTrial,
                     "trialEndMillis" to safeTrialEnd,
@@ -1614,20 +1601,20 @@ class KindBudgetRepository(
                 db.runTransaction { tx ->
                     val current = requireNotNull(tx.get(reminderRef).toObject(SubscriptionReminder::class.java)) { "Reminder no longer exists" }
                     if (current.isHandledForMonth(month)) return@runTransaction BillHandlingResult(false)
-                    check(current.name == reminder.name && current.amount == reminder.amount &&
+                    check(current.name == reminder.name && current.amountCents == reminder.amountCents &&
                         current.dueDayOfMonth == reminder.dueDayOfMonth && current.isFreeTrial == reminder.isFreeTrial &&
                         current.trialEndMillis == reminder.trialEndMillis) { "Reminder changed; review it again" }
                     val expense = if (logExpense) {
-                        require(!current.isFreeTrial && current.amount > 0.0 && current.amount <= 1_000_000.0)
+                        require(!current.isFreeTrial && current.amountCents in 1..100_000_000L)
                         val item = SpendTransaction(
                             id = expenseRef.id, userId = uid, title = current.name.trim().take(80),
-                            amount = current.amount, categoryId = categoryId.ifBlank { "general" }.take(128),
+                            amountCents = current.amountCents, categoryId = categoryId.ifBlank { "general" }.take(128),
                             categoryName = categoryName.trim().ifEmpty { "General" }.take(40),
                             moodTag = MoodTag.ESSENTIAL.name, note = "Payment recorded from bill reminder",
                             occurredAtMillis = now
                         )
                         tx.set(expenseRef, mapOf(
-                            "userId" to uid, "title" to item.title, "amount" to item.amount,
+                            "userId" to uid, "title" to item.title, "amountCents" to item.amountCents,
                             "categoryId" to item.categoryId, "categoryName" to item.categoryName,
                             "moodTag" to item.moodTag, "note" to requireNotNull(item.note),
                             "occurredAtMillis" to now, "entryType" to TransactionEntryType.EXPENSE.name,
@@ -1701,7 +1688,7 @@ class KindBudgetRepository(
         text: String,
         actionType: CoachActionType?,
         actionTitle: String?,
-        actionAmount: Double?,
+        actionAmountCents: Long?,
         actionCategory: String?,
         sentAtMillis: Long,
         messageId: String?
@@ -1726,12 +1713,12 @@ class KindBudgetRepository(
                 "createdAt" to FieldValue.serverTimestamp(),
                 "updatedAt" to FieldValue.serverTimestamp()
             )
-            if (!isUser && actionType != null && actionAmount != null &&
-                exactCoachCents(actionAmount) != null && !actionTitle.isNullOrBlank() &&
+            if (!isUser && actionType != null && actionAmountCents != null &&
+                actionAmountCents in 1L..100_000_000L && !actionTitle.isNullOrBlank() &&
                 actionTitle.length <= 80 && !actionCategory.isNullOrBlank() && actionCategory.length <= 40) {
                 rawMap["actionType"] = actionType.name
                 rawMap["actionTitle"] = actionTitle.trim()
-                rawMap["actionAmount"] = actionAmount
+                rawMap["actionAmountCents"] = actionAmountCents
                 rawMap["actionCategory"] = actionCategory.trim()
             }
             @Suppress("UNCHECKED_CAST")
@@ -1785,7 +1772,7 @@ class KindBudgetRepository(
                         message.getString("actionType") == draft.type.name &&
                         message.getString("actionTitle") == draft.title &&
                         message.getString("actionCategory") == draft.proposedCategory &&
-                        message.getDouble("actionAmount")?.let(::exactCoachCents) == draft.amountCents) { "This Coach action is no longer available." }
+                        message.getLong("actionAmountCents") == draft.amountCents) { "This Coach action is no longer available." }
                     check(message.getBoolean("actionExecuted") == false) { "This Coach action was already confirmed." }
 
                     var savingsMajor = 0L
@@ -1837,14 +1824,14 @@ class KindBudgetRepository(
                             if (selectedAccountRef != null && selectedAccount != null) {
                                 val delta = transactionAccountBalanceDeltaCents(
                                     selectedAccount,
-                                    draft.amount,
+                                    draft.amountCents,
                                     TransactionEntryType.EXPENSE
                                 )
                                 accountBalanceDeltaCents = delta
                                 tx.update(
                                     selectedAccountRef,
                                     mapOf(
-                                        "balance" to BudgetMoney.dollars(BudgetMoney.signedCents(selectedAccount.balance) + delta),
+                                        "balanceCents" to selectedAccount.balanceCents + delta,
                                         "updatedAt" to timestamp
                                     )
                                 )
@@ -1855,8 +1842,8 @@ class KindBudgetRepository(
                             val ref = user.collection("savingsGoals").document(target.id)
                             val latest = tx.get(ref)
                             require(latest.exists() && latest.getString("name") == target.name) { "The goal changed. Review again." }
-                            val prior = requireNotNull(exactStoredCoachCents(requireNotNull(latest.getDouble("currentAmount"))))
-                            val goal = requireNotNull(exactStoredCoachCents(requireNotNull(latest.getDouble("targetAmount"))))
+                            val prior = requireNotNull(latest.getLong("currentAmountCents"))
+                            val goal = requireNotNull(latest.getLong("targetAmountCents"))
                             require(prior == target.expectedCents) { "The savings amount changed. Review again." }
                             require(prior <= 1_000_000_000L - draft.amountCents) { "Deposit would exceed the savings limit." }
                             val next = prior + draft.amountCents
@@ -1872,7 +1859,7 @@ class KindBudgetRepository(
                                 25L, 50L, 75L -> 50L
                                 else -> micro?.bonusTokens ?: 0L
                             }
-                            tx.update(ref, mapOf("currentAmount" to BudgetMoney.dollars(next),
+                            tx.update(ref, mapOf("currentAmountCents" to next,
                                 "highestMilestonePct" to nextMilestone,
                                 "updatedAt" to timestamp))
                         }
@@ -1880,20 +1867,20 @@ class KindBudgetRepository(
                             val ref = user.collection("budgets").document(target.id)
                             val latest = tx.get(ref)
                             require(latest.exists() && latest.getString("name") == target.name &&
-                                requireNotNull(exactStoredCoachCents(requireNotNull(latest.getDouble("monthlyLimit")))) == target.expectedCents) {
+                                latest.getLong("monthlyLimitCents") == target.expectedCents) {
                                 "The budget limit changed. Review again."
                             }
-                            tx.update(ref, mapOf("monthlyLimit" to draft.amount, "updatedAt" to timestamp))
+                            tx.update(ref, mapOf("monthlyLimitCents" to draft.amountCents, "updatedAt" to timestamp))
                         }
                         CoachActionType.UPDATE_MONTHLY_BUDGET -> {
                             require(target.id == "incomeBaselineMonthly")
                             val latest = tx.get(user)
-                            val storedBaseline = latest.getDouble("incomeBaselineMonthly") ?: 0.0
+                            val storedBaselineCents = latest.getLong("incomeBaselineMonthlyCents") ?: 0L
                             require(latest.exists() &&
-                                requireNotNull(exactStoredCoachCents(storedBaseline)) == target.expectedCents) {
+                                storedBaselineCents == target.expectedCents) {
                                 "The monthly income baseline changed. Review again."
                             }
-                            tx.update(user, mapOf("incomeBaselineMonthly" to draft.amount, "updatedAt" to timestamp))
+                            tx.update(user, mapOf("incomeBaselineMonthlyCents" to draft.amountCents, "updatedAt" to timestamp))
                         }
                     }
 
@@ -1932,7 +1919,7 @@ class KindBudgetRepository(
             CoachActionType.LOG_SPEND -> buildMap {
                 put("userId", uid)
                 put("title", draft.title.trim())
-                put("amount", draft.amount)
+                put("amountCents", draft.amountCents)
                 put("categoryId", draft.target.id)
                 put("categoryName", category)
                 put("moodTag", MoodTag.PLANNED.name)
@@ -1951,7 +1938,7 @@ class KindBudgetRepository(
                 put("updatedAt", timestamp)
             }
             CoachActionType.IMPULSE_PAUSE -> mapOf(
-                "userId" to uid, "itemName" to draft.title.trim(), "estimatedPrice" to draft.amount,
+                "userId" to uid, "itemName" to draft.title.trim(), "estimatedPriceCents" to draft.amountCents,
                 "categoryName" to category, "reasonOne" to "Paused from Calm Coach",
                 "reasonTwo" to "Time to consider the purchase", "reasonThree" to "Review after the timer",
                 "coolingHours" to draft.coolingHours, "startedAtMillis" to now,
@@ -2009,7 +1996,7 @@ class KindBudgetRepository(
                                     tx.update(
                                         accountRef,
                                         mapOf(
-                                            "balance" to reverseTransactionAccountDelta(account, receipt.accountBalanceDeltaCents),
+                                            "balanceCents" to reverseTransactionAccountDelta(account, receipt.accountBalanceDeltaCents),
                                             "updatedAt" to FieldValue.serverTimestamp()
                                         )
                                     )
@@ -2027,9 +2014,7 @@ class KindBudgetRepository(
                                 tx.update(
                                     accountRef,
                                     mapOf(
-                                        "balance" to BudgetMoney.dollars(
-                                            BudgetMoney.signedCents(account.balance) + receipt.accountBalanceDeltaCents
-                                        ),
+                                        "balanceCents" to account.balanceCents + receipt.accountBalanceDeltaCents,
                                         "updatedAt" to FieldValue.serverTimestamp()
                                     )
                                 )
@@ -2046,24 +2031,24 @@ class KindBudgetRepository(
                             else -> user
                         }
                         val key = when (draft.type) {
-                            CoachActionType.SAVINGS_DEPOSIT -> "currentAmount"
-                            CoachActionType.UPDATE_BUCKET_LIMIT -> "monthlyLimit"
-                            else -> "incomeBaselineMonthly"
+                            CoachActionType.SAVINGS_DEPOSIT -> "currentAmountCents"
+                            CoachActionType.UPDATE_BUCKET_LIMIT -> "monthlyLimitCents"
+                            else -> "incomeBaselineMonthlyCents"
                         }
                         val latest = tx.get(ref)
-                        val liveValue = if (draft.type == CoachActionType.UPDATE_MONTHLY_BUDGET) {
-                            latest.getDouble(key) ?: 0.0
+                        val liveValueCents = if (draft.type == CoachActionType.UPDATE_MONTHLY_BUDGET) {
+                            latest.getLong(key) ?: 0L
                         } else {
-                            requireNotNull(latest.getDouble(key))
+                            requireNotNull(latest.getLong(key))
                         }
                         require(latest.exists() && (draft.type == CoachActionType.UPDATE_MONTHLY_BUDGET ||
                             latest.getString("name") == target.name) &&
-                            exactStoredCoachCents(liveValue) == (if (undo) after else before)) { changed }
+                            liveValueCents == (if (undo) after else before)) { changed }
                         val amount = if (undo) before else after
-                        val updates = mutableMapOf<String, Any>(key to BudgetMoney.dollars(amount),
+                        val updates = mutableMapOf<String, Any>(key to amount,
                             "updatedAt" to FieldValue.serverTimestamp())
                         if (draft.type == CoachActionType.SAVINGS_DEPOSIT) {
-                            val goal = requireNotNull(exactStoredCoachCents(requireNotNull(latest.getDouble("targetAmount"))))
+                            val goal = requireNotNull(latest.getLong("targetAmountCents"))
                             updates["highestMilestonePct"] = maxOf(latest.getLong("highestMilestonePct") ?: 0L, milestone(amount, goal))
                         }
                         tx.update(ref, updates)
@@ -2120,16 +2105,14 @@ class KindBudgetRepository(
     override suspend fun resetAllFinancialNumbers(
         userId: String,
         nowMillis: Long,
-        newBaselineBudget: Double?
+        newBaselineBudgetCents: Long?
     ): Result<Unit> {
         val path = "users/$userId"
         return try {
             val uid = requireUserId(userId)
             require(nowMillis >= 0L) { "Fresh start millis must be non-negative" }
-            val normalizedBaseline = newBaselineBudget?.let {
-                val cents = BudgetMoney.nonNegativeCents(it)
-                require(cents <= 1_000_000_000L) { "Monthly budget must be between 0 and 10,000,000" }
-                BudgetMoney.dollars(cents)
+            val normalizedBaselineCents = newBaselineBudgetCents?.also {
+                require(it in 0..1_000_000_000L) { "Monthly budget must be between 0 and 10,000,000" }
             }
             withTimeout(FIRESTORE_TIMEOUT_MS) { db.waitForPendingWrites().await() }
 
@@ -2172,7 +2155,7 @@ class KindBudgetRepository(
                     batch.update(
                         doc.reference,
                         mapOf(
-                            "currentAmount" to 0.0,
+                            "currentAmountCents" to 0L,
                             "highestMilestonePct" to 0L,
                             "updatedAt" to FieldValue.serverTimestamp()
                         )
@@ -2191,7 +2174,7 @@ class KindBudgetRepository(
                     batch.update(
                         doc.reference,
                         mapOf(
-                            "balance" to 0.0,
+                            "balanceCents" to 0L,
                             "lastReconciledAtMillis" to nowMillis,
                             "updatedAt" to FieldValue.serverTimestamp()
                         )
@@ -2205,8 +2188,8 @@ class KindBudgetRepository(
                 "freshStartResetsNumbers" to false,
                 "updatedAt" to FieldValue.serverTimestamp()
             )
-            if (normalizedBaseline != null) {
-                profileUpdates["monthlyIncome"] = normalizedBaseline
+            if (normalizedBaselineCents != null) {
+                profileUpdates["monthlyIncomeCents"] = normalizedBaselineCents
             }
             withTimeout(FIRESTORE_TIMEOUT_MS) { userDoc(uid).update(profileUpdates).await() }
             Result.success(Unit)

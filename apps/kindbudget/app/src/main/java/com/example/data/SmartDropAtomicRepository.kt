@@ -3,7 +3,6 @@ package com.example.data
 import com.example.ai.SmartDropApplySummary
 import com.example.ai.SmartDropBatchRecord
 import com.example.ai.SmartDropPlan
-import com.example.finance.BudgetMoney
 import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
@@ -26,9 +25,6 @@ internal class SmartDropAtomicRepository(private val db: FirebaseFirestore, priv
     private fun key(s: String) = s.trim().lowercase(Locale.ROOT)
     private fun validId(id: String) = id.matches(Regex("[a-zA-Z0-9_-]{1,128}"))
     private fun text(s: String, size: Int) = s.trim().take(size).also { require(it.isNotEmpty()) }
-    private fun cents(v: Double, max: Long = 100_000_000L) = BudgetMoney.positiveCents(v).also { require(it <= max) }
-    private fun nonNegative(v: Double, max: Long = 100_000_000L) = BudgetMoney.nonNegativeCents(v).also { require(it <= max) }
-    private fun dollars(v: Long) = BudgetMoney.dollars(v)
     private fun fingerprint(plan: SmartDropPlan) = MessageDigest.getInstance("SHA-256")
         .digest(plan.toString().toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
 
@@ -46,7 +42,7 @@ internal class SmartDropAtomicRepository(private val db: FirebaseFirestore, priv
     }
 
     suspend fun apply(uid: String, plan: SmartDropPlan, budgets: List<BudgetCategory>,
-                      goals: List<SavingsGoal>, debts: List<DebtItem>, incomeBaselineMonthly: Double): Applied {
+                      goals: List<SavingsGoal>, debts: List<DebtItem>, incomeBaselineMonthlyCents: Long): Applied {
         checkOwner(uid)
         require(validId(plan.operationId) && plan.selectedCount in 1..MAX_ROWS) { "Choose up to $MAX_ROWS items per import." }
         val user = root(uid)
@@ -112,16 +108,16 @@ internal class SmartDropAtomicRepository(private val db: FirebaseFirestore, priv
                     if (actualBudgets.none { key(it.name) == key(name) }) {
                         val id = newId(b.id)
                         create("budgets",id,mapOf("name" to name,"iconKey" to text(b.iconKey.ifBlank { "groceries" },30),
-                            "colorKey" to palette[i%palette.size],"monthlyLimit" to dollars(cents(b.monthlyLimit))))
+                            "colorKey" to palette[i%palette.size],"monthlyLimitCents" to b.monthlyLimitCents))
                         actualBudgets += BudgetCategory(id=id,name=name)
                         bucketCount++
                     }
                 }
-                fun expense(id: String,title: String,amount: Double,categoryId: String,category: String,
+                fun expense(id: String,title: String,amountCents: Long,categoryId: String,category: String,
                             mood: String,note: String?,occurred: Long,entry: TransactionEntryType,
                             pretax: Boolean = false,deduct: Boolean = false,tax: String? = null,extra: Map<String,Any> = emptyMap()) {
                     require(occurred > 0 && occurred <= now && validId(categoryId))
-                    val values = mutableMapOf<String,Any>("title" to text(title,80),"amount" to dollars(cents(amount)),
+                    val values = mutableMapOf<String,Any>("title" to text(title,80),"amountCents" to amountCents,
                         "categoryId" to categoryId,"categoryName" to text(category.ifBlank { "General" },40),
                         "moodTag" to mood,"occurredAtMillis" to occurred,"entryType" to entry.name,
                         "isPreTaxIncome" to (entry == TransactionEntryType.INCOME && pretax),
@@ -133,67 +129,67 @@ internal class SmartDropAtomicRepository(private val db: FirebaseFirestore, priv
                 ee.forEach { e ->
                     require(e.entryType != TransactionEntryType.TRANSFER)
                     val matched = actualBudgets.filter { key(it.name) == key(e.categoryName) }.singleOrNull()
-                    expense(newId(e.id),e.title,e.amount,matched?.id ?: "general",matched?.name ?: e.categoryName,
+                    expense(newId(e.id),e.title,e.amountCents,matched?.id ?: "general",matched?.name ?: e.categoryName,
                         e.moodTag.name,e.note ?: "Sorted by Smart Drop",e.occurredAtMillis,e.entryType,e.isPreTaxIncome,e.isTaxDeductible,e.taxCategory)
                 }
                 er.forEach { b ->
                     val trial = if (b.isFreeTrial) requireNotNull(b.trialDaysFromNow).also { require(it in 0..365) } else 0
                     require(b.dueDayOfMonth in 1L..31L)
-                    create("reminders",newId(b.id),mapOf("name" to text(b.name,60),"amount" to dollars(nonNegative(b.amount)),
+                    create("reminders",newId(b.id),mapOf("name" to text(b.name,60),"amountCents" to b.amountCents,
                         "dueDayOfMonth" to b.dueDayOfMonth,"isFreeTrial" to b.isFreeTrial,
                         "trialEndMillis" to if (b.isFreeTrial) now+trial*86_400_000L else 0L,
                         "handled" to false,"lastHandledMonthKey" to ""))
                 }
                 fun milestone(current: Long,target: Long) = listOf(100L,75L,50L,25L).firstOrNull { current*100 >= target*it } ?: 0L
                 es.forEach { row ->
-                    val amount = cents(row.amount)
+                    val amount = row.amountCents
                     val match = goalMatches[row]
                     if (!row.isNewJar) {
                         requireNotNull(match) { "Savings jar changed. Review the import again." }
                         val snap = requireNotNull(snapshots["savingsGoals" to match.id])
-                        val current = BudgetMoney.cents(requireNotNull(snap.getDouble("currentAmount")))
-                        val target = BudgetMoney.cents(requireNotNull(snap.getDouble("targetAmount")))
-                        require(snap.getString("name") == match.name && current == BudgetMoney.cents(match.currentAmount) &&
-                            target == BudgetMoney.cents(match.targetAmount)) { "Savings jar changed. Review the import again." }
+                        val current = snap.getLong("currentAmountCents") ?: 0L
+                        val target = snap.getLong("targetAmountCents") ?: 0L
+                        require(snap.getString("name") == match.name && current == match.currentAmountCents &&
+                            target == match.targetAmountCents) { "Savings jar changed. Review the import again." }
                         val previous = snap.getLong("highestMilestonePct") ?: 0L
                         val prior = changes["savingsGoals" to match.id]?.values
-                        val updated = Math.addExact(prior?.get("currentAmount")?.let { BudgetMoney.cents((it as Number).toDouble()) } ?: current,amount)
+                        val updated = Math.addExact((prior?.get("currentAmountCents") as? Number)?.toLong() ?: current,amount)
                         require(updated <= 1_000_000_000L)
-                        update("savingsGoals",match.id,mapOf("currentAmount" to dollars(current),"highestMilestonePct" to previous),
-                            mapOf("currentAmount" to dollars(updated),"highestMilestonePct" to maxOf(previous,milestone(updated,target))))
+                        update("savingsGoals",match.id,mapOf("currentAmountCents" to current,"highestMilestonePct" to previous),
+                            mapOf("currentAmountCents" to updated,"highestMilestonePct" to maxOf(previous,milestone(updated,target))))
                     } else {
-                        val target = cents(requireNotNull(row.targetAmount),1_000_000_000L)
+                        val target = requireNotNull(row.targetAmountCents)
                         require(amount <= target)
                         create("savingsGoals",newId(row.id),mapOf("name" to text(row.jarName,60),"iconKey" to "savings",
-                            "targetAmount" to dollars(target),"currentAmount" to dollars(amount),"highestMilestonePct" to milestone(amount,target),
+                            "targetAmountCents" to target,"currentAmountCents" to amount,"highestMilestonePct" to milestone(amount,target),
                             "targetDateMillis" to 0L))
                     }
                 }
                 ed.forEach { row ->
-                    val amount = cents(row.amount,1_000_000_000L)
+                    val amount = row.amountCents
                     val match = debtMatches[row]
                     if (row.isPaymentOnExisting) {
                         requireNotNull(match) { "Debt changed. Review the import again." }
                         require(amount <= 100_000_000L)
                         val snap = requireNotNull(snapshots["debts" to match.id])
-                        val current = BudgetMoney.cents(requireNotNull(snap.getDouble("currentBalance")))
-                        require(snap.getString("name") == match.name && current == BudgetMoney.cents(match.currentBalance))
+                        val current = snap.getLong("currentBalanceCents") ?: 0L
+                        require(snap.getString("name") == match.name && current == match.currentBalanceCents)
                         val prior = changes["debts" to match.id]?.values
-                        val updated = (prior?.get("currentBalance")?.let { BudgetMoney.cents((it as Number).toDouble()) } ?: current)-amount
+                        val updated = ((prior?.get("currentBalanceCents") as? Number)?.toLong() ?: current)-amount
                         require(updated >= 0)
-                        update("debts",match.id,mapOf("currentBalance" to dollars(current),"paidOff" to (snap.getBoolean("paidOff") == true)),
-                            mapOf("currentBalance" to dollars(updated),"paidOff" to (updated == 0L)))
-                        expense(newId(row.id),"Debt payment: ${match.name}",row.amount,"transfer","Transfer","PLANNED",
+                        update("debts",match.id,mapOf("currentBalanceCents" to current,"paidOff" to (snap.getBoolean("paidOff") == true)),
+                            mapOf("currentBalanceCents" to updated,"paidOff" to (updated == 0L)))
+                        expense(newId(row.id),"Debt payment: ${match.name}",row.amountCents,"transfer","Transfer","PLANNED",
                             "Logged from Debt Plan",now,TransactionEntryType.TRANSFER,extra=mapOf("linkedDebtId" to match.id,"debtBalanceReductionCents" to amount))
                     } else {
-                        require(row.aprPercent.isFinite() && row.aprPercent in 0.0..100.0 && row.dueDayOfMonth in 1L..31L)
-                        create("debts",newId(row.id),mapOf("name" to text(row.name,60),"originalBalance" to dollars(amount),"currentBalance" to dollars(amount),
-                            "aprPercent" to row.aprPercent,"minimumPayment" to dollars(nonNegative(row.minimumPayment)),"dueDayOfMonth" to row.dueDayOfMonth,"paidOff" to false))
+                        require(row.aprBasisPoints in 0L..10_000L && row.dueDayOfMonth in 1L..31L)
+                        create("debts",newId(row.id),mapOf("name" to text(row.name,60),"originalBalanceCents" to amount,"currentBalanceCents" to amount,
+                            "aprBasisPoints" to row.aprBasisPoints,"minimumPaymentCents" to row.minimumPaymentCents,"dueDayOfMonth" to row.dueDayOfMonth,"paidOff" to false))
                     }
                 }
                 if (income != null) {
-                    require((profile?.getDouble("incomeBaselineMonthly") ?: 0.0) == incomeBaselineMonthly) { "Monthly income baseline changed. Review the import again." }
-                    update("profile",uid,mapOf("incomeBaselineMonthly" to incomeBaselineMonthly),mapOf("incomeBaselineMonthly" to dollars(cents(income.monthlyAmount,1_000_000_000L))))
+                    require((profile?.getLong("incomeBaselineMonthlyCents") ?: 0L) == incomeBaselineMonthlyCents) { "Monthly income baseline changed. Review the import again." }
+                    update("profile",uid,mapOf("incomeBaselineMonthlyCents" to incomeBaselineMonthlyCents),mapOf("incomeBaselineMonthlyCents" to income.monthlyAmountCents))
                 }
                 require(changes.isNotEmpty() && changes.size <= 2*MAX_ROWS)
                 val stamp = FieldValue.serverTimestamp()
@@ -250,9 +246,9 @@ internal class SmartDropAtomicRepository(private val db: FirebaseFirestore, priv
                     @Suppress("UNCHECKED_CAST")
                     val before = row["before"] as? Map<String,Any>
                     val allowed = when(c) {
-                        "profile" -> setOf("incomeBaselineMonthly")
-                        "debts" -> setOf("currentBalance","paidOff")
-                        "savingsGoals" -> setOf("currentAmount","highestMilestonePct")
+                        "profile" -> setOf("incomeBaselineMonthlyCents")
+                        "debts" -> setOf("currentBalanceCents","paidOff")
+                        "savingsGoals" -> setOf("currentAmountCents","highestMilestonePct")
                         else -> emptySet()
                     }
                     require(if (created) before == null && targetId.startsWith("sd_${id}_") else before != null && before.keys == allowed && allowed.isNotEmpty())

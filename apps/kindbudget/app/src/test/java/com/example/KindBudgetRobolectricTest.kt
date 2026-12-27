@@ -66,30 +66,30 @@ class KindBudgetRobolectricTest {
         val todayIso = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date(now))
 
         val existingState = KindBudgetUiState.Ready(
-            profile = UserProfile(monthlyIncome = 3000.0, taxAwareEnabled = true),
+            profile = UserProfile(monthlyIncomeCents = testCents(3000.0), taxAwareEnabled = true),
             budgets = listOf(
-                BudgetCategory(id = "b1", name = "Groceries", monthlyLimit = 450.0),
-                BudgetCategory(id = "b2", name = "Work Tools", monthlyLimit = 150.0)
+                BudgetCategory(id = "b1", name = "Groceries", monthlyLimitCents = testCents(450.0)),
+                BudgetCategory(id = "b2", name = "Work Tools", monthlyLimitCents = testCents(150.0))
             ),
             transactions = listOf(
                 SpendTransaction(
                     id = "existing_tx",
                     title = "Trader Joe's Market",
-                    amount = 42.50,
+                    amountCents = testCents(42.50),
                     categoryId = "b1",
                     categoryName = "Groceries",
                     occurredAtMillis = now
                 )
             ),
             savingsGoals = listOf(
-                SavingsGoal(id = "goal_1", name = "Emergency Cushion", targetAmount = 2000.0, currentAmount = 500.0)
+                SavingsGoal(id = "goal_1", name = "Emergency Cushion", targetAmountCents = testCents(2000.0), currentAmountCents = testCents(500.0))
             ),
             debts = listOf(
-                DebtItem(id = "debt_1", name = "Chase Freedom", currentBalance = 1500.0, aprPercent = 21.0)
+                DebtItem(id = "debt_1", name = "Chase Freedom", currentBalanceCents = testCents(1500.0), aprBasisPoints = testBasisPoints(21.0))
             ),
             impulseItems = emptyList(),
             reminders = listOf(
-                SubscriptionReminder(id = "rem_1", name = "Spotify", amount = 11.99, dueDayOfMonth = 10)
+                SubscriptionReminder(id = "rem_1", name = "Spotify", amountCents = testCents(11.99), dueDayOfMonth = 10)
             ),
             debtStrategy = DebtStrategy.SNOWBALL
         )
@@ -208,7 +208,7 @@ class KindBudgetRobolectricTest {
         assertFalse(plan.savings[0].isNewJar)
         assertNull(plan.savings[1].matchedGoalId)
         assertTrue(plan.savings[1].isNewJar)
-        assertNull(plan.savings[1].targetAmount)
+        assertNull(plan.savings[1].targetAmountCents)
         assertTrue(plan.savings.none { it.selected })
         assertTrue(plan.debts.none { it.selected })
         assertFalse(invoice.selected)
@@ -218,7 +218,7 @@ class KindBudgetRobolectricTest {
         assertTrue(plan.debts[0].isPaymentOnExisting)
         assertEquals("debt_1", plan.debts[0].matchedDebtId)
         assertFalse(plan.debts[1].isPaymentOnExisting)
-        assertEquals(100.0, plan.debts[1].aprPercent, 0.01)
+        assertEquals(10_000L, plan.debts[1].aprBasisPoints)
         assertEquals(1L, plan.debts[1].dueDayOfMonth)
 
         // Suggested buckets: "Groceries" skipped because it already exists; "Pets" kept
@@ -228,7 +228,7 @@ class KindBudgetRobolectricTest {
         // Income update parsed
         assertNotNull(plan.incomeUpdate)
         assertEquals("Biweekly Payroll", plan.incomeUpdate?.sourceLabel)
-        assertEquals(4200.0, plan.incomeUpdate!!.monthlyAmount, 0.01)
+        assertEquals(420_000L, plan.incomeUpdate!!.monthlyAmountCents)
     }
 
     @Test
@@ -270,9 +270,9 @@ class KindBudgetRobolectricTest {
             createdBucketIds = listOf("b1"),
             createdSavingsGoalIds = listOf("sg1"),
             createdDebtIds = listOf("d1"),
-            savingsDepositDeltas = listOf(SmartDropDeltaRecord("sg_existing", 75.0)),
-            debtPaymentDeltas = listOf(SmartDropDeltaRecord("d_existing", 120.0)),
-            previousMonthlyIncome = 3400.0
+            savingsDepositDeltas = listOf(SmartDropDeltaRecord("sg_existing", 7_500L)),
+            debtPaymentDeltas = listOf(SmartDropDeltaRecord("d_existing", 12_000L)),
+            previousMonthlyIncomeCents = 340_000L
         )
 
         store.recordBatch("user_a", richBatch)
@@ -318,14 +318,14 @@ class KindBudgetRobolectricTest {
         assertFalse(SafeToSpendWidgetStore.isFresh("a", null, now, now))
         assertFalse(SafeToSpendWidgetStore.isFresh("a", "a", now - 3_600_000L, now))
         assertFalse(SafeToSpendWidgetStore.isFresh("a", "a", now + 1L, now))
-        SafeToSpendWidgetStore.update(context, "signed-out-test", 42.5, 200.0, 10)
+        SafeToSpendWidgetStore.update(context, "signed-out-test", 4_250L, 20_000L, 10)
         assertEquals("—", SafeToSpendWidgetStore.read(context).safeToSpendFormatted)
     }
 
     @Test
     fun csvExport_neutralizesSpreadsheetFormulasInTextFields() {
         val csv = CsvExportUtils.buildExpensesAndSavingsCsv(
-            listOf(SpendTransaction(title = "=2+2", amount = 12.5, categoryName = "  +1", note = "@SUM(A1)")),
+            listOf(SpendTransaction(title = "=2+2", amountCents = testCents(12.5), categoryName = "  +1", note = "@SUM(A1)")),
             emptyList(), "-test"
         )
         assertTrue(csv.contains("KindBudget Export,'-test"))
@@ -343,7 +343,7 @@ class KindBudgetRobolectricTest {
             SpendTransaction(
                 id = "t1",
                 title = "Joe's \"Best\" Coffee, LLC",
-                amount = 18.50,
+                amountCents = testCents(18.50),
                 categoryName = "Work Tools",
                 moodTag = MoodTag.PLANNED.name,
                 entryType = TransactionEntryType.EXPENSE.name,
@@ -355,7 +355,7 @@ class KindBudgetRobolectricTest {
             SpendTransaction(
                 id = "t2",
                 title = "Freelance Retainer",
-                amount = 1000.0,
+                amountCents = testCents(1000.0),
                 categoryName = "Income",
                 entryType = TransactionEntryType.INCOME.name,
                 isPreTaxIncome = true,
@@ -363,14 +363,14 @@ class KindBudgetRobolectricTest {
             )
         )
         val goals = listOf(
-            SavingsGoal(id = "s1", name = "Emergency, Fund", currentAmount = 250.0, targetAmount = 1000.0)
+            SavingsGoal(id = "s1", name = "Emergency, Fund", currentAmountCents = testCents(250.0), targetAmountCents = testCents(1000.0))
         )
 
         val csv = CsvExportUtils.buildExpensesAndSavingsCsv(
             transactions = txs,
             savingsGoals = goals,
             periodLabel = "May 2026",
-            taxSetAsidePercent = 25.0
+            taxSetAsideBasisPoints = testBasisPoints(25.0)
         )
 
         // RFC-4180 escaping checks
@@ -418,12 +418,12 @@ class KindBudgetRobolectricTest {
         GentleReminderManager.ensureChannel(context)
         assertNotNull(notificationManager.getNotificationChannel(GentleReminderManager.CHANNEL_ID))
 
-        val b1 = BudgetCategory(id = "b_groceries", name = "Groceries", monthlyLimit = 400.0)
-        val b2 = BudgetCategory(id = "b_dining", name = "Dining", monthlyLimit = 200.0)
-        val b3 = BudgetCategory(id = "b_fun", name = "Fun", monthlyLimit = 100.0)
-        val b4 = BudgetCategory(id = "b_transit", name = "Transit", monthlyLimit = 100.0)
+        val b1 = BudgetCategory(id = "b_groceries", name = "Groceries", monthlyLimitCents = testCents(400.0))
+        val b2 = BudgetCategory(id = "b_dining", name = "Dining", monthlyLimitCents = testCents(200.0))
+        val b3 = BudgetCategory(id = "b_fun", name = "Fun", monthlyLimitCents = testCents(100.0))
+        val b4 = BudgetCategory(id = "b_transit", name = "Transit", monthlyLimitCents = testCents(100.0))
 
-        val cue1 = evaluateBudgetLimitCue(b1, 320.0)!! // 80% APPROACHING
+        val cue1 = evaluateBudgetLimitCue(b1, testCents(320.0))!! // 80% APPROACHING
 
         // Disabled flag posts nothing
         GentleReminderManager.notifyApproachingBudgetLimits(context, enabled = false, cues = listOf(cue1))
@@ -439,9 +439,9 @@ class KindBudgetRobolectricTest {
 
         // 3 new buckets crossing simultaneously get grouped into 1 calm summary notification (total 2)
         val batchCues = listOf(
-            evaluateBudgetLimitCue(b2, 195.0)!!, // NEAR_CAP
-            evaluateBudgetLimitCue(b3, 120.0)!!, // SHIFTED
-            evaluateBudgetLimitCue(b4, 80.0)!!   // APPROACHING
+            evaluateBudgetLimitCue(b2, testCents(195.0))!!, // NEAR_CAP
+            evaluateBudgetLimitCue(b3, testCents(120.0))!!, // SHIFTED
+            evaluateBudgetLimitCue(b4, testCents(80.0))!!   // APPROACHING
         )
         GentleReminderManager.notifyApproachingBudgetLimits(context, enabled = true, cues = batchCues)
         assertEquals(2, shadowNm.allNotifications.size)

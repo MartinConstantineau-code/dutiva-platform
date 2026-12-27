@@ -1,6 +1,6 @@
 package com.example.ui.screens
 
-import com.example.ui.components.parseCanadianAmount
+import com.example.ui.components.parseCanadianAmountCents
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -80,7 +80,7 @@ fun AdhdTaxRadarScreen(
     summary: AdhdTaxRadarSummary,
     onAddReminder: (
         name: String,
-        amount: Double,
+        amountCents: Long,
         dueDayOfMonth: Long,
         isFreeTrial: Boolean,
         trialEndMillis: Long
@@ -185,7 +185,7 @@ fun AdhdTaxRadarScreen(
                                     color = extended.onHero
                                 )
                                 Text(
-                                    text = "Tracked monthly: ${formatCurrency(summary.monthlyRecurringTotal)} • ${summary.detectedRecurringCount} spotted locally",
+                                    text = "Tracked monthly: ${formatCurrency(summary.monthlyRecurringTotalCents)} • ${summary.detectedRecurringCount} spotted locally",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = extended.onHero.copy(alpha = 0.85f)
                                 )
@@ -242,7 +242,7 @@ fun AdhdTaxRadarScreen(
                         onOpenDebtTab = onOpenDebtTab,
                         onTrackDetected = {
                             prefillName = alert.title
-                            prefillAmount = "%.2f".format(alert.amount)
+                            prefillAmount = "%.2f".format(alert.amountCents / 100.0)
                             showAddDialog = true
                         }
                     )
@@ -350,7 +350,7 @@ private fun RadarAlertCard(
                 }
 
                 Text(
-                    text = formatCurrency(alert.amount),
+                    text = formatCurrency(alert.amountCents),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary
@@ -447,7 +447,7 @@ private fun AddRadarReminderDialog(
     onDismiss: () -> Unit,
     onConfirm: (
         name: String,
-        amount: Double,
+        amountCents: Long,
         dueDayOfMonth: Long,
         isFreeTrial: Boolean,
         trialEndMillis: Long
@@ -459,7 +459,7 @@ private fun AddRadarReminderDialog(
     var trialDays by remember { mutableIntStateOf(7) }
     var dueDayText by remember { mutableStateOf("15") }
 
-    val parsedAmount = parseCanadianAmount(amountText) ?: 0.0
+    val parsedAmountCents = parseCanadianAmountCents(amountText) ?: 0L
     val parsedDueDay = (dueDayText.toLongOrNull() ?: 15L).coerceIn(1L, 31L)
 
     AlertDialog(
@@ -543,9 +543,9 @@ private fun AddRadarReminderDialog(
                     } else {
                         0L
                     }
-                    onConfirm(name.trim(), parsedAmount, parsedDueDay, isFreeTrial, trialEnd)
+                    onConfirm(name.trim(), parsedAmountCents, parsedDueDay, isFreeTrial, trialEnd)
                 },
-                enabled = name.isNotBlank() && parsedAmount > 0.0,
+                enabled = name.isNotBlank() && parsedAmountCents > 0L,
                 modifier = Modifier.heightIn(min = 48.dp)
             ) {
                 Text(stringResource(R.string.ui_add_to_radar), maxLines = 1, softWrap = false)

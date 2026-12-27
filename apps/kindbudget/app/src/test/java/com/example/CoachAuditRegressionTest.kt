@@ -17,42 +17,42 @@ class CoachAuditRegressionTest {
         budgets: List<BudgetCategory> = emptyList(),
         goals: List<SavingsGoal> = emptyList()
     ) = KindBudgetUiState.Ready(
-        profile = UserProfile(displayName = "Private Name", monthlyIncome = 1000.0),
+        profile = UserProfile(displayName = "Private Name", monthlyIncomeCents = testCents(1000.0)),
         budgets = budgets, transactions = emptyList(), savingsGoals = goals,
         debts = emptyList(), impulseItems = emptyList(), reminders = emptyList(), debtStrategy = DebtStrategy.AVALANCHE
     )
 
-    private fun card(type: CoachActionType, title: String, amount: Double, category: String) =
+    private fun card(type: CoachActionType, title: String, amountCents: Long, category: String) =
         CoachChatMessage(id = "card", isUser = false, text = "Review", isPersisted = true,
-            suggestedAction = CoachSuggestedAction(type, title, amount, category))
+            suggestedAction = CoachSuggestedAction(type, title, amountCents, category))
 
     @Test fun amountMustBeExactFinitePositiveAndWithinCardLimit() {
         assertEquals(1234L, parseCoachAmount("12.34"))
         assertEquals(1234L, parseCoachAmount("12,34"))
         for (bad in listOf("0", "-1", "1.234", "1e3", "1,000.00", "Infinity", "NaN", "1000000.01"))
             assertNull(bad, parseCoachAmount(bad))
-        assertNull(exactCoachCents(12.345))
-        assertNull(exactCoachCents(Double.POSITIVE_INFINITY))
+        assertNull(exactCoachCents(0L))
+        assertNull(exactCoachCents(100_000_001L))
     }
 
     @Test fun unresolvedDestinationsNeverFallBackOrCreateRecords() {
-        val goal = SavingsGoal(id = "goal", name = "Trip", currentAmount = 50.0, targetAmount = 500.0)
-        val budget = BudgetCategory(id = "food", name = "Food", monthlyLimit = 300.0)
+        val goal = SavingsGoal(id = "goal", name = "Trip", currentAmountCents = testCents(50.0), targetAmountCents = testCents(500.0))
+        val budget = BudgetCategory(id = "food", name = "Food", monthlyLimitCents = testCents(300.0))
         val ready = state(listOf(budget), listOf(goal))
-        assertNull(resolveCoachAction(card(CoachActionType.SAVINGS_DEPOSIT, "Missing", 20.0, "Savings"), ready))
-        assertNull(resolveCoachAction(card(CoachActionType.UPDATE_BUCKET_LIMIT, "Missing", 100.0, "Missing"), ready))
-        assertNull(resolveCoachAction(card(CoachActionType.LOG_SPEND, "Coffee", 5.0, "Missing"), ready))
-        assertNull(resolveCoachAction(card(CoachActionType.LOG_SPEND, "Coffee", 5.0, "Food"),
+        assertNull(resolveCoachAction(card(CoachActionType.SAVINGS_DEPOSIT, "Missing", testCents(20.0), "Savings"), ready))
+        assertNull(resolveCoachAction(card(CoachActionType.UPDATE_BUCKET_LIMIT, "Missing", testCents(100.0), "Missing"), ready))
+        assertNull(resolveCoachAction(card(CoachActionType.LOG_SPEND, "Coffee", testCents(5.0), "Missing"), ready))
+        assertNull(resolveCoachAction(card(CoachActionType.LOG_SPEND, "Coffee", testCents(5.0), "Food"),
             ready.copy(budgets = listOf(budget, budget.copy(id = "duplicate")))))
-        val deposit = requireNotNull(resolveCoachAction(card(CoachActionType.SAVINGS_DEPOSIT, "Trip", 12.34, "Savings"), ready))
+        val deposit = requireNotNull(resolveCoachAction(card(CoachActionType.SAVINGS_DEPOSIT, "Trip", testCents(12.34), "Savings"), ready))
         assertEquals("goal", deposit.target.id)
         assertEquals(5000L, deposit.target.expectedCents)
         assertEquals(1234L, deposit.amountCents)
     }
 
     @Test fun cardUsesExplicitReviewedDestinationAndConfirmedRecords() {
-        val ready = state(listOf(BudgetCategory(id = "food", name = "Food", monthlyLimit = 300.0)))
-        val valid = card(CoachActionType.LOG_SPEND, "Coffee", 5.25, "Food")
+        val ready = state(listOf(BudgetCategory(id = "food", name = "Food", monthlyLimitCents = testCents(300.0))))
+        val valid = card(CoachActionType.LOG_SPEND, "Coffee", testCents(5.25), "Food")
         val review = requireNotNull(resolveCoachAction(valid, ready))
         assertEquals("food", review.target.id)
         assertNull(resolveCoachAction(valid.copy(isPersisted = false), ready))
@@ -61,7 +61,7 @@ class CoachAuditRegressionTest {
         val nonConfirmed = FinancialSyncStatus.entries.first { it != FinancialSyncStatus.CONFIRMED }
         assertNull(resolveCoachAction(valid, ready.copy(syncStatus = nonConfirmed)))
         val incomeBaseline = requireNotNull(resolveCoachAction(
-            card(CoachActionType.UPDATE_MONTHLY_BUDGET, "Monthly income", 2000.0, "Monthly Income"), ready))
+            card(CoachActionType.UPDATE_MONTHLY_BUDGET, "Monthly income", testCents(2000.0), "Monthly Income"), ready))
         assertEquals("incomeBaselineMonthly", incomeBaseline.target.id)
         assertEquals(0L, incomeBaseline.target.expectedCents)
     }
@@ -80,7 +80,7 @@ class CoachAuditRegressionTest {
 
     @Test fun unrelatedQuestionsOmitPrivateDetailsAndUnconfirmedEstimates() {
         val service = KindBudgetAiService()
-        val base = state(goals = listOf(SavingsGoal(id = "goal", name = "Private Trip", currentAmount = 50.0, targetAmount = 200.0)))
+        val base = state(goals = listOf(SavingsGoal(id = "goal", name = "Private Trip", currentAmountCents = testCents(50.0), targetAmountCents = testCents(200.0))))
         val generic = service.buildLiveContextBlock(base, "test", requestText = "Hello")
         assertFalse(generic.contains("Private Name"))
         assertFalse(generic.contains("Private Trip"))
@@ -110,15 +110,15 @@ class CoachAuditRegressionTest {
             assertFalse(holder.completeCapture(third, snapshot))
         } finally { holder.resetAll() }
     }
-    @Test fun exactExistingBalancesRejectLegacyFractionsWithoutRounding() {
-        assertEquals(0L, exactStoredCoachCents(0.0))
-        assertEquals(100_000_001L, exactStoredCoachCents(1_000_000.01))
-        assertNull(exactStoredCoachCents(10.001))
-        assertNull(exactStoredCoachCents(Double.NaN))
-        val invalid = BudgetCategory(id = "food", name = "Food", monthlyLimit = 31.001)
-        assertNull(resolveCoachAction(card(CoachActionType.UPDATE_BUCKET_LIMIT, "Food", 35.0, "Food"), state(listOf(invalid))))
-        val valid = invalid.copy(id = "second", monthlyLimit = 30.0)
-        assertNull(resolveCoachAction(card(CoachActionType.UPDATE_BUCKET_LIMIT, "Food", 35.0, "Food"), state(listOf(invalid, valid))))
+    @Test fun exactExistingBalancesStayWithinStoredBoundsAndAmbiguousDestinationsFailClosed() {
+        assertEquals(0L, exactStoredCoachCents(0L))
+        assertEquals(100_000_001L, exactStoredCoachCents(100_000_001L))
+        assertNull(exactStoredCoachCents(-1L))
+        assertNull(exactStoredCoachCents(1_000_000_001L))
+        val invalid = BudgetCategory(id = "food", name = "Food", monthlyLimitCents = 3_100L)
+        assertNotNull(resolveCoachAction(card(CoachActionType.UPDATE_BUCKET_LIMIT, "Food", 3_500L, "Food"), state(listOf(invalid))))
+        val valid = invalid.copy(id = "second", monthlyLimitCents = 3_000L)
+        assertNull(resolveCoachAction(card(CoachActionType.UPDATE_BUCKET_LIMIT, "Food", 3_500L, "Food"), state(listOf(invalid, valid))))
     }
 
     @Test fun explicitlyNegativeRequestsDoNotOfferFinancialActions() {
@@ -165,8 +165,8 @@ class CoachAuditRegressionTest {
     @Test fun followUpContextNamedDestinationsAndMediaIncludeRelevantNumbers() {
         val service = KindBudgetAiService()
         val ready = state(
-            budgets = listOf(BudgetCategory(id = "dining", name = "Dining Out", monthlyLimit = 250.0)),
-            goals = listOf(SavingsGoal(id = "japan", name = "Japan Trip", currentAmount = 100.0, targetAmount = 2000.0))
+            budgets = listOf(BudgetCategory(id = "dining", name = "Dining Out", monthlyLimitCents = testCents(250.0))),
+            goals = listOf(SavingsGoal(id = "japan", name = "Japan Trip", currentAmountCents = testCents(100.0), targetAmountCents = testCents(2000.0)))
         )
         val followUp = service.buildLiveContextBlock(
             state = ready,
@@ -203,28 +203,28 @@ class CoachAuditRegressionTest {
 
         val ready = state(
             goals = listOf(
-                SavingsGoal(id = "g1", name = "Japan Trip", currentAmount = 100.0, targetAmount = 1000.0),
-                SavingsGoal(id = "g2", name = "Savings", currentAmount = 200.0, targetAmount = 1000.0)
+                SavingsGoal(id = "g1", name = "Japan Trip", currentAmountCents = testCents(100.0), targetAmountCents = testCents(1000.0)),
+                SavingsGoal(id = "g2", name = "Savings", currentAmountCents = testCents(200.0), targetAmountCents = testCents(1000.0))
             )
         )
-        val resolved = requireNotNull(resolveCoachAction(card(CoachActionType.SAVINGS_DEPOSIT, "Japan Trip", 25.0, "Savings"), ready))
+        val resolved = requireNotNull(resolveCoachAction(card(CoachActionType.SAVINGS_DEPOSIT, "Japan Trip", testCents(25.0), "Savings"), ready))
         assertEquals("g1", resolved.target.id)
     }
 
     @Test fun logSpendConfirmationIncludesOptionalSelectedAccountOnlyForLogSpend() {
-        val budget = BudgetCategory(id = "food", name = "Food", monthlyLimit = 300.0)
-        val goal = SavingsGoal(id = "g1", name = "Trip", currentAmount = 50.0, targetAmount = 500.0)
+        val budget = BudgetCategory(id = "food", name = "Food", monthlyLimitCents = testCents(300.0))
+        val goal = SavingsGoal(id = "g1", name = "Trip", currentAmountCents = testCents(50.0), targetAmountCents = testCents(500.0))
         val ready = state(budgets = listOf(budget), goals = listOf(goal))
-        val account = CashAccount(id = "cheq_1", name = "TD Chequing", accountType = CashAccountType.CHEQUING.name, balance = 800.0)
+        val account = CashAccount(id = "cheq_1", name = "TD Chequing", accountType = CashAccountType.CHEQUING.name, balanceCents = testCents(800.0))
 
         val withAccount = requireNotNull(
-            resolveCoachAction(card(CoachActionType.LOG_SPEND, "Lunch", 14.50, "Food"), ready, selectedAccount = account)
+            resolveCoachAction(card(CoachActionType.LOG_SPEND, "Lunch", testCents(14.50), "Food"), ready, selectedAccount = account)
         )
         assertEquals("cheq_1", withAccount.accountId)
         assertEquals("TD Chequing", withAccount.accountName)
 
         val depositWithAccount = requireNotNull(
-            resolveCoachAction(card(CoachActionType.SAVINGS_DEPOSIT, "Trip", 25.0, "Savings"), ready, selectedAccount = account)
+            resolveCoachAction(card(CoachActionType.SAVINGS_DEPOSIT, "Trip", testCents(25.0), "Savings"), ready, selectedAccount = account)
         )
         assertNull(depositWithAccount.accountId)
         assertNull(depositWithAccount.accountName)

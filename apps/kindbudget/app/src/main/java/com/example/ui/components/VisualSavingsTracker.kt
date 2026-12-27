@@ -100,15 +100,15 @@ import kotlin.math.sin
  */
 @Composable
 fun SavingsGardenHeroCard(
-    totalSaved: Double,
-    totalTarget: Double,
+    totalSavedCents: Long,
+    totalTargetCents: Long,
     goals: List<SavingsGoal>,
     lowStimMode: Boolean,
     modifier: Modifier = Modifier
 ) {
     val extended = LocalKindBudgetColors.current
-    val overallFraction = if (totalTarget > 0.0) {
-        (totalSaved / totalTarget).toFloat().coerceIn(0f, 1f)
+    val overallFraction = if (totalTargetCents > 0L) {
+        (totalSavedCents.toDouble() / totalTargetCents.toDouble()).toFloat().coerceIn(0f, 1f)
     } else 0f
     val percent = (overallFraction * 100f).toInt()
     val unlockedMilestones = remember(goals) {
@@ -158,7 +158,7 @@ fun SavingsGardenHeroCard(
                     color = heroMuted
                 )
                 Text(
-                    text = formatCurrency(totalSaved),
+                    text = formatCurrency(totalSavedCents),
                     style = MaterialTheme.typography.displayMedium,
                     fontWeight = FontWeight.Bold,
                     color = heroInk,
@@ -166,10 +166,10 @@ fun SavingsGardenHeroCard(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = if (totalTarget > 0.0) {
+                    text = if (totalTargetCents > 0L) {
                         stringResource(
                             R.string.ui_savings_target_known_format,
-                            formatCurrency(totalTarget),
+                            formatCurrency(totalTargetCents),
                             percent,
                             goals.size
                         )
@@ -237,7 +237,7 @@ fun SavingsGardenHeroCard(
 fun VisualSavingsJarCard(
     goal: SavingsGoal,
     lowStimMode: Boolean,
-    onQuickDeposit: (Double) -> Unit,
+    onQuickDeposit: (Long) -> Unit,
     onCustomDeposit: () -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
@@ -261,8 +261,8 @@ fun VisualSavingsJarCard(
     }
     val inspectedIsReached = pct >= inspectedMilestone.percent
 
-    val amountToNext = remember(goal.currentAmount, goal.targetAmount, nextMilestone) {
-        nextMilestone?.let { SavingsMilestones.amountNeededFor(goal, it) } ?: 0.0
+    val amountToNext = remember(goal.currentAmountCents, goal.targetAmountCents, nextMilestone) {
+        nextMilestone?.let { SavingsMilestones.amountNeededCentsFor(goal, it) } ?: 0L
     }
 
     var showMilestones by remember(goal.id) { mutableStateOf(false) }
@@ -319,13 +319,13 @@ fun VisualSavingsJarCard(
                         }
                     }
                     Text(
-                        text = formatCurrency(goal.currentAmount),
+                        text = formatCurrency(goal.currentAmountCents),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = stringResource(R.string.savings_visual_of_target, formatCurrency(goal.targetAmount)) + " · $pct%",
+                        text = stringResource(R.string.savings_visual_of_target, formatCurrency(goal.targetAmountCents)) + " · $pct%",
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -381,11 +381,11 @@ fun VisualSavingsJarCard(
                             }
                         }
                     }
-                    val perPayday = remember(goal.targetDateMillis, goal.currentAmount, goal.targetAmount, paydayCadence) {
-                        goal.suggestedPerPayday(paydayCadence)
+                    val perPayday = remember(goal.targetDateMillis, goal.currentAmountCents, goal.targetAmountCents, paydayCadence) {
+                        goal.suggestedPerPaydayCents(paydayCadence)
                     }
                     val daysLeft = remember(goal.targetDateMillis) { goal.daysUntilTarget() }
-                    if (pct < 100 && perPayday != null && perPayday > 0.0 && daysLeft != null) {
+                    if (pct < 100 && perPayday != null && perPayday > 0L && daysLeft != null) {
                         val cadenceUnit = when (paydayCadence) {
                             PaydayCadence.WEEKLY -> stringResource(R.string.savings_visual_cadence_week)
                             PaydayCadence.BIWEEKLY -> stringResource(R.string.savings_visual_cadence_paycheck)
@@ -583,7 +583,7 @@ fun VisualSavingsJarCard(
                         } else {
                             MaterialTheme.colorScheme.onSurface
                         }
-                        val milestoneDollarTarget = goal.targetAmount * (milestone.percent / 100.0)
+                        val milestoneTargetCents = (goal.targetAmountCents * milestone.percent + 99L) / 100L
 
                         Surface(
                             shape = RoundedCornerShape(18.dp),
@@ -611,7 +611,7 @@ fun VisualSavingsJarCard(
                                             modifier = Modifier.size(16.dp)
                                         )
                                         Text(
-                                            text = stringResource(R.string.savings_visual_milestone_summary, milestone.title, milestone.percent, formatCurrency(milestoneDollarTarget, false)),
+                                            text = stringResource(R.string.savings_visual_milestone_summary, milestone.title, milestone.percent, formatCurrency(milestoneTargetCents, false)),
                                             style = MaterialTheme.typography.labelLarge,
                                             fontWeight = FontWeight.Bold,
                                             color = panelTitleColor,
@@ -665,7 +665,7 @@ fun VisualSavingsJarCard(
                     }
 
                     // One-Tap Next Micro-Milestone Nudge when expanded
-                    if (nextMilestone != null && amountToNext > 50.0) {
+                    if (nextMilestone != null && amountToNext > 5_000L) {
                         FilledTonalButton(
                             onClick = { onQuickDeposit(amountToNext) },
                             shape = RoundedCornerShape(16.dp),
@@ -691,7 +691,7 @@ fun VisualSavingsJarCard(
             }
 
             // Show immediate 1-tap milestone boost outside the drawer only when within $50 (quick dopamine win!)
-            if (nextMilestone != null && amountToNext in 1.0..50.0) {
+            if (nextMilestone != null && amountToNext in 1L..5_000L) {
                 FilledTonalButton(
                     onClick = { onQuickDeposit(amountToNext) },
                     shape = RoundedCornerShape(16.dp),
@@ -720,7 +720,7 @@ fun VisualSavingsJarCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 OutlinedButton(
-                    onClick = { onQuickDeposit(5.0) },
+                    onClick = { onQuickDeposit(500L) },
                     shape = RoundedCornerShape(14.dp),
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
                     modifier = Modifier
@@ -730,7 +730,7 @@ fun VisualSavingsJarCard(
                     Text(stringResource(R.string.ui_5), maxLines = 1, softWrap = false)
                 }
                 OutlinedButton(
-                    onClick = { onQuickDeposit(20.0) },
+                    onClick = { onQuickDeposit(2_000L) },
                     shape = RoundedCornerShape(14.dp),
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
                     modifier = Modifier

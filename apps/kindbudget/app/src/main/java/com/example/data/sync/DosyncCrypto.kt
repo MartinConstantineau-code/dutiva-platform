@@ -6,27 +6,48 @@ import javax.crypto.Cipher
 import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
 
+internal class DosyncVaultIdentity(
+    val vaultKey: ByteArray,
+    val ownerId: String,
+)
+
 /** Authenticated object encryption and passphrase wrapping for Dutiva Object Sync v1. */
 internal object DosyncCrypto {
     const val VAULT_KEY_BYTES = 32
     const val MAX_BATCH_BYTES = 16 * 1024 * 1024
     private const val IV_BYTES = 12
     private const val TAG_BYTES = 16
+    private const val VAULT_OWNER_ID_BYTES = 37
     private val BATCH_MAGIC = "DOSYNCB1".toByteArray(Charsets.US_ASCII)
     private val KEY_MAGIC = "DOSYNCK1".toByteArray(Charsets.US_ASCII)
     private val random = SecureRandom()
 
     fun generateVaultKey(): ByteArray = ByteArray(VAULT_KEY_BYTES).also(random::nextBytes)
 
-    fun wrapVaultKey(vaultKey: ByteArray, passphrase: CharArray): ByteArray {
+    fun wrapVaultIdentity(vaultKey: ByteArray, ownerId: String, passphrase: CharArray): ByteArray {
         require(vaultKey.size == VAULT_KEY_BYTES) { "Invalid sync vault key" }
-        return PassphraseBackupCrypto.encrypt(vaultKey, passphrase, KEY_MAGIC, 4 * 1024)
+        require(ownerId.matches(Regex("sync_[a-f0-9]{32}"))) { "Invalid sync owner id" }
+        val plaintext = vaultKey + ownerId.toByteArray(Charsets.US_ASCII)
+        return try {
+            PassphraseBackupCrypto.encrypt(plaintext, passphrase, KEY_MAGIC, 4 * 1024)
+        } finally {
+            plaintext.fill(0)
+        }
     }
 
-    fun unwrapVaultKey(wrapped: ByteArray, passphrase: CharArray): ByteArray {
-        val key = PassphraseBackupCrypto.decrypt(wrapped, passphrase, KEY_MAGIC, 4 * 1024)
-        require(key.size == VAULT_KEY_BYTES) { "Invalid sync vault key" }
-        return key
+    fun unwrapVaultIdentity(wrapped: ByteArray, passphrase: CharArray): DosyncVaultIdentity {
+        val plaintext = PassphraseBackupCrypto.decrypt(wrapped, passphrase, KEY_MAGIC, 4 * 1024)
+        return try {
+            require(plaintext.size == VAULT_KEY_BYTES + VAULT_OWNER_ID_BYTES) { "Invalid sync vault identity" }
+            val ownerId = String(plaintext, VAULT_KEY_BYTES, VAULT_OWNER_ID_BYTES, Charsets.US_ASCII)
+            require(ownerId.matches(Regex("sync_[a-f0-9]{32}"))) { "Invalid sync owner id" }
+            DosyncVaultIdentity(
+                vaultKey = plaintext.copyOfRange(0, VAULT_KEY_BYTES),
+                ownerId = ownerId,
+            )
+        } finally {
+            plaintext.fill(0)
+        }
     }
 
     fun encrypt(plaintext: ByteArray, vaultKey: ByteArray, maxBytes: Int = MAX_BATCH_BYTES): ByteArray {

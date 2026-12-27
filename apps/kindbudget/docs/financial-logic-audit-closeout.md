@@ -7,7 +7,7 @@ This is the single authoritative closeout for the financial-logic audit based on
 The remediation makes KindBudget more conservative and transparent rather than larger. The main user-visible outcomes are:
 
 - monthly budget room, confirmed cash, debt/card balances, savings allocations and forecasts are distinct concepts;
-- new financial arithmetic is exact-cent integer arithmetic internally, with legacy decimal values rounded once at read/write boundaries;
+- financial arithmetic uses exact integer cents and basis points internally and at storage/API boundaries, with decimal input converted once at entry boundaries;
 - debt/card payments distinguish cash paid from tracked-balance reduction, permit legitimate zero-principal-reduction payments, use optional real statement dates, and never infer interest allocation from APR;
 - recurring entries use stable occurrence IDs and atomic schedule advancement;
 - Brain Dump and receipt split batches are atomic and use immutable owner-scoped operation journals;
@@ -25,12 +25,12 @@ The app remains a manual planning and record-keeping product. It does not connec
 
 ### 2.1 Money representation
 
-`BudgetMoney` is the boundary for financial amounts. New user input must have at most two decimal places and is converted to integer cents. Legacy Firestore doubles are converted once and written back as canonical two-decimal doubles where practical. Summation, reserves, account deltas, goal totals, payment amounts, backup restore and CSV tax summaries use integer cents or explicit decimal conversion. Overflow-prone linked reversals use checked addition.
+`BudgetMoney` is the conversion boundary for financial amounts. User input must have at most two decimal places and is converted once to integer cents. Runtime models, public repository APIs, Firestore fields, backup payloads, calculations and undo evidence use exact cents or basis points. Summation, reserves, account deltas, goal totals, payment amounts, backup restore and CSV tax summaries use integer cents or explicit fixed-precision conversion. Overflow-prone totals and linked reversals use checked addition. Decimal-dollar formatting occurs only at display, prompt, CSV and legacy hash/migration compatibility boundaries.
 
 Rounding policy:
 
 - input with more than two decimal places is rejected where exact entry is required;
-- legitimate legacy values are rounded half-up to cents once;
+- legacy serialized decimal values are converted once during exact-schema migration;
 - daily pacing uses integer division and never rounds upward;
 - tax reserve is a user-configured planning percentage, not calculated tax owed.
 
@@ -38,8 +38,8 @@ Rounding policy:
 
 Monthly room is a spending-plan calculation. It is not money on hand.
 
-- Category limits take precedence when present; the legacy `monthlyIncome` field is the fallback monthly budget/plan.
-- `incomeBaselineMonthly` is a separate actual-income baseline used for onboarding/template validation and explanations.
+- Category limits take precedence when present; the `monthlyIncomeCents` field is the fallback monthly budget/plan.
+- `incomeBaselineMonthlyCents` is a separate actual-income baseline used for onboarding/template validation and explanations.
 - Recorded income does not automatically increase a manual budget plan.
 - Fresh Start changes the user's routine/planning baseline only; it does not erase or hide spending.
 - The large Safe-to-Spend pace uses the remaining days in the calendar month. The misleading faster payday-pace interpretation was removed because payday does not reset or fund the monthly plan.

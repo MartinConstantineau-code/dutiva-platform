@@ -232,10 +232,10 @@
       "properties": {
         "userId": { "type": "string", "description": "Authenticated user UID" },
         "displayName": { "type": "string", "description": "Friendly display name" },
-        "monthlyIncome": { "type": "number", "description": "Monthly take-home budget baseline" },
+        "monthlyIncomeCents": { "type": "integer", "description": "Monthly take-home budget baseline" },
         "sparkTokens": { "type": "integer", "description": "Current spendable Spark Tokens for unlocking celebration animations" },
         "totalTokensEarned": { "type": "integer", "description": "Lifetime Spark Tokens earned" },
-        "totalImpulseSaved": { "type": "number", "description": "Total currency saved by resisting paused impulse purchases" },
+        "totalImpulseSavedCents": { "type": "integer", "description": "Total currency saved by resisting paused impulse purchases" },
         "activeAnimation": {
           "type": "string",
           "enum": ["STARBURST", "LEAF_SHOWER", "FIREFLY_GLOW", "AURORA_RIPPLE", "CONFETTI_BLOOM"],
@@ -266,10 +266,10 @@
       "required": [
         "userId",
         "displayName",
-        "monthlyIncome",
+        "monthlyIncomeCents",
         "sparkTokens",
         "totalTokensEarned",
-        "totalImpulseSaved",
+        "totalImpulseSavedCents",
         "activeAnimation",
         "unlockedAnimations",
         "lowStimMode",
@@ -288,11 +288,11 @@
         "name": { "type": "string" },
         "iconKey": { "type": "string" },
         "colorKey": { "type": "string" },
-        "monthlyLimit": { "type": "number" },
+        "monthlyLimitCents": { "type": "integer" },
         "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" },
         "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
       },
-      "required": ["userId", "name", "iconKey", "colorKey", "monthlyLimit", "createdAt", "updatedAt"]
+      "required": ["userId", "name", "iconKey", "colorKey", "monthlyLimitCents", "createdAt", "updatedAt"]
     },
     "SmartDropReceipt": {
       "title": "SmartDropReceipt",
@@ -320,25 +320,25 @@
       "properties": {
         "userId": { "type": "string" },
         "title": { "type": "string" },
-        "amount": { "type": "number" },
+        "amountCents": { "type": "integer" },
         "categoryId": { "type": "string" },
         "categoryName": { "type": "string" },
         "moodTag": { "type": "string", "enum": ["PLANNED", "ESSENTIAL", "TREAT", "IMPULSE"] },
         "note": { "type": "string" },
-        "entryType": { "type": "string", "enum": ["EXPENSE", "REFUND", "INCOME"] },
+        "entryType": { "type": "string", "enum": ["EXPENSE", "REFUND", "INCOME", "TRANSFER"] },
         "isPreTaxIncome": { "type": "boolean" },
         "isTaxDeductible": { "type": "boolean" },
         "taxCategory": { "type": "string" },
         "accountId": { "type": "string", "description": "Optional linked manually tracked cash account" },
-        "accountBalanceDeltaCents": { "type": "integer", "description": "Exact account-balance effect used for atomic reversal" },
+        "accountBalanceDeltaCents": { "type": "integer", "description": "Exact account-balanceCents effect used for atomic reversal" },
         "linkedDebtId": { "type": "string", "description": "Debt reduced by a linked payment" },
-        "debtBalanceReductionCents": { "type": "integer", "minimum": 0, "description": "Portion reducing the recorded balance, in cents" },
+        "debtBalanceReductionCents": { "type": "integer", "minimum": 0, "description": "Portion reducing the recorded balanceCents, in cents" },
         "transferToAccountId": { "type": "string", "description": "Credit card reduced by a linked payment" },
         "occurredAtMillis": { "type": "integer" },
         "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" },
         "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
       },
-      "required": ["userId", "title", "amount", "categoryId", "categoryName", "moodTag", "occurredAtMillis", "createdAt", "updatedAt"]
+      "required": ["userId", "title", "amountCents", "categoryId", "categoryName", "moodTag", "occurredAtMillis", "createdAt", "updatedAt"]
     },
     "SavingsGoal": {
       "title": "SavingsGoal",
@@ -348,13 +348,13 @@
         "userId": { "type": "string" },
         "name": { "type": "string" },
         "iconKey": { "type": "string" },
-        "targetAmount": { "type": "number" },
-        "currentAmount": { "type": "number" },
+        "targetAmountCents": { "type": "integer" },
+        "currentAmountCents": { "type": "integer" },
         "highestMilestonePct": { "type": "integer" },
         "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" },
         "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
       },
-      "required": ["userId", "name", "iconKey", "targetAmount", "currentAmount", "highestMilestonePct", "createdAt", "updatedAt"]
+      "required": ["userId", "name", "iconKey", "targetAmountCents", "currentAmountCents", "highestMilestonePct", "createdAt", "updatedAt"]
     },
     "DebtItem": {
       "title": "DebtItem",
@@ -363,10 +363,10 @@
       "properties": {
         "userId": { "type": "string" },
         "name": { "type": "string" },
-        "originalBalance": { "type": "number" },
-        "currentBalance": { "type": "number" },
-        "aprPercent": { "type": "number" },
-        "minimumPayment": { "type": "number" },
+        "originalBalanceCents": { "type": "integer" },
+        "currentBalanceCents": { "type": "integer" },
+        "aprBasisPoints": { "type": "number" },
+        "minimumPaymentCents": { "type": "integer" },
         "dueDayOfMonth": { "type": "integer" },
         "statementClosedEpochDay": { "type": "integer", "minimum": 10957 },
         "statementDueEpochDay": { "type": "integer", "minimum": 10958 },
@@ -374,7 +374,7 @@
         "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" },
         "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
       },
-      "required": ["userId", "name", "originalBalance", "currentBalance", "aprPercent", "minimumPayment", "dueDayOfMonth", "paidOff", "createdAt", "updatedAt"]
+      "required": ["userId", "name", "originalBalanceCents", "currentBalanceCents", "aprBasisPoints", "minimumPaymentCents", "dueDayOfMonth", "paidOff", "createdAt", "updatedAt"]
     },
     "ImpulseItem": {
       "title": "ImpulseItem",
@@ -383,7 +383,7 @@
       "properties": {
         "userId": { "type": "string" },
         "itemName": { "type": "string" },
-        "estimatedPrice": { "type": "number" },
+        "estimatedPriceCents": { "type": "integer" },
         "categoryName": { "type": "string" },
         "reasonOne": { "type": "string" },
         "reasonTwo": { "type": "string" },
@@ -398,7 +398,7 @@
       "required": [
         "userId",
         "itemName",
-        "estimatedPrice",
+        "estimatedPriceCents",
         "categoryName",
         "reasonOne",
         "reasonTwo",
@@ -418,7 +418,7 @@
       "properties": {
         "userId": { "type": "string" },
         "name": { "type": "string" },
-        "amount": { "type": "number" },
+        "amountCents": { "type": "integer" },
         "dueDayOfMonth": { "type": "integer" },
         "isFreeTrial": { "type": "boolean" },
         "trialEndMillis": { "type": "integer" },
@@ -429,7 +429,7 @@
       "required": [
         "userId",
         "name",
-        "amount",
+        "amountCents",
         "dueDayOfMonth",
         "isFreeTrial",
         "trialEndMillis",
@@ -448,7 +448,7 @@
         "text": { "type": "string" },
         "actionType": { "type": "string", "enum": ["LOG_SPEND", "IMPULSE_PAUSE", "SAVINGS_DEPOSIT", "UPDATE_BUCKET_LIMIT", "UPDATE_MONTHLY_BUDGET"] },
         "actionTitle": { "type": "string" },
-        "actionAmount": { "type": "number" },
+        "actionAmountCents": { "type": "integer" },
         "actionCategory": { "type": "string" },
         "actionExecuted": { "type": "boolean" },
         "sentAtMillis": { "type": "integer" },
@@ -459,20 +459,20 @@
     },
     "CashAccount": {
       "title": "CashAccount",
-      "description": "Owner-only manually tracked chequing, savings, cash, or credit card balance with payoff reserve tracking",
+      "description": "Owner-only manually tracked chequing, savings, cash, or credit card balanceCents with payoff reserve tracking",
       "type": "object",
       "properties": {
         "userId": { "type": "string" },
         "name": { "type": "string" },
         "accountType": { "type": "string", "enum": ["CHEQUING", "CREDIT_CARD", "SAVINGS", "CASH"] },
-        "balance": { "type": "number" },
-        "creditLimit": { "type": "number" },
+        "balanceCents": { "type": "integer" },
+        "creditLimitCents": { "type": "integer" },
         "defaultAccount": { "type": "boolean" },
         "lastReconciledAtMillis": { "type": "integer" },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["userId", "name", "accountType", "balance", "creditLimit", "defaultAccount", "lastReconciledAtMillis", "createdAt", "updatedAt"]
+      "required": ["userId", "name", "accountType", "balanceCents", "creditLimitCents", "defaultAccount", "lastReconciledAtMillis", "createdAt", "updatedAt"]
     },
     "RecurringRule": {
       "title": "RecurringRule",
@@ -481,7 +481,7 @@
       "properties": {
         "userId": { "type": "string" },
         "title": { "type": "string" },
-        "amount": { "type": "number" },
+        "amountCents": { "type": "integer" },
         "entryType": { "type": "string", "enum": ["EXPENSE", "INCOME", "REFUND"] },
         "categoryId": { "type": "string" },
         "categoryName": { "type": "string" },
@@ -494,7 +494,7 @@
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["userId", "title", "amount", "entryType", "categoryId", "categoryName", "accountId", "cadence", "nextDueAtMillis", "autoLogEnabled", "active", "lastLoggedPeriodKey", "createdAt", "updatedAt"]
+      "required": ["userId", "title", "amountCents", "entryType", "categoryId", "categoryName", "accountId", "cadence", "nextDueAtMillis", "autoLogEnabled", "active", "lastLoggedPeriodKey", "createdAt", "updatedAt"]
     }
   },
   "firestore": {

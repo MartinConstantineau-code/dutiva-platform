@@ -546,19 +546,19 @@ fun VoiceBrainDumpSheet(
                                         Spacer(Modifier.width(8.dp))
                                         Button(
                                             onClick = {
-                                                val parsedAmt = parseCanadianAmount(editAmount)
+                                                val parsedAmt = parseCanadianAmountCents(editAmount)
                                                 val cleanTitle = editTitle.trim()
-                                                if (parsedAmt != null && parsedAmt > 0.0 && cleanTitle.isNotEmpty()) {
+                                                if (parsedAmt != null && parsedAmt > 0L && cleanTitle.isNotEmpty()) {
                                                     editableDrafts[index] = draft.copy(
                                                         title = cleanTitle,
-                                                        amount = parsedAmt,
+                                                        amountCents = parsedAmt,
                                                         categoryName = editCategory,
                                                         moodTag = editMood
                                                     )
                                                     editingIndex = null
                                                 }
                                             },
-                                            enabled = editTitle.isNotBlank() && (parseCanadianAmount(editAmount) ?: 0.0) > 0.0,
+                                            enabled = editTitle.isNotBlank() && (parseCanadianAmountCents(editAmount) ?: 0L) > 0L,
                                             modifier = Modifier.heightIn(min = 48.dp)
                                         ) {
                                             Text(stringResource(R.string.ui_save), maxLines = 1, softWrap = false)
@@ -589,7 +589,7 @@ fun VoiceBrainDumpSheet(
                                         )
                                     }
                                     Text(
-                                        text = formatCurrency(draft.amount),
+                                        text = formatCurrency(draft.amountCents),
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.primary
@@ -598,7 +598,7 @@ fun VoiceBrainDumpSheet(
                                         onClick = {
                                             editingIndex = index
                                             editTitle = draft.title
-                                            editAmount = String.format(Locale.US, "%.2f", draft.amount)
+                                            editAmount = String.format(Locale.US, "%.2f", draft.amountCents / 100.0)
                                             editCategory = draft.categoryName
                                             editMood = draft.moodTag
                                         }

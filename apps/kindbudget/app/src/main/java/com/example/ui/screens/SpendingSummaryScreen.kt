@@ -120,15 +120,15 @@ private enum class SummaryWindow(val label: String) {
 
 private data class CategorySlice(
     val name: String,
-    val amount: Double,
+    val amountCents: Long,
     val share: Float,
-    val limit: Double?,
+    val limitCents: Long?,
     val color: Color
 )
 
 private data class DailyBarPoint(
     val shortDayLabel: String,
-    val amount: Double,
+    val amountCents: Long,
     val isToday: Boolean
 )
 
@@ -204,7 +204,7 @@ fun InsightsSectionColumn(
         windowTransactions.filter { it.parsedEntryType() == TransactionEntryType.REFUND }
     }
     val windowTotal = remember(windowExpenses, windowRefunds) {
-        (windowExpenses.sumOf { it.amount } - windowRefunds.sumOf { it.amount }).coerceAtLeast(0.0)
+        (windowExpenses.sumOf { it.amountCents } - windowRefunds.sumOf { it.amountCents }).coerceAtLeast(0L)
     }
     val dayDivisor = remember(selectedWindow, windowTransactions) {
         when (selectedWindow) {
@@ -217,7 +217,7 @@ fun InsightsSectionColumn(
             }
         }
     }
-    val dailyAverage = windowTotal / dayDivisor.toDouble()
+    val dailyAverageCents = if (dayDivisor > 0) windowTotal / dayDivisor else 0L
 
     val categorySlices = remember(windowTransactions, state.budgets, chartPalette) {
         val grouped = windowTransactions
@@ -227,23 +227,23 @@ fun InsightsSectionColumn(
             }
             .groupBy { it.categoryName.ifBlank { "General" } }
             .mapValues { (_, list) ->
-                val exp = list.filter { it.parsedEntryType() == TransactionEntryType.EXPENSE }.sumOf { it.amount }
-                val ref = list.filter { it.parsedEntryType() == TransactionEntryType.REFUND }.sumOf { it.amount }
-                (exp - ref).coerceAtLeast(0.0)
+                val exp = list.filter { it.parsedEntryType() == TransactionEntryType.EXPENSE }.sumOf { it.amountCents }
+                val ref = list.filter { it.parsedEntryType() == TransactionEntryType.REFUND }.sumOf { it.amountCents }
+                (exp - ref).coerceAtLeast(0L)
             }
-            .filterValues { it > 0.0 }
+            .filterValues { it > 0L }
             .entries
             .sortedByDescending { it.value }
-        val total = grouped.sumOf { it.value }.coerceAtLeast(0.01)
+        val total = grouped.sumOf { it.value }.coerceAtLeast(1L)
         grouped.mapIndexed { idx, entry ->
             val matchingLimit = state.budgets.firstOrNull {
                 it.name.equals(entry.key, ignoreCase = true)
-            }?.monthlyLimit
+            }?.monthlyLimitCents
             CategorySlice(
                 name = entry.key,
-                amount = entry.value,
-                share = (entry.value / total).toFloat().coerceIn(0f, 1f),
-                limit = matchingLimit,
+                amountCents = entry.value,
+                share = (entry.value.toFloat() / total.toFloat()).coerceIn(0f, 1f),
+                limitCents = matchingLimit,
                 color = chartPalette[idx % chartPalette.size]
             )
         }
@@ -264,11 +264,11 @@ fun InsightsSectionColumn(
             val startMs = dayStart.timeInMillis
             val endMs = (dayStart.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, 1) }.timeInMillis
             val dayList = state.transactions.filter { it.occurredAtMillis in startMs until endMs }
-            val exp = dayList.filter { it.parsedEntryType() == TransactionEntryType.EXPENSE }.sumOf { it.amount }
-            val ref = dayList.filter { it.parsedEntryType() == TransactionEntryType.REFUND }.sumOf { it.amount }
+            val exp = dayList.filter { it.parsedEntryType() == TransactionEntryType.EXPENSE }.sumOf { it.amountCents }
+            val ref = dayList.filter { it.parsedEntryType() == TransactionEntryType.REFUND }.sumOf { it.amountCents }
             DailyBarPoint(
                 shortDayLabel = dayFmt.format(Date(startMs)).take(3),
-                amount = (exp - ref).coerceAtLeast(0.0),
+                amountCents = (exp - ref).coerceAtLeast(0L),
                 isToday = daysAgo == 0
             )
         }
@@ -277,7 +277,7 @@ fun InsightsSectionColumn(
     val moodTotals = remember(windowExpenses) {
         MoodTag.entries.map { mood ->
             val list = windowExpenses.filter { it.parsedMoodTag() == mood }
-            Triple(mood, list.size, list.sumOf { it.amount })
+            Triple(mood, list.size, list.sumOf { it.amountCents })
         }
     }
 
@@ -358,12 +358,12 @@ fun InsightsSectionColumn(
         EncouragingHeroCard(
             window = selectedWindow,
             windowLabelOverride = if (selectedWindow == SummaryWindow.MONTH) selectedMonthShortLabel else null,
-            windowTotal = windowTotal,
-            dailyAverage = dailyAverage,
+            windowTotalCents = windowTotal,
+            dailyAverageCents = dailyAverageCents,
             transactionCount = windowTransactions.size,
-            monthlyBudget = state.totalMonthlyBudget,
-            monthlyRemaining = state.remainingThisMonth,
-            impulseSaved = state.profile.totalImpulseSaved
+            monthlyBudgetCents = state.totalMonthlyBudgetCents ?: 0L,
+            monthlyRemainingCents = state.remainingThisMonthCents,
+            impulseSavedCents = state.profile.totalImpulseSavedCents
         )
 
         // Category Ring Chart with direct bridge back to Activity Log
@@ -392,7 +392,7 @@ fun InsightsSectionColumn(
                 )
                 GentleCategoryDonutCard(
                     slices = categorySlices,
-                    totalAmount = windowTotal,
+                    totalAmountCents = windowTotal,
                     sweepProgress = sweepProgress,
                     highlightedName = highlightedCategory,
                     onSelectCategory = { name ->
@@ -468,7 +468,7 @@ fun InsightsSectionColumn(
         }
 
         // Tax-Aware Year-to-Date Summary Card
-        if (state.profile.taxAwareEnabled || state.ytdTaxDeductibleTotal > 0.0 || state.ytdPreTaxIncomeTotal > 0.0) {
+        if (state.profile.taxAwareEnabled || (state.ytdTaxDeductibleTotalCents ?: 0L) > 0L || (state.ytdPreTaxIncomeTotalCents ?: 0L) > 0L) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 SectionHeader(
                     title = "Tax-Aware Summary (YTD)",
@@ -481,7 +481,7 @@ fun InsightsSectionColumn(
                             transactions = state.transactions,
                             savingsGoals = state.savingsGoals,
                             periodLabel = "Tax Ready YTD",
-                            taxSetAsidePercent = state.profile.taxSetAsidePercent
+                            taxSetAsideBasisPoints = state.profile.taxSetAsideBasisPoints
                         )
                         pendingCsvContent = taxCsv
                         createCsvLauncher.launch(CsvExportUtils.suggestedFileName("tax_ready_ytd"))
@@ -549,7 +549,7 @@ fun InsightsSectionColumn(
                 )
                 MonthlySpendingTrendCard(
                     transactions = state.transactions,
-                    monthlyBudget = state.totalMonthlyBudget,
+                    monthlyBudgetCents = state.totalMonthlyBudgetCents ?: 0L,
                     lowStimMode = lowStim
                 )
             }
@@ -562,7 +562,7 @@ fun InsightsSectionColumn(
                     )
                     CalmWeeklyRhythmCard(
                         points = dailyBars,
-                        gentleDailyPace = state.safeToSpendToday,
+                        gentleDailyPaceCents = state.safeToSpendTodayCents,
                         revealProgress = sweepProgress
                     )
                 }
@@ -574,7 +574,7 @@ fun InsightsSectionColumn(
                     )
                     MoodBalanceCard(
                         moodTotals = moodTotals,
-                        windowTotal = windowTotal
+                        windowTotalCents = windowTotal
                     )
                 }
             }
@@ -658,7 +658,7 @@ fun SpendingSummaryScreen(
         windowTransactions.filter { it.parsedEntryType() == TransactionEntryType.REFUND }
     }
     val windowTotal = remember(windowExpenses, windowRefunds) {
-        (windowExpenses.sumOf { it.amount } - windowRefunds.sumOf { it.amount }).coerceAtLeast(0.0)
+        (windowExpenses.sumOf { it.amountCents } - windowRefunds.sumOf { it.amountCents }).coerceAtLeast(0L)
     }
     val dayDivisor = remember(selectedWindow, windowTransactions) {
         when (selectedWindow) {
@@ -671,7 +671,7 @@ fun SpendingSummaryScreen(
             }
         }
     }
-    val dailyAverage = windowTotal / dayDivisor.toDouble()
+    val dailyAverageCents = if (dayDivisor > 0) windowTotal / dayDivisor else 0L
 
     // Category slices for gentle donut chart (net of refunds, excluding income)
     val categorySlices = remember(windowTransactions, state.budgets, chartPalette) {
@@ -682,23 +682,23 @@ fun SpendingSummaryScreen(
             }
             .groupBy { it.categoryName.ifBlank { "General" } }
             .mapValues { (_, list) ->
-                val exp = list.filter { it.parsedEntryType() == TransactionEntryType.EXPENSE }.sumOf { it.amount }
-                val ref = list.filter { it.parsedEntryType() == TransactionEntryType.REFUND }.sumOf { it.amount }
-                (exp - ref).coerceAtLeast(0.0)
+                val exp = list.filter { it.parsedEntryType() == TransactionEntryType.EXPENSE }.sumOf { it.amountCents }
+                val ref = list.filter { it.parsedEntryType() == TransactionEntryType.REFUND }.sumOf { it.amountCents }
+                (exp - ref).coerceAtLeast(0L)
             }
-            .filterValues { it > 0.0 }
+            .filterValues { it > 0L }
             .entries
             .sortedByDescending { it.value }
-        val total = grouped.sumOf { it.value }.coerceAtLeast(0.01)
+        val total = grouped.sumOf { it.value }.coerceAtLeast(1L)
         grouped.mapIndexed { idx, entry ->
             val matchingLimit = state.budgets.firstOrNull {
                 it.name.equals(entry.key, ignoreCase = true)
-            }?.monthlyLimit
+            }?.monthlyLimitCents
             CategorySlice(
                 name = entry.key,
-                amount = entry.value,
-                share = (entry.value / total).toFloat().coerceIn(0f, 1f),
-                limit = matchingLimit,
+                amountCents = entry.value,
+                share = (entry.value.toFloat() / total.toFloat()).coerceIn(0f, 1f),
+                limitCents = matchingLimit,
                 color = chartPalette[idx % chartPalette.size]
             )
         }
@@ -720,11 +720,11 @@ fun SpendingSummaryScreen(
             val startMs = dayStart.timeInMillis
             val endMs = (dayStart.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, 1) }.timeInMillis
             val dayList = state.transactions.filter { it.occurredAtMillis in startMs until endMs }
-            val exp = dayList.filter { it.parsedEntryType() == TransactionEntryType.EXPENSE }.sumOf { it.amount }
-            val ref = dayList.filter { it.parsedEntryType() == TransactionEntryType.REFUND }.sumOf { it.amount }
+            val exp = dayList.filter { it.parsedEntryType() == TransactionEntryType.EXPENSE }.sumOf { it.amountCents }
+            val ref = dayList.filter { it.parsedEntryType() == TransactionEntryType.REFUND }.sumOf { it.amountCents }
             DailyBarPoint(
                 shortDayLabel = dayFmt.format(Date(startMs)).take(3),
-                amount = (exp - ref).coerceAtLeast(0.0),
+                amountCents = (exp - ref).coerceAtLeast(0L),
                 isToday = daysAgo == 0
             )
         }
@@ -734,7 +734,7 @@ fun SpendingSummaryScreen(
     val moodTotals = remember(windowExpenses) {
         MoodTag.entries.map { mood ->
             val list = windowExpenses.filter { it.parsedMoodTag() == mood }
-            Triple(mood, list.size, list.sumOf { it.amount })
+            Triple(mood, list.size, list.sumOf { it.amountCents })
         }
     }
 
@@ -831,12 +831,12 @@ fun SpendingSummaryScreen(
                 item {
                     EncouragingHeroCard(
                         window = selectedWindow,
-                        windowTotal = windowTotal,
-                        dailyAverage = dailyAverage,
+                        windowTotalCents = windowTotal,
+                        dailyAverageCents = dailyAverageCents,
                         transactionCount = windowTransactions.size,
-                        monthlyBudget = state.totalMonthlyBudget,
-                        monthlyRemaining = state.remainingThisMonth,
-                        impulseSaved = state.profile.totalImpulseSaved
+                        monthlyBudgetCents = state.totalMonthlyBudgetCents ?: 0L,
+                        monthlyRemainingCents = state.remainingThisMonthCents,
+                        impulseSavedCents = state.profile.totalImpulseSavedCents
                     )
                 }
 
@@ -877,7 +877,7 @@ fun SpendingSummaryScreen(
                         Spacer(modifier = Modifier.height(10.dp))
                         GentleCategoryDonutCard(
                             slices = categorySlices,
-                            totalAmount = windowTotal,
+                            totalAmountCents = windowTotal,
                             sweepProgress = sweepProgress,
                             highlightedName = highlightedCategory,
                             onSelectCategory = { name ->
@@ -888,7 +888,7 @@ fun SpendingSummaryScreen(
                 }
 
                 // Tax-Aware Year-to-Date Summary Card (kept directly accessible when active)
-                if (state.profile.taxAwareEnabled || state.ytdTaxDeductibleTotal > 0.0 || state.ytdPreTaxIncomeTotal > 0.0) {
+                if (state.profile.taxAwareEnabled || (state.ytdTaxDeductibleTotalCents ?: 0L) > 0L || (state.ytdPreTaxIncomeTotalCents ?: 0L) > 0L) {
                     item {
                         SectionHeader(
                             title = "Tax-Aware Summary (YTD)",
@@ -902,7 +902,7 @@ fun SpendingSummaryScreen(
                                     transactions = state.transactions,
                                     savingsGoals = state.savingsGoals,
                                     periodLabel = "Tax Ready YTD",
-                                    taxSetAsidePercent = state.profile.taxSetAsidePercent
+                                    taxSetAsideBasisPoints = state.profile.taxSetAsideBasisPoints
                                 )
                                 pendingCsvContent = taxCsv
                                 createCsvLauncher.launch(CsvExportUtils.suggestedFileName("tax_ready_ytd"))
@@ -974,7 +974,7 @@ fun SpendingSummaryScreen(
                         Spacer(modifier = Modifier.height(10.dp))
                         MonthlySpendingTrendCard(
                             transactions = state.transactions,
-                            monthlyBudget = state.totalMonthlyBudget,
+                            monthlyBudgetCents = state.totalMonthlyBudgetCents ?: 0L,
                             lowStimMode = lowStim
                         )
                     }
@@ -988,7 +988,7 @@ fun SpendingSummaryScreen(
                             Spacer(modifier = Modifier.height(10.dp))
                             CalmWeeklyRhythmCard(
                                 points = dailyBars,
-                                gentleDailyPace = state.safeToSpendToday,
+                                gentleDailyPaceCents = state.safeToSpendTodayCents,
                                 revealProgress = sweepProgress
                             )
                         }
@@ -1001,7 +1001,7 @@ fun SpendingSummaryScreen(
                             Spacer(modifier = Modifier.height(10.dp))
                             MoodBalanceCard(
                                 moodTotals = moodTotals,
-                                windowTotal = windowTotal
+                                windowTotalCents = windowTotal
                             )
                         }
                     }
@@ -1059,12 +1059,12 @@ fun SpendingSummaryScreen(
     }
 
     if (showExportDialog) {
-        val csvText = remember(windowTransactions, state.savingsGoals, selectedWindow, state.profile.taxSetAsidePercent) {
+        val csvText = remember(windowTransactions, state.savingsGoals, selectedWindow, state.profile.taxSetAsideBasisPoints) {
             CsvExportUtils.buildExpensesAndSavingsCsv(
                 transactions = windowTransactions,
                 savingsGoals = state.savingsGoals,
                 periodLabel = selectedWindow.label,
-                taxSetAsidePercent = state.profile.taxSetAsidePercent
+                taxSetAsideBasisPoints = state.profile.taxSetAsideBasisPoints
             )
         }
         AlertDialog(
@@ -1122,32 +1122,32 @@ fun SpendingSummaryScreen(
 @Composable
 private fun EncouragingHeroCard(
     window: SummaryWindow,
-    windowTotal: Double,
-    dailyAverage: Double,
+    windowTotalCents: Long,
+    dailyAverageCents: Long,
     transactionCount: Int,
-    monthlyBudget: Double,
-    monthlyRemaining: Double,
-    impulseSaved: Double,
+    monthlyBudgetCents: Long?,
+    monthlyRemainingCents: Long?,
+    impulseSavedCents: Long,
     windowLabelOverride: String? = null
 ) {
     val extended = LocalKindBudgetColors.current
     val displayLabel = windowLabelOverride?.takeIf { it.isNotBlank() } ?: window.label
     val headline = when {
         transactionCount == 0 -> "Showing up to check in is already a win."
-        window == SummaryWindow.MONTH && monthlyRemaining >= 0.0 ->
+        window == SummaryWindow.MONTH && (monthlyRemainingCents ?: Long.MIN_VALUE) >= 0L ->
             "You're moving through the month with calm balance."
-        window == SummaryWindow.MONTH && monthlyRemaining < 0.0 ->
+        window == SummaryWindow.MONTH && (monthlyRemainingCents ?: Long.MAX_VALUE) < 0L ->
             "Spending ran a little higher — and looking kindly at it helps you steer."
         else -> "Every tracked moment gives your brain clearer footing."
     }
 
     val subNote = when {
         transactionCount == 0 -> "No pressure — your summary fills in gently as you log."
-        window == SummaryWindow.MONTH && monthlyBudget > 0.0 && monthlyRemaining >= 0.0 ->
-            "${formatCurrency(monthlyRemaining)} of gentle room left in your ${formatCurrency(monthlyBudget, false)} plan."
-        window == SummaryWindow.MONTH && monthlyRemaining < 0.0 ->
-            "Shifted ${formatCurrency(abs(monthlyRemaining))} past your initial target — you can tweak buckets anytime."
-        else -> "Averaging ${formatCurrency(dailyAverage)} per day across $transactionCount logged moment${if (transactionCount == 1) "" else "s"}."
+        window == SummaryWindow.MONTH && (monthlyBudgetCents ?: 0L) > 0L && (monthlyRemainingCents ?: Long.MIN_VALUE) >= 0L ->
+            "${formatCurrency(monthlyRemainingCents ?: 0L)} of gentle room left in your ${formatCurrency(monthlyBudgetCents ?: 0L, false)} plan."
+        window == SummaryWindow.MONTH && (monthlyRemainingCents ?: Long.MAX_VALUE) < 0L ->
+            "Shifted ${formatCurrency(abs(monthlyRemainingCents ?: 0L))} past your initial target — you can tweak buckets anytime."
+        else -> "Averaging ${formatCurrency(dailyAverageCents)} per day across $transactionCount logged moment${if (transactionCount == 1) "" else "s"}."
     }
 
     Surface(
@@ -1210,13 +1210,13 @@ private fun EncouragingHeroCard(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Text(
-                        text = formatCurrency(windowTotal),
+                        text = formatCurrency(windowTotalCents),
                         style = MaterialTheme.typography.displayMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     if (transactionCount > 0) {
                         Text(
-                            text = "${formatCurrency(dailyAverage)} / day avg",
+                            text = "${formatCurrency(dailyAverageCents)} / day avg",
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(bottom = 6.dp)
@@ -1230,7 +1230,7 @@ private fun EncouragingHeroCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
-                if (impulseSaved > 0.0) {
+                if (impulseSavedCents > 0L) {
                     Surface(
                         shape = RoundedCornerShape(14.dp),
                         color = extended.sparkGoldContainer
@@ -1247,7 +1247,7 @@ private fun EncouragingHeroCard(
                                 modifier = Modifier.size(16.dp)
                             )
                             Text(
-                                text = "Plus ${formatCurrency(impulseSaved)} kept safe by Impulse Shield!",
+                                text = "Plus ${formatCurrency(impulseSavedCents)} kept safe by Impulse Shield!",
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 color = extended.onSparkGoldContainer
@@ -1264,7 +1264,7 @@ private fun EncouragingHeroCard(
 @Composable
 private fun GentleCategoryDonutCard(
     slices: List<CategorySlice>,
-    totalAmount: Double,
+    totalAmountCents: Long,
     sweepProgress: Float,
     highlightedName: String?,
     onSelectCategory: (String) -> Unit,
@@ -1338,7 +1338,7 @@ private fun GentleCategoryDonutCard(
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        text = formatCurrency(activeSlice?.amount ?: totalAmount),
+                        text = formatCurrency(activeSlice?.amountCents ?: totalAmountCents),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
@@ -1387,7 +1387,7 @@ private fun GentleCategoryDonutCard(
                                     .background(slice.color)
                             )
                             Text(
-                                text = "${slice.name} • ${formatCurrency(slice.amount, false)}",
+                                text = "${slice.name} • ${formatCurrency(slice.amountCents, false)}",
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                                 color = MaterialTheme.colorScheme.onSurface
@@ -1401,13 +1401,13 @@ private fun GentleCategoryDonutCard(
             activeSlice?.let { slice ->
                 Spacer(modifier = Modifier.height(12.dp))
                 val note = when {
-                    slice.limit == null -> "${slice.name} represents ${(slice.share * 100f).toInt()}% of your spending here."
-                    slice.amount <= slice.limit * 0.8 ->
-                        "Plenty of cozy breathing room — ${formatCurrency(slice.limit - slice.amount)} under your ${formatCurrency(slice.limit, false)} target."
-                    slice.amount <= slice.limit ->
-                        "Right near your ${formatCurrency(slice.limit, false)} bucket target — steady pacing!"
+                    slice.limitCents == null -> "${slice.name} represents ${(slice.share * 100f).toInt()}% of your spending here."
+                    slice.amountCents <= (slice.limitCents * 4L) / 5L ->
+                        "Plenty of cozy breathing room — ${formatCurrency(slice.limitCents - slice.amountCents)} under your ${formatCurrency(slice.limitCents, false)} target."
+                    slice.amountCents <= slice.limitCents ->
+                        "Right near your ${formatCurrency(slice.limitCents, false)} bucket target — steady pacing!"
                     else ->
-                        "Shifted ${formatCurrency(slice.amount - slice.limit)} past your initial bucket — totally okay to rebalance next month."
+                        "Shifted ${formatCurrency(slice.amountCents - slice.limitCents)} past your initial bucket — totally okay to rebalance next month."
                 }
                 Surface(
                     shape = RoundedCornerShape(16.dp),
@@ -1457,14 +1457,14 @@ private fun GentleCategoryDonutCard(
 @Composable
 private fun CalmWeeklyRhythmCard(
     points: List<DailyBarPoint>,
-    gentleDailyPace: Double,
+    gentleDailyPaceCents: Long?,
     revealProgress: Float
 ) {
     val extended = LocalKindBudgetColors.current
     val maxVal = maxOf(
-        points.maxOfOrNull { it.amount } ?: 0.0,
-        gentleDailyPace,
-        20.0
+        points.maxOfOrNull { it.amountCents } ?: 0L,
+        gentleDailyPaceCents ?: 0L,
+        2_000L
     )
     val calmBarColor = MaterialTheme.colorScheme.primary
     val higherDayColor = extended.sparkGold
@@ -1488,8 +1488,8 @@ private fun CalmWeeklyRhythmCard(
                 val usableHeight = (size.height - topPad - bottomPad).coerceAtLeast(1f)
 
                 // Soft dashed daily pace guide line
-                if (gentleDailyPace > 0.0) {
-                    val paceY = topPad + usableHeight * (1f - (gentleDailyPace / maxVal).toFloat().coerceIn(0f, 1f))
+                if ((gentleDailyPaceCents ?: 0L) > 0L) {
+                    val paceY = topPad + usableHeight * (1f - ((gentleDailyPaceCents ?: 0L).toDouble() / maxVal.toDouble()).toFloat().coerceIn(0f, 1f))
                     drawLine(
                         color = guideColor.copy(alpha = 0.65f),
                         start = Offset(0f, paceY),
@@ -1515,13 +1515,13 @@ private fun CalmWeeklyRhythmCard(
                         cornerRadius = corner
                     )
 
-                    if (point.amount > 0.0) {
-                        val heightRatio = ((point.amount / maxVal).toFloat().coerceIn(0.06f, 1f)) * revealProgress
+                    if (point.amountCents > 0L) {
+                        val heightRatio = ((point.amountCents.toDouble() / maxVal.toDouble()).toFloat().coerceIn(0.06f, 1f)) * revealProgress
                         val barH = (usableHeight * heightRatio).coerceAtLeast(8.dp.toPx())
                         val barTop = topPad + (usableHeight - barH)
                         val fillColor = when {
                             point.isToday -> todayBarColor
-                            gentleDailyPace > 0.0 && point.amount > gentleDailyPace * 1.25 -> higherDayColor
+                            (gentleDailyPaceCents ?: 0L) > 0L && point.amountCents > ((gentleDailyPaceCents ?: 0L) * 5L) / 4L -> higherDayColor
                             else -> calmBarColor
                         }
                         drawRoundRect(
@@ -1548,7 +1548,7 @@ private fun CalmWeeklyRhythmCard(
                             color = if (point.isToday) extended.shieldLavender else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
-                            text = if (point.amount > 0.0) "$${point.amount.toInt()}" else "—",
+                            text = if (point.amountCents > 0L) formatCurrency(point.amountCents, false) else "—",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
@@ -1592,11 +1592,11 @@ private fun LegendDot(color: Color, label: String) {
 
 @Composable
 private fun MoodBalanceCard(
-    moodTotals: List<Triple<MoodTag, Int, Double>>,
-    windowTotal: Double
+    moodTotals: List<Triple<MoodTag, Int, Long>>,
+    windowTotalCents: Long
 ) {
     val extended = LocalKindBudgetColors.current
-    val safeTotal = windowTotal.coerceAtLeast(0.01)
+    val safeTotal = windowTotalCents.coerceAtLeast(1L)
 
     fun colorForMood(mood: MoodTag): Color = when (mood) {
         MoodTag.PLANNED -> extended.sparkGold // replaced below with scheme primary
@@ -1631,8 +1631,8 @@ private fun MoodBalanceCard(
                     .background(MaterialTheme.colorScheme.surfaceVariant),
                 horizontalArrangement = Arrangement.spacedBy(2.dp)
             ) {
-                moodTotals.filter { it.third > 0.0 }.forEach { (mood, _, amt) ->
-                    val weight = (amt / safeTotal).toFloat().coerceAtLeast(0.04f)
+                moodTotals.filter { it.third > 0L }.forEach { (mood, _, amt) ->
+                    val weight = (amt.toFloat() / safeTotal.toFloat()).coerceAtLeast(0.04f)
                     Box(
                         modifier = Modifier
                             .weight(weight)
@@ -1697,13 +1697,13 @@ private fun GentleWinsCard(
         if (windowCount > 0) {
             add("You logged $windowCount spending moment${if (windowCount == 1) "" else "s"} — clarity shrinks financial anxiety.")
         }
-        if (state.profile.totalImpulseSaved > 0.0) {
-            add("Your Impulse Shield protected ${formatCurrency(state.profile.totalImpulseSaved)} for Future You!")
+        if (state.profile.totalImpulseSavedCents > 0L) {
+            add("Your Impulse Shield protected ${formatCurrency(state.profile.totalImpulseSavedCents)} for Future You!")
         } else if (state.activeCoolingItems.isNotEmpty()) {
             add("${state.activeCoolingItems.size} purchase${if (state.activeCoolingItems.size == 1) " is" else "s are"} calmly cooling in your Impulse Shield right now.")
         }
-        if (state.totalSavedAcrossJars > 0.0) {
-            add("You've grown ${formatCurrency(state.totalSavedAcrossJars)} across your Savings Jars.")
+        if ((state.totalSavedAcrossJarsCents ?: 0L) > 0L) {
+            add("You've grown ${formatCurrency(state.totalSavedAcrossJarsCents ?: 0L)} across your Savings Jars.")
         }
         if (state.profile.totalTokensEarned > 0L) {
             add("You've earned ${state.profile.totalTokensEarned} lifetime Spark Tokens (${state.profile.levelTitle()})!")
@@ -2050,7 +2050,7 @@ private fun TaxAwareSummaryCard(
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = formatCurrency(state.ytdTaxDeductibleTotal),
+                            text = formatCurrency(state.ytdTaxDeductibleTotalCents ?: 0L),
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                             color = extended.onSparkGoldContainer
@@ -2069,7 +2069,7 @@ private fun TaxAwareSummaryCard(
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
                         Text(
-                            text = "Est. Tax Reserve (${state.profile.taxSetAsidePercent.toInt()}%)",
+                            text = "Est. Tax Reserve (${state.profile.taxSetAsideBasisPoints / 100.0}%)",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
                             maxLines = 1,
@@ -2077,13 +2077,13 @@ private fun TaxAwareSummaryCard(
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = formatCurrency(state.ytdEstimatedTaxReserve),
+                            text = formatCurrency(state.ytdEstimatedTaxReserveCents ?: 0L),
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                         Text(
-                            text = "from ${formatCurrency(state.ytdPreTaxIncomeTotal, false)} pre-tax",
+                            text = "from ${formatCurrency(state.ytdPreTaxIncomeTotalCents ?: 0L, false)} pre-tax",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
                             maxLines = 1,
@@ -2093,7 +2093,7 @@ private fun TaxAwareSummaryCard(
                 }
             }
 
-            if (state.ytdDeductibleByCategory.isNotEmpty()) {
+            if (state.ytdDeductibleByCategoryCents.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
                         text = "Top tax-review categories",
@@ -2101,7 +2101,7 @@ private fun TaxAwareSummaryCard(
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    state.ytdDeductibleByCategory.entries.take(4).forEach { (cat, total) ->
+                    state.ytdDeductibleByCategoryCents.entries.take(4).forEach { (cat, total) ->
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween

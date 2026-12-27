@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
-import com.example.ui.components.parseCanadianAmount
+import com.example.ui.components.parseCanadianAmountCents
+import com.example.ui.components.formatCurrency
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -123,7 +124,7 @@ fun RewardsVaultScreen(
     onToggleFocusMode: (Boolean) -> Unit,
     onSelectCalmPalette: (CalmPalette) -> Unit,
     onSelectThemeMode: (ThemeMode) -> Unit,
-    onUpdateTaxSettings: (enabled: Boolean, setAsidePercent: Double) -> Unit,
+    onUpdateTaxSettings: (enabled: Boolean, setAsideBasisPoints: Long) -> Unit,
     onCanadianProvinceSelected: (String) -> Unit,
     onToggleDyslexiaSpacing: (Boolean) -> Unit,
     onSelectTextScaleLevel: (Long) -> Unit,
@@ -137,8 +138,8 @@ fun RewardsVaultScreen(
         showStreakCalendar: Boolean?
     ) -> Unit,
     onToggleReserveBills: (Boolean) -> Unit,
-    onUpdateMonthlyIncome: (Double) -> Unit,
-    onUpdateIncomeBaseline: (Double) -> Unit,
+    onUpdateMonthlyIncome: (Long) -> Unit,
+    onUpdateIncomeBaseline: (Long) -> Unit,
     onUpdateDefaultCoolingHours: (Long) -> Unit,
     onToggleGentleReminders: (Boolean) -> Unit,
     onSendTestReminder: () -> Unit,
@@ -155,6 +156,7 @@ fun RewardsVaultScreen(
     initialSection: String = "appearance",
     onResetMonthlyEstimate: () -> Unit = {},
     onOpenFinanceBackup: () -> Unit = {},
+    onOpenGoogleDriveSync: () -> Unit = {},
     financeBackupAvailable: Boolean = true,
     localAccountMode: Boolean = false
 ) {
@@ -163,14 +165,14 @@ fun RewardsVaultScreen(
     val context = LocalContext.current
     val extended = LocalKindBudgetColors.current
     val profile = state.profile
-    var incomeInput by remember(profile.monthlyIncome) {
-        mutableStateOf(if (profile.monthlyIncome > 0) java.math.BigDecimal.valueOf(profile.monthlyIncome).stripTrailingZeros().toPlainString().replace('.', java.text.DecimalFormatSymbols.getInstance().decimalSeparator) else "")
+    var incomeInput by remember(profile.monthlyIncomeCents) {
+        mutableStateOf(if (profile.monthlyIncomeCents > 0) java.math.BigDecimal.valueOf(profile.monthlyIncomeCents, 2).stripTrailingZeros().toPlainString().replace('.', java.text.DecimalFormatSymbols.getInstance().decimalSeparator) else "")
     }
-    var incomeBaselineInput by remember(profile.incomeBaselineMonthly) {
-        mutableStateOf(if (profile.incomeBaselineMonthly > 0) java.math.BigDecimal.valueOf(profile.incomeBaselineMonthly).stripTrailingZeros().toPlainString().replace('.', java.text.DecimalFormatSymbols.getInstance().decimalSeparator) else "")
+    var incomeBaselineInput by remember(profile.incomeBaselineMonthlyCents) {
+        mutableStateOf(if (profile.incomeBaselineMonthlyCents > 0) java.math.BigDecimal.valueOf(profile.incomeBaselineMonthlyCents, 2).stripTrailingZeros().toPlainString().replace('.', java.text.DecimalFormatSymbols.getInstance().decimalSeparator) else "")
     }
     val taxPercentSliderState = rememberSliderState(
-        value = profile.taxSetAsidePercent.toFloat().coerceIn(0f, 60f),
+        value = (profile.taxSetAsideBasisPoints / 100f).coerceIn(0f, 60f),
         steps = 11,
         trackRange = 0f..60f
     )
@@ -572,7 +574,7 @@ fun RewardsVaultScreen(
                     val nudgeLabel = if (profile.gentleRemindersEnabled) "Nudges on" else "Nudges off"
                     CollapsibleSettingsSection(
                         title = "Budget, Nudges & Widget",
-                        subtitle = "$${profile.monthlyIncome.toInt()}/mo • ${profile.defaultCoolingHours}h pause • $nudgeLabel",
+                        subtitle = "${formatCurrency(profile.monthlyIncomeCents, false)}/mo • ${profile.defaultCoolingHours}h pause • $nudgeLabel",
                         icon = Icons.Rounded.Tune,
                         expanded = expandedSection == "budget",
                         onToggle = {
@@ -677,8 +679,8 @@ fun RewardsVaultScreen(
                         }
 
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            val parsed = if (incomeInput.isBlank()) 0.0 else parseCanadianAmount(incomeInput)
-                            val valid = parsed != null && parsed.isFinite() && parsed in 0.0..10_000_000.0
+                            val parsed = if (incomeInput.isBlank()) 0L else parseCanadianAmountCents(incomeInput)
+                            val valid = parsed != null && parsed in 0L..1_000_000_000L
                             Text(stringResource(R.string.personal_optional_budget), style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.SemiBold)
                             Text(stringResource(R.string.personal_budget_precedence), style = MaterialTheme.typography.bodySmall)
@@ -693,7 +695,7 @@ fun RewardsVaultScreen(
                                 modifier = Modifier.fillMaxWidth()
                             )
                             Button(
-                                enabled = valid && parsed != profile.monthlyIncome,
+                                enabled = valid && parsed != profile.monthlyIncomeCents,
                                 onClick = { parsed?.let(onUpdateMonthlyIncome) },
                                 shape = RoundedCornerShape(14.dp),
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
@@ -701,8 +703,8 @@ fun RewardsVaultScreen(
                         }
 
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            val parsedBaseline = if (incomeBaselineInput.isBlank()) 0.0 else parseCanadianAmount(incomeBaselineInput)
-                            val validBaseline = parsedBaseline != null && parsedBaseline.isFinite() && parsedBaseline in 0.0..10_000_000.0
+                            val parsedBaseline = if (incomeBaselineInput.isBlank()) 0L else parseCanadianAmountCents(incomeBaselineInput)
+                            val validBaseline = parsedBaseline != null && parsedBaseline in 0L..1_000_000_000L
                             Text(stringResource(R.string.personal_income_baseline_title), style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.SemiBold)
                             Text(stringResource(R.string.personal_income_baseline_hint), style = MaterialTheme.typography.bodySmall)
@@ -717,7 +719,7 @@ fun RewardsVaultScreen(
                                 modifier = Modifier.fillMaxWidth()
                             )
                             Button(
-                                enabled = validBaseline && parsedBaseline != profile.incomeBaselineMonthly,
+                                enabled = validBaseline && parsedBaseline != profile.incomeBaselineMonthlyCents,
                                 onClick = { parsedBaseline?.let(onUpdateIncomeBaseline) },
                                 shape = RoundedCornerShape(14.dp),
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
@@ -794,7 +796,7 @@ fun RewardsVaultScreen(
                 // 2. Tax-Aware Budgeting
                 item {
                     val taxSummary = if (profile.taxAwareEnabled) {
-                        "Active • ${profile.taxSetAsidePercent.toInt()}% tax set-aside"
+                        "Active • ${profile.taxSetAsideBasisPoints / 100.0}% tax set-aside"
                     } else {
                         "Off • Flag receipts and reserve for taxes"
                     }
@@ -813,7 +815,7 @@ fun RewardsVaultScreen(
                             subtitle = "Flag receipts for Canadian tax review, set aside a planning reserve on untaxed income, and export a year-to-date summary.",
                             checked = profile.taxAwareEnabled,
                             onCheckedChange = { enabled ->
-                                onUpdateTaxSettings(enabled, taxPercentSlider.roundToInt().toDouble())
+                                onUpdateTaxSettings(enabled, taxPercentSlider.roundToInt() * 100L)
                             }
                         )
 
@@ -846,7 +848,7 @@ fun RewardsVaultScreen(
                                             selected = taxPercentSlider.roundToInt() == pct,
                                             onClick = {
                                                 taxPercentSliderState.value = pct.toFloat()
-                                                onUpdateTaxSettings(true, pct.toDouble())
+                                                onUpdateTaxSettings(true, pct * 100L)
                                             },
                                             label = { Text("$pct%") },
                                             modifier = Modifier.heightIn(min = 48.dp)
@@ -857,7 +859,7 @@ fun RewardsVaultScreen(
                                     state = taxPercentSliderState,
                                     onValueChange = { taxPercentSliderState.value = it },
                                     onValueChangeFinished = {
-                                        onUpdateTaxSettings(true, taxPercentSliderState.value.roundToInt().toDouble())
+                                        onUpdateTaxSettings(true, taxPercentSliderState.value.roundToInt() * 100L)
                                     }
                                 )
                                 Text(
@@ -1090,6 +1092,15 @@ fun RewardsVaultScreen(
                         OutlinedButton(onClick = onOpenFinanceBackup,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                             Text(stringResource(R.string.backup_title))
+                        }
+                    }
+                }
+
+                if (localAccountMode) {
+                    item {
+                        OutlinedButton(onClick = onOpenGoogleDriveSync,
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("open_drive_sync")) {
+                            Text(stringResource(R.string.drive_sync_title))
                         }
                     }
                 }

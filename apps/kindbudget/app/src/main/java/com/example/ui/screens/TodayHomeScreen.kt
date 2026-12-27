@@ -129,7 +129,7 @@ fun TodayHomeScreen(
     onOpenDailyCheckIn: () -> Unit,
     onLogNoSpendWin: () -> Unit,
     onLogFavoriteSpend: (FavoriteSpendTemplate) -> Unit,
-    onOpenQuickLog: (Double?) -> Unit,
+    onOpenQuickLog: (Long?) -> Unit,
     onOpenVoiceDump: (autoStartMic: Boolean) -> Unit,
     onOpenSmartDrop: () -> Unit,
     onOpenAffordabilityCheck: () -> Unit,
@@ -137,7 +137,7 @@ fun TodayHomeScreen(
     onOpenFreshStart: () -> Unit,
     onOpenImpulsePause: () -> Unit,
     onOpenRewardsVault: () -> Unit,
-    onQuickBoostSavings: (SavingsGoal, Double) -> Unit,
+    onQuickBoostSavings: (SavingsGoal, Long) -> Unit,
     onNavigateToSpend: () -> Unit,
     onNavigateToGoals: () -> Unit,
     onNavigateToShield: () -> Unit,
@@ -164,9 +164,9 @@ fun TodayHomeScreen(
 ) {
     val extended = LocalKindBudgetColors.current
     val focus = HomeFocusPolicy.isFocusHome(state.profile.personalHomeMode)
-    val hasPlan = HomeFocusPolicy.hasPlan(state.totalMonthlyBudget)
+    val hasPlan = HomeFocusPolicy.hasPlan(state.totalMonthlyBudgetCents)
     val urgentCount = state.radarSummary.urgentCount
-    val next = HomeFocusPolicy.nextAction(hasPlan, urgentCount, state.remainingThisMonth, paydayReviewDue, forecastReviewDue)
+    val next = HomeFocusPolicy.nextAction(hasPlan, urgentCount, state.remainingThisMonthCents, paydayReviewDue, forecastReviewDue)
     val accountSummary = remember(cashAccounts) { computeAccountSummary(cashAccounts) }
     val nextPayday = if (state.scheduleSyncStatus == com.example.data.FinancialSyncStatus.CONFIRMED)
         findNextPayday(recurringRules, state.asOfMillis) else null
@@ -341,7 +341,7 @@ fun TodayHomeScreen(
 
                         if (state.confirmedEstimate) {
                             Text(
-                                text = formatCurrency(state.safeToSpendToday),
+                                text = state.safeToSpendTodayCents?.let(::formatCurrency) ?: "—",
                                 style = MaterialTheme.typography.displayLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = heroInk,
@@ -356,7 +356,7 @@ fun TodayHomeScreen(
                         } else {
                             Text(
                                 text = stringResource(
-                                    if (hasPlan || !state.totalMonthlyBudget.isFinite()) {
+                                    if (hasPlan || state.totalMonthlyBudgetCents == null) {
                                         R.string.reliability_unavailable
                                     } else {
                                         R.string.personal_no_plan
@@ -369,7 +369,7 @@ fun TodayHomeScreen(
                             )
                             Text(
                                 text = stringResource(
-                                    if (hasPlan || !state.totalMonthlyBudget.isFinite()) {
+                                    if (hasPlan || state.totalMonthlyBudgetCents == null) {
                                         R.string.reliability_review_amounts
                                     } else {
                                         R.string.personal_no_plan_explanation
@@ -487,18 +487,18 @@ fun TodayHomeScreen(
                                 ) {
                                     HeroDetailRow(
                                         R.string.personal_month_plan,
-                                        formatCurrency(state.totalMonthlyBudget),
+                                        state.totalMonthlyBudgetCents?.let(::formatCurrency) ?: "—",
                                         heroInk
                                     )
                                     HeroDetailRow(
                                         R.string.personal_spent_recorded,
-                                        formatCurrency(state.totalSpentThisMonth),
+                                        state.totalSpentThisMonthCents?.let(::formatCurrency) ?: "—",
                                         heroInk
                                     )
-                                    if (state.thisMonthIncome > 0) {
+                                    if ((state.thisMonthIncomeCents ?: 0L) > 0L) {
                                         HeroDetailRow(
                                             R.string.personal_extra_income,
-                                            formatCurrency(state.thisMonthIncome),
+                                            state.thisMonthIncomeCents?.let(::formatCurrency) ?: "—",
                                             heroInk
                                         )
                                         Text(
@@ -507,16 +507,16 @@ fun TodayHomeScreen(
                                             color = heroInk.copy(alpha = 0.8f)
                                         )
                                     }
-                                    if (state.thisMonthRefunds > 0) {
+                                    if ((state.thisMonthRefundsCents ?: 0L) > 0L) {
                                         HeroDetailRow(
                                             R.string.personal_refunds,
-                                            formatCurrency(state.thisMonthRefunds),
+                                            state.thisMonthRefundsCents?.let(::formatCurrency) ?: "—",
                                             heroInk
                                         )
                                     }
                                     HeroDetailRow(
                                         R.string.personal_reserved_bills,
-                                        formatCurrency(state.reservedUpcomingBills),
+                                        state.reservedUpcomingBillsCents?.let(::formatCurrency) ?: "—",
                                         heroInk
                                     )
                                     if (!state.profile.reserveBillsInSafeToSpend) {
@@ -526,17 +526,17 @@ fun TodayHomeScreen(
                                             color = heroInk.copy(alpha = 0.82f)
                                         )
                                     }
-                                    if (state.taxSetAsideThisMonth > 0) {
+                                    if ((state.taxSetAsideThisMonthCents ?: 0L) > 0L) {
                                         HeroDetailRow(
                                             R.string.personal_tax_reserve,
-                                            formatCurrency(state.taxSetAsideThisMonth),
+                                            state.taxSetAsideThisMonthCents?.let(::formatCurrency) ?: "—",
                                             heroInk
                                         )
                                     }
                                     HorizontalDivider(color = heroInk.copy(alpha = 0.22f))
                                     HeroDetailRow(
                                         R.string.personal_remaining_plan,
-                                        formatCurrency(state.remainingThisMonth),
+                                        state.remainingThisMonthCents?.let(::formatCurrency) ?: "—",
                                         heroInk,
                                         bold = true
                                     )
@@ -653,7 +653,7 @@ fun TodayHomeScreen(
                                 verticalArrangement = Arrangement.spacedBy(2.dp)
                             ) {
                                 Text(
-                                    text = stringResource(R.string.ui_net_spendable_amount, formatCurrency(accountSummary.netSpendableCash)),
+                                    text = stringResource(R.string.ui_net_spendable_amount, formatCurrency(accountSummary.netSpendableCashCents)),
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold,
                                     softWrap = true
@@ -661,12 +661,12 @@ fun TodayHomeScreen(
                                 Text(
                                     text = if (accountSummary.hasCreditCardBalance) {
                                         if (accountSummary.isCreditCardCovered) {
-                                            stringResource(R.string.ui_liquid_card_covered, formatCurrency(accountSummary.totalLiquidCash, false), formatCurrency(accountSummary.totalCreditCardOwed, false))
+                                            stringResource(R.string.ui_liquid_card_covered, formatCurrency(accountSummary.totalLiquidCashCents, false), formatCurrency(accountSummary.totalCreditCardOwedCents, false))
                                         } else {
-                                            stringResource(R.string.ui_card_reserve_short, formatCurrency(accountSummary.creditCardShortfall, false))
+                                            stringResource(R.string.ui_card_reserve_short, formatCurrency(accountSummary.creditCardShortfallCents, false))
                                         }
                                     } else {
-                                        "Liquid ${formatCurrency(accountSummary.totalLiquidCash, false)} across ${cashAccounts.size} account${if (cashAccounts.size == 1) "" else "s"}"
+                                        "Liquid ${formatCurrency(accountSummary.totalLiquidCashCents, false)} across ${cashAccounts.size} account${if (cashAccounts.size == 1) "" else "s"}"
                                     },
                                     style = MaterialTheme.typography.bodySmall,
                                     color = if (accountSummary.hasCreditCardBalance && !accountSummary.isCreditCardCovered) {
@@ -1061,7 +1061,7 @@ fun TodayHomeScreen(
                                                         text = stringResource(
                                                             R.string.personal_favorite_label,
                                                             favorite.title,
-                                                            formatCurrency(favorite.amount)
+                                                            formatCurrency(favorite.amountCents)
                                                         ),
                                                         style = MaterialTheme.typography.labelMedium
                                                     )
@@ -1075,14 +1075,14 @@ fun TodayHomeScreen(
                                         verticalArrangement = Arrangement.spacedBy(8.dp),
                                         modifier = Modifier.padding(top = 4.dp)
                                     ) {
-                                        listOf(5.0, 12.0, 20.0, 35.0).forEach { amount ->
+                                        listOf(500L, 1_200L, 2_000L, 3_500L).forEach { amount ->
                                             FilledTonalButton(
                                                 onClick = { onOpenQuickLog(amount) },
                                                 shape = RoundedCornerShape(14.dp),
                                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                                                 modifier = Modifier
                                                     .heightIn(min = 48.dp)
-                                                    .testTag("quick_amount_${amount.toInt()}")
+                                                    .testTag("quick_amount_${(amount / 100L).toInt()}")
                                             ) {
                                                 Text(
                                                     text = stringResource(
@@ -1222,19 +1222,19 @@ fun TodayHomeScreen(
                                 Column(modifier = Modifier.fillMaxWidth()) {
                                     SnapshotStatRow(
                                         label = stringResource(R.string.personal_spent_recorded),
-                                        value = formatCurrency(state.totalSpentThisMonth, false),
+                                        value = state.totalSpentThisMonthCents?.let { formatCurrency(it, false) } ?: "—",
                                         largeText = snapshotLargeText
                                     )
                                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f))
                                     SnapshotStatRow(
                                         label = stringResource(R.string.personal_saved),
-                                        value = formatCurrency(state.totalSavedAcrossJars, false),
+                                        value = state.totalSavedAcrossJarsCents?.let { formatCurrency(it, false) } ?: "—",
                                         largeText = snapshotLargeText
                                     )
                                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f))
                                     SnapshotStatRow(
                                         label = stringResource(R.string.personal_debt),
-                                        value = formatCurrency(state.totalDebtRemaining, false),
+                                        value = state.totalDebtRemainingCents?.let { formatCurrency(it, false) } ?: "—",
                                         largeText = snapshotLargeText,
                                         valueColor = extended.onGentleAlertContainer,
                                         last = true
@@ -1375,7 +1375,7 @@ fun TodayHomeScreen(
                     stringResource(
                         R.string.personal_repeat_message,
                         favorite.title,
-                        formatCurrency(favorite.amount)
+                        formatCurrency(favorite.amountCents)
                     )
                 )
             },
@@ -1891,7 +1891,7 @@ private fun RecentActivityRow(
     }
     val amountContent: @Composable () -> Unit = {
         Text(
-            text = "$sign${formatCurrency(tx.amount)}",
+            text = "$sign${formatCurrency(tx.amountCents)}",
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Bold,
             color = when {

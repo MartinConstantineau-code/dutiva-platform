@@ -40,8 +40,8 @@ class BackupRestorePlannerTest {
 
     @Test fun signedCreditCardIssuerCreditIsValidBackupData() {
         BackupRecord(BackupCollection.CASH_ACCOUNTS, "visa", mapOf(
-            "name" to "Visa", "accountType" to "CREDIT_CARD", "balance" to -30.0,
-            "creditLimit" to 1000.0, "defaultAccount" to false, "lastReconciledAtMillis" to 1L,
+            "name" to "Visa", "accountType" to "CREDIT_CARD", "balanceCents" to -3_000L,
+            "creditLimitCents" to 100_000L, "defaultAccount" to false, "lastReconciledAtMillis" to 1L,
             "createdAt" to 1L, "updatedAt" to 1L
         )).validate()
     }

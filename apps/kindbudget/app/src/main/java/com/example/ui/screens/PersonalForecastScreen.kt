@@ -158,7 +158,7 @@ fun PersonalForecastScreen(
     val references = remember(state.reminders, state.debts, state.transactions, today, horizon) {
         val month = YearMonth.from(today)
         val bills = state.reminders.filterNot { it.isFreeTrial }.mapNotNull {
-            val cents = existingAmountCents(it.amount) ?: return@mapNotNull null
+            val cents = existingAmountCents(it.amountCents) ?: return@mapNotNull null
             val handled = month.takeIf { _ -> state.upcomingBillsThisMonth.none { bill -> bill.id == it.id } }
                 ?: runCatching { YearMonth.parse(it.lastHandledMonthKey) }.getOrNull()
             RecurringObligation(it.id, it.name, ObligationKind.BILL, it.dueDayOfMonth.toInt(), cents, listOfNotNull(handled).toSet())
@@ -431,7 +431,7 @@ fun PersonalForecastScreen(
                             val zone = ZoneId.systemDefault()
                             val goals = state.savingsGoals.mapNotNull { goal ->
                                 val target = goal.targetDateMillis.takeIf { it > 0L }?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalDate() }
-                                val pace = goalPace(goal.targetAmount, goal.currentAmount, target, today) ?: return@mapNotNull null
+                                val pace = goalPace(goal.targetAmountCents, goal.currentAmountCents, target, today) ?: return@mapNotNull null
                                 if (pace.gapCents == 0L) null else goal to pace
                             }.sortedWith(compareBy<Pair<SavingsGoal, GoalPace>> { it.second.target == null }.thenBy { it.second.target }.thenBy { it.first.id })
                             val selected = goals.firstOrNull { it.first.id == focusGoal } ?: goals.firstOrNull()

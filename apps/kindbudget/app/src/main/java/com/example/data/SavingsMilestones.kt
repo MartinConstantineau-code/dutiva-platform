@@ -1,7 +1,6 @@
 package com.example.data
 
 import java.util.Locale
-import kotlin.math.ceil
 
 /**
  * Finely spaced micro-milestones tailored for ADHD and neurodivergent brains,
@@ -143,12 +142,14 @@ object SavingsMilestones {
     }
 
     /**
-     * Returns the clean whole-dollar (rounded up) amount needed to reach [milestone] for [goal].
+     * Returns the clean whole-dollar (rounded up) exact cents needed to reach [milestone] for [goal].
      */
-    fun amountNeededFor(goal: SavingsGoal, milestone: SavingsMicroMilestone): Double {
-        if (goal.targetAmount <= 0.0) return 0.0
-        val milestoneTarget = goal.targetAmount * (milestone.percent / 100.0)
-        val rawDiff = (milestoneTarget - goal.currentAmount).coerceAtLeast(0.0)
-        return if (rawDiff <= 0.0) 0.0 else ceil(rawDiff).coerceAtLeast(1.0)
+    fun amountNeededCentsFor(goal: SavingsGoal, milestone: SavingsMicroMilestone): Long {
+        if (goal.targetAmountCents <= 0L) return 0L
+        val scaled = goal.targetAmountCents * milestone.percent
+        val milestoneTargetCents = (scaled / 100L) + if (scaled % 100L == 0L) 0L else 1L
+        val rawDiff = (milestoneTargetCents - goal.currentAmountCents).coerceAtLeast(0L)
+        if (rawDiff <= 0L) return 0L
+        return ((rawDiff + 99L) / 100L) * 100L
     }
 }

@@ -78,11 +78,11 @@ import kotlin.math.roundToInt
 @Composable
 fun QuickSpendLogSheet(
     budgets: List<BudgetCategory>,
-    prefillAmount: Double?,
+    prefillAmountCents: Long?,
     onDismiss: () -> Unit,
     onSave: (
         title: String,
-        amount: Double,
+        amountCents: Long,
         categoryId: String,
         categoryName: String,
         moodTag: MoodTag,
@@ -94,9 +94,9 @@ fun QuickSpendLogSheet(
         occurredAtMillis: Long,
         accountId: String?
     ) -> Unit,
-    spentByBucketId: Map<String, Double> = emptyMap(),
+    spentByBucketId: Map<String, Long> = emptyMap(),
     taxAwareEnabled: Boolean = false,
-    taxSetAsidePercent: Double = 25.0,
+    taxSetAsideBasisPoints: Long = 2_500L,
     initialEntryType: TransactionEntryType = TransactionEntryType.EXPENSE,
     accounts: List<CashAccount> = emptyList(),
     defaultAccountId: String? = null,
@@ -107,8 +107,10 @@ fun QuickSpendLogSheet(
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
     )
     var entryType by rememberSaveable(initialEntryType) { mutableStateOf(initialEntryType) }
-    var amountText by rememberSaveable(prefillAmount) {
-        mutableStateOf(prefillAmount?.let { if (it % 1.0 == 0.0) it.toInt().toString() else it.toString() } ?: "")
+    var amountText by rememberSaveable(prefillAmountCents) {
+        mutableStateOf(prefillAmountCents?.let { cents ->
+            if (cents % 100L == 0L) (cents / 100L).toString() else "%.2f".format(java.util.Locale.US, cents / 100.0)
+        } ?: "")
     }
     var titleText by rememberSaveable { mutableStateOf("") }
     var selectedBudgetId by rememberSaveable(budgets) { mutableStateOf(budgets.firstOrNull()?.id) }
@@ -136,9 +138,9 @@ fun QuickSpendLogSheet(
         }
     }
 
-    val parsedAmount = evaluateAmountExpression(amountText)
-    val showMathPreview = isMathExpression(amountText) && parsedAmount != null && parsedAmount > 0.0
-    val valid = parsedAmount != null && parsedAmount > 0.0 && titleText.trim().isNotEmpty()
+    val parsedAmount = evaluateAmountExpressionCents(amountText)
+    val showMathPreview = isMathExpression(amountText) && parsedAmount != null && parsedAmount > 0L
+    val valid = parsedAmount != null && parsedAmount > 0L && titleText.trim().isNotEmpty()
 
     AdaptiveWorkflowSheet(
         shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp),
@@ -255,21 +257,21 @@ fun QuickSpendLogSheet(
             )
 
             // Practical 1-tap bill split & tax/tip helpers
-            if (parsedAmount != null && parsedAmount > 0.0) {
+            if (parsedAmount != null && parsedAmount > 0L) {
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     listOf(
-                        "÷2 Split" to (parsedAmount / 2.0),
-                        "+10%" to (parsedAmount * 1.10),
-                        "+15% Tip" to (parsedAmount * 1.15),
-                        "+20%" to (parsedAmount * 1.20)
+                        "÷2 Split" to scaledAmountCents(parsedAmount, 1L, 2L),
+                        "+10%" to scaledAmountCents(parsedAmount, 110L, 100L),
+                        "+15% Tip" to scaledAmountCents(parsedAmount, 115L, 100L),
+                        "+20%" to scaledAmountCents(parsedAmount, 120L, 100L)
                     ).forEach { (label, result) ->
                         FilterChip(
                             selected = false,
                             onClick = {
-                                amountText = String.format(Locale.US, "%.2f", result)
+                                if (result != null) amountText = amountInputString(result)
                             },
                             label = { Text(label, maxLines = 1, softWrap = false) },
                             modifier = Modifier.heightIn(min = 48.dp)
@@ -463,20 +465,18 @@ fun QuickSpendLogSheet(
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.SemiBold
                             )
-                            val reserveAmt = if (isPreTaxIncome && parsedAmount != null && parsedAmount > 0.0) {
-                                com.example.finance.BudgetMoney.dollars(
-                                    com.example.finance.BudgetMoney.reserve(
-                                        com.example.finance.BudgetMoney.cents(parsedAmount),
-                                        taxSetAsidePercent
-                                    )
+                            val reserveAmt = if (isPreTaxIncome && parsedAmount != null && parsedAmount > 0L) {
+                                com.example.finance.BudgetMoney.reserve(
+                                    parsedAmount,
+                                    taxSetAsideBasisPoints
                                 )
-                            } else 0.0
+                            } else 0L
                             Text(
                                 text = when {
-                                    isPreTaxIncome && taxAwareEnabled && reserveAmt > 0.0 ->
-                                        "Auto-reserves ${formatCurrency(reserveAmt)} (${taxSetAsidePercent.toInt()}%) from Safe-to-Spend for taxes."
+                                    isPreTaxIncome && taxAwareEnabled && reserveAmt > 0L ->
+                                        "Auto-reserves ${formatCurrency(reserveAmt)} (${(taxSetAsideBasisPoints / 100).toInt()}%) from Safe-to-Spend for taxes."
                                     isPreTaxIncome && !taxAwareEnabled ->
-                                        "Turn on Tax-Aware Mode in Settings to auto-reserve ${taxSetAsidePercent.toInt()}% for taxes."
+                                        "Turn on Tax-Aware Mode in Settings to auto-reserve ${(taxSetAsideBasisPoints / 100).toInt()}% for taxes."
                                     else -> "No tax reserve (for example, net pay or a gift)."
                                 },
                                 style = MaterialTheme.typography.labelSmall,
@@ -551,11 +551,11 @@ fun QuickSpendLogSheet(
             )
 
             val activeBucket = selectedBudget
-            if (entryType == TransactionEntryType.EXPENSE && activeBucket != null && parsedAmount != null && parsedAmount > 0.0) {
-                val projected = (spentByBucketId[activeBucket.id] ?: 0.0) + parsedAmount
+            if (entryType == TransactionEntryType.EXPENSE && activeBucket != null && parsedAmount != null && parsedAmount > 0L) {
+                val projectedCents = (spentByBucketId[activeBucket.id] ?: 0L) + parsedAmount
                 InlineLogBudgetCuePill(
                     bucket = activeBucket,
-                    projectedSpent = projected
+                    projectedSpentCents = projectedCents
                 )
             }
 
@@ -650,7 +650,7 @@ fun ImpulsePauseSheet(
     onDismiss: () -> Unit,
     onActivatePause: (
         itemName: String,
-        estimatedPrice: Double,
+        estimatedPriceCents: Long,
         categoryName: String,
         reasonOne: String,
         reasonTwo: String,
@@ -678,9 +678,9 @@ fun ImpulsePauseSheet(
     var reasonThree by remember { mutableStateOf("") }
 
     val coolingHours = coolingHoursSliderState.value.roundToInt().coerceIn(1, 168).toLong()
-    val parsedPrice = parseCanadianAmount(priceText)
+    val parsedPrice = parseCanadianAmountCents(priceText)
     val reasonsFilled = listOf(reasonOne, reasonTwo, reasonThree).count { it.trim().isNotEmpty() }
-    val valid = itemName.trim().isNotEmpty() && parsedPrice != null && parsedPrice > 0.0 && reasonsFilled == 3
+    val valid = itemName.trim().isNotEmpty() && parsedPrice != null && parsedPrice > 0L && reasonsFilled == 3
 
     AdaptiveWorkflowSheet(
         shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp),
