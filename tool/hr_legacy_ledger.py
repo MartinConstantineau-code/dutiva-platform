@@ -60,7 +60,7 @@ CRON_SCHEDULE = re.compile(r"cron\.schedule\s*\(\s*'([^']+)'", re.IGNORECASE)
 CRON_UNSCHEDULE = re.compile(r"cron\.unschedule\s*\(\s*'([^']+)'", re.IGNORECASE)
 INSERT_INTO = re.compile(r"insert\s+into\s+(?:(\w+)\.)?(\w+)", re.IGNORECASE)
 CREATE_POLICY = re.compile(
-    r"create\s+policy\s+(\w+)\s+on\s+(?:(\w+)\.)?(\w+)", re.IGNORECASE
+    r"create\s+policy\s+(?:(\w+)|\"([^\"]+)\")\s+on\s+(?:(\w+)\.)?(\w+)", re.IGNORECASE
 )
 DROP_FUNCTION = re.compile(
     r"drop\s+function\s+(?:if\s+exists\s+)?(?:(\w+)\.)?(\w+)", re.IGNORECASE
@@ -173,7 +173,8 @@ def scan_migration(path):
             else classify_table(table, schema),
         })
     for match in CREATE_POLICY.finditer(code):
-        policy, schema, table = match.group(1), match.group(2), match.group(3)
+        policy = match.group(1) or match.group(2)
+        schema, table = match.group(3), match.group(4)
         operations.append({
             "kind": "create-policy",
             "object": f"{schema or 'public'}.{table}.{policy}",
