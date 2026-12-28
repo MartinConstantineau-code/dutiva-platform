@@ -74,8 +74,13 @@ class _PortableScreenState extends State<PortableScreen> {
     try {
       final paired = widget.workspace.hostedEmail != null;
       widget.portable.edit(pairingSecret: paired ? null : _secret.text, deviceLabel: _label.text);
-      await widget.workspace.pairPortable(_secret.text.trim(), _label.text.trim());
-      widget.portable.noteComplete();
+      if (paired) {
+        await widget.workspace.finishPortableRegistration(_label.text.trim());
+        widget.portable.noteComplete();
+      } else {
+        await widget.workspace.pairPortable(_secret.text.trim());
+        widget.portable.notePaired();
+      }
       if (mounted) Feel.commit();
     } on Object catch (error) {
       if (widget.workspace.hostedEmail != null) widget.portable.notePaired();

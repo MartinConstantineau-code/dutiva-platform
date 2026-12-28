@@ -2239,15 +2239,22 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('pairing registers this device and shows it paired', (tester) async {
+    testWidgets('pairing stays separate from registration before finishing', (tester) async {
       final portable = testPortablePairing(endpoint: endpoint);
       final p = await pumpApp(tester, portable: portable);
       await openPortable(tester);
       await tester.enterText(find.byKey(const ValueKey('portable-pairing-code')), code);
       await tap(tester, 'portable-pair');
       expect(p.core.portablePairingCalls, [code]);
-      expect(p.core.registrationCalls, 1);
+      expect(p.core.registrationCalls, 0);
       expect(portable.pairingSecret, isNull);
+      expect(portable.deviceLabel, LibraryCommon.thisDevice.en);
+      await reveal(tester, find.text(LibraryCommon.portablePending.en));
+      expect(find.text(LibraryCommon.portablePending.en), findsOneWidget);
+
+      await tap(tester, 'portable-pair');
+      expect(p.core.portablePairingCalls, [code]);
+      expect(p.core.registrationCalls, 1);
       expect(portable.deviceLabel, isNull);
       expect(find.text(LibraryCommon.portableOn.en), findsOneWidget);
       expect(find.byKey(const ValueKey('portable-error')), findsNothing);
@@ -2290,6 +2297,12 @@ void main() {
       p.core.portablePairingFailure = null;
       await tap(tester, 'portable-pair');
       expect(p.core.portablePairingCalls, [code, code]);
+      expect(p.core.registrationCalls, 0);
+      await reveal(tester, find.text(LibraryCommon.portablePending.en));
+      expect(find.text(LibraryCommon.portablePending.en), findsOneWidget);
+
+      await tap(tester, 'portable-pair');
+      expect(p.core.registrationCalls, 1);
       expect(find.text(LibraryCommon.portableOn.en), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
@@ -2298,8 +2311,7 @@ void main() {
       tester,
     ) async {
       final portable = testPortablePairing(endpoint: endpoint);
-      final p = await pumpApp(tester, portable: portable);
-      p.core.registrationFailures = 1;
+      await pumpApp(tester, portable: portable);
       await openPortable(tester);
       await tester.enterText(find.byKey(const ValueKey('portable-pairing-code')), code);
       await tap(tester, 'portable-pair');
@@ -2317,6 +2329,7 @@ void main() {
       p.core.registrationFailures = 1;
       await openPortable(tester);
       await tester.enterText(find.byKey(const ValueKey('portable-pairing-code')), code);
+      await tap(tester, 'portable-pair');
       await tap(tester, 'portable-pair');
       await reveal(tester, find.text(LibraryCommon.portablePending.en));
       expect(find.text(LibraryCommon.portablePending.en), findsOneWidget);

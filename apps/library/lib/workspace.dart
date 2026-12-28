@@ -1090,23 +1090,27 @@ class Workspace extends ChangeNotifier implements AssistantHost {
     return registration?.registered == true;
   }
 
-  /// Claims/finishes portable endpoint pairing for this vault. Pairing and
-  /// registration are separate because endpoint access never transfers the
-  /// Library key; when the secret is already consumed, only the exact durable
-  /// registration retry is owed.
-  Future<void> pairPortable(String pairingSecret, String label) async {
+  /// Claims portable endpoint access for this vault. Pairing writes no
+  /// key-sealed content and is therefore deliberately separate from first
+  /// encrypted device registration.
+  Future<void> pairPortable(String pairingSecret) async {
     if (await core.signedInEmail() == null) {
       await core.libraryPairPortable(pairingSecret);
     }
     await _readHosted();
+  }
+
+  /// Finishes the credential-bound encrypted device registration. The core
+  /// reuses the first durable ciphertext byte-for-byte after an interruption.
+  Future<void> finishPortableRegistration(String label) async {
     try {
       if (!await _ensureHostedRegistered(label)) {
         throw StateError('portable device is not ready');
       }
     } on Object {
-      // Pairing can succeed while key-bound registration fails. Keep the
-      // signed-in/pending state visible rather than misrepresenting the exact
-      // retry as an unpaired first attempt.
+      // Pairing can already have succeeded when key-bound registration fails.
+      // Keep the signed-in/pending state visible rather than misrepresenting
+      // the exact retry as an unpaired first attempt.
       await _readHosted();
       rethrow;
     }
