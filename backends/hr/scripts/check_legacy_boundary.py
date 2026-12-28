@@ -56,32 +56,42 @@ def migration_number(path: Path) -> int | None:
         return None
 
 
-offenders = []
-for migration in sorted((ROOT / "supabase" / "migrations").glob("*.sql")):
-    text = migration.read_text(errors="ignore")
-    for match in PATTERN.finditer(text):
-        table = match.group(1).lower()
-        if table not in KNOWN:
-            offenders.append(f"table {migration.name}: {table}")
-    number = migration_number(migration)
-    if number is not None and number > RETIREMENT_MIGRATION:
-        for marker in sorted(LEGACY_MARKERS):
-            if marker in text:
-                offenders.append(f"retired scheduling/execution marker {migration.name}: {marker}")
+def scan():
+    offenders = []
+    for migration in sorted((ROOT / "supabase" / "migrations").glob("*.sql")):
+        text = migration.read_text(errors="ignore")
+        for match in PATTERN.finditer(text):
+            table = match.group(1).lower()
+            if table not in KNOWN:
+                offenders.append(f"table {migration.name}: {table}")
+        number = migration_number(migration)
+        if number is not None and number > RETIREMENT_MIGRATION:
+            for marker in sorted(LEGACY_MARKERS):
+                if marker in text:
+                    offenders.append(f"retired scheduling/execution marker {migration.name}: {marker}")
 
-functions = ROOT / "supabase" / "functions"
-if functions.is_dir():
-    for child in sorted(functions.iterdir()):
-        if child.is_dir() and child.name in LEGACY_ENDPOINTS:
-            offenders.append(f"retired edge function returned: functions/{child.name}")
+    functions = ROOT / "supabase" / "functions"
+    if functions.is_dir():
+        for child in sorted(functions.iterdir()):
+            if child.is_dir() and child.name in LEGACY_ENDPOINTS:
+                offenders.append(f"retired edge function returned: functions/{child.name}")
+    return offenders
 
-if offenders:
-    print("new cross-product surface in HR backend:", file=sys.stderr)
-    for offender in offenders:
-        print(f"  {offender}", file=sys.stderr)
-    sys.exit(1)
 
-print(
-    f"legacy boundary: {len(KNOWN)} known residue tables, "
-    "no new tables, jobs, trigger helpers or edge endpoints"
-)
+def main():
+    offenders = scan()
+    if offenders:
+        print("new cross-product surface in HR backend:", file=sys.stderr)
+        for offender in offenders:
+            print(f"  {offender}", file=sys.stderr)
+        return 1
+
+    print(
+        f"legacy boundary: {len(KNOWN)} known residue tables, "
+        "no new tables, jobs, trigger helpers or edge endpoints"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
