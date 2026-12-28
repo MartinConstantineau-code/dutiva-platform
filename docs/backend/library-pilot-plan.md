@@ -202,14 +202,15 @@ implementation rather than the object-only backup/export milestone:
 1. **Done:** the founder approved object storage plus a small sync endpoint as
    the first full bring-your-own-cloud target, with object-only encrypted
    backup/export implemented first.
-2. **Endpoint ownership:** choose the first endpoint shape. Options include a
-   member-operated small service, a Dutiva-documented self-hosted portable
-   PostgreSQL service, a constrained managed ordering service, or a local-only
-   first increment. The endpoint must not become a generalized Dutiva account
+2. **Done:** the founder chose the portable self-hosted PostgreSQL endpoint as
+   the first endpoint shape. It must not become a generalized Dutiva account
    backend by default.
-3. **Identity/pairing:** choose how devices authenticate to the endpoint and
-   how pairing/recovery material is represented without weakening local
-   accountless use.
+3. **Done:** the founder chose pairing-issued device credentials for endpoint
+   authentication. The accepted profile is [`DLP1`](../specs/library-portable-pairing.md):
+   bootstrap and additional-device pairing secrets are hash-only endpoint
+   evidence, device credentials are member/device-bound and hash-only
+   endpoint-side, and Library-key transfer remains the separate recovery or
+   device-transfer ceremony. Local accountless use remains independent.
 4. **Credential custody:** decide who holds object-store credentials in the
    member-owned profile, who may sign object operations, and how rotation or
    compromise is handled.
@@ -267,7 +268,7 @@ implementation rather than the object-only backup/export milestone:
    rather than drop-in replacements; revisit that evaluation before choosing
    an implementation framework.
 4. Implement the narrowest member-controlled endpoint adapter needed by the
-   approved profile. The first direct-PostgreSQL adapter slice exists under
+   approved portable PostgreSQL/`DLP1` pairing profile. The first direct-PostgreSQL adapter slice exists under
    [`backends/library/portable/`](../../backends/library/portable/README.md);
    it has disposable live smoke evidence only and still requires the
    endpoint-neutral conformance corpus before client integration.

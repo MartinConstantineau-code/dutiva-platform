@@ -80,8 +80,10 @@ erasure and cost behavior.
 
 Authentication and pairing are a profile binding. `DLS1` assumes each member
 request carries proof that resolves to exactly one member identity. The
-reference Supabase adapter uses a member bearer token. A member-controlled
-profile may use device or pairing credentials instead, provided the same
+reference Supabase adapter uses a member bearer token. The first
+member-controlled binding is [`DLP1`](library-portable-pairing.md), where a
+pairing-issued credential resolves to one member and one device. Any other
+member-controlled profile may use different credentials provided the same
 operation semantics are preserved. Registration does not transfer or wrap a
 library key by itself; invitation/check-code or recovery-code key transfer is
 a separate product ceremony.
@@ -833,7 +835,7 @@ protocol.
 `DLS1` extraction does not settle:
 
 - who operates the first endpoint;
-- how member identity, pairing and recovery credentials are represented;
+- member identity, pairing and recovery-credential representation for profiles beyond the accepted first portable `DLP1` binding;
 - who signs object operations in a member-owned object-store profile;
 - whether a constrained Dutiva-hosted convenience profile is needed;
 - whether exact-operation receipts may be replayed by a revoked device without
