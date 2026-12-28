@@ -842,6 +842,110 @@ def case_concurrent_compare_writes(ctx):
     return {"winnerServerRevision": ctx.server_revision, "outcomes": outcomes}
 
 
+
+def case_recompaction_generations(ctx):
+    need(len(ctx.sealed) == 64 and ctx.server_revision, "live chunk fixture did not establish state")
+
+    missing_op = str(uuid.uuid4())
+    status, missing_sign = ctx.request(
+        "storage", "sign_rewrite", ctx.endpoints.token,
+        opId=missing_op,
+        chunkId=ctx.chunk_id,
+        sealedBytes=43,
+    )
+    need(status == 200 and missing_sign.get("objectKey"), "missing-object rewrite signing failed", (status, missing_sign))
+    need(
+        missing_sign["objectKey"].endswith(f"/rewrite/{missing_op}") and missing_sign.get("declaredSealedBytes") == 43,
+        "rewrite object key/shape differed",
+        missing_sign,
+    )
+    status, missing_sign_retry = ctx.request(
+        "storage", "sign_rewrite", ctx.endpoints.token,
+        opId=missing_op,
+        chunkId=ctx.chunk_id,
+        sealedBytes=43,
+    )
+    need(
+        status == 200 and missing_sign_retry.get("objectKey") == missing_sign["objectKey"]
+        and missing_sign_retry.get("declaredSealedBytes") == 43,
+        "rewrite signing exact retry differed",
+        (missing_sign, missing_sign_retry),
+    )
+    missing_refusal = expect_refusal(
+        ctx.request("storage", "complete_rewrite", ctx.endpoints.token, opId=missing_op, chunkId=ctx.chunk_id),
+        409,
+        "rewrite_incomplete",
+        "missing rewrite object was accepted",
+    )
+    missing_cancelled = expect_refusal(
+        ctx.request("storage", "complete_rewrite", ctx.endpoints.token, opId=missing_op, chunkId=ctx.chunk_id),
+        409,
+        "rewrite_cancelled",
+        "cancelled missing rewrite completion was not stable",
+    )
+
+    wrong_op = str(uuid.uuid4())
+    status, wrong_sign = ctx.request(
+        "storage", "sign_rewrite", ctx.endpoints.token,
+        opId=wrong_op,
+        chunkId=ctx.chunk_id,
+        sealedBytes=44,
+    )
+    need(status == 200 and wrong_sign.get("url"), "wrong-size rewrite signing failed", (status, wrong_sign))
+    put_status, _, _ = object_request("PUT", wrong_sign["url"], b"w" * 43)
+    need(200 <= put_status < 300, "wrong-size rewrite object PUT failed", put_status)
+    wrong_size = expect_refusal(
+        ctx.request("storage", "complete_rewrite", ctx.endpoints.token, opId=wrong_op, chunkId=ctx.chunk_id),
+        409,
+        "rewrite_size_conflict",
+        "wrong-sized rewrite object was accepted",
+    )
+    wrong_cancelled = expect_refusal(
+        ctx.request("storage", "complete_rewrite", ctx.endpoints.token, opId=wrong_op, chunkId=ctx.chunk_id),
+        409,
+        "rewrite_cancelled",
+        "cancelled wrong-size rewrite completion was not stable",
+    )
+
+    valid_op = str(uuid.uuid4())
+    rewrite_bytes = b"r" * 43
+    status, valid_sign = ctx.request(
+        "storage", "sign_rewrite", ctx.endpoints.token,
+        opId=valid_op,
+        chunkId=ctx.chunk_id,
+        sealedBytes=len(rewrite_bytes),
+    )
+    need(status == 200 and valid_sign.get("url"), "valid rewrite signing failed", (status, valid_sign))
+    put_status, _, _ = object_request("PUT", valid_sign["url"], rewrite_bytes)
+    need(200 <= put_status < 300, "valid rewrite object PUT failed", put_status)
+    status, completed = ctx.request(
+        "storage", "complete_rewrite", ctx.endpoints.token,
+        opId=valid_op,
+        chunkId=ctx.chunk_id,
+    )
+    need(status == 200 and completed.get("completed") is True and completed.get("sealedBytes") == len(rewrite_bytes), "valid rewrite completion failed", (status, completed))
+    status, completed_retry = ctx.request(
+        "storage", "complete_rewrite", ctx.endpoints.token,
+        opId=valid_op,
+        chunkId=ctx.chunk_id,
+    )
+    need(status == 200 and completed_retry == completed, "rewrite completion exact retry differed", (completed, completed_retry))
+    status, download = ctx.request("storage", "sign_download", ctx.endpoints.token, chunkId=ctx.chunk_id)
+    need(status == 200 and download.get("sealedBytes") == len(rewrite_bytes), "rewritten download metadata differed", (status, download))
+    get_status, got, _ = object_request("GET", download["url"])
+    need(get_status == 200 and got == rewrite_bytes, "rewritten object bytes differed", {"status": get_status, "bytes": len(got)})
+    ctx.sealed = rewrite_bytes
+    return {
+        "missingIncompleteRefusal": missing_refusal,
+        "missingCancelledRefusal": missing_cancelled,
+        "wrongSizeRefusal": wrong_size,
+        "wrongCancelledRefusal": wrong_cancelled,
+        "completionExactRetry": True,
+        "rewrittenRoundTrip": True,
+        "sealedBytes": len(rewrite_bytes),
+    }
+
+
 def case_response_loss_exact_retry(ctx):
     write_body = dict(
         opId=str(uuid.uuid4()),
@@ -1058,6 +1162,7 @@ CASE_IMPL = {
     "sync.recovery-key-exact-retry": case_recovery_key_exact_retry,
     "sync.compare-write-conflict-and-advance": case_compare_write_conflict_and_advance,
     "sync.concurrent-compare-writes": case_concurrent_compare_writes,
+    "storage.recompaction-generations": case_recompaction_generations,
     "sync.response-loss-exact-retry": case_response_loss_exact_retry,
     "sync.mixed-feed-paging": case_mixed_feed_paging,
     "sync.delete-tombstone-exact-retry": case_delete_tombstone_exact_retry,
@@ -1085,6 +1190,8 @@ class PortableControl:
     def accelerate_deletions(self, user_id):
         psql(self.admin_uri, (
             "update public.shelf_object_deletions set not_before = now() - interval '1 minute' "
+            f"where user_id = '{user_id}';"
+            "update public.shelf_chunk_rewrites set last_signed_at = now() - interval '17 minutes' "
             f"where user_id = '{user_id}';"
         ))
 
@@ -1323,6 +1430,8 @@ class ReferenceControl:
     def accelerate_deletions(self, user_id):
         self.execute(
             "update public.shelf_object_deletions set not_before = now() - interval '1 minute' "
+            f"where user_id = '{user_id}';"
+            "update public.shelf_chunk_rewrites set last_signed_at = now() - interval '17 minutes' "
             f"where user_id = '{user_id}';"
         )
 

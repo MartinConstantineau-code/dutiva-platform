@@ -187,7 +187,7 @@ filesystem-backed emulation cannot represent both an object key and a second
 object key beneath that key's textual prefix; S3/B2 object namespaces are flat.
 It is not Supabase Storage, B2, edge-runtime deployment or production evidence.
 `tool/backend_checks_local.sh library-conformance` additionally runs the
-initial endpoint-neutral 20-case `DLS1` conformance subset against disposable
+initial endpoint-neutral 21-case `DLS1` conformance subset against disposable
 reference-local and portable-local profiles, writing JSON reports beneath
 `/tmp`. It is local protocol evidence only; most adverse cases and real
 provider evidence remain open.

@@ -130,6 +130,15 @@
       "summary": "two simultaneous upserts at the same base revision produce exactly one applied winner and one durable conflict"
     },
     {
+      "id": "storage.recompaction-generations",
+      "protocolSection": "recompaction-generations",
+      "capabilities": [],
+      "dependsOn": [
+        "sync.concurrent-compare-writes"
+      ],
+      "summary": "missing and wrong-sized rewrite completion cancel without accounting mutation; valid rewrite exact retry switches download evidence to generation-specific smaller ciphertext"
+    },
+    {
       "id": "sync.response-loss-exact-retry",
       "protocolSection": "exact-retry",
       "capabilities": [],
