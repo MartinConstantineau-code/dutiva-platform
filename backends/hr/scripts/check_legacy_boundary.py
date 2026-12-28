@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Static boundary regression check for the HR backend.
 
-The 44 invest_*, health_* and pr_* tables below are the known legacy residue
-inventoried after migration 0263. No new table with those product prefixes
-may be added to the HR schema: new product data belongs in that product's own
-Supabase project. The retired portals also stay unscheduled: no post-0263
-migration may reintroduce their cron jobs, trigger helpers or edge endpoints,
-and their edge-function directories may not return. Exits 1 and names the
-offending migration or directory when one appears.
+The invest_*, health_* and pr_* tables below are the known legacy residue
+inventoried after migration 0263, plus the unprefixed notification-preference
+table whose surface constraint serves only those retired portals. No new table
+with those product prefixes may be added to the HR schema: new product data
+belongs in that product's own Supabase project. The retired portals also stay
+unscheduled: no post-0263 migration may reintroduce their cron jobs, trigger
+helpers or edge endpoints, and their edge-function directories may not return.
+Exits 1 and names the offending migration or directory when one appears.
 """
 
 from pathlib import Path
