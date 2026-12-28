@@ -1356,18 +1356,21 @@ impl LibraryCore {
 
     /// Opens Dutiva Library against a member-controlled portable endpoint.
     /// The endpoint holds ciphertext sync state only; the unwrapped library
-    /// key never leaves this device.
+    /// key never leaves this device. A private plaintext HTTP endpoint accepted
+    /// by the pre-TLS-hardening profile may still open so its local vault can
+    /// reach endpoint correction/recovery; the transport refuses it before any
+    /// network use.
     ///
     /// # Errors
-    /// `Rejected("bad_endpoint")` when the endpoint is malformed or plaintext
-    /// outside loopback; otherwise as [`LibraryCore::open`].
+    /// `Rejected("bad_endpoint")` when the endpoint is malformed or is plaintext
+    /// outside a private/loopback recovery address; otherwise as [`LibraryCore::open`].
     pub fn open_portable(
         db_path: &std::path::Path,
         key: &[u8; 32],
         library_key: &[u8; 32],
         endpoint_url: &str,
     ) -> Result<Self> {
-        let endpoint = Self::portable_endpoint_base(endpoint_url)?;
+        let endpoint = crate::portable::endpoint_base_for_open(endpoint_url)?;
         let (store, library_key) = Self::open_store(db_path, key, library_key)?;
         let portable = crate::portable::Portable::library(&endpoint)?;
         let control = portable.endpoint_control();
@@ -1419,8 +1422,8 @@ impl LibraryCore {
     /// remains a separate recovery flow.
     ///
     /// # Errors
-    /// `Rejected` for a malformed, unknown, expired or consumed pairing;
-    /// `InvalidShelf` (`not_portable`, `already_signed_in`,
+    /// `Rejected` for a disallowed endpoint or a malformed, unknown, expired or
+    /// consumed pairing; `InvalidShelf` (`not_portable`, `already_signed_in`,
     /// `already_registered`, `pairing_pending`, `unreadable`) for local state
     /// that cannot safely be overwritten; `Offline` for an uncertain network
     /// effect; or a store/server failure.
@@ -1434,12 +1437,12 @@ impl LibraryCore {
     /// write durable before calling [`LibraryCore::library_finish_portable_pairing`].
     ///
     /// # Errors
-    /// `Rejected` for malformed pairing text; `InvalidShelf` (`not_portable`,
-    /// `already_signed_in`, `already_registered`, `pairing_pending`,
-    /// `unreadable`) for local state that cannot safely be overwritten; or a
+    /// `Rejected` for malformed pairing text or a disallowed endpoint;
+    /// `InvalidShelf` (`not_portable`, `already_signed_in`, `already_registered`,
+    /// `pairing_pending`, `unreadable`) for local state that cannot safely be overwritten; or a
     /// store failure.
     pub fn library_prepare_portable_pairing(&self, pairing_secret: &str) -> Result<()> {
-        let endpoint = self.portable_endpoint()?;
+        let endpoint = Self::portable_endpoint_base(&self.portable_endpoint()?)?;
         if !crate::portable::valid_pairing_secret(pairing_secret) {
             return Err(CoreError::Rejected("invalid_pairing".into()));
         }
@@ -1457,13 +1460,13 @@ impl LibraryCore {
     /// byte-for-byte rather than becoming a second claim.
     ///
     /// # Errors
-    /// `Rejected` for a malformed, unknown, expired or consumed pairing;
-    /// `InvalidShelf` (`not_portable`, `already_signed_in`,
+    /// `Rejected` for a disallowed endpoint or a malformed, unknown, expired or
+    /// consumed pairing; `InvalidShelf` (`not_portable`, `already_signed_in`,
     /// `already_registered`, `pairing_not_prepared`, `pairing_pending`,
     /// `unreadable`) for local state that cannot safely be overwritten;
     /// `Offline` for an uncertain network effect; or a store/server failure.
     pub fn library_finish_portable_pairing(&self, pairing_secret: &str) -> Result<()> {
-        let endpoint = self.portable_endpoint()?;
+        let endpoint = Self::portable_endpoint_base(&self.portable_endpoint()?)?;
         if !crate::portable::valid_pairing_secret(pairing_secret) {
             return Err(CoreError::Rejected("invalid_pairing".into()));
         }
@@ -9080,6 +9083,43 @@ mod tests {
                     .unwrap_err()
             ),
             "already_signed_in"
+        );
+        drop(core);
+        let _ = std::fs::remove_file(&path);
+        let _ = std::fs::remove_file(format!("{}-wal", path.display()));
+        let _ = std::fs::remove_file(format!("{}-shm", path.display()));
+    }
+
+    #[test]
+    fn portable_legacy_private_http_opens_without_transport() {
+        let path = std::env::temp_dir().join(format!(
+            "dutiva-library-legacy-endpoint-{}.db",
+            Uuid::new_v4()
+        ));
+        let core =
+            LibraryCore::open_portable(&path, &[1; 32], &LIB, "http://192.168.1.20:8080/library/")
+                .unwrap();
+        assert_eq!(
+            core.portable_endpoint().unwrap(),
+            "http://192.168.1.20:8080/library"
+        );
+        let (pairing_secret, _) = crate::portable::generate_pairing_secret().unwrap();
+        assert!(matches!(
+            core.library_prepare_portable_pairing(&pairing_secret),
+            Err(CoreError::Rejected(reason)) if reason == "bad_endpoint"
+        ));
+        assert_eq!(
+            core.core.db().meta_get(PORTABLE_PAIRING_STATE).unwrap(),
+            None
+        );
+        assert_eq!(
+            core.library_replace_unpaired_portable_endpoint("https://sync.example/library/")
+                .unwrap(),
+            "https://sync.example/library"
+        );
+        assert_eq!(
+            core.portable_endpoint().unwrap(),
+            "https://sync.example/library"
         );
         drop(core);
         let _ = std::fs::remove_file(&path);

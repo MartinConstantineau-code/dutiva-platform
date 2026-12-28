@@ -32,6 +32,10 @@ cross-product identity.
   Private or home-network plaintext HTTP is not sufficient because the bearer
   credential would still cross a network link. The credential hash never
   substitutes for transport protection.
+- Upgrade recovery does not weaken that rule: a client may open a local vault
+  whose saved endpoint was valid before the hardening, but it must reject that
+  endpoint before any network send and require correction to a conforming
+  endpoint before pairing, registration or sync.
 
 ## 2. Secrets and identifiers
 

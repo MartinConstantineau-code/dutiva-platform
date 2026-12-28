@@ -82,10 +82,7 @@ fn loopback_host(host: &str) -> bool {
     false
 }
 
-/// The canonical portable endpoint base: no query/fragment/userinfo, `https`
-/// anywhere, or loopback `http` for local/test fixtures. A path prefix is
-/// retained so a reverse proxy may mount the endpoint below one application root.
-pub(crate) fn endpoint_base(url: &str) -> Result<String> {
+fn endpoint_base_with(url: &str, allow_legacy_private_http: bool) -> Result<String> {
     let url = url.trim();
     let (scheme, rest) = url
         .split_once("://")
@@ -101,8 +98,13 @@ pub(crate) fn endpoint_base(url: &str) -> Result<String> {
     if !valid_authority(authority) {
         return Err(CoreError::Rejected("bad_endpoint".into()));
     }
-    if scheme == "http" && !loopback_host(&authority_host(authority).to_ascii_lowercase()) {
-        return Err(CoreError::Rejected("bad_endpoint".into()));
+    if scheme == "http" {
+        let host = authority_host(authority).to_ascii_lowercase();
+        let allowed =
+            loopback_host(&host) || (allow_legacy_private_http && crate::host::private_host(&host));
+        if !allowed {
+            return Err(CoreError::Rejected("bad_endpoint".into()));
+        }
     }
     let mut base = format!(
         "{scheme}://{}{}",
@@ -113,6 +115,21 @@ pub(crate) fn endpoint_base(url: &str) -> Result<String> {
         base.pop();
     }
     Ok(base)
+}
+
+/// The canonical portable endpoint base: no query/fragment/userinfo, `https`
+/// anywhere, or loopback `http` for local/test fixtures. A path prefix is
+/// retained so a reverse proxy may mount the endpoint below one application root.
+pub(crate) fn endpoint_base(url: &str) -> Result<String> {
+    endpoint_base_with(url, false)
+}
+
+/// Canonicalizes a previously accepted endpoint well enough to open its local
+/// vault for correction/recovery. Plaintext private-network addresses from the
+/// pre-TLS-hardening profile may open locally, but every network send still
+/// uses the strict transport rule above.
+pub(crate) fn endpoint_base_for_open(url: &str) -> Result<String> {
+    endpoint_base_with(url, true)
 }
 
 const ROTATE_AFTER_SECONDS: i64 = 150 * 24 * 60 * 60;
@@ -340,10 +357,11 @@ impl Portable {
     ///
     /// # Errors
     /// `Rejected("bad_endpoint")` when the address is malformed or plaintext
-    /// outside loopback.
+    /// outside the legacy private-network recovery set. Network use remains
+    /// stricter than construction.
     pub fn library(endpoint_url: &str) -> Result<Self> {
         Ok(Self {
-            base: Arc::new(Mutex::new(endpoint_base(endpoint_url)?)),
+            base: Arc::new(Mutex::new(endpoint_base_for_open(endpoint_url)?)),
             agent: Client::new_own(Duration::from_secs(20)),
         })
     }
@@ -355,7 +373,10 @@ impl Portable {
     }
 
     fn post(&self, path: &str, token: Option<&str>, body: &Value) -> Result<(u16, Value)> {
-        let base = lock(&self.base).clone();
+        // Opening may preserve a pre-hardening private plaintext endpoint so the
+        // member can reach correction/recovery. Transport itself still enforces
+        // the reviewed rule immediately before credentials or ciphertext leave.
+        let base = endpoint_base(&lock(&self.base).clone())?;
         let mut request = Request::new(Method::Post, format!("{base}{path}")).json(body);
         if let Some(token) = token {
             request = request.header("Authorization", format!("Bearer {token}"));
@@ -1399,6 +1420,20 @@ pub(crate) mod tests {
         ] {
             assert!(endpoint_base(bad).is_err(), "{bad}");
         }
+    }
+
+    #[test]
+    fn legacy_private_http_opens_but_refuses_transport() {
+        let portable = Portable::library("http://192.168.1.20:8787/base/").unwrap();
+        assert!(matches!(
+            portable.claim_pairing(
+                "DLP1-AAAA-AAAA-AAAA-AAAA-AAAA-AAAA-AAAA-AAAA",
+                "11111111-1111-4111-8111-111111111111",
+                &"ab".repeat(32),
+                "22222222-2222-4222-8222-222222222222",
+            ),
+            Err(CoreError::Rejected(reason)) if reason == "bad_endpoint"
+        ));
     }
 
     #[test]
