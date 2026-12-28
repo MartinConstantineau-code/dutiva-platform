@@ -1,7 +1,7 @@
 # Library synchronization endpoint conformance design
 
 **Status:** implemented_local (2026-12-27); the vector validator and a
-23-case endpoint-neutral runner passes against disposable reference-local and
+24-case endpoint-neutral runner passes against disposable reference-local and
 portable-local profiles, while most adverse cases and malicious/lossy fixtures
 are not yet implemented.
 **Protocol:** [`DLS1`](../specs/library-sync-protocol.md)
@@ -137,7 +137,8 @@ state, wrapped recovery-envelope exact retry/replacement, stale/correct
 compare-write evidence, concurrent compare-write serialization,
 recompaction cancellation/exact-retry/generation download evidence, delete
 tombstones, tombstone object-cleanup preparation/download-capability refusal
-during signed-URL drainage, export metadata, batched cleanup-status transport,
+during signed-URL drainage, accelerated tombstone-retention preparation,
+lifecycle sweep deletion to exact per-item zero, export metadata, batched cleanup-status transport,
 quota-reservation refusal, sweep authorization and the
 drainage/account-erasure exact-retry path. Every
 implemented case passes in both disposable local profiles. That is still a

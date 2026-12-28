@@ -200,6 +200,8 @@ class Context:
     initial_stored_bytes: int | None = None
     initial_write_body: dict | None = None
     response_loss_collection_id: str | None = None
+    erasure_extra_chunks: int = 0
+    erasure_extra_bytes: int = 0
 
     def request(self, surface, action, token, device_id=None, **fields):
         body = dict(fields)
@@ -1251,6 +1253,138 @@ def case_sweep(ctx):
     return {"wrongSecretRefusal": wrong, "emptyPass": True}
 
 
+
+def case_tombstone_retention_lifecycle(ctx):
+    need(ctx.control, "missing lifecycle control hook")
+    need(ctx.endpoints.sweep_secret, "missing sweep secret capability")
+
+    item_id = str(uuid.uuid4())
+    chunk_id = secrets.token_hex(32)
+    sealed = bytes((index * 11) % 256 for index in range(64))
+    status, opened = ctx.request(
+        "storage", "open_upload", ctx.endpoints.token,
+        opId=str(uuid.uuid4()),
+        itemId=item_id,
+        expectedChunks=1,
+        totalSealedBytes=len(sealed),
+    )
+    need(status == 200 and opened.get("manifestId"), "retention upload open failed", (status, opened))
+    manifest_id = opened["manifestId"]
+    status, added = ctx.request(
+        "storage", "add_chunks", ctx.endpoints.token,
+        manifestId=manifest_id,
+        chunks=[{"chunkId": chunk_id, "sealedBytes": len(sealed)}],
+    )
+    need(status == 200 and added.get("inserted") == 1, "retention chunk declaration failed", (status, added))
+    status, signed = ctx.request(
+        "storage", "sign_upload", ctx.endpoints.token,
+        manifestId=manifest_id,
+        chunkId=chunk_id,
+    )
+    need(status == 200 and signed.get("url"), "retention chunk signing failed", (status, {k: v for k, v in signed.items() if k != "url"}))
+    put_status, _, _ = object_request("PUT", signed["url"], sealed)
+    need(200 <= put_status < 300, "retention object PUT failed", put_status)
+    status, completed = ctx.request(
+        "storage", "complete_chunk", ctx.endpoints.token,
+        manifestId=manifest_id,
+        chunkId=chunk_id,
+    )
+    need(status == 200 and completed.get("completed") is True, "retention chunk completion failed", (status, completed))
+    status, committed = ctx.request(
+        "storage", "commit_upload", ctx.endpoints.token,
+        manifestId=manifest_id,
+    )
+    need(status == 200 and committed.get("committed") is True, "retention upload commit failed", (status, committed))
+
+    ciphertext = base64.b64encode(b"\x52" * 40).decode()
+    upsert_body = dict(
+        opId=str(uuid.uuid4()),
+        targetKind="item",
+        targetId=item_id,
+        writeKind="upsert",
+        baseRevision=None,
+        ciphertext=ciphertext,
+        manifestId=manifest_id,
+    )
+    status, upserted = ctx.request("sync", "write", ctx.endpoints.token, **upsert_body)
+    need(status == 200 and upserted.get("outcome") == "applied", "retention item upsert failed", (status, upserted))
+    delete_body = dict(
+        opId=str(uuid.uuid4()),
+        targetKind="item",
+        targetId=item_id,
+        writeKind="delete",
+        baseRevision=upserted["serverRevision"],
+        ciphertext=ciphertext,
+    )
+    status, deleted = ctx.request("sync", "write", ctx.endpoints.token, **delete_body)
+    need(status == 200 and deleted.get("outcome") == "applied", "retention item delete failed", (status, deleted))
+
+    status, fresh_sweep = ctx.sweep(ctx.endpoints.sweep_secret, {})
+    need(status == 200 and fresh_sweep.get("retentionItems") == 0, "fresh tombstone entered retention early", (status, fresh_sweep))
+    ctx.control.age_item_tombstone(ctx.user_id, item_id)
+    status, prepared_sweep = ctx.sweep(ctx.endpoints.sweep_secret, {})
+    need(
+        status == 200
+        and prepared_sweep.get("retentionItems") == 1
+        and prepared_sweep.get("queuedChunks") == 1
+        and prepared_sweep.get("deletedObjects") == 0,
+        "aged tombstone retention was not prepared behind signed-PUT drainage",
+        (status, prepared_sweep),
+    )
+    status, prepared_status = ctx.request(
+        "storage", "cleanup_status", ctx.endpoints.token,
+        itemIds=[item_id],
+    )
+    need(status == 200 and prepared_status.get("items") == [{"itemId": item_id, "itemRemaining": 1}], "retention cleanup status differed", (status, prepared_status))
+
+    ctx.control.accelerate_object_deletions(ctx.user_id, chunk_id)
+    status, deleting_sweep = ctx.sweep(ctx.endpoints.sweep_secret, {"prepare": False})
+    need(
+        status == 200 and deleting_sweep.get("deletedObjects") == 1,
+        "lifecycle sweep did not delete exactly the retained tombstone object",
+        (status, deleting_sweep),
+    )
+    status, after_status = ctx.request(
+        "storage", "cleanup_status", ctx.endpoints.token,
+        itemIds=[item_id],
+    )
+    need(status == 200 and after_status.get("items") == [{"itemId": item_id, "itemRemaining": 0}], "retention cleanup did not reach exact zero", (status, after_status))
+    download_refusal = expect_refusal(
+        ctx.request("storage", "sign_download", ctx.endpoints.token, chunkId=chunk_id),
+        404,
+        "chunk_not_found",
+        "retained tombstone object remained downloadable",
+    )
+    status, feed = ctx.request(
+        "sync", "feed", ctx.endpoints.token,
+        cursor=deleted["serverRevision"] - 1,
+        limit=1,
+    )
+    rows = feed.get("rows", [])
+    need(
+        status == 200
+        and len(rows) == 1
+        and rows[0].get("targetId") == item_id
+        and rows[0].get("tombstoned") is True,
+        "retention object deletion purged sync tombstone metadata",
+        (status, {"rows": len(rows), "first": rows[0] if rows else None}),
+    )
+    ctx.erasure_extra_chunks += 1
+    ctx.erasure_extra_bytes += len(sealed)
+    return {
+        "freshRetentionItems": fresh_sweep.get("retentionItems"),
+        "prepared": {
+            "retentionItems": prepared_sweep.get("retentionItems"),
+            "queuedChunks": prepared_sweep.get("queuedChunks"),
+            "deletedObjects": prepared_sweep.get("deletedObjects"),
+        },
+        "deletedObjects": deleting_sweep.get("deletedObjects"),
+        "itemRemainingAfter": 0,
+        "downloadRefusal": download_refusal,
+        "tombstoneRetained": True,
+    }
+
+
 def case_erasure(ctx):
     need(ctx.control, "missing control hook")
     operation_id = str(uuid.uuid4())
@@ -1259,7 +1393,12 @@ def case_erasure(ctx):
         operationId=operation_id,
     )
     need(status == 202 and erasing.get("stage") == "objects_pending", "erasure did not respect signed-url drainage", (status, erasing))
-    need(erasing.get("chunkCount") == 1 and erasing.get("sealedBytes") == len(ctx.sealed), "erasure ciphertext accounting differed", erasing)
+    need(
+        erasing.get("chunkCount") == 1 + ctx.erasure_extra_chunks
+        and erasing.get("sealedBytes") == len(ctx.sealed) + ctx.erasure_extra_bytes,
+        "erasure ciphertext accounting differed",
+        erasing,
+    )
     need(ctx.control.owner_object_exists(ctx.user_id), "signed object was deleted before its drain window")
     ctx.control.accelerate_deletions(ctx.user_id)
     status, erased = ctx.request(
@@ -1321,6 +1460,7 @@ CASE_IMPL = {
     "sync.response-loss-exact-retry": case_response_loss_exact_retry,
     "sync.mixed-feed-paging": case_mixed_feed_paging,
     "sync.feed-byte-budget": case_feed_byte_budget,
+    "storage.tombstone-retention-lifecycle": case_tombstone_retention_lifecycle,
     "sync.delete-tombstone-exact-retry": case_delete_tombstone_exact_retry,
     "storage.tombstone-object-cleanup": case_tombstone_object_cleanup,
     "sync.export-metadata": case_export,
@@ -1343,6 +1483,18 @@ class PortableControl:
 
     def write_chunk_object(self, user_id, chunk_id, payload):
         ObjectStore.objects[f"/library-live/owner/{user_id}/chunks/{chunk_id}"] = payload
+
+    def age_item_tombstone(self, user_id, item_id):
+        psql(self.admin_uri, (
+            "update public.shelf_items set tombstoned_at = now() - interval '31 days' "
+            f"where user_id = '{user_id}' and item_id = '{item_id}';"
+        ))
+
+    def accelerate_object_deletions(self, user_id, chunk_id):
+        psql(self.admin_uri, (
+            "update public.shelf_object_deletions set not_before = now() - interval '1 minute' "
+            f"where user_id = '{user_id}' and chunk_id = '{chunk_id}';"
+        ))
 
     def accelerate_deletions(self, user_id):
         psql(self.admin_uri, (
@@ -1583,6 +1735,18 @@ class ReferenceControl:
 
     def write_chunk_object(self, user_id, chunk_id, payload):
         ObjectStore.objects[f"/library-live/owner/{user_id}/chunks/{chunk_id}"] = payload
+
+    def age_item_tombstone(self, user_id, item_id):
+        self.execute(
+            "update public.shelf_items set tombstoned_at = now() - interval '31 days' "
+            f"where user_id = '{user_id}' and item_id = '{item_id}';"
+        )
+
+    def accelerate_object_deletions(self, user_id, chunk_id):
+        self.execute(
+            "update public.shelf_object_deletions set not_before = now() - interval '1 minute' "
+            f"where user_id = '{user_id}' and chunk_id = '{chunk_id}';"
+        )
 
     def accelerate_deletions(self, user_id):
         self.execute(

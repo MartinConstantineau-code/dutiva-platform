@@ -208,6 +208,18 @@
       "summary": "decoded-ciphertext byte budget stops a row-limit page before the next large row and continuation exposes the remainder truthfully"
     },
     {
+      "id": "storage.tombstone-retention-lifecycle",
+      "protocolSection": "object-lifecycle",
+      "capabilities": [
+        "control:lifecycle"
+      ],
+      "dependsOn": [
+        "sweep.authorization-and-empty-pass",
+        "sync.feed-byte-budget"
+      ],
+      "summary": "a fresh tombstone stays out of retention; an aged tombstone is prepared behind signed-PUT drainage, swept to exact per-item zero and retains sync tombstone metadata"
+    },
+    {
       "id": "erasure.drainage-and-exact-retry",
       "protocolSection": "account-erasure",
       "capabilities": [

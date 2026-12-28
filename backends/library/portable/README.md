@@ -27,7 +27,7 @@ exact-operation receipts, object lifecycle transitions and erasure state.
 - `functions/server.ts` — one small HTTP server exposing `/sync`, `/storage`, `/sweep` and
   `/health`.
 - `tests/live_test.py` — thin portable-local wrapper around
-  `tool/library_sync_conformance.py`. The resulting 23-case report is portable adapter evidence only;
+  `tool/library_sync_conformance.py`. The resulting 24-case report is portable adapter evidence only;
   it is not full `DLS1` conformance or production-shaped provider validation.
 
 ## Setup contract
@@ -114,10 +114,11 @@ revoked-device resurrection refusal, upload open exact retry/conflict, signed ob
 compare-write exact retry, feed/export evidence, response-loss exact retry, mixed feed paging, decoded-ciphertext byte-budget paging,
 concurrent compare-write serialization, recompaction cancellation/exact-retry/generation
 download evidence, tombstone object-cleanup preparation/download-capability refusal during
-signed-URL drainage, rate-limited exact retry, invalid canonical-base64 refusal, chunk declaration idempotence/conflict/overflow, missing/partial-object completion
+signed-URL drainage, accelerated tombstone-retention preparation/sweep deletion
+to exact per-item zero, rate-limited exact retry, invalid canonical-base64 refusal, chunk declaration idempotence/conflict/overflow, missing/partial-object completion
 refusal, premature commit refusal, interrupted object PUT retry, batched cleanup-status array
 transport, signed download, byte-exact object retrieval, quota-reservation refusal, an authorized
 empty lifecycle sweep, signed-URL deletion drainage, account-erasure object deletion/auth-token
 cascading, unauthenticated exact erasure retry and post-erasure token refusal. It does not yet prove the full adverse-path conformance matrix,
-concurrent upload races, tombstone retention timing, interrupted/partial erasure recovery, clock
-skew, token renewal/rotation or real provider behavior.
+concurrent upload races, interrupted/partial erasure recovery, clock-skew
+matrices, token renewal/rotation or real provider behavior.
