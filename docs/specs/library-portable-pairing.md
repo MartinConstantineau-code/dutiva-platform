@@ -28,8 +28,14 @@ cross-product identity.
   pilot simplification, not a claim that forced expiry is unnecessary forever.
 - Pairing is rate-limited and one-time. A pairing secret alone does not prove
   possession of the Library key and must not decrypt any Library content.
-- TLS remains a transport requirement outside reviewed loopback/private test
-  fixtures. The credential hash never substitutes for transport protection.
+- TLS remains a transport requirement outside reviewed loopback test fixtures.
+  Private or home-network plaintext HTTP is not sufficient because the bearer
+  credential would still cross a network link. The credential hash never
+  substitutes for transport protection.
+- Upgrade recovery does not weaken that rule: a client may open a local vault
+  whose saved endpoint was valid before the hardening, but it must reject that
+  endpoint before any network send and require correction to a conforming
+  endpoint before pairing, registration or sync.
 
 ## 2. Secrets and identifiers
 
@@ -147,6 +153,14 @@ Exact retry semantics:
 - a distinct claim using the consumed pairing is `pairing_consumed`;
 - malformed, unknown and expired pairings are stable refusals and must not
   create partial credential rows.
+
+The client must write the exact claim durably before its first network use. On
+browser vaults, where encrypted persistence is asynchronous, submission must
+wait for the vault flush containing that write. Before pairing succeeds, an
+explicit endpoint correction may abandon the local unfinished claim; the
+abandoned claim must never be sent to the corrected endpoint. After pairing or
+registration, endpoint migration is a separate recovery flow rather than silent
+rewriting.
 
 A claimed credential starts usable for `register_device` and the narrow
 `inspect_devices` preflight for its bound device id only. Other member

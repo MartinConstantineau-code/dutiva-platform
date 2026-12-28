@@ -35,6 +35,9 @@ bool consumeWebVaultResetHint(String name) => false;
 /// Only the web build has a browser vault file to inspect.
 Future<bool> webVaultExists(String name) async => false;
 
+/// Only the web build has a browser vault keeper to flush.
+Future<void> flushProductWebVault(String name) async {}
+
 /// Only the web build has a browser vault file to publish.
 Future<void> writeFreshWebVault(
   String name,

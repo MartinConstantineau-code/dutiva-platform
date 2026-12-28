@@ -123,9 +123,10 @@ exports and content-addressed media.
 
 For multi-device synchronization of encrypted operation envelopes.
 
-- HTTPS for network-reachable endpoints; private HTTP only under existing
-  loopback/private-address rules and never in a browser unless the platform
-  explicitly permits it.
+- HTTPS for network-reachable member endpoints. Plaintext HTTP is limited to
+  loopback local/test fixtures; a private-network plaintext binding may exist
+  only behind TLS termination as deployment-internal upstream, never as the
+  client-visible credential-bearing endpoint.
 - Implements the same versioned operation/revision/receipt/tombstone
   protocol as every other sync adapter.
 - May be a small service beside object storage, a NAS application, a home

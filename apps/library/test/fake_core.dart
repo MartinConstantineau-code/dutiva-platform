@@ -46,6 +46,8 @@ class FakeCore implements CorePort {
   final hostedCalls = <String>[];
   final requestedCodes = <String>[];
   final portablePairingCalls = <String>[];
+  final portablePairingSteps = <String>[];
+  final portableEndpointReplacements = <String>[];
   Object? portablePairingFailure;
   final hostedDeviceRows = <LibraryDevice>[];
   final renameCalls = <(String, String)>[];
@@ -310,11 +312,38 @@ class FakeCore implements CorePort {
 
   @override
   Future<void> libraryPairPortable(String pairingSecret) async {
+    await libraryPreparePortablePairing(pairingSecret);
+    await libraryFinishPortablePairing(pairingSecret);
+  }
+
+  @override
+  Future<String> libraryReplaceUnpairedPortableEndpoint(String endpointUrl) async {
+    if (email != null) _refuse('already_signed_in');
+    final trimmed = endpointUrl.trim();
+    final loopbackHttp =
+        trimmed.startsWith('http://localhost') || trimmed.startsWith('http://127.0.0.1');
+    if (trimmed.isEmpty ||
+        !(trimmed.startsWith('https://') || trimmed.startsWith('http://')) ||
+        (trimmed.startsWith('http://') && !loopbackHttp)) {
+      throw const Failure(kind: FailureKind.rejected, code: 'bad_endpoint');
+    }
+    portableEndpointReplacements.add(trimmed);
+    return trimmed;
+  }
+
+  @override
+  Future<void> libraryPreparePortablePairing(String pairingSecret) async {
     portablePairingCalls.add(pairingSecret);
+    portablePairingSteps.add('prepare');
     if (portablePairingFailure case final failure?) throw failure;
     if (!pairingSecret.startsWith('DLP1-')) {
       throw const Failure(kind: FailureKind.rejected, code: 'invalid_pairing');
     }
+  }
+
+  @override
+  Future<void> libraryFinishPortablePairing(String pairingSecret) async {
+    portablePairingSteps.add('finish');
     email = 'portable-endpoint';
   }
 

@@ -83,6 +83,7 @@ Future<Pumped> pumpApp(
   bool agentAsked = true,
   LibraryKeyWriter? saveLibraryKey,
   bool hosted = false,
+  bool? syncUploads,
   bool backupActive = false,
   PrefWriter? prefWrite,
   PortablePairing? portable,
@@ -108,6 +109,7 @@ Future<Pumped> pumpApp(
     kept: () async => kept,
     saveLibraryKey: saveLibraryKey ?? (_) async {},
     hostedOffered: hosted,
+    syncUploadsOffered: syncUploads ?? hosted,
   );
   await workspace.load();
   if (files.isNotEmpty) {
@@ -136,11 +138,11 @@ String w(Msg m, {bool french = false}) => french ? m.fr : m.en;
 /// accepted/refused shapes they exercise.
 Future<String> fakePortableEndpoint(String endpoint) async {
   final trimmed = endpoint.trim();
-  final privateHttp =
-      trimmed.startsWith('http://localhost') || trimmed.startsWith('http://192.168.');
+  final loopbackHttp =
+      trimmed.startsWith('http://localhost') || trimmed.startsWith('http://127.0.0.1');
   if (trimmed.isEmpty ||
       !(trimmed.startsWith('https://') || trimmed.startsWith('http://')) ||
-      (trimmed.startsWith('http://') && !privateHttp)) {
+      (trimmed.startsWith('http://') && !loopbackHttp)) {
     throw const Failure(kind: FailureKind.rejected, code: 'bad_endpoint');
   }
   var canonical = trimmed;
@@ -2332,6 +2334,7 @@ void main() {
             expect(find.text(w(LibraryCommon.portableIntro, french: french)), findsOneWidget);
             expect(find.text(endpoint), findsOneWidget);
             expect(find.byKey(const ValueKey('portable-pairing-code')), findsOneWidget);
+            await reveal(tester, find.byKey(const ValueKey('portable-device-label')));
             expect(find.byKey(const ValueKey('portable-device-label')), findsOneWidget);
             await reveal(tester, find.byKey(const ValueKey('portable-pair')));
             expect(find.byKey(const ValueKey('portable-pair')), findsOneWidget);
@@ -2348,6 +2351,7 @@ void main() {
       await portable.begin(endpoint, code, LibraryCommon.thisDevice.en);
       await pumpApp(tester, portable: portable);
       expect(find.byKey(const ValueKey('portable-pairing-code')), findsOneWidget);
+      await reveal(tester, find.byKey(const ValueKey('portable-pair')));
       expect(find.byKey(const ValueKey('portable-pair')), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
@@ -2371,6 +2375,80 @@ void main() {
       expect(portable.deviceLabel, isNull);
       expect(find.text(LibraryCommon.portableOn.en), findsOneWidget);
       expect(find.byKey(const ValueKey('portable-error')), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    test('portable pairing commits the vault between preparation and submission', () async {
+      final core = FakeCore();
+      var stepsAtFlush = <String>[];
+      final workspace = Workspace(
+        core,
+        MemoryFiles(),
+        FakeOut(),
+        flushVault: () async => stepsAtFlush = List.of(core.portablePairingSteps),
+      );
+      await workspace.pairPortable(code);
+      expect(stepsAtFlush, ['prepare']);
+      expect(core.portablePairingSteps, ['prepare', 'finish']);
+    });
+
+    testWidgets('portable sync offers the large-upload choice without hosted sign-in', (
+      tester,
+    ) async {
+      final portable = testPortablePairing(endpoint: endpoint);
+      final p = await pumpApp(tester, portable: portable, syncUploads: true);
+      await tester.tap(find.text(LibraryCommon.settings.en).last);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('large-uploads-metered')), findsOneWidget);
+      expect(p.core.largeUploadsOnMetered, isFalse);
+      await tap(tester, 'large-uploads-metered');
+      expect(p.core.largeUploadsOnMetered, isTrue);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('endpoint correction is explicit and does not pair by itself', (tester) async {
+      const corrected = 'https://sync-corrected.example.com';
+      final endpointWrites = <String?>[];
+      final portable = testPortablePairing(
+        endpoint: endpoint,
+        writeEndpoint: (value) async => endpointWrites.add(value),
+      );
+      final p = await pumpApp(tester, portable: portable);
+      await openPortable(tester);
+      await tap(tester, 'portable-correct-endpoint');
+      expect(find.text(LibraryCommon.portableEndpointChangeBody.en), findsOneWidget);
+      await tester.enterText(find.byKey(const ValueKey('portable-endpoint-input')), corrected);
+      await tap(tester, 'portable-use-endpoint');
+      expect(p.core.portableEndpointReplacements, [corrected]);
+      expect(endpointWrites, [corrected]);
+      expect(portable.endpoint, corrected);
+      expect(p.core.portablePairingCalls, isEmpty);
+      expect(
+        tester.widget<TextField>(find.byKey(const ValueKey('portable-pairing-code'))).enabled,
+        isTrue,
+      );
+      expect(find.text(corrected), findsWidgets);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('an invalid corrected endpoint changes nothing', (tester) async {
+      final endpointWrites = <String?>[];
+      final portable = testPortablePairing(
+        endpoint: endpoint,
+        writeEndpoint: (value) async => endpointWrites.add(value),
+      );
+      final p = await pumpApp(tester, portable: portable);
+      await openPortable(tester);
+      await tap(tester, 'portable-correct-endpoint');
+      await tester.enterText(
+        find.byKey(const ValueKey('portable-endpoint-input')),
+        'http://192.168.1.20:8787',
+      );
+      await tap(tester, 'portable-use-endpoint');
+      expect(find.text(LibraryCommon.portableEndpointInvalid.en), findsOneWidget);
+      expect(p.core.portableEndpointReplacements, isEmpty);
+      expect(endpointWrites, isEmpty);
+      expect(portable.endpoint, endpoint);
       expect(tester.takeException(), isNull);
     });
 

@@ -7,21 +7,28 @@
 //!
 //! Credential-bearing requests use the core's redirect-refusing member-endpoint
 //! transport. Portable endpoint addresses are `https` anywhere, or `http` only
-//! on loopback/private/link-local/home-network addresses for local operation.
+//! at loopback test/local locations; bearer credentials must never cross a
+//! plaintext network link.
 
+use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use crate::error::{CoreError, Result};
-use crate::host::private_host;
 use crate::http::{Client, Method, Request};
 use crate::ledger::{PendingCash, ServerAccount, ServerCashEvent};
 use crate::remote::{Remote, Session};
 
 fn bad() -> CoreError {
     CoreError::Server("bad_response".into())
+}
+
+fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
+    mutex
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
 fn valid_port(port: &str) -> bool {
@@ -62,10 +69,20 @@ fn authority_host(authority: &str) -> &str {
         .map_or(authority, |(host, _)| host)
 }
 
-/// The canonical portable endpoint base: no query/fragment/userinfo, `https`
-/// anywhere, or private `http`. A path prefix is retained so a reverse proxy
-/// may mount the endpoint below one application root.
-pub(crate) fn endpoint_base(url: &str) -> Result<String> {
+fn loopback_host(host: &str) -> bool {
+    if host == "localhost" || host.ends_with(".localhost") {
+        return true;
+    }
+    if let Ok(ip) = host.parse::<std::net::Ipv4Addr>() {
+        return ip.is_loopback();
+    }
+    if let Ok(ip) = host.parse::<std::net::Ipv6Addr>() {
+        return ip.is_loopback() || ip.to_ipv4_mapped().is_some_and(|ip| ip.is_loopback());
+    }
+    false
+}
+
+fn endpoint_base_with(url: &str, allow_legacy_private_http: bool) -> Result<String> {
     let url = url.trim();
     let (scheme, rest) = url
         .split_once("://")
@@ -81,8 +98,13 @@ pub(crate) fn endpoint_base(url: &str) -> Result<String> {
     if !valid_authority(authority) {
         return Err(CoreError::Rejected("bad_endpoint".into()));
     }
-    if scheme == "http" && !private_host(&authority_host(authority).to_ascii_lowercase()) {
-        return Err(CoreError::Rejected("bad_endpoint".into()));
+    if scheme == "http" {
+        let host = authority_host(authority).to_ascii_lowercase();
+        let allowed =
+            loopback_host(&host) || (allow_legacy_private_http && crate::host::private_host(&host));
+        if !allowed {
+            return Err(CoreError::Rejected("bad_endpoint".into()));
+        }
     }
     let mut base = format!(
         "{scheme}://{}{}",
@@ -93,6 +115,21 @@ pub(crate) fn endpoint_base(url: &str) -> Result<String> {
         base.pop();
     }
     Ok(base)
+}
+
+/// The canonical portable endpoint base: no query/fragment/userinfo, `https`
+/// anywhere, or loopback `http` for local/test fixtures. A path prefix is
+/// retained so a reverse proxy may mount the endpoint below one application root.
+pub(crate) fn endpoint_base(url: &str) -> Result<String> {
+    endpoint_base_with(url, false)
+}
+
+/// Canonicalizes a previously accepted endpoint well enough to open its local
+/// vault for correction/recovery. Plaintext private-network addresses from the
+/// pre-TLS-hardening profile may open locally, but every network send still
+/// uses the strict transport rule above.
+pub(crate) fn endpoint_base_for_open(url: &str) -> Result<String> {
+    endpoint_base_with(url, true)
 }
 
 const ROTATE_AFTER_SECONDS: i64 = 150 * 24 * 60 * 60;
@@ -294,8 +331,25 @@ pub fn initial_session(
 /// A portable Library endpoint. Construction is fallible because the endpoint
 /// is member-controlled text, unlike the fixed hosted project URL.
 pub struct Portable {
-    base: String,
+    base: Arc<Mutex<String>>,
     agent: Client,
+}
+
+/// The pre-registration endpoint correction handle retained by
+/// `LibraryCore`. It changes no pairing or sign-in state by itself.
+#[derive(Clone)]
+pub(crate) struct PortableEndpointControl {
+    base: Arc<Mutex<String>>,
+}
+
+impl PortableEndpointControl {
+    pub(crate) fn get(&self) -> String {
+        lock(&self.base).clone()
+    }
+
+    pub(crate) fn set(&self, endpoint: String) {
+        *lock(&self.base) = endpoint;
+    }
 }
 
 impl Portable {
@@ -303,16 +357,27 @@ impl Portable {
     ///
     /// # Errors
     /// `Rejected("bad_endpoint")` when the address is malformed or plaintext
-    /// outside a private/loopback network location.
+    /// outside the legacy private-network recovery set. Network use remains
+    /// stricter than construction.
     pub fn library(endpoint_url: &str) -> Result<Self> {
         Ok(Self {
-            base: endpoint_base(endpoint_url)?,
+            base: Arc::new(Mutex::new(endpoint_base_for_open(endpoint_url)?)),
             agent: Client::new_own(Duration::from_secs(20)),
         })
     }
 
+    pub(crate) fn endpoint_control(&self) -> PortableEndpointControl {
+        PortableEndpointControl {
+            base: self.base.clone(),
+        }
+    }
+
     fn post(&self, path: &str, token: Option<&str>, body: &Value) -> Result<(u16, Value)> {
-        let mut request = Request::new(Method::Post, format!("{}{path}", self.base)).json(body);
+        // Opening may preserve a pre-hardening private plaintext endpoint so the
+        // member can reach correction/recovery. Transport itself still enforces
+        // the reviewed rule immediately before credentials or ciphertext leave.
+        let base = endpoint_base(&lock(&self.base).clone())?;
+        let mut request = Request::new(Method::Post, format!("{base}{path}")).json(body);
         if let Some(token) = token {
             request = request.header("Authorization", format!("Bearer {token}"));
         }
@@ -1324,28 +1389,51 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn endpoint_base_accepts_https_and_private_http_only() {
+    fn endpoint_base_accepts_https_and_loopback_http_only() {
         assert_eq!(
             endpoint_base(" https://sync.example/library/ ").unwrap(),
             "https://sync.example/library"
         );
+        for good in [
+            "http://localhost:8787",
+            "http://fixture.localhost:8787",
+            "http://127.0.0.1:8787",
+            "http://[::1]:8787",
+        ] {
+            assert!(endpoint_base(good).is_ok(), "{good}");
+        }
         assert_eq!(
             endpoint_base("http://localhost:8787").unwrap(),
             "http://localhost:8787"
-        );
-        assert_eq!(
-            endpoint_base("http://192.168.1.20:8787/base").unwrap(),
-            "http://192.168.1.20:8787/base"
         );
         for bad in [
             "https://user@sync.example",
             "https://sync.example/?x=1",
             "http://sync.example",
+            "http://192.168.1.20:8787/base",
+            "http://10.0.0.8:8787",
+            "http://169.254.1.20:8787",
+            "http://my-pc.local:8787",
+            "http://[fe80::1]:8787",
             "ftp://localhost",
             "https://",
         ] {
             assert!(endpoint_base(bad).is_err(), "{bad}");
         }
+    }
+
+    #[test]
+    fn legacy_private_http_opens_but_refuses_transport() {
+        let portable = Portable::library("http://192.168.1.20:8787/base/").unwrap();
+        assert!(matches!(
+            portable.claim_pairing(
+                "DLP1-AAAA-AAAA-AAAA-AAAA-AAAA-AAAA-AAAA-AAAA",
+                "11111111-1111-4111-8111-111111111111",
+                &"ab".repeat(32),
+                "22222222-2222-4222-8222-222222222222",
+            ),
+            Err(CoreError::Rejected(reason)) if reason == "bad_endpoint"
+        ));
     }
 
     #[test]

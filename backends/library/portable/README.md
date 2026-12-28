@@ -15,10 +15,13 @@ The core now has portable client transport and first high-level pairing primitiv
 (`core/dutiva-core/src/portable.rs`, `core/dutiva-core/src/shelf.rs`):
 endpoint validation, `DLP1` secret generation, pairing/rotation calls, exact interrupted-rotation
 recovery, durable exact pairing claims, pairing-bound registration-id seeding and action-shaped
-sync/storage HTTP. The app now has a fresh-device pairing UI slice: first-run endpoint/pairing
-input, process-memory secret carrying, automatic endpoint-access pairing after the vault opens,
-and an explicit Settings finish step that can route through recovery-code/device-transfer key
-adoption before key-bound encrypted registration. The first-run choice is still either/or with
+sync/storage HTTP. Pairing preparation and submission are separate so browser clients can make
+the exact encrypted claim durable before first network use. The app now has a fresh-device
+pairing UI slice: first-run endpoint/pairing input, process-memory secret carrying, automatic
+endpoint-access pairing after the vault opens, explicit pre-pairing endpoint correction that
+abandons only the unfinished claim in the same open vault, and an explicit Settings finish step
+that can route through recovery-code/device-transfer key adoption before key-bound encrypted
+registration. The first-run choice is still either/or with
 backup restore; pairing a restored vault is part of the unfinished existing-vault endpoint
 migration. It is deliberately not yet endpoint-access recovery for an already registered vault,
 integrated key transfer pairing UX or rollback/fork detection.
@@ -91,8 +94,10 @@ deno run --config backends/library/portable/deno.json --allow-env --allow-net \
   backends/library/portable/functions/server.ts
 ```
 
-`LIBRARY_PORTABLE_HOST` defaults to loopback. Expose the service through a reviewed TLS reverse
-proxy or private network binding before member use; the adapter does not terminate TLS itself.
+`LIBRARY_PORTABLE_HOST` defaults to loopback. Expose member access through a reviewed TLS reverse
+proxy before member use; the adapter does not terminate TLS itself. A plaintext private-network
+binding is deployment-internal only: it must not be the client-visible endpoint, because bearer
+credentials would otherwise cross a network link without transport protection.
 `LIBRARY_S3_ALLOW_CONFIGURED_HTTPS_ENDPOINT=1` is explicit operator opt-in for a portable provider
 endpoint. Without it the shared hosted validation still accepts only the approved Backblaze B2
 Canada East HTTPS endpoint or loopback test doubles. Plain HTTP remains loopback-only.

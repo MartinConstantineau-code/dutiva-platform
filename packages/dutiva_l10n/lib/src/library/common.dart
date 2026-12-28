@@ -446,12 +446,24 @@ abstract final class LibraryCommon {
     'Adresse du point de synchronisation',
   ); // [FR self-authored]
   static const portableEndpointHint = Msg(
-    'https://… or http:// only on your own network',
-    'https://… ou http:// seulement sur votre propre réseau',
+    'https://… or http:// only on this device',
+    'https://… ou http:// seulement sur cet appareil',
   ); // [FR self-authored]
   static const portableEndpointInvalid = Msg(
     'Portable sync cannot use that endpoint address',
     'La synchronisation portable ne peut pas utiliser cette adresse de point de synchronisation',
+  ); // [FR self-authored]
+  static const portableChangeEndpoint = Msg(
+    'Use a different endpoint',
+    'Utiliser un autre point de synchronisation',
+  ); // [FR self-authored]
+  static const portableUseEndpoint = Msg(
+    'Use this endpoint',
+    'Utiliser ce point de synchronisation',
+  ); // [FR self-authored]
+  static const portableEndpointChangeBody = Msg(
+    'Changing the endpoint before pairing abandons any unfinished pairing attempt at the old endpoint. You may need a new pairing code.',
+    'Changer de point de synchronisation avant le jumelage abandonne toute tentative inachevée auprès de l’ancien point. Vous pourriez avoir besoin d’un nouveau code de jumelage.',
   ); // [FR self-authored]
   static const pairingCode = Msg('Pairing code', 'Code de jumelage'); // [FR self-authored]
   static const pairingCodeHint = Msg(

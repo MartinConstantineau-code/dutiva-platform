@@ -117,7 +117,7 @@ class SettingsScreen extends StatelessWidget {
                     workspace.setPngPixels(v);
                   },
                 ),
-              if (workspace.hostedOffered && workspace.settings != null)
+              if (workspace.syncUploadsOffered && workspace.settings != null)
                 SwitchListTile.adaptive(
                   key: const ValueKey('large-uploads-metered'),
                   secondary: const Icon(LucideIcons.cloud),

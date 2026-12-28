@@ -88,6 +88,9 @@ abstract class LibraryCore implements RustOpaqueInterface {
   /// the caller must persist the fresh recovery key and remove sealed files.
   Future<void> libraryEraseAccount();
 
+  /// Sends the durable exact portable pairing claim and adopts its credential.
+  Future<void> libraryFinishPortablePairing({required String pairingSecret});
+
   /// Commits every fully uploaded hosted manifest.
   Future<int> libraryHostedCommitUploads();
 
@@ -123,11 +126,17 @@ abstract class LibraryCore implements RustOpaqueInterface {
   /// Claims one portable pairing secret and adopts its device credential.
   Future<void> libraryPairPortable({required String pairingSecret});
 
+  /// Writes the exact portable pairing claim before its first network use.
+  Future<void> libraryPreparePortablePairing({required String pairingSecret});
+
   /// Registers this device for Library's hosted ciphertext sync.
   Future<String> libraryRegisterDevice({required String label});
 
   /// Renames one active hosted device through ciphertext-only exact retry.
   Future<void> libraryRenameDevice({required String deviceId, required String label});
+
+  /// Replaces the endpoint before pairing, abandoning any unfinished claim.
+  Future<String> libraryReplaceUnpairedPortableEndpoint({required String endpointUrl});
 
   /// Revokes another active hosted device's current registration through exact retry.
   Future<void> libraryRevokeDevice({required String deviceId});
