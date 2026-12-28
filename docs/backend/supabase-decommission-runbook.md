@@ -134,17 +134,19 @@ the ADR-0040 pilot. Do not parallelize first cutovers.
    written to the artifact set):
    `SUPABASE_DB_URL=postgres://... scripts/export_hosted.sh --product=<p> --out=<archive>`
    This captures: full database archive, product-schema data, auth/storage
-   schema data, runtime bindings on internal tables (policies on
-   `auth.users`/`storage.objects`/`realtime.messages`, triggers, realtime
-   publication members), cron jobs, the migration ledger, and the storage
-   object inventory. Storage bytes are exported separately with
+   schema data, product-object access-control entries (grants/revocations,
+   while ownership is normalized), runtime bindings on internal tables
+   (policies on `auth.users`/`storage.objects`/`realtime.messages`, triggers,
+   realtime publication members), cron jobs, the migration ledger, and the
+   storage object inventory. Storage bytes are exported separately with
    `export_storage.py`.
 2. Restore into the scratch runtime:
    `DUTIVA_RESTORE_SCRATCH_CONFIRM=YES scripts/restore_bootstrap.sh --archive=<archive> --migrations=backends/<p>/supabase/migrations --compose-dir=backends/compat/rendered/<p>`
    The restore seeds the compatibility ledger from the hosted migration
-   history, applies only migrations the hosted project never had (the portable
-   compat migrations), restores runtime bindings, and imports storage bytes
-   to their versioned file-backend paths.
+   history, refuses archives exported before access-control preservation,
+   applies only migrations the hosted project never had (the portable compat
+   migrations), restores runtime bindings, and imports storage bytes to their
+   versioned file-backend paths.
 3. Verify: row counts per table against the export evidence, one real sign-in,
    one real sync round-trip, cron job inventory matches the matrix
    `cron_literal_names`, sweep fires and reaches the edge function (vault

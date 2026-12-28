@@ -27,7 +27,7 @@ mkdir -p "$out/db" "$out/storage" "$out/evidence"
 chmod 700 "$out" 2>/dev/null || true
 
 echo "export: writing full database archive"
-pg_dump --format=custom --compress=6 --no-owner --no-privileges \
+pg_dump --format=custom --compress=6 --no-owner \
   --file="$out/db/full-database.dump" "$SUPABASE_DB_URL"
 
 echo "export: discovering product schemas"
@@ -39,11 +39,11 @@ done
 printf '%s\n' $schemas public | awk '!seen[$0]++' > "$out/evidence/product-schemas.txt"
 
 echo "export: writing product schema+data archive for: $schemas public"
-pg_dump --format=custom --compress=6 --no-owner --no-privileges \
+pg_dump --format=custom --compress=6 --no-owner \
   "$@" --file="$out/db/product-schema-data.dump" "$SUPABASE_DB_URL"
 
 echo "export: writing account/storage metadata data archive"
-auth_tables=$(psql -X -q -t -A "$SUPABASE_DB_URL" -c "select tablename from information_schema.tables where table_schema = 'auth' and tablename in ('users','identities','mfa_factors','mfa_challenges','mfa_amr_claims','audit_log_entries','sso_providers','sso_domains','saml_providers','oauth_clients','oauth_authorizations','oauth_consents') order by tablename")
+auth_tables=$(psql -X -q -t -A "$SUPABASE_DB_URL" -c "select table_name from information_schema.tables where table_schema = 'auth' and table_name in ('users','identities','mfa_factors','mfa_challenges','mfa_amr_claims','audit_log_entries','sso_providers','sso_domains','saml_providers','oauth_clients','oauth_authorizations','oauth_consents') order by table_name")
 printf '%s\n' $auth_tables > "$out/evidence/auth-tables-exported.txt"
 for required in users identities; do
   grep -q "^$required$" "$out/evidence/auth-tables-exported.txt" || {
@@ -54,7 +54,7 @@ done
 # pg_dump ignores --schema once any --table is present (verified against
 # PostgreSQL 16/17 host binaries), so every required storage table is named
 # explicitly; omitting them would lose bucket/object metadata rows.
-storage_tables=$(psql -X -q -t -A "$SUPABASE_DB_URL" -c "select tablename from information_schema.tables where table_schema = 'storage' and tablename not in ('migrations') order by tablename")
+storage_tables=$(psql -X -q -t -A "$SUPABASE_DB_URL" -c "select table_name from information_schema.tables where table_schema = 'storage' and table_name not in ('migrations') order by table_name")
 printf '%s\n' $storage_tables > "$out/evidence/storage-tables-exported.txt"
 for required in buckets objects; do
   grep -q "^$required$" "$out/evidence/storage-tables-exported.txt" || {
@@ -69,7 +69,7 @@ done
 for table in $storage_tables; do
   set -- "$@" --table="storage.$table"
 done
-pg_dump --format=custom --compress=6 --no-owner --no-privileges --data-only \
+pg_dump --format=custom --compress=6 --no-owner --data-only \
   "$@" --file="$out/db/platform-account-storage-data.dump" "$SUPABASE_DB_URL" || {
     echo "export: platform metadata archive failed; not treating export as complete" >&2
     exit 1
@@ -127,6 +127,7 @@ product_schema_data=db/product-schema-data.dump
 platform_account_storage_data=db/platform-account-storage-data.dump
 runtime_bindings=db/runtime-bindings.sql
 storage_manifest=storage/storage-manifest.json
+privileges_preserved=true
 checksums=SHA256SUMS
 sessions_deliberately_excluded=true
 vault_decrypted_secrets_deliberately_excluded=true

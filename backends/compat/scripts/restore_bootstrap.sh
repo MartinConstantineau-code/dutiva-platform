@@ -29,7 +29,7 @@ fi
 abspath() {
   # Resolve through the shell so git-bash drive paths (/c/...) and any
   # other shell-resolvable form canonicalize the same way.
-  (cd "$1" 2>/dev/null && pwd) || { echo "restore: input path not found: $1" >&2; exit 2; }
+  (CDPATH= cd -- "$1" 2>/dev/null && pwd) || { echo "restore: input path not found: $1" >&2; exit 2; }
 }
 archive=$(abspath "$archive")
 migrations=$(abspath "$migrations")
@@ -39,6 +39,10 @@ test -f "$archive/db/product-schema-data.dump"
 test -f "$archive/db/platform-account-storage-data.dump"
 test -f "$archive/db/runtime-bindings.sql"
 test -f "$archive/evidence/supabase-migration-ledger.csv"
+grep -q '^privileges_preserved=true$' "$archive/evidence/export-manifest.txt" 2>/dev/null || {
+  echo "restore: archive predates privilege-preserving export; refusing an authorization-unsafe restore" >&2
+  exit 1
+}
 command -v docker >/dev/null || { echo "docker is required" >&2; exit 2; }
 command -v python3 >/dev/null || PY=python
 PY=${PY:-python3}
@@ -71,11 +75,16 @@ docker cp "$work/seed-ledger.sql" "$dbcid:/tmp/seed-ledger.sql"
 # auth.users fails validation and rolls the product restore back.
 echo "restore: restoring account and storage metadata rows (sessions excluded by export)"
 docker compose exec -T db pg_restore -U postgres -d postgres \
-  --no-owner --no-privileges --single-transaction --disable-triggers /tmp/platform-account-storage-data.dump
+  --no-owner --single-transaction --disable-triggers /tmp/platform-account-storage-data.dump
 
 echo "restore: restoring product schemas and rows"
+# pg_dump emits CREATE SCHEMA public for the always-included public schema.
+# The compatibility database already has it, and --single-transaction makes
+# that one duplicate-object error fatal, so filter only that TOC entry while
+# preserving schema objects, rows and access-control entries.
+docker compose exec -T db sh -c "pg_restore --list /tmp/product-schema-data.dump | sed '/^[0-9][0-9]*; [0-9][0-9]* [0-9][0-9]* SCHEMA - public /s/^/;/' > /tmp/product-schema-data.list"
 docker compose exec -T db pg_restore -U postgres -d postgres \
-  --no-owner --no-privileges --single-transaction /tmp/product-schema-data.dump
+  --no-owner --single-transaction -L /tmp/product-schema-data.list /tmp/product-schema-data.dump
 
 echo "restore: restoring product policies, triggers and realtime publication bindings"
 docker compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres \
@@ -85,7 +94,7 @@ if [ -f "$archive/db/cron-job-data.dump" ]; then
   echo "restore: restoring pg_cron job definitions"
   docker cp "$archive/db/cron-job-data.dump" "$dbcid:/tmp/cron-job-data.dump"
   docker compose exec -T db pg_restore -U postgres -d postgres \
-    --no-owner --no-privileges --single-transaction --disable-triggers /tmp/cron-job-data.dump
+    --no-owner --single-transaction --disable-triggers /tmp/cron-job-data.dump
   docker compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres \
     -c "select setval('cron.jobid_seq', coalesce(max(jobid), 1), max(jobid) is not null) from cron.job"
 elif grep -R -q 'cron\.schedule' "$migrations" 2>/dev/null; then
