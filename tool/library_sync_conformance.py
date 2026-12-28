@@ -78,6 +78,15 @@ def psql_scalar(pg_uri, sql):
     return result.stdout.strip()
 
 
+def valid_uuid_text(value):
+    if not isinstance(value, str):
+        return False
+    try:
+        return str(uuid.UUID(value)) == value
+    except ValueError:
+        return False
+
+
 def pairing_secret():
     raw = secrets.token_bytes(20)
     encoded = base64.b32encode(raw).decode().rstrip("=")
@@ -264,7 +273,7 @@ class Context:
             "claimId": str(uuid.uuid4()),
         }
         status, claimed = post_json(self.endpoints.pairing_url, claim_body)
-        need(status == 200 and claimed.get("claimed") is True, "pairing claim failed", (status, claimed))
+        need(status == 200 and claimed.get("claimed") is True and valid_uuid_text(claimed.get("memberId")), "pairing claim failed", (status, claimed))
         return credential_text
 
     def sweep(self, secret, body=None):
@@ -958,7 +967,7 @@ def case_pairing_rotation_revocation(ctx):
         credentialHash=hashlib.sha256(credential_raw).hexdigest(),
         claimId=str(uuid.uuid4()),
     )
-    need(status == 200 and claimed.get("claimed") is True, "additional pairing claim failed", (status, claimed))
+    need(status == 200 and claimed.get("claimed") is True and valid_uuid_text(claimed.get("memberId")), "additional pairing claim failed", (status, claimed))
     status, registered = ctx.request(
         "sync", "register_device", credential_text,
         deviceId=device_id,
@@ -1991,7 +2000,7 @@ def portable_local_fixture():
                 "claimId": str(uuid.uuid4()),
             }
             status, claim = post_json(pairing_url, claim_body)
-            need(status == 200 and claim.get("claimed") is True, "bootstrap pairing claim failed", (name, status, claim))
+            need(status == 200 and claim.get("claimed") is True and valid_uuid_text(claim.get("memberId")), "bootstrap pairing claim failed", (name, status, claim))
             credentials[name] = credential_text
             credential_device_ids[name] = device_id
         psql(

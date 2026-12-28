@@ -132,7 +132,10 @@ The endpoint decodes and hashes the pairing secret, then in one transaction:
 6. records enough claim receipt state to replay the original outcome.
 
 The plaintext device credential never appears in the claim. The endpoint learns
-it only later as a bearer secret and still stores only its hash.
+it only later as a bearer secret and still stores only its hash. A successful
+claim answer is `{ "ok": true, "claimed": true, "memberId": "<uuid>" }`; the
+member id lets the device distinguish the endpoint member it joined without
+exposing that identifier to any device lacking the pairing secret.
 
 Exact retry semantics:
 
