@@ -20,6 +20,7 @@ def main():
     examples = [
         "library-portable-transport-probe",
         "library-portable-pairing-probe",
+        "library-portable-interactive-sync-probe",
     ]
     for example in examples:
         subprocess.run(
@@ -46,6 +47,10 @@ def main():
                 "LIBRARY_PORTABLE_PAIRING_SECRET": pairing_text,
                 "LIBRARY_PORTABLE_MEMBER_ID": member_id,
             })
+            if example == "library-portable-interactive-sync-probe":
+                second_raw, second_text = conformance.pairing_secret()
+                control.provision_pairing(member_id, hashlib.sha256(second_raw).hexdigest())
+                env["LIBRARY_PORTABLE_SECOND_PAIRING_SECRET"] = second_text
             subprocess.run(
                 [str(ROOT / f"target/debug/examples/{example}")],
                 cwd=ROOT,

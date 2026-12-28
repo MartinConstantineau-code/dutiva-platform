@@ -2538,6 +2538,8 @@ void main() {
       expect(p.core.registrationCalls, 2);
       expect(p.core.deviceLabel, LibraryCommon.thisDevice.en);
       expect(find.text(LibraryCommon.portableOn.en), findsOneWidget);
+      expect(p.core.hostedMetadataSyncs, 1);
+      expect(p.core.hostedCalls, contains('metadata'));
       expect(tester.takeException(), isNull);
     });
   });

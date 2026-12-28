@@ -64,6 +64,11 @@ class LibraryPortableContractTest(unittest.TestCase):
         self.assertNotIn("pairing_text',", tool)
         self.assertIn("shown once", tool)
 
+    def test_client_probe_includes_two_device_interactive_sync(self):
+        probe = (ROOT / "tool/library_portable_client_probe.py").read_text()
+        self.assertIn("library-portable-interactive-sync-probe", probe)
+        self.assertIn("LIBRARY_PORTABLE_SECOND_PAIRING_SECRET", probe)
+
 
 if __name__ == "__main__":
     unittest.main()

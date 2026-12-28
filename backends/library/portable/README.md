@@ -21,10 +21,14 @@ pairing UI slice: first-run endpoint/pairing input, process-memory secret carryi
 endpoint-access pairing after the vault opens, explicit pre-pairing endpoint correction that
 abandons only the unfinished claim in the same open vault, and an explicit Settings finish step
 that can route through recovery-code/device-transfer key adoption before key-bound encrypted
-registration. The first-run choice is still either/or with
-backup restore; pairing a restored vault is part of the unfinished existing-vault endpoint
-migration. It is deliberately not yet endpoint-access recovery for an already registered vault,
-integrated key transfer pairing UX or rollback/fork detection.
+registration. Completing portable registration now starts the same serialized
+object-before-metadata interactive sync orchestration as the reference hosted profile. A live
+two-device probe proves first upload, metadata pull, authenticated chunk download/opening,
+reverse metadata sync and revocation loss of endpoint access against this disposable adapter.
+The first-run choice is still either/or with backup restore; pairing a restored vault is part
+of the unfinished existing-vault endpoint migration. It is deliberately not yet endpoint-access
+recovery for an already registered vault, integrated key transfer pairing UX, browser
+exact-retry sync durability evidence or rollback/fork detection.
 
 ## Components
 
@@ -130,12 +134,14 @@ python3 tool/library_portable_contract_test.py
   deno task test
 )
 python3 backends/library/portable/tests/live_test.py
-python3 tool/library_portable_client_probe.py   # low-level transport and high-level pairing/registration
+python3 tool/library_portable_client_probe.py   # transport, pairing/registration and two-device interactive sync
 ```
 
-The client probe additionally runs the real Rust transport against a fresh disposable endpoint:
+The client probe additionally runs the real Rust transport and high-level client against a fresh disposable endpoint:
 pairing claim, device registration, narrow device inventory, usage export, credential rotation,
-successor use and previous-credential refusal.
+successor use and previous-credential refusal; then two paired vaults synchronize an encrypted
+item record and its object bytes, open the original plaintext after authenticated download,
+reverse a metadata edit and prove revocation removes the second device's endpoint access.
 
 The live smoke currently proves migration application, bootstrap pairing claim exact retry after a
 dropped committed response, malformed/unknown/expired/consumed pairing refusal, altered claim

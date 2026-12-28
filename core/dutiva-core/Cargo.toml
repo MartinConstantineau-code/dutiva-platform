@@ -26,6 +26,11 @@ path = "examples/library_portable_pairing_probe.rs"
 required-features = ["library"]
 
 [[example]]
+name = "library-portable-interactive-sync-probe"
+path = "examples/library_portable_interactive_sync_probe.rs"
+required-features = ["library"]
+
+[[example]]
 name = "snapshot-restore-probe"
 path = "examples/snapshot_restore_probe.rs"
 required-features = ["careers"]
