@@ -29,7 +29,7 @@ two-device probe proves first upload, metadata pull, authenticated chunk downloa
 reverse metadata sync and revocation loss of endpoint access against this disposable adapter.
 The live pairing probe also expires a credential at the endpoint, proves access is cleared,
 recovers with a fresh pairing as a replacement device, registers it, explicitly revokes the old
-inventory row and syncs again.
+inventory row and syncs again with the item's synced placement preserved.
 Metadata writes and upload opens now derive deterministic exact-retry identities/ciphertext
 under the library key, and feed application semantically reconciles a row exactly equal to the
 dirty local record as already-applied desired state. Core regressions simulate browser vault

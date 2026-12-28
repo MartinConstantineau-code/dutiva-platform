@@ -3,11 +3,47 @@
 //! never point it at real member data.
 
 use dutiva_core::LibraryCore;
+use dutiva_types::shelf::ShelfItem;
+use std::collections::HashMap;
+
+type Files = HashMap<String, Vec<u8>>;
+
+fn keep(core: &LibraryCore, name: &str, bytes: &[u8], files: &mut Files) -> ShelfItem {
+    let import = core
+        .shelf_import_begin(name, bytes.len() as u64, bytes)
+        .unwrap();
+    for f in core.shelf_import_chunk(&import.id, 0, bytes).unwrap() {
+        files.insert(f.name, f.bytes);
+    }
+    for f in core.shelf_import_flush(&import.id).unwrap() {
+        files.insert(f.name, f.bytes);
+    }
+    core.shelf_import_finish(&import.id).unwrap()
+}
+
+fn sync_out(core: &LibraryCore, files: &Files) {
+    for job in core.library_hosted_uploads().unwrap() {
+        for name in job.chunks {
+            if let Some(bytes) = files.get(&name) {
+                core.library_hosted_put(&job.item_id, &name, bytes, true)
+                    .unwrap();
+            } else {
+                assert!(
+                    core.library_hosted_complete_present(&job.item_id, &name)
+                        .unwrap()
+                );
+            }
+        }
+    }
+    core.library_hosted_commit_uploads().unwrap();
+    core.library_sync_metadata().unwrap();
+}
 
 fn env(name: &str) -> String {
     std::env::var(name).unwrap_or_else(|_| panic!("missing {name}"))
 }
 
+#[allow(clippy::too_many_lines)] // one linear disposable-endpoint evidence script
 fn main() {
     let endpoint = env("LIBRARY_PORTABLE_ENDPOINT");
     let pairing_secret = env("LIBRARY_PORTABLE_PAIRING_SECRET");
@@ -44,6 +80,13 @@ fn main() {
     );
     let usage = core.library_hosted_usage().unwrap();
     assert!(usage.allowance_bytes > 0);
+
+    let original = b"portable recovery placement plaintext\n".repeat(8);
+    let mut files = Files::new();
+    let item = keep(&core, "recovery-placement.txt", &original, &mut files);
+    core.shelf_set_place(&item.id, "synced").unwrap();
+    sync_out(&core, &files);
+    assert_eq!(core.shelf_item(&item.id).unwrap().unwrap().place, "synced");
 
     drop(core);
     let reopened =
@@ -116,6 +159,10 @@ fn main() {
             .any(|row| row.id == replacement && !row.revoked)
     );
     assert!(recovered.library_sync_metadata().is_ok());
+    assert_eq!(
+        recovered.shelf_item(&item.id).unwrap().unwrap().place,
+        "synced"
+    );
     drop(recovered);
 
     let _ = std::fs::remove_dir_all(directory);
