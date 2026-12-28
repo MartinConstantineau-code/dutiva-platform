@@ -140,6 +140,19 @@ class RenderTests(unittest.TestCase):
             for name in (".env", "functions.env"):
                 self.assertEqual((out / name).stat().st_mode & 0o777, 0o600, name)
 
+    def test_init_env_force_preserves_database_password_and_rotates_jwt(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "press"
+            render.render_product("press", out)
+            render.init_env(out, "http://127.0.0.1:8830", None)
+            first = render.parse_env_file(out / ".env")
+            render.init_env(out, "http://127.0.0.1:8830", None, force=True)
+            second = render.parse_env_file(out / ".env")
+            self.assertEqual(first["POSTGRES_PASSWORD"], second["POSTGRES_PASSWORD"])
+            self.assertNotEqual(first["JWT_SECRET"], second["JWT_SECRET"])
+            self.assertNotEqual(first["ANON_KEY"], second["ANON_KEY"])
+
+
 class StorageImportTests(unittest.TestCase):
     def test_current_rows_restore_to_their_versioned_file_backend_path(self) -> None:
         scripts = Path(__file__).resolve().parents[1] / "backends" / "compat" / "scripts"

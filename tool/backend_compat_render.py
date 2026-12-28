@@ -96,6 +96,7 @@ def env_template(product: str, values: dict[str, str]) -> str:
         "MAILER_URLPATHS_EMAIL_CHANGE=/auth/v1/verify",
         "",
         "# Rotate these only with a planned re-sign-in/outage. The two API keys are JWTs minted from JWT_SECRET.",
+        "# init-env --force preserves POSTGRES_PASSWORD; rotating database role passwords is a separate live-SQL operation.",
         f"POSTGRES_PASSWORD={values['POSTGRES_PASSWORD']}",
         f"JWT_SECRET={values['JWT_SECRET']}",
         f"ANON_KEY={values['ANON_KEY']}",
@@ -653,6 +654,13 @@ def init_env(rendered: Path, public_url: str, site_url: str | None, force: bool 
     product = manifest["inventory"]["product"]
     if not (public_url.startswith("https://") or public_url.startswith("http://127.0.0.1") or public_url.startswith("http://localhost")):
         raise SystemExit("public URL must be HTTPS, except loopback HTTP for local rehearsal")
+    existing_env = parse_env_file(env_path)
+    existing_postgres_password = existing_env.get("POSTGRES_PASSWORD", "")
+    postgres_password = (
+        existing_postgres_password
+        if force and existing_postgres_password and existing_postgres_password != "CHANGE_ME_GENERATED"
+        else secrets.token_urlsafe(36)
+    )
     jwt_secret = secrets.token_urlsafe(48)
     anon, service = api_keys(jwt_secret, product)
     values = {
@@ -660,7 +668,7 @@ def init_env(rendered: Path, public_url: str, site_url: str | None, force: bool 
         "PUBLIC_URL": public_url.rstrip("/"),
         "SITE_URL": (site_url or public_url).rstrip("/"),
         "ADDITIONAL_REDIRECT_URLS": "",
-        "POSTGRES_PASSWORD": secrets.token_urlsafe(36),
+        "POSTGRES_PASSWORD": postgres_password,
         "JWT_SECRET": jwt_secret,
         "ANON_KEY": anon,
         "SERVICE_ROLE_KEY": service,
