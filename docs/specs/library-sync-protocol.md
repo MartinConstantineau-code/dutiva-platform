@@ -318,6 +318,25 @@ delete hosted ciphertext objects, revoke an external identity-provider session
 or rotate the library key. Because hosted devices share the library key,
 revocation is not key-compromise remediation.
 
+### 5.4 `inspect_devices`
+
+Request field: `deviceId`.
+
+Returns `{ ok: true, devices }` with the same ciphertext device rows carried
+by `export` and no other member data. This narrow read is registration
+preflight: unlike ordinary member operations, it is available to a credential
+whose device is pending registration so the client can prove that existing
+device ciphertext authenticates under its library key before writing a label
+that could otherwise poison inventory. It exposes no sync rows, object
+metadata, usage gauge or recovery envelope.
+
+This preflight does not meaningfully widen access in a pairing-issued-device
+profile: that credential is already authorization to register its bound
+device, after which ordinary inventory becomes available. Credential-bound
+profiles still require the operation's `deviceId` to equal the credential's
+bound device. The read shares the `export` rate budget because it is a narrow
+metadata-export subset.
+
 ## 6. Wrapped recovery envelope
 
 ### 6.1 `put_recovery_key`

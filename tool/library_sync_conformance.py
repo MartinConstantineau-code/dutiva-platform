@@ -78,6 +78,15 @@ def psql_scalar(pg_uri, sql):
     return result.stdout.strip()
 
 
+def valid_uuid_text(value):
+    if not isinstance(value, str):
+        return False
+    try:
+        return str(uuid.UUID(value)) == value
+    except ValueError:
+        return False
+
+
 def pairing_secret():
     raw = secrets.token_bytes(20)
     encoded = base64.b32encode(raw).decode().rstrip("=")
@@ -264,7 +273,7 @@ class Context:
             "claimId": str(uuid.uuid4()),
         }
         status, claimed = post_json(self.endpoints.pairing_url, claim_body)
-        need(status == 200 and claimed.get("claimed") is True, "pairing claim failed", (status, claimed))
+        need(status == 200 and claimed.get("claimed") is True and valid_uuid_text(claimed.get("memberId")), "pairing claim failed", (status, claimed))
         return credential_text
 
     def sweep(self, secret, body=None):
@@ -315,6 +324,22 @@ def case_device_registration(ctx):
         "device_not_registered",
         "unregistered device was accepted",
     )
+    status, preflight = ctx.request(
+        "sync", "inspect_devices", unregistered_token,
+        device_id=unregistered,
+    )
+    need(
+        status == 200 and preflight.get("ok") is True and isinstance(preflight.get("devices"), list)
+        and "rows" not in preflight and "recoveryKey" not in preflight and "allowanceBytes" not in preflight,
+        "registration preflight was not narrow device inventory",
+        (status, preflight),
+    )
+    unregistered_export = expect_refusal(
+        ctx.request("sync", "export", unregistered_token, device_id=unregistered, cursor=0),
+        403,
+        "device_not_registered",
+        "unregistered device reached full export",
+    )
     first_status, first = ctx.request(
         "sync", "register_device", ctx.endpoints.token,
         deviceId=ctx.device_id,
@@ -337,11 +362,20 @@ def case_device_registration(ctx):
         "device_conflict",
         "altered same-device registration was accepted",
     )
+    status, inspected = ctx.request("sync", "inspect_devices", ctx.endpoints.token)
+    need(
+        status == 200 and any(row.get("deviceId") == ctx.device_id for row in inspected.get("devices", [])),
+        "post-registration device inspection omitted the device",
+        (status, inspected),
+    )
     status, exported = ctx.request("sync", "export", ctx.endpoints.token, cursor=0)
     need(status == 200 and isinstance(exported.get("storedBytes"), int), "initial export accounting failed", (status, exported))
     ctx.initial_stored_bytes = exported["storedBytes"]
     return {
         "unregisteredRefusal": unregistered_refusal,
+        "registrationPreflight": True,
+        "unregisteredExportRefusal": unregistered_export,
+        "postRegistrationInspection": True,
         "exactRetry": retry_status == 200,
         "alteredConflict": conflict,
     }
@@ -958,7 +992,7 @@ def case_pairing_rotation_revocation(ctx):
         credentialHash=hashlib.sha256(credential_raw).hexdigest(),
         claimId=str(uuid.uuid4()),
     )
-    need(status == 200 and claimed.get("claimed") is True, "additional pairing claim failed", (status, claimed))
+    need(status == 200 and claimed.get("claimed") is True and valid_uuid_text(claimed.get("memberId")), "additional pairing claim failed", (status, claimed))
     status, registered = ctx.request(
         "sync", "register_device", credential_text,
         deviceId=device_id,
@@ -1991,7 +2025,7 @@ def portable_local_fixture():
                 "claimId": str(uuid.uuid4()),
             }
             status, claim = post_json(pairing_url, claim_body)
-            need(status == 200 and claim.get("claimed") is True, "bootstrap pairing claim failed", (name, status, claim))
+            need(status == 200 and claim.get("claimed") is True and valid_uuid_text(claim.get("memberId")), "bootstrap pairing claim failed", (name, status, claim))
             credentials[name] = credential_text
             credential_device_ids[name] = device_id
         psql(

@@ -11,6 +11,11 @@ service-role client library, project reference and edge-function path requiremen
 remains the protocol substrate because `DLS1` needs atomic compare-write, revision allocation,
 exact-operation receipts, object lifecycle transitions and erasure state.
 
+The core now has a first portable client transport primitive (`core/dutiva-core/src/portable.rs`):
+endpoint validation, `DLP1` secret generation, pairing/rotation calls, exact interrupted-rotation
+recovery and action-shaped sync/storage HTTP. It is deliberately not yet product pairing,
+registration, UI binding or rollback/fork detection.
+
 ## Components
 
 - `sql/0000_postgres_compat.sql` — minimal PostgreSQL compatibility shape for the reviewed Library
@@ -113,7 +118,12 @@ python3 tool/library_portable_contract_test.py
   deno task test
 )
 python3 backends/library/portable/tests/live_test.py
+python3 tool/library_portable_client_probe.py
 ```
+
+The client probe additionally runs the real Rust transport against a fresh disposable endpoint:
+pairing claim, device registration, narrow device inventory, usage export, credential rotation,
+successor use and previous-credential refusal.
 
 The live smoke currently proves migration application, bootstrap pairing claim exact retry after a
 dropped committed response, malformed/unknown/expired/consumed pairing refusal, altered claim

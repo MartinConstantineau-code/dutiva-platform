@@ -61,13 +61,13 @@ export async function handle(
   if (body.action === 'claim_pairing') {
     if (claimThrottled(remoteAddress)) return fail('rate_limited', 429)
     try {
-      await backend.claimPairing(
+      const claim = await backend.claimPairing(
         body.pairingSecret as string,
         body.deviceId as string,
         body.credentialHash as string,
         body.claimId as string,
       )
-      return ok({ claimed: true })
+      return ok({ claimed: true, memberId: claim.userId })
     } catch (error) {
       return errorResponse(error, 'pairing_claim')
     }

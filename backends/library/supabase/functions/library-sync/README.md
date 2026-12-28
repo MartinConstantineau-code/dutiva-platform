@@ -75,6 +75,17 @@ the library key. Because device ids are client-generated and hosted devices shar
 it is not key-compromise remediation; real key replacement/rotation semantics remain a separate
 product decision.
 
+### `inspect_devices`
+
+Body: `deviceId`.
+
+Returns only `{ ok: true, devices }`, with the same ciphertext device rows carried by `export`.
+This is registration preflight: a pairing-issued but not yet registered device may use it to prove
+library-key compatibility before writing its label. It carries no sync rows, object metadata,
+usage gauge or recovery envelope. Credential-bound portable callers must name their bound device;
+ordinary content/export operations still require an active registered device. The read shares the
+`export` hourly budget.
+
 ### `write`
 
 Body:
@@ -175,8 +186,9 @@ URLs.
 ## Fixed hourly abuse ceilings
 
 Per member: 60 device registrations, 120 device renames, 120 device revocations, 60
-recovery-envelope writes, 300 sync writes, 600 feed reads and 120 export pages per hour. These are
-abuse ceilings, not product plan limits.
+recovery-envelope writes, 300 sync writes, 600 feed reads and 120 export pages per hour;
+`inspect_devices` shares the export-page budget. These are abuse ceilings, not product plan
+limits.
 
 ## Deliberate boundaries
 

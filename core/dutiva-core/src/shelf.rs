@@ -3074,12 +3074,19 @@ impl LibraryCoreRef<'_> {
     /// expired access token once as every hosted read does.
     pub(crate) fn library_hosted_usage(&self) -> Result<LibraryHostedUsage> {
         self.shelf_product()?;
+        let device_id = self.db().meta_get(HOSTED_DEVICE_ID)?;
         let mut session = self.core.fresh_session()?;
-        match self.core.remote.library_hosted_usage(&session.access_token) {
+        match self
+            .core
+            .remote
+            .library_hosted_usage(&session.access_token, device_id.as_deref())
+        {
             Ok(usage) => Ok(usage),
             Err(CoreError::SignedOut) => {
                 session = self.core.renew(&session)?;
-                self.core.remote.library_hosted_usage(&session.access_token)
+                self.core
+                    .remote
+                    .library_hosted_usage(&session.access_token, device_id.as_deref())
             }
             Err(err) => Err(err),
         }
@@ -3091,19 +3098,22 @@ impl LibraryCoreRef<'_> {
         let mut rows = Vec::new();
         let mut seen = std::collections::HashSet::new();
         let mut after: Option<String> = None;
+        let device_id = self.db().meta_get(HOSTED_DEVICE_ID)?;
         let mut session = self.core.fresh_session()?;
         loop {
-            let page = match self
-                .core
-                .remote
-                .library_devices(&session.access_token, after.as_deref())
-            {
+            let page = match self.core.remote.library_devices(
+                &session.access_token,
+                device_id.as_deref(),
+                after.as_deref(),
+            ) {
                 Ok(page) => page,
                 Err(CoreError::SignedOut) => {
                     session = self.core.renew(&session)?;
-                    self.core
-                        .remote
-                        .library_devices(&session.access_token, after.as_deref())?
+                    self.core.remote.library_devices(
+                        &session.access_token,
+                        device_id.as_deref(),
+                        after.as_deref(),
+                    )?
                 }
                 Err(err) => return Err(err),
             };
@@ -5516,6 +5526,7 @@ mod tests {
         fn library_devices(
             &self,
             _: &str,
+            _: Option<&str>,
             after_device_id: Option<&str>,
         ) -> Result<Vec<crate::remote::LibraryDeviceRow>> {
             lock(&self.device_read_afters).push(after_device_id.map(str::to_owned));
@@ -5531,6 +5542,7 @@ mod tests {
         fn library_hosted_usage(
             &self,
             access_token: &str,
+            _: Option<&str>,
         ) -> Result<dutiva_types::shelf::LibraryHostedUsage> {
             let mut server = lock(&self.hosted);
             server.usage_calls.push(access_token.to_owned());
