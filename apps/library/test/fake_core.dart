@@ -44,6 +44,8 @@ class FakeCore implements CorePort {
   var hostedMetadataSyncs = 0;
   final hostedCalls = <String>[];
   final requestedCodes = <String>[];
+  final portablePairingCalls = <String>[];
+  Object? portablePairingFailure;
   final hostedDeviceRows = <LibraryDevice>[];
   final renameCalls = <(String, String)>[];
   final revokeCalls = <String>[];
@@ -295,6 +297,16 @@ class FakeCore implements CorePort {
 
   @override
   Future<String?> signedInEmail() async => email;
+
+  @override
+  Future<void> libraryPairPortable(String pairingSecret) async {
+    portablePairingCalls.add(pairingSecret);
+    if (portablePairingFailure case final failure?) throw failure;
+    if (!pairingSecret.startsWith('DLP1-')) {
+      throw const Failure(kind: FailureKind.rejected, code: 'invalid_pairing');
+    }
+    email = 'portable-endpoint';
+  }
 
   @override
   Future<String> libraryRegisterDevice(String label) async {

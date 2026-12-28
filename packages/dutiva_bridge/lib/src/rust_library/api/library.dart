@@ -189,6 +189,12 @@ abstract class LibraryCore implements RustOpaqueInterface {
     endpointUrl: endpointUrl,
   );
 
+  /// Validates and canonicalizes a member-controlled portable endpoint.
+  static Future<String> portableEndpointBase({required String endpointUrl}) => RustLibLibrary
+      .instance
+      .api
+      .crateApiLibraryLibraryCorePortableEndpointBase(endpointUrl: endpointUrl);
+
   /// Starts a sign-in code for the member's email.
   Future<void> requestCode({required String email});
 

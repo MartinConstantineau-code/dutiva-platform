@@ -82579,6 +82579,21 @@ public func installMemoryEmbeddingModel(tokenizerBytes: Data, modelBytes: Data, 
 }
 }
 /**
+ * Validates and canonicalizes a member-controlled portable endpoint before
+ * a first vault chooses its remote profile.
+ *
+ * # Errors
+ * `Rejected` `bad_endpoint` for an endpoint outside the portable address rules.
+ */
+public func libraryPortableEndpointBase(endpointUrl: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_func_library_portable_endpoint_base(
+        FfiConverterString.lower(endpointUrl),uniffiCallStatus
+    )
+})
+}
+/**
  * Decodes a Library recovery code for the platform's key store before
  * opening a vault whose key was lost.
  *
@@ -82926,6 +82941,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_func_install_memory_embedding_model() != 56144) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_func_library_portable_endpoint_base() != 6635) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_func_library_recovery_key_bytes() != 38733) {

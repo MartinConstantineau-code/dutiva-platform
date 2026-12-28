@@ -19976,6 +19976,19 @@ pub fn library_recovery_key_bytes(code: String) -> Result<Vec<u8>> {
     Ok(dutiva_core::LibraryCore::shelf_recovery_key_bytes(&code)?.to_vec())
 }
 
+/// Validates and canonicalizes a member-controlled portable endpoint before
+/// a first vault chooses its remote profile.
+///
+/// # Errors
+/// `Rejected` `bad_endpoint` for an endpoint outside the portable address rules.
+#[cfg(feature = "library")]
+#[uniffi::export]
+pub fn library_portable_endpoint_base(endpoint_url: String) -> Result<String> {
+    Ok(dutiva_core::LibraryCore::portable_endpoint_base(
+        &endpoint_url,
+    )?)
+}
+
 /// Library's product core (ADR-0031). Thread-safe; hold one for the app's
 /// lifetime.
 #[cfg(feature = "library")]

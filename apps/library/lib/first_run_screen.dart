@@ -10,13 +10,18 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core_port.dart';
 import 'first_run.dart';
+import 'portable.dart';
 import 'ui.dart';
 
 class FirstRunScreen extends StatefulWidget {
-  const FirstRunScreen({super.key, required this.restore, required this.finish});
+  const FirstRunScreen({super.key, required this.restore, required this.finish, this.portable});
 
   final LibraryFirstRunRestore restore;
   final VoidCallback finish;
+
+  /// Process-local portable setup; the endpoint is written before the first
+  /// vault boot chooses its remote profile.
+  final PortablePairing? portable;
 
   @override
   State<FirstRunScreen> createState() => _FirstRunScreenState();
@@ -30,8 +35,13 @@ class _FirstRunScreenState extends State<FirstRunScreen> {
   final _region = TextEditingController();
   final _keyId = TextEditingController();
   final _secret = TextEditingController();
+  final _portableEndpoint = TextEditingController();
+  final _pairingSecret = TextEditingController();
+  final _deviceLabel = TextEditingController();
   bool _restoring = false;
   bool _restoreChosen = false;
+  bool _portableChosen = false;
+  bool _seeded = false;
   bool _busy = false;
   Msg? _error;
   List<BackupInfo>? _backups;
@@ -40,8 +50,30 @@ class _FirstRunScreenState extends State<FirstRunScreen> {
   int _total = 0;
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_seeded) {
+      _portableEndpoint.text = widget.portable?.endpoint ?? '';
+      _pairingSecret.text = widget.portable?.pairingSecret ?? '';
+      _deviceLabel.text = widget.portable?.deviceLabel ?? context.t(LibraryCommon.thisDevice);
+      _seeded = true;
+    }
+  }
+
+  @override
   void dispose() {
-    for (final c in [_recovery, _url, _bucket, _prefix, _region, _keyId, _secret]) {
+    for (final c in [
+      _recovery,
+      _url,
+      _bucket,
+      _prefix,
+      _region,
+      _keyId,
+      _secret,
+      _portableEndpoint,
+      _pairingSecret,
+      _deviceLabel,
+    ]) {
       c.dispose();
     }
     super.dispose();
@@ -55,6 +87,35 @@ class _FirstRunScreenState extends State<FirstRunScreen> {
     keyId: _keyId.text,
     secret: _secret.text,
   );
+
+  bool get _portableReady =>
+      _portableEndpoint.text.trim().isNotEmpty &&
+      _pairingSecret.text.trim().isNotEmpty &&
+      _deviceLabel.text.trim().isNotEmpty;
+
+  Future<void> _startPortable() async {
+    final portable = widget.portable;
+    if (portable == null || _busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await portable.begin(_portableEndpoint.text, _pairingSecret.text, _deviceLabel.text);
+      widget.finish();
+    } on Failure catch (error) {
+      if (!mounted) return;
+      setState(
+        () => _error = error.kind == FailureKind.rejected && error.code == 'bad_endpoint'
+            ? LibraryCommon.portableEndpointInvalid
+            : LibraryCommon.portableSetupIncomplete,
+      );
+    } on Object catch (_) {
+      if (mounted) setState(() => _error = LibraryCommon.portableSetupIncomplete);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
 
   bool get _accessReady =>
       _recovery.text.trim().isNotEmpty &&
@@ -119,7 +180,13 @@ class _FirstRunScreenState extends State<FirstRunScreen> {
     InputDecoration label(Msg m) => InputDecoration(labelText: context.t(m));
     final children = <Widget>[
       Quiet(
-        context.t(_restoreChosen ? LibraryCommon.restoreAccessBody : LibraryCommon.firstRunBody),
+        context.t(
+          _portableChosen
+              ? LibraryCommon.portableIntro
+              : _restoreChosen
+              ? LibraryCommon.restoreAccessBody
+              : LibraryCommon.firstRunBody,
+        ),
       ),
       const SizedBox(height: Space.lg),
       if (!_restoreChosen) ...[
@@ -135,6 +202,61 @@ class _FirstRunScreenState extends State<FirstRunScreen> {
           onPressed: () => setState(() => _restoreChosen = true),
           icon: const Icon(LucideIcons.archiveRestore),
           label: Text(context.t(LibraryCommon.restoreBackup)),
+        ),
+        if (widget.portable != null) ...[
+          const SizedBox(height: Space.md),
+          OutlinedButton.icon(
+            key: const ValueKey('first-portable'),
+            onPressed: () => setState(() {
+              _portableChosen = true;
+              _restoreChosen = true;
+            }),
+            icon: const Icon(LucideIcons.link),
+            label: Text(context.t(LibraryCommon.portableFirstRun)),
+          ),
+        ],
+      ] else if (_portableChosen) ...[
+        TextField(
+          key: const ValueKey('first-portable-endpoint'),
+          controller: _portableEndpoint,
+          decoration: InputDecoration(
+            labelText: context.t(LibraryCommon.portableEndpoint),
+            helperText: context.t(LibraryCommon.portableEndpointHint),
+          ),
+          keyboardType: TextInputType.url,
+          autocorrect: false,
+          enableSuggestions: false,
+          onChanged: (_) => setState(() {}),
+        ),
+        const SizedBox(height: Space.md),
+        TextField(
+          key: const ValueKey('first-pairing-code'),
+          controller: _pairingSecret,
+          decoration: InputDecoration(
+            labelText: context.t(LibraryCommon.pairingCode),
+            helperText: context.t(LibraryCommon.pairingCodeHint),
+          ),
+          autocorrect: false,
+          enableSuggestions: false,
+          onChanged: (_) => setState(() {}),
+        ),
+        const SizedBox(height: Space.md),
+        TextField(
+          key: const ValueKey('first-device-label'),
+          controller: _deviceLabel,
+          decoration: InputDecoration(
+            labelText: context.t(LibraryCommon.deviceName),
+            helperText: context.t(LibraryCommon.deviceNameHint),
+          ),
+          textCapitalization: TextCapitalization.words,
+          onChanged: (_) => setState(() {}),
+        ),
+        const SizedBox(height: Space.lg),
+        FilledButton.icon(
+          key: const ValueKey('first-pair-portable'),
+          onPressed: _portableReady && !_busy ? _startPortable : null,
+          icon: const Icon(LucideIcons.link),
+          label: Text(context.t(LibraryCommon.pairDevice)),
         ),
       ] else ...[
         TextField(
