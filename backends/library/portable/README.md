@@ -27,7 +27,7 @@ exact-operation receipts, object lifecycle transitions and erasure state.
 - `functions/server.ts` — one small HTTP server exposing `/sync`, `/storage`, `/sweep` and
   `/health`.
 - `tests/live_test.py` — thin portable-local wrapper around
-  `tool/library_sync_conformance.py`. The resulting 10-case report is portable adapter evidence only;
+  `tool/library_sync_conformance.py`. The resulting 17-case report is portable adapter evidence only;
   it is not full `DLS1` conformance or production-shaped provider validation.
 
 ## Setup contract
@@ -110,9 +110,11 @@ python3 backends/library/portable/tests/live_test.py
 The live smoke currently proves migration application, token authentication,
 wrong/expired/revoked-token refusal, unregistered-device refusal, device registration exact retry,
 upload open exact retry/conflict, signed object PUT, completion exact retry, manifest commit, sync
-compare-write exact retry, feed/export evidence, batched cleanup-status array transport, signed
-download, byte-exact object retrieval, an authorized empty lifecycle sweep, signed-URL deletion
-drainage, account-erasure object deletion/auth-token cascading, unauthenticated exact erasure retry
-and post-erasure token refusal. It does not yet prove the full adverse-path conformance matrix,
+compare-write exact retry, feed/export evidence, concurrent compare-write serialization,
+rate-limited exact retry, invalid canonical-base64 refusal, missing/partial-object completion
+refusal, batched cleanup-status array transport, signed download, byte-exact object retrieval,
+quota-reservation refusal, an authorized empty lifecycle sweep, signed-URL deletion drainage,
+account-erasure object deletion/auth-token cascading, unauthenticated exact erasure retry and
+post-erasure token refusal. It does not yet prove the full adverse-path conformance matrix,
 concurrent upload races, tombstone retention timing, interrupted/partial erasure recovery, clock
 skew, token renewal/rotation or real provider behavior.

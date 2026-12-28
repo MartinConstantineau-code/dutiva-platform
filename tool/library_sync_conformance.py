@@ -9,6 +9,7 @@ skips cases whose control capability is unavailable.
 """
 import argparse
 import base64
+import concurrent.futures
 from contextlib import contextmanager
 from dataclasses import dataclass
 import hashlib
@@ -143,6 +144,7 @@ class Context:
     record_ciphertext: str = ""
     server_revision: int | None = None
     initial_stored_bytes: int | None = None
+    initial_write_body: dict | None = None
 
     def request(self, surface, action, token, device_id=None, **fields):
         body = dict(fields)
@@ -237,22 +239,27 @@ def case_device_registration(ctx):
 
 
 def case_invalid_base64(ctx):
-    refusal = expect_refusal(
-        ctx.request(
-            "sync", "write", ctx.endpoints.token,
-            opId=str(uuid.uuid4()),
-            targetKind="item",
-            targetId=ctx.item_id,
-            writeKind="upsert",
-            baseRevision=None,
-            ciphertext="!!!!",
-            manifestId=str(uuid.uuid4()),
-        ),
-        400,
-        "invalid_request",
-        "noncanonical base64 reached admission",
-    )
-    return {"refusal": refusal}
+    vectors = json.loads((ROOT / "docs/specs/library-sync-vectors.json").read_text())
+    invalid_vectors = [vector for vector in vectors["canonicalBase64"] if not vector["valid"]]
+    need(len(invalid_vectors) == 7, "canonical vector corpus no longer has the expected invalid set", len(invalid_vectors))
+    refusals = []
+    for vector in invalid_vectors:
+        refusals.append(expect_refusal(
+            ctx.request(
+                "sync", "write", ctx.endpoints.token,
+                opId=str(uuid.uuid4()),
+                targetKind="item",
+                targetId=ctx.item_id,
+                writeKind="upsert",
+                baseRevision=None,
+                ciphertext=vector["input"],
+                manifestId=str(uuid.uuid4()),
+            ),
+            400,
+            "invalid_request",
+            f"noncanonical base64 reached admission: {vector['name']}",
+        ))
+    return {"refusals": refusals, "vectorCount": len(refusals)}
 
 
 def case_open_upload(ctx):
@@ -292,6 +299,29 @@ def case_object_roundtrip(ctx):
         chunkId=ctx.chunk_id,
     )
     need(status == 200 and signed.get("alreadyPresent") is False and signed.get("url"), "sign_upload failed", (status, {k: v for k, v in signed.items() if k != "url"}))
+    premature = expect_refusal(
+        ctx.request(
+            "storage", "complete_chunk", ctx.endpoints.token,
+            manifestId=ctx.manifest_id,
+            chunkId=ctx.chunk_id,
+        ),
+        409,
+        "upload_incomplete",
+        "missing object was accepted as complete",
+    )
+    partial_refusal = "not_applicable"
+    if ctx.control and hasattr(ctx.control, "write_chunk_object"):
+        ctx.control.write_chunk_object(ctx.user_id, ctx.chunk_id, ctx.sealed[:12])
+        partial_refusal = expect_refusal(
+            ctx.request(
+                "storage", "complete_chunk", ctx.endpoints.token,
+                manifestId=ctx.manifest_id,
+                chunkId=ctx.chunk_id,
+            ),
+            409,
+            "upload_incomplete",
+            "partially landed object was accepted as complete",
+        )
     put_status, _, _ = object_request("PUT", signed["url"], ctx.sealed)
     need(200 <= put_status < 300, "signed object PUT failed", put_status)
     status, completed = ctx.request(
@@ -318,7 +348,13 @@ def case_object_roundtrip(ctx):
     need(status == 200 and download.get("sealedBytes") == len(ctx.sealed) and download.get("url"), "sign_download failed", (status, {k: v for k, v in download.items() if k != "url"}))
     get_status, got, _ = object_request("GET", download["url"])
     need(get_status == 200 and got == ctx.sealed, "signed object GET bytes differed", {"status": get_status, "bytes": len(got)})
-    return {"sealedBytes": len(ctx.sealed), "objectRoundTrip": True, "completionExactRetry": True}
+    return {
+        "sealedBytes": len(ctx.sealed),
+        "incompleteRefusal": premature,
+        "partialObjectRefusal": partial_refusal,
+        "objectRoundTrip": True,
+        "completionExactRetry": True,
+    }
 
 
 def case_sync_write_feed(ctx):
@@ -333,7 +369,13 @@ def case_sync_write_feed(ctx):
         ciphertext=ctx.record_ciphertext,
         manifestId=ctx.manifest_id,
     )
-    status, written = ctx.request("sync", "write", ctx.endpoints.token, **write_body)
+    uppercase_body = dict(
+        write_body,
+        opId=write_body["opId"].upper(),
+        targetId=write_body["targetId"].upper(),
+        manifestId=write_body["manifestId"].upper(),
+    )
+    status, written = ctx.request("sync", "write", ctx.endpoints.token, **uppercase_body)
     revision = written.get("serverRevision")
     need(
         status == 200 and written.get("outcome") == "applied" and isinstance(revision, int) and revision > 0,
@@ -343,6 +385,7 @@ def case_sync_write_feed(ctx):
     ctx.server_revision = revision
     status, retry = ctx.request("sync", "write", ctx.endpoints.token, **write_body)
     need(status == 200 and retry == written, "sync write exact retry differed", (written, retry))
+    ctx.initial_write_body = dict(write_body)
     altered = dict(write_body, ciphertext=base64.b64encode(b"S" * 40).decode())
     conflict = expect_refusal(
         ctx.request("sync", "write", ctx.endpoints.token, **altered),
@@ -362,7 +405,292 @@ def case_sync_write_feed(ctx):
         "feed cursor continuation was not empty and complete",
         (status, continuation),
     )
-    return {"serverRevisionPositive": True, "exactRetry": True, "feedRow": True, "alteredConflict": conflict}
+    return {
+        "serverRevisionPositive": True,
+        "uppercaseUuidExactRetry": True,
+        "feedRow": True,
+        "alteredConflict": conflict,
+    }
+
+
+def case_device_rename_revoke(ctx):
+    second_device = str(uuid.uuid4())
+    status, registered = ctx.request(
+        "sync", "register_device", ctx.endpoints.token,
+        deviceId=second_device,
+        labelCiphertext=DEVICE_LABEL,
+    )
+    need(status == 200 and registered.get("registered") is True, "second-device registration failed", (status, registered))
+
+    rename_op = str(uuid.uuid4())
+    renamed_label = base64.b64encode(b"\x43" * 40).decode()
+    rename_body = dict(opId=rename_op, targetDeviceId=second_device, labelCiphertext=renamed_label)
+    status, renamed = ctx.request("sync", "rename_device", ctx.endpoints.token, **rename_body)
+    need(status == 200 and renamed.get("outcome") == "renamed", "device rename failed", (status, renamed))
+    status, rename_retry = ctx.request("sync", "rename_device", ctx.endpoints.token, **rename_body)
+    need(status == 200 and rename_retry.get("outcome") == "replayed", "device rename exact retry differed", (renamed, rename_retry))
+    altered_rename = expect_refusal(
+        ctx.request(
+            "sync", "rename_device", ctx.endpoints.token,
+            opId=rename_op,
+            targetDeviceId=second_device,
+            labelCiphertext=DEVICE_LABEL,
+        ),
+        409,
+        "operation_conflict",
+        "altered rename operation reuse was accepted",
+    )
+
+    revoke_op = str(uuid.uuid4())
+    status, revoked = ctx.request(
+        "sync", "revoke_device", ctx.endpoints.token,
+        opId=revoke_op,
+        targetDeviceId=second_device,
+    )
+    need(status == 200 and revoked.get("outcome") == "revoked", "device revocation failed", (status, revoked))
+    status, revoke_retry = ctx.request(
+        "sync", "revoke_device", ctx.endpoints.token,
+        opId=revoke_op,
+        targetDeviceId=second_device,
+    )
+    need(status == 200 and revoke_retry.get("outcome") == "replayed", "device revocation exact retry differed", (revoked, revoke_retry))
+    altered_revoke = expect_refusal(
+        ctx.request(
+            "sync", "revoke_device", ctx.endpoints.token,
+            opId=revoke_op,
+            targetDeviceId=ctx.device_id,
+        ),
+        409,
+        "operation_conflict",
+        "altered revocation operation reuse was accepted",
+    )
+    distinct_revoke = expect_refusal(
+        ctx.request(
+            "sync", "revoke_device", ctx.endpoints.token,
+            opId=str(uuid.uuid4()),
+            targetDeviceId=second_device,
+        ),
+        403,
+        "device_revoked",
+        "distinct revocation of an already revoked device was accepted",
+    )
+    revoked_caller = expect_refusal(
+        ctx.request("sync", "feed", ctx.endpoints.token, device_id=second_device, cursor=0),
+        403,
+        "device_not_registered",
+        "revoked device retained endpoint access",
+    )
+    return {
+        "renameReplayed": True,
+        "alteredRenameConflict": altered_rename,
+        "revocationReplayed": True,
+        "alteredRevocationConflict": altered_revoke,
+        "distinctRevocationRefusal": distinct_revoke,
+        "revokedCallerRefusal": revoked_caller,
+    }
+
+
+def case_recovery_key_exact_retry(ctx):
+    first_ciphertext = base64.b64encode(b"\x44" * 40).decode()
+    first_op = str(uuid.uuid4())
+    first_body = dict(opId=first_op, ciphertext=first_ciphertext)
+    status, stored = ctx.request("sync", "put_recovery_key", ctx.endpoints.token, **first_body)
+    need(status == 200 and stored.get("outcome") == "inserted", "initial recovery-key write failed", (status, stored))
+    status, retry = ctx.request("sync", "put_recovery_key", ctx.endpoints.token, **first_body)
+    need(status == 200 and retry == stored, "initial recovery-key exact retry differed", (stored, retry))
+    altered = expect_refusal(
+        ctx.request(
+            "sync", "put_recovery_key", ctx.endpoints.token,
+            opId=first_op,
+            ciphertext=base64.b64encode(b"\x45" * 40).decode(),
+        ),
+        409,
+        "operation_conflict",
+        "altered recovery-key operation reuse was accepted",
+    )
+    replacement_op = str(uuid.uuid4())
+    replacement_body = dict(
+        opId=replacement_op,
+        ciphertext=base64.b64encode(b"\x46" * 40).decode(),
+    )
+    status, replaced = ctx.request("sync", "put_recovery_key", ctx.endpoints.token, **replacement_body)
+    need(status == 200 and replaced.get("outcome") == "replaced", "recovery-key replacement failed", (status, replaced))
+    status, replacement_retry = ctx.request("sync", "put_recovery_key", ctx.endpoints.token, **replacement_body)
+    need(status == 200 and replacement_retry == replaced, "replacement recovery-key exact retry differed", (replaced, replacement_retry))
+    return {"initialExactRetry": True, "alteredConflict": altered, "replacementExactRetry": True}
+
+
+def case_compare_write_conflict_and_advance(ctx):
+    need(ctx.server_revision and ctx.manifest_id, "initial sync write did not establish state")
+    stale_ciphertext = base64.b64encode(b"\x47" * 40).decode()
+    stale_body = dict(
+        opId=str(uuid.uuid4()),
+        targetKind="item",
+        targetId=ctx.item_id,
+        writeKind="upsert",
+        baseRevision=None,
+        ciphertext=stale_ciphertext,
+        manifestId=ctx.manifest_id,
+    )
+    status, stale = ctx.request("sync", "write", ctx.endpoints.token, **stale_body)
+    need(
+        status == 200 and stale.get("outcome") == "conflict" and "serverRevision" in stale and stale.get("serverRevision") is None,
+        "stale compare-write was not a durable conflict outcome",
+        (status, stale),
+    )
+    status, stale_retry = ctx.request("sync", "write", ctx.endpoints.token, **stale_body)
+    need(status == 200 and stale_retry == stale, "stale compare-write exact retry differed", (stale, stale_retry))
+
+    advanced_ciphertext = base64.b64encode(b"\x48" * 40).decode()
+    advance_body = dict(
+        opId=str(uuid.uuid4()),
+        targetKind="item",
+        targetId=ctx.item_id,
+        writeKind="upsert",
+        baseRevision=ctx.server_revision,
+        ciphertext=advanced_ciphertext,
+        manifestId=ctx.manifest_id,
+    )
+    status, advanced = ctx.request("sync", "write", ctx.endpoints.token, **advance_body)
+    revision = advanced.get("serverRevision")
+    need(
+        status == 200 and advanced.get("outcome") == "applied" and isinstance(revision, int) and revision > ctx.server_revision,
+        "correct compare-write did not advance",
+        (status, advanced),
+    )
+    status, advance_retry = ctx.request("sync", "write", ctx.endpoints.token, **advance_body)
+    need(status == 200 and advance_retry == advanced, "correct compare-write exact retry differed", (advanced, advance_retry))
+    altered = expect_refusal(
+        ctx.request(
+            "sync", "write", ctx.endpoints.token,
+            **dict(advance_body, ciphertext=base64.b64encode(b"\x49" * 40).decode()),
+        ),
+        409,
+        "operation_conflict",
+        "altered advancing write operation reuse was accepted",
+    )
+    old_revision = ctx.server_revision
+    ctx.server_revision = revision
+    ctx.record_ciphertext = advanced_ciphertext
+    status, feed = ctx.request("sync", "feed", ctx.endpoints.token, cursor=old_revision, limit=50)
+    rows = feed.get("rows") if isinstance(feed, dict) else None
+    matching = [row for row in rows or [] if row.get("targetId") == ctx.item_id]
+    need(
+        status == 200 and len(matching) == 1 and matching[0].get("ciphertext") == advanced_ciphertext
+        and matching[0].get("serverRevision") == revision and matching[0].get("tombstoned") is False,
+        "feed did not expose the advanced compare-write exactly",
+        (status, feed),
+    )
+    return {"staleConflictExactRetry": True, "advancedExactRetry": True, "alteredConflict": altered, "feedAdvanced": True}
+
+
+def case_delete_tombstone_exact_retry(ctx):
+    need(ctx.server_revision and ctx.record_ciphertext, "advanced sync write did not establish state")
+    prior_revision = ctx.server_revision
+    delete_body = dict(
+        opId=str(uuid.uuid4()),
+        targetKind="item",
+        targetId=ctx.item_id,
+        writeKind="delete",
+        baseRevision=prior_revision,
+        ciphertext=ctx.record_ciphertext,
+    )
+    status, deleted = ctx.request("sync", "write", ctx.endpoints.token, **delete_body)
+    revision = deleted.get("serverRevision")
+    need(
+        status == 200 and deleted.get("outcome") == "applied" and isinstance(revision, int) and revision > prior_revision,
+        "delete compare-write failed",
+        (status, deleted),
+    )
+    status, retry = ctx.request("sync", "write", ctx.endpoints.token, **delete_body)
+    need(status == 200 and retry == deleted, "delete exact retry differed", (deleted, retry))
+    status, feed = ctx.request("sync", "feed", ctx.endpoints.token, cursor=prior_revision, limit=50)
+    rows = feed.get("rows") if isinstance(feed, dict) else None
+    matching = [row for row in rows or [] if row.get("targetId") == ctx.item_id]
+    need(
+        status == 200 and len(matching) == 1 and matching[0].get("tombstoned") is True
+        and matching[0].get("serverRevision") == revision and matching[0].get("ciphertext") == ctx.record_ciphertext,
+        "feed did not expose exact tombstone evidence",
+        (status, feed),
+    )
+    stale_upsert_body = dict(
+        opId=str(uuid.uuid4()),
+        targetKind="item",
+        targetId=ctx.item_id,
+        writeKind="upsert",
+        baseRevision=prior_revision,
+        ciphertext=base64.b64encode(b"\x4a" * 40).decode(),
+        manifestId=ctx.manifest_id,
+    )
+    status, stale_upsert = ctx.request("sync", "write", ctx.endpoints.token, **stale_upsert_body)
+    need(
+        status == 200 and stale_upsert.get("outcome") == "conflict" and "serverRevision" in stale_upsert and stale_upsert.get("serverRevision") is None,
+        "stale post-delete upsert was not a durable conflict outcome",
+        (status, stale_upsert),
+    )
+    ctx.server_revision = revision
+    return {"deleteExactRetry": True, "tombstoneFeed": True, "stalePostDeleteConflict": True}
+
+
+
+def case_concurrent_compare_writes(ctx):
+    base_revision = ctx.server_revision
+    bodies = []
+    for label in (b"a", b"b"):
+        bodies.append({
+            "opId": str(uuid.uuid4()),
+            "targetKind": "item",
+            "targetId": ctx.item_id,
+            "writeKind": "upsert",
+            "baseRevision": base_revision,
+            "ciphertext": base64.b64encode(secrets.token_bytes(48) + label).decode(),
+            "manifestId": ctx.manifest_id,
+        })
+
+    start = threading.Barrier(2)
+
+    def submit(body):
+        start.wait()
+        return ctx.request("sync", "write", ctx.endpoints.token, **body)
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as executor:
+        results = list(executor.map(submit, bodies))
+    need(all(status == 200 for status, _ in results), "concurrent compare-write transport failed", results)
+    outcomes = [body.get("outcome") for _, body in results]
+    need(sorted(outcomes) == ["applied", "conflict"], "concurrent compare-write did not produce exactly one winner", results)
+    winner = next(body for _, body in results if body.get("outcome") == "applied")
+    conflict = next(body for _, body in results if body.get("outcome") == "conflict")
+    need(
+        isinstance(winner.get("serverRevision"), int) and winner["serverRevision"] > base_revision and conflict.get("serverRevision") is None,
+        "concurrent compare-write revisions were incorrect",
+        results,
+    )
+    ctx.server_revision = winner["serverRevision"]
+    winning_request = next(body for body, (_, response) in zip(bodies, results) if response.get("outcome") == "applied")
+    ctx.record_ciphertext = winning_request["ciphertext"]
+    return {"winnerServerRevision": ctx.server_revision, "outcomes": outcomes}
+
+
+def case_rate_limited_exact_retry(ctx):
+    need(ctx.control and ctx.initial_write_body, "missing rate control or initial write evidence")
+    try:
+        ctx.control.exhaust_rate(ctx.user_id, "sync_write", 300)
+        refusal = expect_refusal(
+            ctx.request("sync", "write", ctx.endpoints.token, **ctx.initial_write_body),
+            429,
+            "rate_limited",
+            "exact retry inside an exhausted rate window was not rate-limited",
+        )
+    finally:
+        ctx.control.clear_rate(ctx.user_id, "sync_write")
+    status, feed = ctx.request("sync", "feed", ctx.endpoints.token, cursor=0, limit=50)
+    matching = [row for row in feed.get("rows", []) if row.get("targetId") == ctx.item_id]
+    need(
+        status == 200 and len(matching) == 1 and matching[0].get("serverRevision") == ctx.server_revision,
+        "rate-limited exact retry changed feed state",
+        (status, feed),
+    )
+    return {"rateLimitedExactRetry": refusal, "feedUnchanged": True}
 
 
 def case_export(ctx):
@@ -386,6 +714,36 @@ def case_cleanup_status(ctx):
     expected = [{"itemId": ctx.item_id, "itemRemaining": 0}]
     need(status == 200 and cleanup.get("items") == expected, "cleanup_status array evidence differed", (status, cleanup))
     return {"items": expected}
+
+
+def case_quota_reservation_refusal(ctx):
+    need(ctx.control, "missing control hook")
+    allowance = 5_000_000_000
+    ctx.control.set_stored_bytes(ctx.user_id, allowance - 1)
+    quota_item = str(uuid.uuid4())
+    quota_chunk = secrets.token_hex(32)
+    try:
+        status, opened = ctx.request(
+            "storage", "open_upload", ctx.endpoints.token,
+            opId=str(uuid.uuid4()),
+            itemId=quota_item,
+            expectedChunks=1,
+            totalSealedBytes=64,
+        )
+        need(status == 200 and opened.get("manifestId"), "boundary open_upload should remain admissible before reservation", (status, opened))
+        refusal = expect_refusal(
+            ctx.request(
+                "storage", "add_chunks", ctx.endpoints.token,
+                manifestId=opened["manifestId"],
+                chunks=[{"chunkId": quota_chunk, "sealedBytes": 64}],
+            ),
+            409,
+            "quota_exceeded",
+            "declared bytes exceeded the remaining quota boundary",
+        )
+    finally:
+        ctx.control.set_stored_bytes(ctx.user_id, len(ctx.sealed))
+    return {"boundaryOpenAdmitted": True, "reservationRefusal": refusal}
 
 
 def case_sweep(ctx):
@@ -453,12 +811,19 @@ def case_erasure(ctx):
 CASE_IMPL = {
     "auth.inactive-token-refusals": case_inactive_tokens,
     "device.registration-exact-retry": case_device_registration,
+    "device.rename-revoke-exact-retry": case_device_rename_revoke,
     "transport.invalid-write-base64-refused": case_invalid_base64,
     "upload.open-exact-retry-conflict": case_open_upload,
     "upload.chunk-object-roundtrip": case_object_roundtrip,
     "sync.write-exact-retry-feed": case_sync_write_feed,
+    "sync.rate-limited-exact-retry": case_rate_limited_exact_retry,
+    "sync.recovery-key-exact-retry": case_recovery_key_exact_retry,
+    "sync.compare-write-conflict-and-advance": case_compare_write_conflict_and_advance,
+    "sync.concurrent-compare-writes": case_concurrent_compare_writes,
+    "sync.delete-tombstone-exact-retry": case_delete_tombstone_exact_retry,
     "sync.export-metadata": case_export,
     "storage.cleanup-status-array": case_cleanup_status,
+    "storage.quota-reservation-refusal": case_quota_reservation_refusal,
     "sweep.authorization-and-empty-pass": case_sweep,
     "erasure.drainage-and-exact-retry": case_erasure,
 }
@@ -467,6 +832,9 @@ CASE_IMPL = {
 class PortableControl:
     def __init__(self, admin_uri):
         self.admin_uri = admin_uri
+
+    def write_chunk_object(self, user_id, chunk_id, payload):
+        ObjectStore.objects[f"/library-live/owner/{user_id}/chunks/{chunk_id}"] = payload
 
     def accelerate_deletions(self, user_id):
         psql(self.admin_uri, (
@@ -486,6 +854,19 @@ class PortableControl:
             self.admin_uri,
             f"select count(*) from public.library_portable_tokens where user_id = '{user_id}'",
         ))
+
+    def exhaust_rate(self, user_id, action, count):
+        psql(self.admin_uri, (
+            "insert into public.shelf_rate_windows(user_id, action, window_started_at, request_count) "
+            f"values ('{user_id}', '{action}', now(), {int(count)}) "
+            f"on conflict (user_id, action) do update set window_started_at = now(), request_count = {int(count)};"
+        ))
+
+    def clear_rate(self, user_id, action):
+        psql(self.admin_uri, f"delete from public.shelf_rate_windows where user_id = '{user_id}' and action = '{action}';")
+
+    def set_stored_bytes(self, user_id, stored_bytes):
+        psql(self.admin_uri, f"update public.shelf_usage set stored_bytes = {int(stored_bytes)} where user_id = '{user_id}';")
 
 
 @contextmanager
@@ -684,6 +1065,9 @@ class ReferenceControl:
             "-p", str(self.pg_port), "-U", "postgres", "-d", "postgres", "-c", sql,
         ], env=env, text=True).strip()
 
+    def write_chunk_object(self, user_id, chunk_id, payload):
+        ObjectStore.objects[f"/library-live/owner/{user_id}/chunks/{chunk_id}"] = payload
+
     def accelerate_deletions(self, user_id):
         self.execute(
             "update public.shelf_object_deletions set not_before = now() - interval '1 minute' "
@@ -696,6 +1080,19 @@ class ReferenceControl:
 
     def auth_identity_count(self, user_id):
         return int(self.scalar(f"select count(*) from auth.users where id = '{user_id}'"))
+
+    def exhaust_rate(self, user_id, action, count):
+        self.execute(
+            "insert into public.shelf_rate_windows(user_id, action, window_started_at, request_count) "
+            f"values ('{user_id}', '{action}', now(), {int(count)}) "
+            f"on conflict (user_id, action) do update set window_started_at = now(), request_count = {int(count)};"
+        )
+
+    def clear_rate(self, user_id, action):
+        self.execute(f"delete from public.shelf_rate_windows where user_id = '{user_id}' and action = '{action}';")
+
+    def set_stored_bytes(self, user_id, stored_bytes):
+        self.execute(f"update public.shelf_usage set stored_bytes = {int(stored_bytes)} where user_id = '{user_id}';")
 
     def member_token_count(self, user_id):
         # The reference binding delegates token state to the Supabase-shaped auth
@@ -900,7 +1297,7 @@ def available_capabilities(endpoints, control):
     if endpoints.sweep_url and endpoints.sweep_secret:
         capabilities.add("sweep-secret")
     if control:
-        capabilities.update({"control:lifecycle", "control:object-evidence", "control:auth-evidence"})
+        capabilities.update({"control:lifecycle", "control:object-evidence", "control:auth-evidence", "control:quota", "control:rate"})
     return capabilities
 
 

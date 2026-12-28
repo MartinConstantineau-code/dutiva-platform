@@ -5,7 +5,9 @@
     {
       "id": "auth.inactive-token-refusals",
       "protocolSection": "authentication-boundary",
-      "capabilities": ["inactive-tokens"],
+      "capabilities": [
+        "inactive-tokens"
+      ],
       "dependsOn": [],
       "summary": "wrong, expired and revoked member credentials are refused before endpoint work"
     },
@@ -17,59 +19,153 @@
       "summary": "unregistered device refusal, registration exact replay and same-device altered-label conflict"
     },
     {
+      "id": "device.rename-revoke-exact-retry",
+      "protocolSection": "device-inventory",
+      "capabilities": [],
+      "dependsOn": [
+        "device.registration-exact-retry"
+      ],
+      "summary": "second-device rename/revocation exact replay, altered operation conflicts and post-revocation access refusal"
+    },
+    {
       "id": "transport.invalid-write-base64-refused",
       "protocolSection": "canonical-transport",
       "capabilities": [],
-      "dependsOn": ["device.registration-exact-retry"],
-      "summary": "noncanonical ciphertext base64 is rejected before database admission"
+      "dependsOn": [
+        "device.registration-exact-retry"
+      ],
+      "summary": "every invalid canonical-base64 golden-vector variant is rejected before database admission"
     },
     {
       "id": "upload.open-exact-retry-conflict",
       "protocolSection": "upload-sessions",
       "capabilities": [],
-      "dependsOn": ["device.registration-exact-retry"],
+      "dependsOn": [
+        "device.registration-exact-retry"
+      ],
       "summary": "open-upload exact retry returns one manifest and altered reuse is operation_conflict"
     },
     {
       "id": "upload.chunk-object-roundtrip",
       "protocolSection": "upload-sessions",
       "capabilities": [],
-      "dependsOn": ["upload.open-exact-retry-conflict"],
-      "summary": "declaration, signed PUT, completion retry, commit, signed GET and byte-exact object evidence"
+      "dependsOn": [
+        "upload.open-exact-retry-conflict"
+      ],
+      "summary": "missing and partial object completion are refused, then signed PUT, completion retry, commit, signed GET and byte-exact object evidence succeed"
     },
     {
       "id": "sync.write-exact-retry-feed",
       "protocolSection": "compare-write-and-feed",
       "capabilities": [],
-      "dependsOn": ["upload.chunk-object-roundtrip"],
-      "summary": "item compare-write exact retry, altered operation conflict and feed/cursor evidence"
+      "dependsOn": [
+        "upload.chunk-object-roundtrip"
+      ],
+      "summary": "uppercase UUID write exact-retries as lowercase canonical evidence; altered operation conflicts and feed/cursor evidence matches"
+    },
+    {
+      "id": "sync.rate-limited-exact-retry",
+      "protocolSection": "rate-limits",
+      "capabilities": [
+        "control:rate"
+      ],
+      "dependsOn": [
+        "sync.write-exact-retry-feed"
+      ],
+      "summary": "exact retry inside an exhausted write-rate window is rate_limited and leaves durable feed state unchanged"
+    },
+    {
+      "id": "sync.recovery-key-exact-retry",
+      "protocolSection": "wrapped-recovery-envelope",
+      "capabilities": [],
+      "dependsOn": [
+        "device.registration-exact-retry"
+      ],
+      "summary": "wrapped recovery-envelope insert/replacement exact retry and altered operation conflict without exposing key material"
     },
     {
       "id": "sync.export-metadata",
       "protocolSection": "export",
       "capabilities": [],
-      "dependsOn": ["sync.write-exact-retry-feed"],
+      "dependsOn": [
+        "sync.write-exact-retry-feed"
+      ],
       "summary": "export metadata reflects ciphertext object accounting and device inventory"
     },
     {
       "id": "storage.cleanup-status-array",
       "protocolSection": "object-lifecycle",
       "capabilities": [],
-      "dependsOn": ["sync.write-exact-retry-feed"],
+      "dependsOn": [
+        "sync.write-exact-retry-feed"
+      ],
       "summary": "batched cleanup status transport preserves array-valued RPC evidence"
+    },
+    {
+      "id": "sync.compare-write-conflict-and-advance",
+      "protocolSection": "compare-write-and-feed",
+      "capabilities": [],
+      "dependsOn": [
+        "sync.export-metadata",
+        "storage.cleanup-status-array"
+      ],
+      "summary": "stale base revision is a durable conflict outcome, exact retry preserves it, and correct compare-write advances feed state"
+    },
+    {
+      "id": "sync.concurrent-compare-writes",
+      "protocolSection": "compare-write-ordering",
+      "capabilities": [],
+      "dependsOn": [
+        "sync.compare-write-conflict-and-advance"
+      ],
+      "summary": "two simultaneous upserts at the same base revision produce exactly one applied winner and one durable conflict"
+    },
+    {
+      "id": "sync.delete-tombstone-exact-retry",
+      "protocolSection": "compare-write-and-feed",
+      "capabilities": [],
+      "dependsOn": [
+        "sync.compare-write-conflict-and-advance",
+        "sync.concurrent-compare-writes"
+      ],
+      "summary": "delete compare-write exact retry exposes one tombstoned feed row and stale post-delete upsert remains conflicted"
+    },
+    {
+      "id": "storage.quota-reservation-refusal",
+      "protocolSection": "upload-quota-reservation",
+      "capabilities": [
+        "control:quota"
+      ],
+      "dependsOn": [
+        "sync.delete-tombstone-exact-retry"
+      ],
+      "summary": "one-byte remaining quota boundary admits open-upload state but refuses a 64-byte declaration as quota_exceeded without ledgering it"
     },
     {
       "id": "sweep.authorization-and-empty-pass",
       "protocolSection": "lifecycle-worker",
-      "capabilities": ["sweep-secret"],
-      "dependsOn": ["upload.chunk-object-roundtrip"],
+      "capabilities": [
+        "sweep-secret"
+      ],
+      "dependsOn": [
+        "upload.chunk-object-roundtrip"
+      ],
       "summary": "wrong sweep secret is refused and an authorized no-work lifecycle pass succeeds"
     },
     {
       "id": "erasure.drainage-and-exact-retry",
       "protocolSection": "account-erasure",
-      "capabilities": ["sweep-secret", "control:lifecycle", "control:object-evidence", "control:auth-evidence"],
-      "dependsOn": ["sweep.authorization-and-empty-pass", "sync.export-metadata", "storage.cleanup-status-array"],
+      "capabilities": [
+        "sweep-secret",
+        "control:lifecycle",
+        "control:object-evidence",
+        "control:auth-evidence"
+      ],
+      "dependsOn": [
+        "sweep.authorization-and-empty-pass",
+        "sync.export-metadata",
+        "storage.cleanup-status-array"
+      ],
       "summary": "signed-URL drainage delays erasure; accelerated lifecycle control permits object deletion, auth removal and exact unauthenticated receipt retry"
     }
   ]

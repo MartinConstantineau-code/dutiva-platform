@@ -1,7 +1,7 @@
 # Library synchronization endpoint conformance design
 
 **Status:** implemented_local (2026-12-27); the vector validator and a
-10-case endpoint-neutral runner pass against disposable reference-local and
+17-case endpoint-neutral runner passes against disposable reference-local and
 portable-local profiles, while most adverse cases and malicious/lossy fixtures
 are not yet implemented.
 **Protocol:** [`DLS1`](../specs/library-sync-protocol.md)
@@ -124,13 +124,18 @@ A report with only HTTP 2xx results is not conformance evidence.
 is the checked-in machine-readable manifest, with one entry per case: id,
 protocol section, required capability, dependencies and expected durable
 evidence summary. The implemented subset currently covers inactive-token
-refusal, device registration exact retry/conflict, invalid base64 transport
-refusal, upload open retry/conflict, byte-exact object round trip, sync write
-exact retry/conflict/feed, export metadata, batched cleanup-status transport,
-sweep authorization and the drainage/account-erasure exact-retry path. Every
-implemented case passes in both disposable local profiles. That is a small
-positive/control-hook subset, not full `DLS1` conformance. The remaining
-required groups are:
+refusal, device registration/rename/revocation exact retry and conflict,
+all seven invalid canonical-base64 vectors, uppercase UUID normalization,
+upload open retry/conflict, missing-object and partial-object completion
+refusal, byte-exact object round trip, sync write exact retry/conflict/feed,
+rate-limited exact retry with unchanged durable state, wrapped
+recovery-envelope exact retry/replacement, stale/correct compare-write
+evidence, concurrent compare-write serialization, delete tombstones, export
+metadata, batched cleanup-status transport, quota-reservation refusal, sweep
+authorization and the drainage/account-erasure exact-retry path. Every
+implemented case passes in both disposable local profiles. That is still a
+small positive/control-hook subset, not full `DLS1` conformance. The full
+target matrix remains:
 
 ### 4.1 Canonical transport and fingerprints
 
