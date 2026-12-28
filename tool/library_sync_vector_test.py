@@ -155,6 +155,75 @@ def check_fingerprint(row):
         fail(f"{kind}: payload fingerprint differs")
 
 
+CONFORMANCE = ROOT / "docs" / "specs" / "library-sync-conformance-cases.json"
+STEP_KEYS = ("op", "repeat", "mutate", "sql", "note")
+
+
+def check_conformance_manifest():
+    """Static structural validation of the conformance case corpus.
+
+    This is not conformance evidence — the live runner is. It keeps the
+    manifest machine-checkable and free of drift in the shapes the runner
+    depends on, so a broken manifest fails fast in gates instead of
+    confusing a live run.
+    """
+    data = json.loads(CONFORMANCE.read_text(encoding="utf-8"))
+    if data.get("version") != 1:
+        fail("conformance manifest version must be 1")
+    if data.get("protocol") != "DLS1":
+        fail("conformance manifest must name protocol DLS1")
+    cases = data.get("cases")
+    if not isinstance(cases, list) or not cases:
+        fail("conformance manifest has no cases")
+    ids = set()
+    for case in cases:
+        case_id = case.get("id")
+        if not case_id or case_id in ids:
+            fail(f"bad or duplicate case id: {case_id!r}")
+        ids.add(case_id)
+        if not re.fullmatch(r"[a-z0-9]+(\.[a-z0-9-]+)+", case_id):
+            fail(f"case id is not dotted-lowercase: {case_id!r}")
+        if not re.fullmatch(r"4\.[1-8]", str(case.get("section"))):
+            fail(f"{case_id}: section must be a design-doc group 4.1-4.8")
+        if case.get("capability") != "member-operations":
+            fail(f"{case_id}: unknown capability {case.get('capability')!r}")
+        steps = case.get("steps")
+        if not isinstance(steps, list) or not steps:
+            fail(f"{case_id}: no steps")
+        saved = set()
+        for step in steps:
+            forms = [key for key in STEP_KEYS if key in step]
+            if len(forms) != 1:
+                fail(f"{case_id}: step must have exactly one of {STEP_KEYS}")
+            if "op" in step:
+                if not isinstance(step["op"], str) or not step["op"]:
+                    fail(f"{case_id}: op step without action")
+                if not isinstance(step.get("args", {}), dict):
+                    fail(f"{case_id}: op args must be an object")
+                if "save" in step:
+                    if step["save"] in saved:
+                        fail(f"{case_id}: duplicate save name {step['save']!r}")
+                    saved.add(step["save"])
+            if "repeat" in step or "mutate" in step:
+                source = step.get("repeat") or step.get("mutate")
+                if source not in saved:
+                    fail(f"{case_id}: {source!r} re-sent before being saved")
+            if "expect" in step:
+                expect = step["expect"]
+                if not isinstance(expect, dict):
+                    fail(f"{case_id}: expect must be an object")
+                elif not expect:
+                    fail(f"{case_id}: empty expect proves nothing")
+                status = expect.get("status")
+                if status is not None and (not isinstance(status, int) or status < 100 or status > 599):
+                    fail(f"{case_id}: expect status is not an HTTP status")
+        # a case whose steps are all notes is allowed (documented limitation)
+        # but must say so in its summary so the report stays honest
+        if all("note" in step for step in steps) and "limitation" not in case.get("summary", "") and "recorded" not in case.get("summary", ""):
+            fail(f"{case_id}: note-only case summary must say it records a limitation")
+    return len(cases)
+
+
 def main():
     try:
         data = json.loads(VECTORS.read_text(encoding="utf-8"))
@@ -167,6 +236,7 @@ def main():
             fail("no fingerprint vectors")
         for row in fingerprints:
             check_fingerprint(row)
+        case_count = check_conformance_manifest()
     except Exception as error:
         print(f"library_sync_vector_test: {error}", file=sys.stderr)
         return 1
@@ -174,7 +244,8 @@ def main():
         "library_sync_vector_test: "
         f"{len(data['canonicalBase64'])} base64, "
         f"{len(data['uuidNormalization'])} UUID and "
-        f"{len(data['fingerprints'])} fingerprint vectors passed"
+        f"{len(data['fingerprints'])} fingerprint vectors passed; "
+        f"{case_count} conformance cases structurally valid"
     )
     return 0
 

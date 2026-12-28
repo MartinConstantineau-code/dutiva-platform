@@ -29,7 +29,7 @@
     ]
   },
   "generated_by": "python3 tool/gen_validation_index.py",
-  "record_count": 285,
+  "record_count": 286,
   "records": [
     {
       "commit": null,
@@ -4257,6 +4257,27 @@
       "superseded_by": null,
       "supersedes": null,
       "title": "Validation 0260 \u2014 self-hosted Supabase compatibility scaffold and portable sweep endpoints"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-28",
+      "environment": "disposable",
+      "explicit_fields": [
+        "date",
+        "environment",
+        "products",
+        "result"
+      ],
+      "kind": "focused validation",
+      "metadata_source": "explicit",
+      "path": "0261-library-sync-conformance-harness.md",
+      "products": [
+        "library"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0261 \u2014 Library DLS1 conformance harness first increment"
     },
     {
       "commit": null,

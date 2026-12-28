@@ -1,8 +1,12 @@
 # Library synchronization endpoint conformance design
 
-**Status:** proposed harness design (2026-12-27); the vector validator is
-implemented, while the endpoint-neutral case runner and adversarial fixtures
-are not yet implemented.
+**Status:** first increment implemented (2026-12-28): the endpoint-neutral
+case runner, the machine-readable case manifest and a host-only reference
+fixture are implemented and green for the canonical-transport, device-inventory
+and recovery-envelope groups. Upload sessions, recompaction, lifecycle,
+export/erasure, the lossy/adversarial doubles and the portable-endpoint
+arrangement remain unimplemented, as does the lifecycle/object control hook
+surface beyond member creation.
 **Protocol:** [`DLS1`](../specs/library-sync-protocol.md)
 **Pilot plan:** [Library pilot preparation](library-pilot-plan.md)
 
@@ -60,7 +64,7 @@ through exact retry and `operation_conflict`.
 
 ## 3. Endpoint-neutral operation runner
 
-Implement `tool/library_sync_conformance.py` as a Python runner with no
+`tool/library_sync_conformance.py` is implemented as a Python runner with no
 Supabase SDK dependency. Its required inputs are:
 
 ```text
@@ -103,7 +107,7 @@ A report with only HTTP 2xx results is not conformance evidence.
 
 ## 4. Case manifest
 
-Use a checked-in machine-readable manifest, proposed as
+The checked-in machine-readable manifest is
 `docs/specs/library-sync-conformance-cases.json`, with one entry per case:
 id, protocol section, required capability, seed state, operation sequence,
 fault injection and expected durable evidence. Initial groups:
@@ -235,20 +239,27 @@ limit explicitly rather than converting it into a pass.
 
 ## 6. Reference fixture arrangement
 
-For the disposable Supabase reference, reuse the existing pinned VersityGW
-POSIX-backed object fixture and local Supabase/Auth services. Extract reusable
-member operations from `library_supabase_e2e.py` rather than deleting that
-test; it remains the high-value reference integration fixture.
-
-The reference runner should layer as follows:
+For the disposable reference, two arrangements now exist. The original
+`library_supabase_e2e.py` / `library_live_postgrest.py` fixtures remain the
+high-value Docker-based integration evidence. The conformance runner uses the
+implemented host-only arrangement, which needs neither Docker nor the Supabase
+CLI and therefore runs on operator machines and minimal CI alike:
 
 ```text
-tool/library_sync_reference_fixture.py
-  starts/stops disposable Supabase services and object fixture
-  exposes conformance control hook
-tool/library_sync_conformance.py --profile reference-local
-  runs endpoint-neutral cases against live edge handlers
+tool/library_sync_reference_fixture.py   (implemented)
+  scratch initdb PostgreSQL + full migration chain
+  pinned PostgREST v14.1 host binary (same version as the Docker reference)
+  shared shape proxy + SigV4 object double imported from the Docker fixture
+  library-storage and library-sync edge handlers from source under host Deno
+  control hook: member creation/token minting, object evidence, SQL access
+tool/library_sync_conformance.py --profile reference-local   (implemented)
+  runs endpoint-neutral cases against the live edge handlers
 ```
+
+The pinned Windows PostgREST zip is sha256-pinned in the fixture source; other
+platforms supply `DUTIVA_PGRST` until their pins are added. Extracting reusable
+member operations into `library_supabase_e2e.py`-shared form remains open —
+that test is untouched and remains the Docker-based reference fixture.
 
 The SQL migration tests remain authoritative for database-internal atomicity
 details that black-box HTTP cannot observe directly. The conformance report

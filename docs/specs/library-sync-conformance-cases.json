@@ -1,0 +1,554 @@
+{
+  "version": 1,
+  "protocol": "DLS1",
+  "status": "initial increment (2026-12-28): canonical transport, device inventory and recovery envelope groups; upload sessions, recompaction, lifecycle, export/erasure and adversarial doubles remain open per docs/backend/library-sync-conformance.md",
+  "stepForm": {
+    "op": "POST one JSON operation to the sync surface; expect matches status/error/body subset; save stores the response under a name",
+    "repeat": "re-send a named earlier op byte-for-byte (exact retry) with its own expect",
+    "mutate": "re-send a named earlier op with listed args replaced (altered reuse) with its own expect",
+    "sql": "run one scalar fixture SQL assertion; expect is the exact text value",
+    "note": "documentation-only step recording a limit this profile cannot exercise"
+  },
+  "substitution": {
+    "$member": "the fixture member credential subject",
+    "$deviceA/$deviceB/$deviceC": "stable per-case device ids derived from the case id, so cases cannot interfere",
+    "$opN": "stable per-case operation ids derived from the case id and step index",
+    "$labelA/$labelB": "canonical-base64 40-byte device label ciphertexts",
+    "$recovery": "canonical-base64 recovery-envelope-shaped ciphertext",
+    "$save.<name>.<field>": "a field of a saved earlier response"
+  },
+  "cases": [
+    {
+      "id": "transport.canonical-base64.accept",
+      "section": "4.1",
+      "capability": "member-operations",
+      "summary": "valid canonical padded base64 ciphertext passes transport validation and reaches admission semantics",
+      "steps": [
+        {
+          "op": "register_device",
+          "args": {
+            "deviceId": "$deviceA",
+            "labelCiphertext": "$labelA"
+          },
+          "expect": {
+            "status": 200,
+            "body": {
+              "registered": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "transport.canonical-base64.whitespace-refused",
+      "section": "4.1",
+      "capability": "member-operations",
+      "summary": "base64 with interior whitespace is refused at the transport boundary, never reaching storage",
+      "steps": [
+        {
+          "op": "put_recovery_key",
+          "args": {
+            "opId": "$op1",
+            "ciphertext": "QUJD REVfw4D"
+          },
+          "expect": {
+            "status": 400,
+            "error": "invalid_request"
+          }
+        }
+      ]
+    },
+    {
+      "id": "transport.canonical-base64.urlsafe-substitution-refused",
+      "section": "4.1",
+      "capability": "member-operations",
+      "summary": "URL-safe - or _ characters in place of + and / are refused",
+      "steps": [
+        {
+          "op": "put_recovery_key",
+          "args": {
+            "opId": "$op1",
+            "ciphertext": "////++++____----"
+          },
+          "expect": {
+            "status": 400,
+            "error": "invalid_request"
+          }
+        }
+      ]
+    },
+    {
+      "id": "transport.canonical-base64.interior-padding-refused",
+      "section": "4.1",
+      "capability": "member-operations",
+      "summary": "padding anywhere but the end is refused",
+      "steps": [
+        {
+          "op": "put_recovery_key",
+          "args": {
+            "opId": "$op1",
+            "ciphertext": "QUJD=EV"
+          },
+          "expect": {
+            "status": 400,
+            "error": "invalid_request"
+          }
+        }
+      ]
+    },
+    {
+      "id": "transport.duplicate-member-field",
+      "section": "4.1",
+      "capability": "member-operations",
+      "summary": "JSON request bodies with duplicate member names: the reference binding's last-value-wins limitation is recorded rather than silently diverging",
+      "steps": [
+        {
+          "note": "reference profile: the Deno JSON parser keeps the last duplicate member; DLS1 hardening to reject duplicates is an open endpoint-hardening question, so this case asserts only the documented behavior, not conformance credit"
+        }
+      ]
+    },
+    {
+      "id": "device.register.idempotent",
+      "section": "4.2",
+      "capability": "member-operations",
+      "summary": "registering the same device with the same label twice succeeds idempotently",
+      "steps": [
+        {
+          "op": "register_device",
+          "args": {
+            "deviceId": "$deviceA",
+            "labelCiphertext": "$labelA"
+          },
+          "expect": {
+            "status": 200,
+            "body": {
+              "registered": true
+            }
+          },
+          "save": "first"
+        },
+        {
+          "repeat": "first",
+          "expect": {
+            "status": 200,
+            "body": {
+              "registered": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "device.register.label-conflict",
+      "section": "4.2",
+      "capability": "member-operations",
+      "summary": "registering the same device id with a different label is device_conflict",
+      "steps": [
+        {
+          "op": "register_device",
+          "args": {
+            "deviceId": "$deviceA",
+            "labelCiphertext": "$labelA"
+          },
+          "expect": {
+            "status": 200
+          },
+          "save": "first"
+        },
+        {
+          "mutate": "first",
+          "args": {
+            "labelCiphertext": "$labelB"
+          },
+          "expect": {
+            "status": 409,
+            "error": "device_conflict"
+          }
+        }
+      ]
+    },
+    {
+      "id": "device.rename.exact-retry",
+      "section": "4.2",
+      "capability": "member-operations",
+      "summary": "rename exact retry after simulated response loss replays the original outcome without double-applying",
+      "steps": [
+        {
+          "op": "register_device",
+          "args": {
+            "deviceId": "$deviceA",
+            "labelCiphertext": "$labelA"
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "op": "rename_device",
+          "args": {
+            "opId": "$op1",
+            "targetDeviceId": "$deviceA",
+            "labelCiphertext": "$labelB",
+            "deviceId": "$deviceA"
+          },
+          "expect": {
+            "status": 200,
+            "body": {
+              "renamed": true,
+              "outcome": "renamed"
+            }
+          },
+          "save": "rename"
+        },
+        {
+          "repeat": "rename",
+          "expect": {
+            "status": 200,
+            "body": {
+              "renamed": true,
+              "outcome": "replayed"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "device.rename.altered-reuse",
+      "section": "4.2",
+      "capability": "member-operations",
+      "summary": "reusing a committed rename operation id with an altered label is operation_conflict",
+      "steps": [
+        {
+          "op": "register_device",
+          "args": {
+            "deviceId": "$deviceA",
+            "labelCiphertext": "$labelA"
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "op": "rename_device",
+          "args": {
+            "opId": "$op1",
+            "targetDeviceId": "$deviceA",
+            "labelCiphertext": "$labelB",
+            "deviceId": "$deviceA"
+          },
+          "expect": {
+            "status": 200
+          },
+          "save": "rename"
+        },
+        {
+          "mutate": "rename",
+          "args": {
+            "labelCiphertext": "$labelA"
+          },
+          "expect": {
+            "status": 409,
+            "error": "operation_conflict"
+          }
+        }
+      ]
+    },
+    {
+      "id": "device.rename.missing-target",
+      "section": "4.2",
+      "capability": "member-operations",
+      "summary": "renaming a device that was never registered is refused",
+      "steps": [
+        {
+          "op": "register_device",
+          "args": {
+            "deviceId": "$deviceA",
+            "labelCiphertext": "$labelA"
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "op": "rename_device",
+          "args": {
+            "opId": "$op1",
+            "targetDeviceId": "$deviceB",
+            "labelCiphertext": "$labelB",
+            "deviceId": "$deviceA"
+          },
+          "expect": {
+            "status": 400,
+            "error": "invalid_device"
+          }
+        }
+      ]
+    },
+    {
+      "id": "device.revoke.exact-retry",
+      "section": "4.2",
+      "capability": "member-operations",
+      "summary": "revoke exact retry replays the original outcome",
+      "steps": [
+        {
+          "op": "register_device",
+          "args": {
+            "deviceId": "$deviceA",
+            "labelCiphertext": "$labelA"
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "op": "register_device",
+          "args": {
+            "deviceId": "$deviceB",
+            "labelCiphertext": "$labelA"
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "op": "revoke_device",
+          "args": {
+            "opId": "$op1",
+            "targetDeviceId": "$deviceB",
+            "deviceId": "$deviceA"
+          },
+          "expect": {
+            "status": 200,
+            "body": {
+              "revoked": true,
+              "outcome": "revoked"
+            }
+          },
+          "save": "revoke"
+        },
+        {
+          "repeat": "revoke",
+          "expect": {
+            "status": 200,
+            "body": {
+              "revoked": true,
+              "outcome": "replayed"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "device.revoke.post-revocation-refusal",
+      "section": "4.2",
+      "capability": "member-operations",
+      "summary": "a revoked device cannot mutate afterwards",
+      "steps": [
+        {
+          "op": "register_device",
+          "args": {
+            "deviceId": "$deviceA",
+            "labelCiphertext": "$labelA"
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "op": "register_device",
+          "args": {
+            "deviceId": "$deviceB",
+            "labelCiphertext": "$labelA"
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "op": "revoke_device",
+          "args": {
+            "opId": "$op1",
+            "targetDeviceId": "$deviceB",
+            "deviceId": "$deviceA"
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "op": "rename_device",
+          "args": {
+            "opId": "$op2",
+            "targetDeviceId": "$deviceA",
+            "labelCiphertext": "$labelB",
+            "deviceId": "$deviceB"
+          },
+          "expect": {
+            "status": 403,
+            "error": "device_not_registered"
+          }
+        }
+      ]
+    },
+    {
+      "id": "device.revoke.no-resurrection",
+      "section": "4.2",
+      "capability": "member-operations",
+      "summary": "a revoked device id cannot be resurrected by registering it again",
+      "steps": [
+        {
+          "op": "register_device",
+          "args": {
+            "deviceId": "$deviceA",
+            "labelCiphertext": "$labelA"
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "op": "register_device",
+          "args": {
+            "deviceId": "$deviceB",
+            "labelCiphertext": "$labelA"
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "op": "revoke_device",
+          "args": {
+            "opId": "$op1",
+            "targetDeviceId": "$deviceB",
+            "deviceId": "$deviceA"
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "op": "register_device",
+          "args": {
+            "deviceId": "$deviceB",
+            "labelCiphertext": "$labelB"
+          },
+          "expect": {
+            "status": 403,
+            "error": "device_revoked"
+          }
+        }
+      ]
+    },
+    {
+      "id": "recovery.insert-replay-replace",
+      "section": "4.3",
+      "capability": "member-operations",
+      "summary": "first insert, exact replay, replacement by a distinct operation, then exact replay of the first operation after replacement",
+      "steps": [
+        {
+          "op": "register_device",
+          "args": {
+            "deviceId": "$deviceA",
+            "labelCiphertext": "$labelA"
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "op": "put_recovery_key",
+          "args": {
+            "opId": "$op1",
+            "ciphertext": "$recovery",
+            "deviceId": "$deviceA"
+          },
+          "expect": {
+            "status": 200,
+            "body": {
+              "stored": true,
+              "outcome": "inserted"
+            }
+          },
+          "save": "first"
+        },
+        {
+          "repeat": "first",
+          "expect": {
+            "status": 200,
+            "body": {
+              "stored": true,
+              "outcome": "inserted"
+            }
+          }
+        },
+        {
+          "op": "put_recovery_key",
+          "args": {
+            "opId": "$op2",
+            "ciphertext": "$recovery",
+            "deviceId": "$deviceA"
+          },
+          "expect": {
+            "status": 200,
+            "body": {
+              "stored": true,
+              "outcome": "replaced"
+            }
+          },
+          "save": "second"
+        },
+        {
+          "repeat": "first",
+          "expect": {
+            "status": 200,
+            "body": {
+              "stored": true,
+              "outcome": "inserted"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "recovery.altered-reuse-conflict",
+      "section": "4.3",
+      "capability": "member-operations",
+      "summary": "reusing a committed recovery operation id with altered ciphertext is operation_conflict",
+      "steps": [
+        {
+          "op": "register_device",
+          "args": {
+            "deviceId": "$deviceA",
+            "labelCiphertext": "$labelA"
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "op": "put_recovery_key",
+          "args": {
+            "opId": "$op1",
+            "ciphertext": "$recovery",
+            "deviceId": "$deviceA"
+          },
+          "expect": {
+            "status": 200
+          },
+          "save": "first"
+        },
+        {
+          "mutate": "first",
+          "args": {
+            "ciphertext": "$labelA"
+          },
+          "expect": {
+            "status": 409,
+            "error": "operation_conflict"
+          }
+        }
+      ]
+    }
+  ]
+}
