@@ -303,6 +303,17 @@ It starts empty; no app ships a demo in any build.
   screen exposes the same manual retry and endpoint-neutral device inventory,
   rename and revocation controls, factored out of the hosted screen rather than
   reimplementing those operations.
+  Metadata-write operation ids/ciphertext and upload-open ids are deterministic
+  under the library key for their exact local write shape. Because browser
+  vault persistence is asynchronous, losing only a just-prepared envelope in a
+  restart regenerates the same exact network operation rather than a
+  conflicting duplicate. Compression is not byte-stable across zstd or core
+  upgrades, so that exact regeneration is a same-version optimization. When
+  the returning feed row is visible first, the
+  core treats a row exactly equal to the dirty local record as already-applied
+  desired state; a differing remote row still becomes the base for a non-blind
+  retry, and a genuinely different local mutation is never cleaned by that
+  reconciliation.
   An item still waiting for object bytes is pending work, not a blocker for
   unrelated item records in that pass. Uploads follow ADR-0028's metered-network
   rule: the app reports the current Network Information answer with each chunk,

@@ -21,6 +21,7 @@ use crate::shelf::{
     HOSTED_DEVICE_ID, LibraryCoreRef, LibraryHostedUpload, base64, chunk_file, invalid, lock,
     unbase64, unhex,
 };
+use crate::shelf_crypt::SecretKey;
 use crate::shelf_record::{
     CollRecord, ItemRecord, ItemTombRecord, record_json, record_opened, write_item_record,
 };
@@ -112,6 +113,79 @@ struct ItemRowPlain {
     erase: bool,
 }
 
+type ItemPrior = (bool, i64, String, Option<i64>);
+type CollectionPrior = (bool, String, String, bool, String, Option<i64>);
+
+fn item_row_matches_local(
+    prior: &ItemPrior,
+    tombstoned: bool,
+    delete_mode: i64,
+    stamp: &str,
+    upsert: Option<&ItemUpsert>,
+    current_record: Option<&ItemRecord>,
+) -> bool {
+    let (dirty, deleted, local_stamp, _) = prior;
+    if !*dirty {
+        return false;
+    }
+    if tombstoned {
+        *deleted == delete_mode && local_stamp.as_str() == stamp
+    } else if *deleted == 0 {
+        upsert.is_some_and(|(record, _)| {
+            current_record == Some(record) && local_stamp == &record.updated_at
+        })
+    } else {
+        false
+    }
+}
+
+fn collection_row_matches_local(
+    prior: &CollectionPrior,
+    tombstoned: bool,
+    record: &CollRecord,
+) -> bool {
+    let (dirty, name, created_at, deleted, local_stamp, _) = prior;
+    *dirty
+        && *deleted == tombstoned
+        && record.name == *name
+        && record.created_at == *created_at
+        && record.updated_at == *local_stamp
+}
+
+fn item_prior(conn: &rusqlite::Connection, target_id: &str) -> Result<Option<ItemPrior>> {
+    conn.query_row(
+        "SELECT dirty, deleted, local_stamp, server_revision \
+         FROM shelf_hosted_items WHERE id = ?1",
+        [target_id],
+        |r| Ok((r.get::<_, i64>(0)? != 0, r.get(1)?, r.get(2)?, r.get(3)?)),
+    )
+    .optional()
+    .map_err(Into::into)
+}
+
+fn collection_prior(
+    conn: &rusqlite::Connection,
+    target_id: &str,
+) -> Result<Option<CollectionPrior>> {
+    conn.query_row(
+        "SELECT dirty, name, created_at, deleted, local_stamp, server_revision \
+         FROM shelf_hosted_collections WHERE id = ?1",
+        [target_id],
+        |r| {
+            Ok((
+                r.get::<_, i64>(0)? != 0,
+                r.get(1)?,
+                r.get(2)?,
+                r.get::<_, i64>(3)? != 0,
+                r.get(4)?,
+                r.get(5)?,
+            ))
+        },
+    )
+    .optional()
+    .map_err(Into::into)
+}
+
 type UploadShape = (Vec<(String, u32)>, u32, u64);
 
 #[derive(Debug, Clone)]
@@ -128,6 +202,77 @@ struct UploadState {
 
 fn valid_uuid(value: &str) -> bool {
     Uuid::parse_str(value).is_ok() && value.contains('-')
+}
+
+/// A lowercase RFC UUID shaped as a version-4 value but derived deterministically
+/// under the library key. Browser vault retention is asynchronous; when an exact
+/// write envelope is lost while the semantic local write survives, regenerating
+/// the same id and ciphertext lets the endpoint's exact-replay boundary settle
+/// the first network attempt instead of manufacturing a conflicting operation.
+fn keyed_uuid(key: &SecretKey, context: &'static str, fields: &[&[u8]]) -> String {
+    let operation_key = blake3::derive_key(context, key.expose());
+    let mut hash = blake3::Hasher::new_keyed(&operation_key);
+    for field in fields {
+        hash.update(&(field.len() as u64).to_le_bytes());
+        hash.update(field);
+    }
+    let mut bytes = [0u8; 16];
+    bytes.copy_from_slice(&hash.finalize().as_bytes()[..16]);
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    Uuid::from_bytes(bytes).hyphenated().to_string()
+}
+
+/// `upload_epoch` is the item's latest admitted server revision (empty before
+/// first admission). It keeps exact replay stable while metadata edits wait for
+/// that admission, but changes after the server-ordered tombstones/replacements
+/// whose object cleanup makes a later upload a new logical operation.
+fn upload_operation_id(
+    key: &SecretKey,
+    item_id: &str,
+    upload_epoch: &str,
+    chunks: &[(String, u32)],
+    expected_chunks: u32,
+    total_sealed_bytes: u64,
+    prior_operation_id: Option<&str>,
+) -> String {
+    let mut owned = vec![
+        item_id.as_bytes().to_vec(),
+        upload_epoch.as_bytes().to_vec(),
+        expected_chunks.to_string().into_bytes(),
+        total_sealed_bytes.to_string().into_bytes(),
+        prior_operation_id.unwrap_or("").as_bytes().to_vec(),
+    ];
+    for (chunk_id, sealed_bytes) in chunks {
+        owned.push(chunk_id.as_bytes().to_vec());
+        owned.push(sealed_bytes.to_string().into_bytes());
+    }
+    let fields: Vec<&[u8]> = owned.iter().map(Vec::as_slice).collect();
+    keyed_uuid(key, "dutiva library upload operation id v1", &fields)
+}
+
+fn write_operation_id(
+    key: &SecretKey,
+    target_kind: &str,
+    target_id: &str,
+    write_kind: &str,
+    base_revision: Option<u64>,
+    manifest_id: Option<&str>,
+    plain: &[u8],
+) -> String {
+    let base = base_revision.map_or_default(|v| v.to_string());
+    keyed_uuid(
+        key,
+        "dutiva library sync write operation id v1",
+        &[
+            target_kind.as_bytes(),
+            target_id.as_bytes(),
+            write_kind.as_bytes(),
+            base.as_bytes(),
+            manifest_id.unwrap_or("").as_bytes(),
+            plain,
+        ],
+    )
 }
 
 fn terminal_manifest(error: &CoreError) -> bool {
@@ -272,6 +417,17 @@ impl LibraryCoreRef<'_> {
             return Err(invalid("not_supported"));
         }
         let item_size = u64::try_from(size).map_err(|_| CoreError::Store("bad_item".into()))?;
+        let upload_epoch: String = self
+            .db()
+            .conn
+            .query_row(
+                "SELECT server_revision FROM shelf_hosted_items WHERE id = ?1",
+                [item_id],
+                |r| r.get::<_, Option<i64>>(0),
+            )
+            .optional()?
+            .ok_or_else(|| CoreError::Store("sync_state".into()))?
+            .map_or_default(|revision| revision.to_string());
         let (chunks, expected_chunks, total_sealed_bytes) = self.hosted_upload_shape(item_id)?;
 
         let existing: Option<(String, Option<String>, i64, i64, i64)> = self
@@ -307,7 +463,15 @@ impl LibraryCoreRef<'_> {
                 chunks,
             }
         } else {
-            let operation_id = Uuid::new_v4().hyphenated().to_string();
+            let operation_id = upload_operation_id(
+                &self.library_key()?,
+                item_id,
+                &upload_epoch,
+                &chunks,
+                expected_chunks,
+                total_sealed_bytes,
+                None,
+            );
             self.db().conn.execute(
                 "INSERT INTO shelf_hosted_uploads \
                  (item_id, operation_id, expected_chunks, total_sealed_bytes, committed) \
@@ -334,7 +498,36 @@ impl LibraryCoreRef<'_> {
     }
 
     fn hosted_reset_upload(&self, item_id: &str) -> Result<()> {
-        let operation_id = Uuid::new_v4().hyphenated().to_string();
+        let upload_epoch: String = self
+            .db()
+            .conn
+            .query_row(
+                "SELECT server_revision FROM shelf_hosted_items WHERE id = ?1",
+                [item_id],
+                |r| r.get::<_, Option<i64>>(0),
+            )
+            .optional()?
+            .ok_or_else(|| CoreError::Store("sync_state".into()))?
+            .map_or_default(|revision| revision.to_string());
+        let (chunks, expected_chunks, total_sealed_bytes) = self.hosted_upload_shape(item_id)?;
+        let prior_operation_id: Option<String> = self
+            .db()
+            .conn
+            .query_row(
+                "SELECT operation_id FROM shelf_hosted_uploads WHERE item_id = ?1",
+                [item_id],
+                |r| r.get(0),
+            )
+            .optional()?;
+        let operation_id = upload_operation_id(
+            &self.library_key()?,
+            item_id,
+            &upload_epoch,
+            &chunks,
+            expected_chunks,
+            total_sealed_bytes,
+            prior_operation_id.as_deref(),
+        );
         let db = self.db();
         let tx = db.conn.unchecked_transaction()?;
         tx.execute(
@@ -1138,14 +1331,24 @@ impl LibraryCoreRef<'_> {
                 updated_at: state.local_stamp.clone(),
             })?
         };
-        let sealed = crate::shelf_seal::seal(&self.library_key()?, "shelf@own item", &plain)
-            .ok_or_else(|| CoreError::Store("random".into()))?;
-        let operation_id = Uuid::new_v4().hyphenated().to_string();
         let write_kind = if state.deleted == 0 {
             "upsert"
         } else {
             "delete"
         };
+        let key = self.library_key()?;
+        let operation_id = write_operation_id(
+            &key,
+            "item",
+            &state.id,
+            write_kind,
+            state.server_revision,
+            manifest_id.as_deref(),
+            &plain,
+        );
+        let sealed =
+            crate::shelf_seal::seal_deterministic(&key, "shelf@own item", &plain, &operation_id)
+                .ok_or_else(|| CoreError::Store("seal".into()))?;
         self.db().conn.execute(
             "UPDATE shelf_hosted_items SET                op_id = ?2, op_write_kind = ?3, op_base_revision = ?4,                op_ciphertext = ?5, op_updated_at = ?6, op_manifest_id = ?7              WHERE id = ?1 AND op_id IS NULL",
             params![
@@ -1343,10 +1546,7 @@ impl LibraryCoreRef<'_> {
         })
     }
 
-    /// Applies one server-ordered item row and advances the shared cursor in
-    /// the same transaction. Dirty local state is not overwritten; the server
-    /// row becomes the base for its later non-blind retry.
-    fn hosted_apply_item_row(&self, row: &LibraryHostedFeedRow) -> Result<bool> {
+    fn hosted_open_item_row(&self, row: &LibraryHostedFeedRow) -> Result<ItemRowPlain> {
         if row.record_version != 2 {
             return Err(invalid("unreadable"));
         }
@@ -1355,36 +1555,56 @@ impl LibraryCoreRef<'_> {
         let plain = crate::shelf_seal::open(&self.library_key()?, "shelf@own item", &sealed)
             .ok_or_else(|| invalid("unreadable"))?;
         let plain = record_opened(&plain)?;
-        let parsed = self.hosted_item_row_plain(row, &plain)?;
+        self.hosted_item_row_plain(row, &plain)
+    }
+
+    /// Applies one server-ordered item row and advances the shared cursor in
+    /// the same transaction. Dirty local state is not overwritten; the server
+    /// row becomes the base for its later non-blind retry. When that row is
+    /// exactly the dirty local record, it is the device’s own applied write
+    /// returning through the feed and reconciles the dirty state instead.
+    fn hosted_apply_item_row(&self, row: &LibraryHostedFeedRow) -> Result<bool> {
+        let parsed = self.hosted_open_item_row(row)?;
         let stamp = parsed.stamp;
         let delete_mode = parsed.delete_mode;
         let upsert = parsed.upsert;
         let erase = parsed.erase;
 
+        let current_record = if row.tombstoned {
+            None
+        } else {
+            self.item_record(&row.target_id).ok()
+        };
         let db = self.db();
-        let tx = db.conn.unchecked_transaction()?;
-        let prior: Option<(bool, i64, Option<i64>)> = tx
-            .query_row(
-                "SELECT dirty, deleted, server_revision FROM shelf_hosted_items WHERE id = ?1",
-                [&row.target_id],
-                |r| Ok((r.get::<_, i64>(0)? != 0, r.get(1)?, r.get(2)?)),
+        let prior = item_prior(&db.conn, &row.target_id)?;
+        let dirty = prior.as_ref().is_some_and(|(dirty, _, _, _)| *dirty);
+        let local_delete = prior
+            .as_ref()
+            .is_some_and(|(_, deleted, _, _)| *deleted != 0);
+        let matches_local = prior.as_ref().is_some_and(|prior| {
+            item_row_matches_local(
+                prior,
+                row.tombstoned,
+                delete_mode,
+                &stamp,
+                upsert.as_ref(),
+                current_record.as_ref(),
             )
-            .optional()?;
+        });
+        let tx = db.conn.unchecked_transaction()?;
         let already = prior
             .as_ref()
-            .and_then(|(_, _, revision)| *revision)
+            .and_then(|(_, _, _, revision)| *revision)
             .and_then(|revision| u64::try_from(revision).ok())
             == Some(row.server_revision);
         if !already {
-            let dirty = prior.as_ref().is_some_and(|(dirty, _, _)| *dirty);
-            let local_delete = prior.as_ref().is_some_and(|(_, deleted, _)| *deleted != 0);
             if dirty && row.tombstoned && !local_delete {
                 // A hosted remove/erase must never silently resurrect or overwrite
                 // a dirty local item. Until the product has an explicit resolution
                 // flow, stop before the shared cursor can skip the tombstone.
                 return Err(invalid("sync_conflict"));
             }
-            if dirty {
+            if dirty && !matches_local {
                 tx.execute(
                     "UPDATE shelf_hosted_items SET mirror_stamp = ?2, server_revision = ?3                      WHERE id = ?1",
                     params![
@@ -1423,7 +1643,7 @@ impl LibraryCoreRef<'_> {
                     tx.execute("DELETE FROM shelf_items WHERE id = ?1", [&row.target_id])?;
                 }
                 tx.execute(
-                    "INSERT INTO shelf_hosted_items                      (id, dirty, deleted, local_stamp, mirror_stamp, server_revision, object_cleanup_done)                      VALUES (?1, 0, ?2, ?3, ?3, ?4, 0)                      ON CONFLICT (id) DO UPDATE SET                        dirty = 0, deleted = excluded.deleted, local_stamp = excluded.local_stamp,                        mirror_stamp = excluded.mirror_stamp, server_revision = excluded.server_revision,                        object_cleanup_done = 0",
+                    "INSERT INTO shelf_hosted_items                      (id, dirty, deleted, local_stamp, mirror_stamp, server_revision, object_cleanup_done)                      VALUES (?1, 0, ?2, ?3, ?3, ?4, 0)                      ON CONFLICT (id) DO UPDATE SET                        dirty = 0, deleted = excluded.deleted, local_stamp = excluded.local_stamp,                        mirror_stamp = excluded.mirror_stamp, server_revision = excluded.server_revision,                        op_id = NULL, op_write_kind = NULL, op_base_revision = NULL,                        op_ciphertext = NULL, op_updated_at = NULL, op_manifest_id = NULL,                        object_cleanup_done = 0",
                     params![
                         row.target_id,
                         delete_mode,
@@ -1495,7 +1715,9 @@ impl LibraryCoreRef<'_> {
     /// Applies one server-ordered collection row and advances the shared
     /// cursor in the same transaction. A dirty local collection is not
     /// overwritten: the server state is recorded as the new base for a later,
-    /// non-blind retry of the local change.
+    /// non-blind retry of the local change. A row exactly equal to that local
+    /// change is the device’s own applied write returning through the feed and
+    /// reconciles the dirty state instead.
     fn hosted_apply_feed_row(&self, row: &LibraryHostedFeedRow) -> Result<bool> {
         if row.target_kind == "item" {
             return self.hosted_apply_item_row(row);
@@ -1518,22 +1740,19 @@ impl LibraryCoreRef<'_> {
         }
 
         let db = self.db();
+        let prior = collection_prior(&db.conn, &row.target_id)?;
         let tx = db.conn.unchecked_transaction()?;
-        let prior: Option<(bool, Option<i64>)> = tx
-            .query_row(
-                "SELECT dirty, server_revision FROM shelf_hosted_collections WHERE id = ?1",
-                [&row.target_id],
-                |r| Ok((r.get::<_, i64>(0)? != 0, r.get(1)?)),
-            )
-            .optional()?;
         let already = prior
             .as_ref()
-            .and_then(|(_, revision)| *revision)
+            .and_then(|(_, _, _, _, _, revision)| *revision)
             .and_then(|revision| u64::try_from(revision).ok())
             == Some(row.server_revision);
         if !already {
-            let dirty = prior.as_ref().is_some_and(|(dirty, _)| *dirty);
-            if dirty {
+            let dirty = prior.as_ref().is_some_and(|(dirty, _, _, _, _, _)| *dirty);
+            let matches_local = prior
+                .as_ref()
+                .is_some_and(|prior| collection_row_matches_local(prior, row.tombstoned, &record));
+            if dirty && !matches_local {
                 tx.execute(
                     "UPDATE shelf_hosted_collections SET mirror_stamp = ?2, server_revision = ?3 \
                      WHERE id = ?1",
@@ -1571,7 +1790,9 @@ impl LibraryCoreRef<'_> {
                        name = excluded.name, created_at = excluded.created_at, dirty = 0, \
                        deleted = excluded.deleted, local_stamp = excluded.local_stamp, \
                        mirror_stamp = excluded.mirror_stamp, \
-                       server_revision = excluded.server_revision",
+                       server_revision = excluded.server_revision, \
+                       op_id = NULL, op_write_kind = NULL, op_base_revision = NULL, \
+                       op_ciphertext = NULL, op_updated_at = NULL",
                     params![
                         record.id,
                         record.name,
@@ -1592,8 +1813,10 @@ impl LibraryCoreRef<'_> {
     }
 
     /// Durably prepares one operation envelope before its first network use.
-    /// The random id, random nonce ciphertext, base revision and record stamp
-    /// are one atomic row update; a later retry never regenerates any of them.
+    /// The deterministic id, deterministic ciphertext, base revision and record
+    /// stamp are one atomic row update; a later retry never intentionally
+    /// regenerates them, and accidental regeneration after a browser retention
+    /// gap reproduces the same exact write.
     fn hosted_prepare_collection_op(&self, mut state: CollState) -> Result<CollState> {
         if state.op_id.is_some() {
             return Ok(state);
@@ -1606,10 +1829,20 @@ impl LibraryCoreRef<'_> {
             updated_at: state.local_stamp.clone(),
         };
         let plain = record_json(&record)?;
-        let sealed = crate::shelf_seal::seal(&self.library_key()?, "shelf@own coll", &plain)
-            .ok_or_else(|| CoreError::Store("random".into()))?;
-        let operation_id = Uuid::new_v4().hyphenated().to_string();
         let write_kind = if state.deleted { "delete" } else { "upsert" };
+        let key = self.library_key()?;
+        let operation_id = write_operation_id(
+            &key,
+            "collection",
+            &state.id,
+            write_kind,
+            state.server_revision,
+            None,
+            &plain,
+        );
+        let sealed =
+            crate::shelf_seal::seal_deterministic(&key, "shelf@own coll", &plain, &operation_id)
+                .ok_or_else(|| CoreError::Store("seal".into()))?;
         self.db().conn.execute(
             "UPDATE shelf_hosted_collections SET \
                op_id = ?2, op_write_kind = ?3, op_base_revision = ?4, \

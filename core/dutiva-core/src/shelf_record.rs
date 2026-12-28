@@ -21,7 +21,7 @@ pub(crate) struct CollRecord {
 }
 
 /// The sealed item record: `v` pins the shape.
-#[derive(Serialize, Deserialize)]
+#[derive(Serialize, Deserialize, Clone, PartialEq)]
 pub(crate) struct ItemRecord {
     pub(crate) v: u8,
     pub(crate) id: String,
