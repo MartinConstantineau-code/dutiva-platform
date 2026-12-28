@@ -260,18 +260,20 @@ implementation rather than the object-only backup/export milestone:
 3. Build the conformance harness against the existing disposable reference
    implementation, following the
    [endpoint conformance design](library-sync-conformance.md). The initial
-   24-case endpoint-neutral runner is implemented and passes against disposable
-   reference-local and portable-local profiles, but most adverse cases remain
+   26-case endpoint-neutral runner is implemented; endpoint-neutral cases pass
+   against both disposable profiles, with the two `DLP1` profile cases passing
+   portable-local and skipping reference-local, but most adverse cases remain
    open. The initial
    [synchronization alternatives evaluation](library-sync-alternatives.md)
    explains why established replication/sync libraries are design references
    rather than drop-in replacements; revisit that evaluation before choosing
    an implementation framework.
 4. Implement the narrowest member-controlled endpoint adapter needed by the
-   approved portable PostgreSQL/`DLP1` pairing profile. The first direct-PostgreSQL adapter slice exists under
+   approved portable PostgreSQL/`DLP1` pairing profile. The first
+   direct-PostgreSQL adapter slice exists under
    [`backends/library/portable/`](../../backends/library/portable/README.md);
-   it has disposable live smoke evidence only and still requires the
-   endpoint-neutral conformance corpus before client integration.
+   it has disposable live pairing/device-credential evidence only and still
+   requires production hardening, provider evidence and client integration.
 5. Prove backup/recovery and second-device activation before interactive
    multi-device sync expansion.
 6. Only then integrate the Library client behind explicit configuration.

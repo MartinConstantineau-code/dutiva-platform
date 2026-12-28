@@ -1,6 +1,6 @@
 # Library portable pairing profile `DLP1`
 
-**Status:** proposed implementation profile (2026-12-28)
+**Status:** accepted implementation profile; first endpoint slice (2026-12-28)
 **Protocol:** [`DLS1`](library-sync-protocol.md)
 **Endpoint:** [`backends/library/portable/`](../../backends/library/portable/README.md)
 
@@ -184,10 +184,9 @@ committed but response lost" from "rotation never reached the endpoint"
 without widening access: the endpoint still requires either the previous or
 new secret for the same member/device and exact operation payload.
 
-Rotation is an availability/security hygiene primitive. It is not key-compromise
-remediation by itself because an attacker holding the old credential may race
-the legitimate device. Compromise handling is revocation plus pairing a
-replacement device.
+Rotation is both renewal and hygiene. It is not key-compromise remediation by
+itself because an attacker holding the old credential may race the legitimate
+device. Compromise handling is revocation plus pairing a replacement device.
 
 ## 8. Revocation, erasure and lifecycle
 
@@ -195,7 +194,10 @@ replacement device.
   rows in the same state transition as the `DLS1` device revocation. Revocation
   of another device requires an active caller as before.
 - A revoked device id cannot be registered again, and its credential cannot be
-  rotated or resurrected.
+  rotated or resurrected. Because the credential itself is revoked, a
+  post-revocation exact replay fails at authentication as `not_signed_in`;
+  receipt-only replay is deliberately not exposed to a revoked portable
+  credential.
 - Account erasure removes pairing rows, claim receipts and credential rows with
   the member's other endpoint state. External ciphertext objects remain governed
   by `DLS1` object-erasure evidence.
@@ -214,7 +216,7 @@ profile-specific evidence for:
 - credential/device mismatch refusal;
 - registration through a pending credential and no non-registration access
   before registration;
-- rotation exact retry under both commit orders;
+- rotation exact retry under both commit orders and expired-credential refusal;
 - revocation disabling the credential and prohibiting resurrection;
 - erasure removing credential and pairing access;
 - rate limiting without minting replacement operation ids;

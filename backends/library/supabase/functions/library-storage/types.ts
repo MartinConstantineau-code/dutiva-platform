@@ -30,8 +30,14 @@ export interface ErasureOperationRow {
   sealed_bytes: number
 }
 
+export interface AuthPrincipal {
+  userId: string
+  deviceId?: string
+}
+
 export interface LibraryBackend {
   userId(token: string): Promise<string | null>
+  principal?(token: string): Promise<AuthPrincipal | null>
   deviceActive(userId: string, deviceId: string): Promise<boolean>
   erasureOperation(userId: string): Promise<ErasureOperationRow | null>
   erasureOperationById(operationId: string): Promise<ErasureOperationRow | null>
