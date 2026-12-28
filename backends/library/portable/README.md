@@ -143,7 +143,10 @@ The client probe additionally runs the real Rust transport and high-level client
 pairing claim, device registration, narrow device inventory, usage export, credential rotation,
 successor use and previous-credential refusal; then two paired vaults synchronize an encrypted
 item record and its object bytes, open the original plaintext after authenticated download,
-reverse a metadata edit and prove revocation removes the second device's endpoint access.
+reverse a metadata edit and prove revocation removes the second device's endpoint access. The
+interactive probe also closes and reopens the native vault between manifest preparation and
+byte upload, and again after receiver registration, proving those persisted operations resume
+without pairing, registration or manifest conflict.
 
 The live smoke currently proves migration application, bootstrap pairing claim exact retry after a
 dropped committed response, malformed/unknown/expired/consumed pairing refusal, altered claim

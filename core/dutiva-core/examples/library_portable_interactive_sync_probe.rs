@@ -5,7 +5,7 @@
 use dutiva_core::LibraryCore;
 use dutiva_types::shelf::{ShelfEdit, ShelfItem};
 use std::collections::HashMap;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 fn env(name: &str) -> String {
     std::env::var(name).unwrap_or_else(|_| panic!("missing {name}"))
@@ -55,6 +55,10 @@ fn open_vault(directory: &str, endpoint: &str) -> (PathBuf, LibraryCore) {
     (root, core)
 }
 
+fn reopen(root: &Path, endpoint: &str) -> LibraryCore {
+    LibraryCore::open_portable(&root.join("library.db"), &[3; 32], &[7; 32], endpoint).unwrap()
+}
+
 fn read_back(core: &LibraryCore, item_id: &str, files: &Files) -> Vec<u8> {
     let mut out = Vec::new();
     for (index, piece) in core.shelf_pieces(item_id).unwrap().iter().enumerate() {
@@ -94,8 +98,26 @@ fn main() {
     let mut first_files = Files::new();
     let item = keep(&first, "interactive.txt", &original, &mut first_files);
     first.shelf_set_place(&item.id, "synced").unwrap();
+    let initial_jobs = first.library_hosted_uploads().unwrap();
+    assert_eq!(initial_jobs.len(), 1);
+
+    // Restarting between manifest preparation and byte upload must continue the
+    // same durable upload operation instead of conflicting with itself.
+    drop(first);
+    let first = reopen(&first_root, &endpoint);
+    let retry_jobs = first.library_hosted_uploads().unwrap();
+    assert_eq!(retry_jobs.len(), initial_jobs.len());
+    for (retry, initial) in retry_jobs.iter().zip(&initial_jobs) {
+        assert_eq!(retry.item_id, initial.item_id);
+        assert_eq!(retry.chunks, initial.chunks);
+    }
     sync_out(&first, &first_files);
 
+    // Restarting the receiver after credential-bound registration likewise
+    // resumes endpoint access without pairing or registering again.
+    drop(second);
+    let second = reopen(&second_root, &endpoint);
+    assert_eq!(second.library_devices().unwrap().len(), 2);
     let pulled = second.library_sync_metadata().unwrap();
     assert!(pulled.pulled > 0);
     let remote = second.shelf_item(&item.id).unwrap().unwrap();
