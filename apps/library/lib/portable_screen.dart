@@ -29,7 +29,9 @@ class PortableScreen extends StatefulWidget {
 class _PortableScreenState extends State<PortableScreen> {
   final _secret = TextEditingController();
   final _label = TextEditingController();
+  final _endpoint = TextEditingController();
   var _seeded = false;
+  var _correctingEndpoint = false;
   var _busy = false;
   Msg? _error;
 
@@ -50,6 +52,7 @@ class _PortableScreenState extends State<PortableScreen> {
   void dispose() {
     _secret.dispose();
     _label.dispose();
+    _endpoint.dispose();
     super.dispose();
   }
 
@@ -59,11 +62,42 @@ class _PortableScreenState extends State<PortableScreen> {
       code: 'invalid_pairing' || 'pairing_not_found' || 'pairing_expired' || 'pairing_consumed',
     ) =>
       LibraryCommon.portablePairingRefused,
+    Failure(kind: FailureKind.rejected, code: 'bad_endpoint') =>
+      LibraryCommon.portableEndpointInvalid,
     Failure(kind: FailureKind.rejected, code: 'incompatible_devices') =>
       LibraryCommon.portableIncompatible,
     Failure(kind: FailureKind.rejected, code: 'rate_limited') => LibraryCommon.tooMany,
     _ => failureWords(error),
   };
+
+  Future<void> _useCorrectedEndpoint() async {
+    if (_busy) return;
+    final input = _endpoint.text.trim();
+    if (input == widget.portable.endpoint) {
+      setState(() => _correctingEndpoint = false);
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final canonical = await widget.workspace.replaceUnpairedPortableEndpoint(input);
+      await widget.portable.noteCorrectedEndpoint(canonical);
+      if (mounted) {
+        setState(() {
+          _endpoint.text = canonical;
+          _correctingEndpoint = false;
+        });
+        Feel.commit();
+      }
+    } on Object catch (error) {
+      widget.portable.noteFailed(error);
+      if (mounted) setState(() => _error = _failure(error));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
 
   Future<void> _pair() async {
     if (_busy) return;
@@ -131,6 +165,44 @@ class _PortableScreenState extends State<PortableScreen> {
             title: Text(context.t(LibraryCommon.portableEndpoint)),
             subtitle: CopyableText(widget.portable.endpoint),
           ),
+          if (!active && !paired) ...[
+            if (!_correctingEndpoint)
+              TextButton.icon(
+                key: const ValueKey('portable-correct-endpoint'),
+                onPressed: _busy
+                    ? null
+                    : () => setState(() {
+                        _endpoint.text = widget.portable.endpoint;
+                        _correctingEndpoint = true;
+                        _error = null;
+                      }),
+                icon: const Icon(LucideIcons.pencil),
+                label: Text(context.t(LibraryCommon.portableChangeEndpoint)),
+              )
+            else ...[
+              const SizedBox(height: Space.sm),
+              Quiet(context.t(LibraryCommon.portableEndpointChangeBody)),
+              const SizedBox(height: Space.sm),
+              TextField(
+                key: const ValueKey('portable-endpoint-input'),
+                controller: _endpoint,
+                autocorrect: false,
+                enableSuggestions: false,
+                decoration: _decoration(
+                  LibraryCommon.portableEndpoint,
+                  LibraryCommon.portableEndpointHint,
+                ),
+                textInputAction: TextInputAction.next,
+              ),
+              const SizedBox(height: Space.sm),
+              OutlinedButton.icon(
+                key: const ValueKey('portable-use-endpoint'),
+                onPressed: _busy ? null : _useCorrectedEndpoint,
+                icon: const Icon(LucideIcons.check),
+                label: Text(context.t(LibraryCommon.portableUseEndpoint)),
+              ),
+            ],
+          ],
           if (active && workspace.hostedRegistration != null) ...[
             const SizedBox(height: Space.md),
             ListTile(

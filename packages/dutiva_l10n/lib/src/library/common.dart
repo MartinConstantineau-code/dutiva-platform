@@ -453,6 +453,18 @@ abstract final class LibraryCommon {
     'Portable sync cannot use that endpoint address',
     'La synchronisation portable ne peut pas utiliser cette adresse de point de synchronisation',
   ); // [FR self-authored]
+  static const portableChangeEndpoint = Msg(
+    'Use a different endpoint',
+    'Utiliser un autre point de synchronisation',
+  ); // [FR self-authored]
+  static const portableUseEndpoint = Msg(
+    'Use this endpoint',
+    'Utiliser ce point de synchronisation',
+  ); // [FR self-authored]
+  static const portableEndpointChangeBody = Msg(
+    'Changing the endpoint before pairing abandons any unfinished pairing attempt at the old endpoint. You may need a new pairing code.',
+    'Changer de point de synchronisation avant le jumelage abandonne toute tentative inachevée auprès de l’ancien point. Vous pourriez avoir besoin d’un nouveau code de jumelage.',
+  ); // [FR self-authored]
   static const pairingCode = Msg('Pairing code', 'Code de jumelage'); // [FR self-authored]
   static const pairingCodeHint = Msg(
     'Starts with DLP1- and is used once',

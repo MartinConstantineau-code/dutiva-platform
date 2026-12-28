@@ -38,6 +38,22 @@ class PortablePairing extends ChangeNotifier {
   /// The last setup refusal/failure, for the portable sync screen.
   Object? get lastError => _lastError;
 
+  /// Validates and canonicalizes endpoint text through the core without
+  /// changing this device yet.
+  Future<String> validateEndpoint(String endpoint) => _validateEndpoint(endpoint);
+
+  /// Records an already validated endpoint correction. The visible pairing
+  /// input is kept on screen, but no longer locked to the abandoned attempt.
+  Future<void> noteCorrectedEndpoint(String canonical) async {
+    await _writeEndpoint(canonical);
+    _endpoint = canonical;
+    // The corrected endpoint must never inherit the abandoned exact claim.
+    // Its text remains visible on screen, but is editable again as input.
+    _pairingSecret = null;
+    _lastError = null;
+    notifyListeners();
+  }
+
   /// Starts first-run pairing. The endpoint write happens before boot because
   /// the core's remote profile is chosen when the vault is opened.
   Future<void> begin(String endpoint, String pairingSecret, String deviceLabel) async {
