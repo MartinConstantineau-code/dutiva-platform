@@ -302,7 +302,15 @@ It starts empty; no app ships a demo in any build.
   without exposing the compile-time hosted sign-in choice. The active portable
   screen exposes the same manual retry and endpoint-neutral device inventory,
   rename and revocation controls, factored out of the hosted screen rather than
-  reimplementing those operations.
+  reimplementing those operations. Portable credentials renew automatically
+  through exact rotation during use before their endpoint expiry. If access is
+  lost, expired or revoked, the signed-out portable screen accepts a fresh
+  `DLP1` pairing as endpoint-access recovery: the core pairs a replacement
+  device identity, atomically retires only the local registration identity,
+  and preserves the library, sync queues and exact receipts. It never moves
+  the Library key and never revokes the prior server device implicitly; after
+  registration the person reviews inventory and revokes a device they no
+  longer use.
   Metadata-write operation ids/ciphertext and upload-open ids are deterministic
   under the library key for their exact local write shape. Because browser
   vault persistence is asynchronous, losing only a just-prepared envelope in a

@@ -345,7 +345,15 @@ class FakeCore implements CorePort {
   @override
   Future<void> libraryFinishPortablePairing(String pairingSecret) async {
     portablePairingSteps.add('finish');
+    final recovering = deviceLabel != null;
     email = 'portable-endpoint';
+    if (recovering) {
+      // The real core retires only the local registration identity when a
+      // signed-out vault pairs replacement endpoint access. Sync state stays.
+      deviceLabel = null;
+      deviceRegistered = false;
+      currentDeviceServerLabel = null;
+    }
   }
 
   @override

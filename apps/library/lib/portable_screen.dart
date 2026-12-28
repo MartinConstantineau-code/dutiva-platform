@@ -61,7 +61,11 @@ class _PortableScreenState extends State<PortableScreen> {
   Msg _failure(Object error) => switch (error) {
     Failure(
       kind: FailureKind.rejected,
-      code: 'invalid_pairing' || 'pairing_not_found' || 'pairing_expired' || 'pairing_consumed',
+      code: 'invalid_pairing' ||
+          'pairing_not_found' ||
+          'pairing_expired' ||
+          'pairing_consumed' ||
+          'different_account',
     ) =>
       LibraryCommon.portablePairingRefused,
     Failure(kind: FailureKind.rejected, code: 'bad_endpoint') =>
@@ -135,7 +139,11 @@ class _PortableScreenState extends State<PortableScreen> {
     return switch (widget.portable.lastError) {
       Failure(
         kind: FailureKind.rejected,
-        code: 'invalid_pairing' || 'pairing_not_found' || 'pairing_expired' || 'pairing_consumed',
+        code: 'invalid_pairing' ||
+            'pairing_not_found' ||
+            'pairing_expired' ||
+            'pairing_consumed' ||
+            'different_account',
       ) =>
         false,
       _ => true,
@@ -188,6 +196,8 @@ class _PortableScreenState extends State<PortableScreen> {
         title: context.t(LibraryCommon.portableSync),
         children: [
           Quiet(context.t(LibraryCommon.portableIntro)),
+          const SizedBox(height: Space.sm),
+          Quiet(context.t(LibraryCommon.portableRenewal)),
           const SizedBox(height: Space.lg),
           ListTile(
             key: const ValueKey('portable-endpoint-line'),
@@ -197,7 +207,11 @@ class _PortableScreenState extends State<PortableScreen> {
             subtitle: CopyableText(widget.portable.endpoint),
           ),
           if (!active && !paired) ...[
-            if (!_correctingEndpoint)
+            if (workspace.hostedRegistration != null) ...[
+              Quiet(context.t(LibraryCommon.portableRecoveryBody)),
+              const SizedBox(height: Space.sm),
+            ],
+            if (!_correctingEndpoint && workspace.hostedRegistration == null)
               TextButton.icon(
                 key: const ValueKey('portable-correct-endpoint'),
                 onPressed: _busy

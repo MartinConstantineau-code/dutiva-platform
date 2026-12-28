@@ -2333,6 +2333,7 @@ void main() {
             await openPortable(tester, french: french);
             expect(find.text(w(LibraryCommon.portableIntro, french: french)), findsOneWidget);
             expect(find.text(endpoint), findsOneWidget);
+            await reveal(tester, find.byKey(const ValueKey('portable-pairing-code')));
             expect(find.byKey(const ValueKey('portable-pairing-code')), findsOneWidget);
             await reveal(tester, find.byKey(const ValueKey('portable-device-label')));
             expect(find.byKey(const ValueKey('portable-device-label')), findsOneWidget);
@@ -2592,6 +2593,34 @@ void main() {
       await tap(tester, 'portable-sync-now');
       expect(find.text(LibraryCommon.portableAccessEnded.en), findsOneWidget);
       expect(find.text(LibraryCommon.sessionEnded.en), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('endpoint recovery explains replacement pairing and hides endpoint correction', (
+      tester,
+    ) async {
+      final portable = testPortablePairing(endpoint: endpoint);
+      final p = await pumpApp(tester, portable: portable);
+      await openPortable(tester);
+      await tester.enterText(find.byKey(const ValueKey('portable-pairing-code')), code);
+      await tap(tester, 'portable-pair');
+      await tap(tester, 'portable-pair');
+      expect(find.text(LibraryCommon.portableOn.en), findsOneWidget);
+
+      p.core.email = null;
+      await reveal(tester, find.byKey(const ValueKey('portable-sync-now')));
+      await tap(tester, 'portable-sync-now');
+      expect(find.text(LibraryCommon.portableRecoveryBody.en), findsOneWidget);
+      expect(find.text(LibraryCommon.portableRenewal.en), findsOneWidget);
+      expect(find.byKey(const ValueKey('portable-correct-endpoint')), findsNothing);
+      await reveal(tester, find.byKey(const ValueKey('portable-pairing-code')));
+      expect(find.byKey(const ValueKey('portable-pairing-code')), findsOneWidget);
+
+      await tester.enterText(find.byKey(const ValueKey('portable-pairing-code')), code);
+      await reveal(tester, find.byKey(const ValueKey('portable-pair')));
+      await tap(tester, 'portable-pair');
+      expect(p.core.portablePairingCalls, [code, code]);
+      expect(find.text(LibraryCommon.portablePending.en), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
