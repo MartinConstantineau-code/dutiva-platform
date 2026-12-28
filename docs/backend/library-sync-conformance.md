@@ -1,9 +1,10 @@
 # Library synchronization endpoint conformance design
 
 **Status:** implemented_local (2026-12-27); the vector validator and a
-24-case endpoint-neutral runner passes against disposable reference-local and
-portable-local profiles, while most adverse cases and malicious/lossy fixtures
-are not yet implemented.
+26-case endpoint-neutral runner passes against the disposable portable-local
+profile; the two `DLP1`-specific cases skip in reference-local (24 pass, 2
+skip), while most adverse cases and malicious/lossy fixtures are not yet
+implemented.
 **Protocol:** [`DLS1`](../specs/library-sync-protocol.md)
 **Pilot plan:** [Library pilot preparation](library-pilot-plan.md)
 
@@ -125,8 +126,11 @@ is the checked-in machine-readable manifest, with one entry per case: id,
 protocol section, required capability, dependencies and expected durable
 evidence summary. The implemented subset currently covers inactive-token
 refusal, device registration/rename/revocation exact retry and conflict,
-post-revocation exact-replay fail-closed boundary and revoked-device
-resurrection refusal, all seven invalid canonical-base64 vectors, uppercase UUID normalization,
+post-revocation credential/access failure and revoked-device resurrection
+refusal, `DLP1` bootstrap pairing claim exact retry after response loss,
+pairing expiry/consumption/alteration refusal, member/device credential
+binding, additional-device pairing creation exact retry, credential rotation
+exact retry/fallback and revocation, all seven invalid canonical-base64 vectors, uppercase UUID normalization,
 upload open retry/conflict, chunk declaration idempotence/conflict/overflow,
 missing-object and partial-object completion refusal, premature commit refusal,
 interrupted object PUT retry, byte-exact object round trip, sync write shape
@@ -141,7 +145,8 @@ during signed-URL drainage, accelerated tombstone-retention preparation,
 lifecycle sweep deletion to exact per-item zero, export metadata, batched cleanup-status transport,
 quota-reservation refusal, sweep authorization and the
 drainage/account-erasure exact-retry path. Every
-implemented case passes in both disposable local profiles. That is still a
+endpoint-neutral case passes in both disposable local profiles; the two
+profile-specific `DLP1` cases pass in portable-local and skip in reference-local. That is still a
 small positive/control-hook subset, not full `DLS1` conformance. The full
 target matrix remains:
 

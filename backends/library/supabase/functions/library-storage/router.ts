@@ -17,14 +17,25 @@ const DELETE_BATCH = 16
 
 interface Caller {
   userId: string
+  deviceId?: string
 }
 
 async function authenticate(req: Request, deps: StorageDeps): Promise<Caller | Response> {
   const token = bearer(req)
   if (!token) return fail('not_signed_in', 401)
+  if (deps.backend.principal) {
+    const principal = await deps.backend.principal(token)
+    if (!principal || !isUuid(principal.userId)) return fail('not_signed_in', 401)
+    return principal
+  }
   const userId = await deps.backend.userId(token)
   if (!userId || !isUuid(userId)) return fail('not_signed_in', 401)
   return { userId }
+}
+
+function credentialMismatch(caller: Caller, body: Record<string, unknown>): boolean {
+  return caller.deviceId !== undefined &&
+    (!isUuid(body.deviceId) || (body.deviceId as string).toLowerCase() !== caller.deviceId)
 }
 
 function invalid(): Response {
@@ -872,6 +883,7 @@ export async function handle(req: Request, deps: StorageDeps): Promise<Response>
   // library key. Every storage object action still requires one.
   if (body.action !== 'erase_account') {
     if (!isUuid(body.deviceId)) return invalid()
+    if (credentialMismatch(caller, body)) return fail('device_credential_mismatch', 403)
     try {
       if (
         !await deps.backend.deviceActive(caller.userId, (body.deviceId as string).toLowerCase())

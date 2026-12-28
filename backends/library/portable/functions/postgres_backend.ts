@@ -1,6 +1,6 @@
 import postgres from 'postgres'
 
-import type { SyncBackend } from '../../supabase/functions/library-sync/types.ts'
+import type { AuthPrincipal, SyncBackend } from '../../supabase/functions/library-sync/types.ts'
 import type {
   ChunkRow,
   ErasureOperationRow,
@@ -40,9 +40,57 @@ function validParameterName(name: string): boolean {
   return /^p_[a-z0-9_]+$/.test(name)
 }
 
-async function sha256Hex(value: string): Promise<string> {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value))
+async function sha256BytesHex(value: Uint8Array): Promise<string> {
+  const copy = new Uint8Array(value)
+  const digest = await crypto.subtle.digest('SHA-256', copy)
   return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('')
+}
+
+function decodeCredentialSecret(value: string): Uint8Array | null {
+  if (!/^[A-Za-z0-9_-]{43}$/.test(value)) return null
+  const base64 = value.replaceAll('-', '+').replaceAll('_', '/') + '='
+  try {
+    const binary = atob(base64)
+    if (binary.length !== 32) return null
+    return Uint8Array.from(binary, (char) => char.charCodeAt(0))
+  } catch {
+    return null
+  }
+}
+
+export function pairingSecretBytes(value: string): Uint8Array | null {
+  if (!/^DLP1-(?:[A-Z2-7]{4}-){7}[A-Z2-7]{4}$/.test(value)) return null
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'
+  const text = value.slice(5).replaceAll('-', '')
+  let bits = 0
+  let bitCount = 0
+  const output: number[] = []
+  for (const char of text) {
+    const digit = alphabet.indexOf(char)
+    if (digit < 0) return null
+    bits = (bits << 5) | digit
+    bitCount += 5
+    if (bitCount >= 8) {
+      bitCount -= 8
+      output.push((bits >> bitCount) & 0xff)
+    }
+  }
+  if (output.length !== 20 || bitCount !== 0) return null
+  return new Uint8Array(output)
+}
+
+function validHash(value: unknown): value is string {
+  return typeof value === 'string' && /^[0-9a-f]{64}$/.test(value)
+}
+
+function validUuid(value: unknown): value is string {
+  return typeof value === 'string' &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(value)
+}
+
+function uniqueViolation(error: unknown): boolean {
+  return typeof error === 'object' && error !== null &&
+    (error as { code?: unknown }).code === '23505'
 }
 
 function rpcError(error: unknown): RpcError {
@@ -57,20 +105,8 @@ export class PostgresLibraryBackend implements SyncBackend, LibraryBackend, Swee
   constructor(private readonly sql: Sql) {}
 
   async userId(token: string): Promise<string | null> {
-    try {
-      const tokenHash = await sha256Hex(token)
-      const rows = await this.sql<Array<{ user_id: string }>>`
-        select user_id
-        from public.library_portable_tokens
-        where token_hash = ${tokenHash}
-          and revoked_at is null
-          and (expires_at is null or expires_at > now())
-        limit 1
-      `
-      return rows[0]?.user_id ?? null
-    } catch {
-      return null
-    }
+    const principal = await this.principal(token)
+    return principal?.userId ?? null
   }
 
   async deviceActive(userId: string, deviceId: string): Promise<boolean> {
@@ -235,6 +271,337 @@ export class PostgresLibraryBackend implements SyncBackend, LibraryBackend, Swee
       `
       return rows[0] ?? null
     } catch (error) {
+      throw rpcError(error)
+    }
+  }
+
+  async principal(token: string): Promise<AuthPrincipal | null> {
+    try {
+      const secret = decodeCredentialSecret(token)
+      if (!secret) return null
+      const credentialHash = await sha256BytesHex(secret)
+      const rows = await this.sql<Array<{ user_id: string; device_id: string }>>`
+        select user_id, device_id
+        from public.library_portable_credentials
+        where credential_hash = ${credentialHash}
+          and revoked_at is null
+          and expires_at > now()
+        limit 1
+      `
+      const row = rows[0]
+      return row ? { userId: row.user_id, deviceId: row.device_id } : null
+    } catch {
+      return null
+    }
+  }
+
+  private async claimPortableRate(userId: string, action: string): Promise<boolean> {
+    const hourly = {
+      create_pairing: 60,
+      claim_pairing: 120,
+      rotate_credential: 120,
+    }[action]
+    if (!hourly) return false
+    const rows = await this.sql<Array<{ request_count: number }>>`
+      insert into public.shelf_rate_windows(user_id, action, window_started_at, request_count)
+      values (${userId}, ${action}, now(), 1)
+      on conflict (user_id, action) do update set
+        window_started_at = case
+          when public.shelf_rate_windows.window_started_at + interval '1 hour' <= now()
+            then now()
+          else public.shelf_rate_windows.window_started_at
+        end,
+        request_count = case
+          when public.shelf_rate_windows.window_started_at + interval '1 hour' <= now()
+            then 1
+          else public.shelf_rate_windows.request_count + 1
+        end
+      returning request_count
+    `
+    return (rows[0]?.request_count ?? hourly + 1) <= hourly
+  }
+
+  async createPairing(
+    userId: string,
+    deviceId: string,
+    operationId: string,
+    pairingHash: string,
+  ): Promise<{ expiresAt: string; replayed: boolean }> {
+    if (!validUuid(deviceId) || !validUuid(operationId) || !validHash(pairingHash)) {
+      throw new RpcError('invalid_pairing')
+    }
+    try {
+      const prior = await this.sql<
+        Array<{
+          pairing_hash: string
+          created_by_device: string | null
+          expires_at: string
+        }>
+      >`
+        select pairing_hash, created_by_device, expires_at
+        from public.library_portable_pairings
+        where user_id = ${userId} and operation_id = ${operationId}
+        limit 1
+      `
+      if (prior[0]) {
+        if (prior[0].pairing_hash !== pairingHash || prior[0].created_by_device !== deviceId) {
+          throw new RpcError('operation_conflict')
+        }
+        return { expiresAt: prior[0].expires_at, replayed: true }
+      }
+      if (!await this.claimPortableRate(userId, 'create_pairing')) {
+        throw new RpcError('rate_limited')
+      }
+      return await this.sql.begin(async (sql) => {
+        await sql`select 1 from public.shelf_accounts where user_id = ${userId} for update`
+        const existing = await sql<
+          Array<{
+            pairing_hash: string
+            created_by_device: string | null
+            expires_at: string
+          }>
+        >`
+          select pairing_hash, created_by_device, expires_at
+          from public.library_portable_pairings
+          where user_id = ${userId} and operation_id = ${operationId}
+          limit 1
+        `
+        if (existing[0]) {
+          if (
+            existing[0].pairing_hash !== pairingHash || existing[0].created_by_device !== deviceId
+          ) {
+            throw new RpcError('operation_conflict')
+          }
+          return { expiresAt: existing[0].expires_at, replayed: true }
+        }
+        const inserted = await sql<Array<{ expires_at: string }>>`
+          insert into public.library_portable_pairings(
+            pairing_hash, user_id, operation_id, created_by_device, expires_at
+          ) values (
+            ${pairingHash}, ${userId}, ${operationId}, ${deviceId}, now() + interval '10 minutes'
+          )
+          returning expires_at
+        `
+        return { expiresAt: inserted[0].expires_at, replayed: false }
+      })
+    } catch (error) {
+      if (error instanceof RpcError) throw error
+      if (uniqueViolation(error)) throw new RpcError('operation_conflict')
+      throw rpcError(error)
+    }
+  }
+
+  async claimPairing(
+    pairingSecret: string,
+    deviceId: string,
+    credentialHash: string,
+    claimId: string,
+  ): Promise<{ userId: string; replayed: boolean }> {
+    const secret = pairingSecretBytes(pairingSecret)
+    if (!secret || !validUuid(deviceId) || !validUuid(claimId) || !validHash(credentialHash)) {
+      throw new RpcError('invalid_pairing')
+    }
+    const pairingHash = await sha256BytesHex(secret)
+    try {
+      const initial = await this.sql<
+        Array<{
+          user_id: string
+          expired: boolean
+          consumed_at: string | null
+          claim_id: string | null
+          claimed_device_id: string | null
+          claimed_credential_hash: string | null
+        }>
+      >`
+        select user_id, expires_at <= now() as expired, consumed_at, claim_id, claimed_device_id, claimed_credential_hash
+        from public.library_portable_pairings
+        where pairing_hash = ${pairingHash}
+        limit 1
+      `
+      const first = initial[0]
+      if (!first) throw new RpcError('pairing_not_found')
+      if (first.consumed_at !== null) {
+        if (
+          first.claim_id === claimId &&
+          first.claimed_device_id === deviceId &&
+          first.claimed_credential_hash === credentialHash
+        ) {
+          return { userId: first.user_id, replayed: true }
+        }
+        if (first.claim_id === claimId) throw new RpcError('operation_conflict')
+        throw new RpcError('pairing_consumed')
+      }
+      if (first.expired) throw new RpcError('pairing_expired')
+      if (!await this.claimPortableRate(first.user_id, 'claim_pairing')) {
+        throw new RpcError('rate_limited')
+      }
+
+      return await this.sql.begin(async (sql) => {
+        const pairings = await sql<
+          Array<{
+            user_id: string
+            expired: boolean
+            consumed_at: string | null
+            claim_id: string | null
+            claimed_device_id: string | null
+            claimed_credential_hash: string | null
+          }>
+        >`
+          select user_id, expires_at <= now() as expired, consumed_at, claim_id, claimed_device_id, claimed_credential_hash
+          from public.library_portable_pairings
+          where pairing_hash = ${pairingHash}
+          limit 1
+          for update
+        `
+        const pairing = pairings[0]
+        if (!pairing) throw new RpcError('pairing_not_found')
+        if (pairing.consumed_at !== null) {
+          if (
+            pairing.claim_id === claimId &&
+            pairing.claimed_device_id === deviceId &&
+            pairing.claimed_credential_hash === credentialHash
+          ) {
+            return { userId: pairing.user_id, replayed: true }
+          }
+          if (pairing.claim_id === claimId) throw new RpcError('operation_conflict')
+          throw new RpcError('pairing_consumed')
+        }
+        if (pairing.expired) throw new RpcError('pairing_expired')
+
+        const priorClaims = await sql<
+          Array<{ pairing_hash: string; device_id: string; credential_hash: string }>
+        >`
+          select pairing_hash, device_id, credential_hash
+          from public.library_portable_claims
+          where user_id = ${pairing.user_id} and claim_id = ${claimId}
+          limit 1
+        `
+        if (priorClaims[0]) throw new RpcError('operation_conflict')
+        const devices = await sql<Array<{ device_id: string }>>`
+          select device_id from public.library_portable_credentials
+          where user_id = ${pairing.user_id} and device_id = ${deviceId}
+          limit 1
+        `
+        if (devices[0]) throw new RpcError('device_conflict')
+        const hashes = await sql<Array<{ credential_hash: string }>>`
+          select credential_hash from public.library_portable_credentials
+          where credential_hash = ${credentialHash}
+          limit 1
+        `
+        if (hashes[0]) throw new RpcError('credential_conflict')
+
+        await sql`
+          insert into public.library_portable_credentials(user_id, device_id, credential_hash)
+          values (${pairing.user_id}, ${deviceId}, ${credentialHash})
+        `
+        await sql`
+          insert into public.library_portable_claims(
+            user_id, claim_id, pairing_hash, device_id, credential_hash
+          ) values (
+            ${pairing.user_id}, ${claimId}, ${pairingHash}, ${deviceId}, ${credentialHash}
+          )
+        `
+        await sql`
+          update public.library_portable_pairings
+          set consumed_at = now(),
+            claim_id = ${claimId},
+            claimed_device_id = ${deviceId},
+            claimed_credential_hash = ${credentialHash}
+          where pairing_hash = ${pairingHash}
+        `
+        return { userId: pairing.user_id, replayed: false }
+      })
+    } catch (error) {
+      if (error instanceof RpcError) throw error
+      if (uniqueViolation(error)) throw new RpcError('operation_conflict')
+      throw rpcError(error)
+    }
+  }
+
+  async rotateCredential(
+    userId: string,
+    deviceId: string,
+    operationId: string,
+    nextCredentialHash: string,
+  ): Promise<{ replayed: boolean }> {
+    if (!validUuid(deviceId) || !validUuid(operationId) || !validHash(nextCredentialHash)) {
+      throw new RpcError('invalid_rotation')
+    }
+    try {
+      const prior = await this.sql<
+        Array<{
+          credential_hash: string
+          rotation_operation_id: string | null
+          rotation_next_hash: string | null
+        }>
+      >`
+        select credential_hash, rotation_operation_id, rotation_next_hash
+        from public.library_portable_credentials
+        where user_id = ${userId} and device_id = ${deviceId}
+        limit 1
+      `
+      if (prior[0]?.rotation_operation_id === operationId) {
+        if (
+          prior[0].rotation_next_hash !== nextCredentialHash ||
+          prior[0].credential_hash !== nextCredentialHash
+        ) {
+          throw new RpcError('operation_conflict')
+        }
+        return { replayed: true }
+      }
+      if (!await this.claimPortableRate(userId, 'rotate_credential')) {
+        throw new RpcError('rate_limited')
+      }
+      return await this.sql.begin(async (sql) => {
+        const rows = await sql<
+          Array<{
+            credential_hash: string
+            revoked_at: string | null
+            expires_at: string
+            expired: boolean
+            rotation_operation_id: string | null
+            rotation_next_hash: string | null
+          }>
+        >`
+          select credential_hash, revoked_at, expires_at, expires_at <= now() as expired, rotation_operation_id, rotation_next_hash
+          from public.library_portable_credentials
+          where user_id = ${userId} and device_id = ${deviceId}
+          limit 1
+          for update
+        `
+        const row = rows[0]
+        if (!row || row.revoked_at !== null || row.expired) {
+          throw new RpcError('credential_inactive')
+        }
+        if (row.rotation_operation_id === operationId) {
+          if (
+            row.rotation_next_hash !== nextCredentialHash ||
+            row.credential_hash !== nextCredentialHash
+          ) {
+            throw new RpcError('operation_conflict')
+          }
+          return { replayed: true }
+        }
+        const collision = await sql<Array<{ user_id: string }>>`
+          select user_id from public.library_portable_credentials
+          where credential_hash = ${nextCredentialHash}
+          limit 1
+        `
+        if (collision[0]) throw new RpcError('credential_conflict')
+        await sql`
+          update public.library_portable_credentials
+          set credential_hash = ${nextCredentialHash},
+            rotated_at = now(),
+            rotation_operation_id = ${operationId},
+            rotation_next_hash = ${nextCredentialHash},
+            expires_at = now() + interval '180 days'
+          where user_id = ${userId} and device_id = ${deviceId}
+        `
+        return { replayed: false }
+      })
+    } catch (error) {
+      if (error instanceof RpcError) throw error
+      if (uniqueViolation(error)) throw new RpcError('operation_conflict')
       throw rpcError(error)
     }
   }

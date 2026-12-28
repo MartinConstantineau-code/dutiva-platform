@@ -187,7 +187,15 @@ filesystem-backed emulation cannot represent both an object key and a second
 object key beneath that key's textual prefix; S3/B2 object namespaces are flat.
 It is not Supabase Storage, B2, edge-runtime deployment or production evidence.
 `tool/backend_checks_local.sh library-conformance` additionally runs the
-initial endpoint-neutral 24-case `DLS1` conformance subset against disposable
-reference-local and portable-local profiles, writing JSON reports beneath
-`/tmp`. It is local protocol evidence only; most adverse cases and real
-provider evidence remain open.
+initial endpoint-neutral 26-case `DLS1` conformance subset against disposable
+reference-local (24 pass/2 profile skips) and portable-local (26 pass)
+profiles, writing JSON reports beneath `/tmp`. It is local protocol evidence
+only; most adverse cases and real provider evidence remain open.
+
+The portable PostgreSQL adapter now binds the accepted `DLP1` profile: an
+operator bootstrap pairing or an active-device pairing is claimed by a new
+device, which generates its own credential and sends only its hash. Credentials
+are member/device-bound, expire after 180 days, rotate through exact-retry
+operations, and revoke atomically with the device row. This is endpoint access
+only; the Library key still moves only through the separate recovery or device
+transfer ceremony.

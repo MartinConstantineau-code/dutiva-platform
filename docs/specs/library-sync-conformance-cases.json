@@ -28,6 +28,29 @@
       "summary": "second-device rename/revocation exact replay, altered operation conflicts and post-revocation access refusal"
     },
     {
+      "id": "pairing.bootstrap-claim-exact-retry",
+      "protocolSection": "portable-pairing-profile",
+      "capabilities": [
+        "pairing:dlp1",
+        "control:pairing"
+      ],
+      "dependsOn": [
+        "device.registration-exact-retry"
+      ],
+      "summary": "malformed/unknown/expired bootstrap pairings are refused; a dropped committed claim exact-retries, concurrent claims serialize to one winner, consumed/altered claims conflict, registration is still required and credentials are device-bound"
+    },
+    {
+      "id": "pairing.rotation-exact-retry",
+      "protocolSection": "portable-pairing-profile",
+      "capabilities": [
+        "pairing:dlp1"
+      ],
+      "dependsOn": [
+        "pairing.bootstrap-claim-exact-retry"
+      ],
+      "summary": "additional pairing creation exact-retries; rotation exact-retries with the next credential after a dropped commit, unreached rotation falls back to the previous credential, and revocation disables the credential"
+    },
+    {
       "id": "sync.write-shape-rules-refused",
       "protocolSection": "compare-write-and-feed",
       "capabilities": [],

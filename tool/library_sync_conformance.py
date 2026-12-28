@@ -78,6 +78,17 @@ def psql_scalar(pg_uri, sql):
     return result.stdout.strip()
 
 
+def pairing_secret():
+    raw = secrets.token_bytes(20)
+    encoded = base64.b32encode(raw).decode().rstrip("=")
+    return raw, "DLP1-" + "-".join(encoded[index:index + 4] for index in range(0, 32, 4))
+
+
+def device_credential_secret():
+    raw = secrets.token_bytes(32)
+    return raw, base64.urlsafe_b64encode(raw).rstrip(b"=").decode()
+
+
 class NoRedirectHandler(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         return None
@@ -183,6 +194,10 @@ class Endpoints:
     expired_token: str | None = None
     revoked_token: str | None = None
     sweep_secret: str | None = None
+    pairing_url: str | None = None
+    device_id: str | None = None
+    unregistered_token: str | None = None
+    unregistered_device_id: str | None = None
 
 
 @dataclass
@@ -215,6 +230,42 @@ class Context:
         }[surface]
         need(url, f"missing {surface} endpoint URL")
         return post_json(url, body, {"authorization": f"Bearer {token}"})
+
+    def pairing_request(self, action, token=None, **fields):
+        need(self.endpoints.pairing_url, "missing pairing endpoint URL")
+        body = dict(fields)
+        body["action"] = action
+        headers = {"authorization": f"Bearer {token}"} if token else None
+        return post_json(self.endpoints.pairing_url, body, headers)
+
+    def pair_device(self, device_id):
+        """Return a credential for device_id, using DLP1 when the profile exposes it."""
+        if not self.endpoints.pairing_url:
+            return self.endpoints.token
+        pairing_raw, pairing_text = pairing_secret()
+        create_body = {
+            "action": "create_pairing",
+            "deviceId": self.device_id,
+            "opId": str(uuid.uuid4()),
+            "pairingHash": hashlib.sha256(pairing_raw).hexdigest(),
+        }
+        status, created = post_json(
+            self.endpoints.pairing_url,
+            create_body,
+            {"authorization": f"Bearer {self.endpoints.token}"},
+        )
+        need(status == 200 and created.get("expiresAt"), "pairing creation failed", (status, created))
+        credential_raw, credential_text = device_credential_secret()
+        claim_body = {
+            "action": "claim_pairing",
+            "pairingSecret": pairing_text,
+            "deviceId": device_id,
+            "credentialHash": hashlib.sha256(credential_raw).hexdigest(),
+            "claimId": str(uuid.uuid4()),
+        }
+        status, claimed = post_json(self.endpoints.pairing_url, claim_body)
+        need(status == 200 and claimed.get("claimed") is True, "pairing claim failed", (status, claimed))
+        return credential_text
 
     def sweep(self, secret, body=None):
         need(self.endpoints.sweep_url, "missing sweep endpoint URL")
@@ -249,10 +300,11 @@ def case_inactive_tokens(ctx):
 
 
 def case_device_registration(ctx):
-    unregistered = str(uuid.uuid4())
+    unregistered = ctx.endpoints.unregistered_device_id or str(uuid.uuid4())
+    unregistered_token = ctx.endpoints.unregistered_token or ctx.endpoints.token
     unregistered_refusal = expect_refusal(
         ctx.request(
-            "storage", "open_upload", ctx.endpoints.token,
+            "storage", "open_upload", unregistered_token,
             device_id=unregistered,
             opId=str(uuid.uuid4()),
             itemId=ctx.item_id,
@@ -589,15 +641,17 @@ def case_sync_write_feed(ctx):
 
 def case_device_rename_revoke(ctx):
     second_device = str(uuid.uuid4())
+    second_token = ctx.pair_device(second_device)
     status, registered = ctx.request(
-        "sync", "register_device", ctx.endpoints.token,
+        "sync", "register_device", second_token,
         deviceId=second_device,
         labelCiphertext=DEVICE_LABEL,
     )
     need(status == 200 and registered.get("registered") is True, "second-device registration failed", (status, registered))
     third_device = str(uuid.uuid4())
+    third_token = ctx.pair_device(third_device)
     status, third_registered = ctx.request(
-        "sync", "register_device", ctx.endpoints.token,
+        "sync", "register_device", third_token,
         deviceId=third_device,
         labelCiphertext=DEVICE_LABEL,
     )
@@ -611,13 +665,13 @@ def case_device_rename_revoke(ctx):
         labelCiphertext=caller_mutation_label,
     )
     status, caller_mutation = ctx.request(
-        "sync", "rename_device", ctx.endpoints.token,
+        "sync", "rename_device", second_token,
         device_id=second_device,
         **caller_mutation_body,
     )
     need(status == 200 and caller_mutation.get("outcome") == "renamed", "second-device mutation failed", (status, caller_mutation))
     status, active_replay = ctx.request(
-        "sync", "rename_device", ctx.endpoints.token,
+        "sync", "rename_device", second_token,
         device_id=second_device,
         **caller_mutation_body,
     )
@@ -675,30 +729,32 @@ def case_device_rename_revoke(ctx):
         "device_revoked",
         "distinct revocation of an already revoked device was accepted",
     )
+    revoked_status, revoked_error = (401, "not_signed_in") if ctx.endpoints.pairing_url else (403, "device_not_registered")
+    resurrect_error = "not_signed_in" if ctx.endpoints.pairing_url else "device_revoked"
     revoked_caller = expect_refusal(
-        ctx.request("sync", "feed", ctx.endpoints.token, device_id=second_device, cursor=0),
-        403,
-        "device_not_registered",
+        ctx.request("sync", "feed", second_token, device_id=second_device, cursor=0),
+        revoked_status,
+        revoked_error,
         "revoked device retained endpoint access",
     )
     post_revocation_replay = expect_refusal(
         ctx.request(
-            "sync", "rename_device", ctx.endpoints.token,
+            "sync", "rename_device", second_token,
             device_id=second_device,
             **caller_mutation_body,
         ),
-        403,
-        "device_not_registered",
-        "post-revocation exact replay crossed the active-device boundary",
+        revoked_status,
+        revoked_error,
+        "post-revocation exact replay crossed the credential/active-device boundary",
     )
     resurrect = expect_refusal(
         ctx.request(
-            "sync", "register_device", ctx.endpoints.token,
+            "sync", "register_device", second_token,
             deviceId=second_device,
             labelCiphertext=DEVICE_LABEL,
         ),
-        403,
-        "device_revoked",
+        revoked_status,
+        resurrect_error,
         "revoked device id was resurrected by registration",
     )
     return {
@@ -710,6 +766,286 @@ def case_device_rename_revoke(ctx):
         "revokedCallerRefusal": revoked_caller,
         "postRevocationReplayRefusal": post_revocation_replay,
         "resurrectionRefusal": resurrect,
+    }
+
+
+def case_pairing_bootstrap_claim(ctx):
+    malformed = expect_refusal(
+        ctx.pairing_request(
+            "claim_pairing",
+            pairingSecret="DLP1-AAAA",
+            deviceId=str(uuid.uuid4()),
+            credentialHash=secrets.token_hex(32),
+            claimId=str(uuid.uuid4()),
+        ),
+        400,
+        "invalid_pairing",
+        "noncanonical pairing text was accepted",
+    )
+    unknown_raw, unknown_text = pairing_secret()
+    unknown = expect_refusal(
+        ctx.pairing_request(
+            "claim_pairing",
+            pairingSecret=unknown_text,
+            deviceId=str(uuid.uuid4()),
+            credentialHash=secrets.token_hex(32),
+            claimId=str(uuid.uuid4()),
+        ),
+        404,
+        "pairing_not_found",
+        "unknown pairing secret was accepted",
+    )
+
+    expired_raw, expired_text = pairing_secret()
+    ctx.control.provision_pairing(ctx.user_id, hashlib.sha256(expired_raw).hexdigest(), expired=True)
+    expired = expect_refusal(
+        ctx.pairing_request(
+            "claim_pairing",
+            pairingSecret=expired_text,
+            deviceId=str(uuid.uuid4()),
+            credentialHash=secrets.token_hex(32),
+            claimId=str(uuid.uuid4()),
+        ),
+        410,
+        "pairing_expired",
+        "expired pairing secret was accepted",
+    )
+
+    pairing_raw, pairing_text = pairing_secret()
+    ctx.control.provision_pairing(ctx.user_id, hashlib.sha256(pairing_raw).hexdigest())
+    device_id = str(uuid.uuid4())
+    credential_raw, credential_text = device_credential_secret()
+    claim_body = {
+        "action": "claim_pairing",
+        "pairingSecret": pairing_text,
+        "deviceId": device_id,
+        "credentialHash": hashlib.sha256(credential_raw).hexdigest(),
+        "claimId": str(uuid.uuid4()),
+    }
+    upstream_status, upstream_body = post_json_dropped_after_forward(ctx.endpoints.pairing_url, claim_body, {})
+    need(upstream_status == 200 and upstream_body.get("claimed") is True, "dropped bootstrap claim was not committed", (upstream_status, upstream_body))
+    retry_status, retry_body = ctx.pairing_request(
+        "claim_pairing",
+        pairingSecret=pairing_text,
+        deviceId=device_id,
+        credentialHash=claim_body["credentialHash"],
+        claimId=claim_body["claimId"],
+    )
+    need((retry_status, retry_body) == (upstream_status, upstream_body), "bootstrap claim exact retry differed", (upstream_body, retry_body))
+    altered = expect_refusal(
+        ctx.pairing_request(
+            "claim_pairing",
+            pairingSecret=pairing_text,
+            deviceId=str(uuid.uuid4()),
+            credentialHash=claim_body["credentialHash"],
+            claimId=claim_body["claimId"],
+        ),
+        409,
+        "operation_conflict",
+        "altered bootstrap claim id reuse was accepted",
+    )
+    consumed = expect_refusal(
+        ctx.pairing_request(
+            "claim_pairing",
+            pairingSecret=pairing_text,
+            deviceId=str(uuid.uuid4()),
+            credentialHash=secrets.token_hex(32),
+            claimId=str(uuid.uuid4()),
+        ),
+        409,
+        "pairing_consumed",
+        "consumed pairing secret was claimed twice",
+    )
+    unregistered = expect_refusal(
+        ctx.request("sync", "feed", credential_text, device_id=device_id, cursor=0),
+        403,
+        "device_not_registered",
+        "claimed credential synchronized before device registration",
+    )
+    status, registered = ctx.request(
+        "sync", "register_device", credential_text,
+        deviceId=device_id,
+        labelCiphertext=DEVICE_LABEL,
+    )
+    need(status == 200 and registered.get("registered") is True, "claimed credential could not register its device", (status, registered))
+    mismatch = expect_refusal(
+        ctx.request("sync", "feed", credential_text, device_id=ctx.device_id, cursor=0),
+        403,
+        "device_credential_mismatch",
+        "device credential authenticated a different device id",
+    )
+    race_raw, race_text = pairing_secret()
+    ctx.control.provision_pairing(ctx.user_id, hashlib.sha256(race_raw).hexdigest())
+    race_bodies = []
+    for _ in range(2):
+        race_credential_raw, _race_credential_text = device_credential_secret()
+        race_bodies.append({
+            "action": "claim_pairing",
+            "pairingSecret": race_text,
+            "deviceId": str(uuid.uuid4()),
+            "credentialHash": hashlib.sha256(race_credential_raw).hexdigest(),
+            "claimId": str(uuid.uuid4()),
+        })
+    race_start = threading.Barrier(2)
+
+    def race_claim(body):
+        race_start.wait()
+        return ctx.pairing_request(**body)
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as executor:
+        race_results = list(executor.map(race_claim, race_bodies))
+    race_success = [result for result in race_results if result[0] == 200]
+    race_consumed = [
+        result for result in race_results
+        if result[0] == 409 and result[1].get("error") == "pairing_consumed"
+    ]
+    need(len(race_success) == 1 and len(race_consumed) == 1, "concurrent pairing claims did not serialize to exactly one winner", race_results)
+
+    return {
+        "malformed": malformed,
+        "unknown": unknown,
+        "expired": expired,
+        "droppedCommitExactRetry": True,
+        "concurrentClaimExactlyOneWinner": True,
+        "alteredConflict": altered,
+        "consumed": consumed,
+        "unregistered": unregistered,
+        "registeredAfterClaim": True,
+        "credentialMismatch": mismatch,
+    }
+
+
+def case_pairing_rotation_revocation(ctx):
+    pairing_raw, pairing_text = pairing_secret()
+    create_body = {
+        "action": "create_pairing",
+        "deviceId": ctx.device_id,
+        "opId": str(uuid.uuid4()),
+        "pairingHash": hashlib.sha256(pairing_raw).hexdigest(),
+    }
+    status, created = ctx.pairing_request(
+        "create_pairing", ctx.endpoints.token,
+        deviceId=ctx.device_id,
+        opId=create_body["opId"],
+        pairingHash=create_body["pairingHash"],
+    )
+    need(status == 200 and created.get("expiresAt"), "additional pairing creation failed", (status, created))
+    retry_status, retry = ctx.pairing_request(
+        "create_pairing", ctx.endpoints.token,
+        deviceId=ctx.device_id,
+        opId=create_body["opId"],
+        pairingHash=create_body["pairingHash"],
+    )
+    need((retry_status, retry) == (status, created), "pairing creation exact retry differed", (created, retry))
+    altered_create = expect_refusal(
+        ctx.pairing_request(
+            "create_pairing", ctx.endpoints.token,
+            deviceId=ctx.device_id,
+            opId=create_body["opId"],
+            pairingHash=secrets.token_hex(32),
+        ),
+        409,
+        "operation_conflict",
+        "altered pairing creation operation reuse was accepted",
+    )
+
+    device_id = str(uuid.uuid4())
+    credential_raw, credential_text = device_credential_secret()
+    status, claimed = ctx.pairing_request(
+        "claim_pairing",
+        pairingSecret=pairing_text,
+        deviceId=device_id,
+        credentialHash=hashlib.sha256(credential_raw).hexdigest(),
+        claimId=str(uuid.uuid4()),
+    )
+    need(status == 200 and claimed.get("claimed") is True, "additional pairing claim failed", (status, claimed))
+    status, registered = ctx.request(
+        "sync", "register_device", credential_text,
+        deviceId=device_id,
+        labelCiphertext=DEVICE_LABEL,
+    )
+    need(status == 200 and registered.get("registered") is True, "rotation device registration failed", (status, registered))
+
+    next_raw, next_text = device_credential_secret()
+    rotate_body = {
+        "action": "rotate_credential",
+        "deviceId": device_id,
+        "opId": str(uuid.uuid4()),
+        "nextCredentialHash": hashlib.sha256(next_raw).hexdigest(),
+    }
+    upstream_status, upstream_body = post_json_dropped_after_forward(
+        ctx.endpoints.pairing_url,
+        rotate_body,
+        {"authorization": f"Bearer {credential_text}"},
+    )
+    need(upstream_status == 200 and upstream_body.get("rotated") is True, "dropped rotation was not committed", (upstream_status, upstream_body))
+    retry_status, retry_body = ctx.pairing_request(
+        "rotate_credential", next_text,
+        deviceId=device_id,
+        opId=rotate_body["opId"],
+        nextCredentialHash=rotate_body["nextCredentialHash"],
+    )
+    need((retry_status, retry_body) == (upstream_status, upstream_body), "rotation exact retry with next credential differed", (upstream_body, retry_body))
+    old_refusal = expect_refusal(
+        ctx.request("sync", "feed", credential_text, device_id=device_id, cursor=0),
+        401,
+        "not_signed_in",
+        "replaced credential still authenticated",
+    )
+    altered_rotation = expect_refusal(
+        ctx.pairing_request(
+            "rotate_credential", next_text,
+            deviceId=device_id,
+            opId=rotate_body["opId"],
+            nextCredentialHash=secrets.token_hex(32),
+        ),
+        409,
+        "operation_conflict",
+        "altered rotation operation reuse was accepted",
+    )
+
+    renewal_raw, renewal_text = device_credential_secret()
+    renewal_op = str(uuid.uuid4())
+    renewal_hash = hashlib.sha256(renewal_raw).hexdigest()
+    premature_status, premature = ctx.pairing_request(
+        "rotate_credential", renewal_text,
+        deviceId=device_id,
+        opId=renewal_op,
+        nextCredentialHash=renewal_hash,
+    )
+    need((premature_status, premature.get("error")) == (401, "not_signed_in"), "unreached rotation was authenticated by its next credential", (premature_status, premature))
+    status, renewed = ctx.pairing_request(
+        "rotate_credential", next_text,
+        deviceId=device_id,
+        opId=renewal_op,
+        nextCredentialHash=renewal_hash,
+    )
+    need(status == 200 and renewed.get("rotated") is True, "fallback rotation with previous credential failed", (status, renewed))
+    status, feed = ctx.request("sync", "feed", renewal_text, device_id=device_id, cursor=0, limit=1)
+    need(status == 200, "renewed credential did not authenticate", (status, feed))
+
+    revoke_op = str(uuid.uuid4())
+    status, revoked = ctx.request(
+        "sync", "revoke_device", ctx.endpoints.token,
+        opId=revoke_op,
+        targetDeviceId=device_id,
+    )
+    need(status == 200 and revoked.get("outcome") == "revoked", "rotation device revocation failed", (status, revoked))
+    revoked_refusal = expect_refusal(
+        ctx.request("sync", "feed", renewal_text, device_id=device_id, cursor=0),
+        401,
+        "not_signed_in",
+        "revoked device credential still authenticated",
+    )
+    return {
+        "createExactRetry": True,
+        "alteredCreateConflict": altered_create,
+        "droppedRotationExactRetry": True,
+        "oldCredentialRefusal": old_refusal,
+        "alteredRotationConflict": altered_rotation,
+        "unreachedNextCredentialRefused": True,
+        "previousCredentialFallback": True,
+        "revokedCredentialRefusal": revoked_refusal,
     }
 
 
@@ -1447,6 +1783,8 @@ CASE_IMPL = {
     "auth.inactive-token-refusals": case_inactive_tokens,
     "device.registration-exact-retry": case_device_registration,
     "device.rename-revoke-exact-retry": case_device_rename_revoke,
+    "pairing.bootstrap-claim-exact-retry": case_pairing_bootstrap_claim,
+    "pairing.rotation-exact-retry": case_pairing_rotation_revocation,
     "sync.write-shape-rules-refused": case_write_shape_rules,
     "transport.invalid-write-base64-refused": case_invalid_base64,
     "upload.open-exact-retry-conflict": case_open_upload,
@@ -1504,6 +1842,13 @@ class PortableControl:
             f"where user_id = '{user_id}';"
         ))
 
+    def provision_pairing(self, user_id, pairing_hash, expired=False):
+        expiry = "now() - interval '1 second'" if expired else "null"
+        psql(
+            self.admin_uri,
+            f"select public.library_portable_provision_pairing('{user_id}', '{pairing_hash}', {expiry});",
+        )
+
     def owner_object_exists(self, user_id):
         prefix = f"/library-live/owner/{user_id}/chunks/"
         return any(key.startswith(prefix) for key in ObjectStore.objects)
@@ -1514,7 +1859,7 @@ class PortableControl:
     def member_token_count(self, user_id):
         return int(psql_scalar(
             self.admin_uri,
-            f"select count(*) from public.library_portable_tokens where user_id = '{user_id}'",
+            f"select count(*) from public.library_portable_credentials where user_id = '{user_id}'",
         ))
 
     def exhaust_rate(self, user_id, action, count):
@@ -1563,18 +1908,32 @@ def portable_local_fixture():
 
         user_id = str(uuid.uuid4())
         service_password = secrets.token_urlsafe(18)
-        token = secrets.token_urlsafe(32)
-        expired_token = secrets.token_urlsafe(32)
-        revoked_token = secrets.token_urlsafe(32)
-        token_hash = hashlib.sha256(token.encode()).hexdigest()
-        expired_hash = hashlib.sha256(expired_token.encode()).hexdigest()
-        revoked_hash = hashlib.sha256(revoked_token.encode()).hexdigest()
+        pairing_material = {}
         psql(admin_uri, f"alter role service_role login password '{service_password}';")
+        provision_env = os.environ.copy()
+        provision_env["LIBRARY_PG_ADMIN_URL"] = admin_uri
+        provisioned = subprocess.run(
+            [
+                sys.executable,
+                str(ROOT / "backends/library/portable/provision_pairing.py"),
+                "--member-id", user_id,
+            ],
+            env=provision_env,
+            check=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+        provision_lines = provisioned.stdout.splitlines()
+        main_pairing_text = provision_lines[1] if len(provision_lines) > 1 else ""
+        need(main_pairing_text.startswith("DLP1-"), "bootstrap provisioning tool did not return a pairing secret", provisioned.stdout)
+        pairing_material["main"] = (None, main_pairing_text)
+        for name in ("unregistered", "expired", "revoked"):
+            pairing_raw, pairing_text = pairing_secret()
+            pairing_material[name] = (pairing_raw, pairing_text)
+            pairing_hash = hashlib.sha256(pairing_raw).hexdigest()
+            psql(admin_uri, f"select public.library_portable_provision_pairing('{user_id}', '{pairing_hash}', null);")
         psql(admin_uri, "alter database postgres set DateStyle = 'SQL, DMY';")
-        psql(admin_uri, f"select public.library_portable_provision_member('{user_id}', '{token_hash}', null);")
-        psql(admin_uri, f"select public.library_portable_provision_member('{user_id}', '{expired_hash}', now() - interval '1 second');")
-        psql(admin_uri, f"select public.library_portable_provision_member('{user_id}', '{revoked_hash}', null);")
-        psql(admin_uri, f"update public.library_portable_tokens set revoked_at = now() where token_hash = '{revoked_hash}';")
 
         object_port = free_port()
         ObjectStore.objects.clear()
@@ -1618,14 +1977,42 @@ def portable_local_fixture():
         else:
             raise RuntimeError("portable server did not become ready")
 
+        pairing_url = f"http://127.0.0.1:{portable_port}/pairing"
+        credentials = {}
+        credential_device_ids = {}
+        for name in ("main", "unregistered", "expired", "revoked"):
+            credential_raw, credential_text = device_credential_secret()
+            device_id = str(uuid.uuid4())
+            claim_body = {
+                "action": "claim_pairing",
+                "pairingSecret": pairing_material[name][1],
+                "deviceId": device_id,
+                "credentialHash": hashlib.sha256(credential_raw).hexdigest(),
+                "claimId": str(uuid.uuid4()),
+            }
+            status, claim = post_json(pairing_url, claim_body)
+            need(status == 200 and claim.get("claimed") is True, "bootstrap pairing claim failed", (name, status, claim))
+            credentials[name] = credential_text
+            credential_device_ids[name] = device_id
+        psql(
+            admin_uri,
+            "update public.library_portable_credentials set expires_at = now() - interval '1 second' "
+            f"where user_id = '{user_id}' and device_id = '{credential_device_ids['expired']}';"
+            "update public.library_portable_credentials set revoked_at = now() "
+            f"where user_id = '{user_id}' and device_id = '{credential_device_ids['revoked']}';",
+        )
         endpoints = Endpoints(
             sync_url=f"http://127.0.0.1:{portable_port}/sync",
             storage_url=f"http://127.0.0.1:{portable_port}/storage",
             sweep_url=f"http://127.0.0.1:{portable_port}/sweep",
-            token=token,
-            expired_token=expired_token,
-            revoked_token=revoked_token,
+            token=credentials["main"],
+            expired_token=credentials["expired"],
+            revoked_token=credentials["revoked"],
             sweep_secret="portable-conformance-sweep-secret",
+            pairing_url=pairing_url,
+            device_id=credential_device_ids["main"],
+            unregistered_token=credentials["unregistered"],
+            unregistered_device_id=credential_device_ids["unregistered"],
         )
         yield endpoints, PortableControl(admin_uri), user_id
     finally:
@@ -1978,6 +2365,10 @@ def available_capabilities(endpoints, control):
         capabilities.add("inactive-tokens")
     if endpoints.sweep_url and endpoints.sweep_secret:
         capabilities.add("sweep-secret")
+    if endpoints.pairing_url:
+        capabilities.add("pairing:dlp1")
+    if control and hasattr(control, "provision_pairing"):
+        capabilities.add("control:pairing")
     if control:
         capabilities.update({"control:lifecycle", "control:object-evidence", "control:auth-evidence", "control:quota", "control:rate"})
     return capabilities
@@ -1992,7 +2383,7 @@ def run_cases(endpoints, control, user_id, profile, report_path, fixture_dir):
         endpoints=endpoints,
         control=control,
         user_id=user_id,
-        device_id=str(uuid.uuid4()),
+        device_id=endpoints.device_id or str(uuid.uuid4()),
         item_id=str(uuid.uuid4()),
         chunk_id=secrets.token_hex(32),
     )

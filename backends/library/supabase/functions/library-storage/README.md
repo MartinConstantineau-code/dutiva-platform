@@ -3,9 +3,11 @@
 Library's ciphertext object-session edge function. This source is local-only: there is no Supabase
 project, Backblaze B2 bucket, deployment or client integration yet.
 
-The member never receives an object-store key. The function verifies the member JWT, uses
-service-role database RPCs for ledger writes, and returns a short-lived SigV4 presigned URL for one
-opaque chunk object. Chunks travel directly between the device and the S3-compatible store.
+The member never receives an object-store key. The reference function verifies the member JWT,
+uses service-role database RPCs for ledger writes, and returns a short-lived SigV4 presigned URL
+for one opaque chunk object. A portable backend binding may additionally resolve the bearer
+credential to one device, in which case an object operation naming another device is
+`device_credential_mismatch`. Chunks travel directly between the device and the S3-compatible store.
 
 ## Configuration
 

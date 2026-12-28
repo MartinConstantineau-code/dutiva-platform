@@ -39,16 +39,19 @@ truth while the Supabase compatibility backends are deployed.
 9. [Library `DLS1` synchronization protocol](../specs/library-sync-protocol.md) —
    the proposed backend-neutral interactive-sync extraction and canonical
    vector corpus.
-10. [Library synchronization endpoint conformance design](library-sync-conformance.md) —
+10. [Library `DLP1` portable pairing profile](../specs/library-portable-pairing.md) —
+    the accepted member/device-bound pairing credential binding for the first
+    portable self-hosted PostgreSQL endpoint.
+11. [Library synchronization endpoint conformance design](library-sync-conformance.md) —
     the initial endpoint-neutral runner/manifest and how complete reference,
     portable and adversarial endpoint evidence must still be proven before
     client integration.
-11. [Library synchronization alternatives evaluation](library-sync-alternatives.md) —
+12. [Library synchronization alternatives evaluation](library-sync-alternatives.md) —
     why established replication/sync libraries are references rather than
     drop-in replacements for `DLS1`.
-12. [Portable Library endpoint](../../backends/library/portable/README.md) — the
+13. [Portable Library endpoint](../../backends/library/portable/README.md) — the
     first backend-neutral endpoint adapter slice, its setup/security boundary
-    and current live-smoke evidence limits.
+    and current live evidence limits.
 
 ## Document boundaries
 
