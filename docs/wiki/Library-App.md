@@ -299,7 +299,10 @@ It starts empty; no app ships a demo in any build.
   because the server admits an item record only after the manifest it names.
   Completing portable encrypted device registration starts that same coalesced
   background pass; portable endpoint access uses the reference hosted plumbing
-  without exposing the compile-time hosted sign-in choice.
+  without exposing the compile-time hosted sign-in choice. The active portable
+  screen exposes the same manual retry and endpoint-neutral device inventory,
+  rename and revocation controls, factored out of the hosted screen rather than
+  reimplementing those operations.
   An item still waiting for object bytes is pending work, not a blocker for
   unrelated item records in that pass. Uploads follow ADR-0028's metered-network
   rule: the app reports the current Network Information answer with each chunk,

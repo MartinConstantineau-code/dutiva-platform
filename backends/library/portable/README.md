@@ -22,7 +22,9 @@ endpoint-access pairing after the vault opens, explicit pre-pairing endpoint cor
 abandons only the unfinished claim in the same open vault, and an explicit Settings finish step
 that can route through recovery-code/device-transfer key adoption before key-bound encrypted
 registration. Completing portable registration now starts the same serialized
-object-before-metadata interactive sync orchestration as the reference hosted profile. A live
+object-before-metadata interactive sync orchestration as the reference hosted profile. The
+active portable settings surface exposes manual sync retry plus endpoint device inventory,
+rename and revocation through the same endpoint-neutral core operations. A live
 two-device probe proves first upload, metadata pull, authenticated chunk download/opening,
 reverse metadata sync and revocation loss of endpoint access against this disposable adapter.
 The first-run choice is still either/or with backup restore; pairing a restored vault is part
