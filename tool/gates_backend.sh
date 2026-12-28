@@ -46,6 +46,7 @@ run_static() {
       run python3 tool/library_migration_contract_test.py
       run python3 tool/library_sync_vector_test.py
       run python3 tool/library_portable_contract_test.py
+      run python3 tool/library_sync_conformance_contract_test.py
       ;;
   esac
   run python3 tool/migration_contract_scanner_test.py
