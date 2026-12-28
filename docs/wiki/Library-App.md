@@ -353,14 +353,14 @@ On a computer each place has an address and a tab title
   `cross_file`'s `openRead` fetches the whole file again for every range.
 - **An item** (`item_screen.dart`): Open (or "This device can't open this
   file" and why), Save a copy, its details (author, type, file, size,
-  pages, added, where it is kept — this device, Dutiva sync or your own
+  pages, added, where it is kept — this device, encrypted sync or your own
   storage — where it was left off, tags, notes), its collections as chips,
   Edit (title, author, tags, notes; the core's refusals in words), a move
   between places where one is set up, and Delete, to Recently deleted with
   Undo. New items still start on this device (or the person's own storage
-  when that default was chosen): choosing Dutiva sync is explicit for each
-  item. Moving a hosted item back downloads every missing sealed chunk before
-  the place changes.
+  when that default was chosen): choosing encrypted endpoint sync is explicit
+  for each item. Moving an endpoint-synced item back downloads every missing
+  sealed chunk before the place changes.
 - **Viewers and players** (`viewer.dart`): pictures (zoom), text and
   subtitles, books chapter by chapter from the core's EPUB reading (where
   it was left off kept as `chapter:N`), PDFs in the browser's own viewer
@@ -392,7 +392,9 @@ On a computer each place has an address and a tab title
   6.6 MB", "5 éléments · 6,6 Mo"), Recently deleted (restore, or delete
   for good after one question), Your own storage (the setup and manage
   screen above), Dutiva sync in a configured hosted build (the sign-in,
-  activation state and Sync now screen above), the key's notice and the key
+  activation state and Sync now screen above), portable sync when a portable
+  endpoint is configured (pairing, active state, manual sync and endpoint
+  devices), the key's notice and the key
   screen (recovery and adding a device), theme, language, and the sensory and
   access settings every app has. Under what the device holds
   it says what that takes after compression and duplicates kept once

@@ -54,6 +54,7 @@ class FakeCore implements CorePort {
   final revokeCalls = <String>[];
   var revokeFailures = 0;
   Object? hostedDevicesFailure;
+  Object? hostedSyncFailure;
   var hostedUsageStoredBytes = 0;
   var hostedUsageMetadataBytes = 0;
   var hostedUsageAllowanceBytes = 5000000000;
@@ -977,6 +978,7 @@ class FakeCore implements CorePort {
   Future<LibraryMetadataSync> librarySyncMetadata() async {
     hostedMetadataSyncs++;
     hostedCalls.add('metadata');
+    if (hostedSyncFailure case final failure?) throw failure;
     if (currentDeviceRevoked) {
       // The real core reconciles authoritative inventory when the server
       // rejects the presented device, then still returns that rejection.

@@ -69,6 +69,7 @@ class _PortableScreenState extends State<PortableScreen> {
     Failure(kind: FailureKind.rejected, code: 'incompatible_devices') =>
       LibraryCommon.portableIncompatible,
     Failure(kind: FailureKind.rejected, code: 'rate_limited') => LibraryCommon.tooMany,
+    Failure(kind: FailureKind.signedOut) => LibraryCommon.portableAccessEnded,
     _ => failureWords(error),
   };
 
