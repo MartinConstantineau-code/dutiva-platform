@@ -9456,13 +9456,6 @@ mod tests {
             std::env::temp_dir().join(format!("dutiva-library-pairing-{}.db", Uuid::new_v4()));
         let core = LibraryCore::open_portable(&path, &[1; 32], &LIB, &address).unwrap();
         let (pairing_secret, _) = crate::portable::generate_pairing_secret().unwrap();
-        assert_eq!(
-            code(
-                core.library_replace_unpaired_portable_endpoint("https://sync.example/")
-                    .unwrap_err()
-            ),
-            "already_registered"
-        );
 
         assert!(matches!(
             core.library_pair_portable(&pairing_secret),
@@ -9603,7 +9596,7 @@ mod tests {
     }
 
     #[test]
-    fn portable_recovery_wrong_member_is_terminal_and_unlocks_correction() {
+    fn portable_recovery_wrong_member_is_terminal_and_preserves_owner() {
         let member = "22222222-2222-4222-8222-222222222222";
         let other = "33333333-3333-4333-8333-333333333333";
         let (address, _rx) = crate::portable::tests::serve(vec![(
@@ -9620,6 +9613,13 @@ mod tests {
             .meta_set(crate::api::OWNER_KEY, Some(member))
             .unwrap();
         let (pairing_secret, _) = crate::portable::generate_pairing_secret().unwrap();
+        assert_eq!(
+            code(
+                core.library_replace_unpaired_portable_endpoint("https://sync.example/")
+                    .unwrap_err()
+            ),
+            "already_registered"
+        );
 
         assert!(matches!(
             core.library_pair_portable(&pairing_secret),
