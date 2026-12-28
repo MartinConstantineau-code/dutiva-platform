@@ -13,7 +13,7 @@
 --     a missing secret row)
 --   * pg_cron's cron.job + cron.schedule (the schedule itself is the
 --     deliverable; nothing fires)
---   * pg_net's net.http_post (a no-op returning a request id)
+--   * pg_net's net.http_post (records requests; never opens network connections)
 --   * realtime.messages + realtime.topic() for the broadcast policies
 --   * the supabase_realtime publication the migrations add tables to
 --   * Supabase's default privileges on new public objects
@@ -152,13 +152,27 @@ end $$;
 
 create schema if not exists net;
 
+create table if not exists public.compat_net_http_requests (
+  id bigint generated always as identity primary key,
+  url text,
+  body jsonb,
+  params jsonb,
+  headers jsonb,
+  timeout_milliseconds integer
+);
+
+-- The shim records would-be requests instead of opening network connections.
 create or replace function net.http_post(
   url text,
   body jsonb default '{}'::jsonb,
   params jsonb default '{}'::jsonb,
   headers jsonb default '{}'::jsonb,
   timeout_milliseconds int default 1000
-) returns bigint language sql as $$ select 0::bigint $$;
+) returns bigint language sql as $$
+  insert into public.compat_net_http_requests(url, body, params, headers, timeout_milliseconds)
+  values (url, body, params, headers, timeout_milliseconds)
+  returning id
+$$;
 
 -- vector stand-in --------------------------------------------------------------
 -- The runner rewrites `vector(N)` columns to float8[]; the suites never

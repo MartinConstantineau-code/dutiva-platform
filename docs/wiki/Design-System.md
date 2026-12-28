@@ -276,7 +276,9 @@ drawing its own:
   (`PageWidth.reading`, `paper`, `working` or `full`) while the page
   scrolls from anywhere in the window, its scroll bar at the window's
   edge; its app bar lined up with the column; its text selectable; an
-  optional footer that stays in view (Save on a long form). `TwoPanes`
+  optional footer that stays in view, when it appears later leaves the
+  page's scroll position where it was, and when too tall scrolls itself
+  rather than consume the page (Save on a long form). `TwoPanes`
   sets a list and the item opened from it side by side from
   `twoPanes`. `DutivaRail` is the rail every app draws: labels beside the
   icons from `railExtended`, the product's mark and name at the top

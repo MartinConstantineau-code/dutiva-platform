@@ -68,3 +68,7 @@ __pycache__/
 # Supabase CLI local disposable state
 backends/*/supabase/.branches/
 backends/*/supabase/.temp/
+
+# Generated compatibility runtimes — regenerable via tool/backend_compat.py render;
+# contains operator env files after init-env, never commit
+backends/compat/rendered/

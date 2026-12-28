@@ -6050,7 +6050,7 @@ Les publications qui enfreignent les règles peuvent être retenues, retirées o
 "Dutiva Library","LibraryCommon.ownRegionHint","Optional — us-east-1 works for MinIO and Garage","Facultatif — us-east-1 convient à MinIO et Garage","",,
 "Dutiva Library","LibraryCommon.ownKeyId","Access key","Clé d’accès","",,
 "Dutiva Library","LibraryCommon.ownSecret","Secret key","Clé secrète","",,
-"Dutiva Library","LibraryCommon.ownSecretKept","A key is already kept — enter a new one only to change it","Une clé est déjà gardée — saisissez-en une nouvelle seulement pour la changer","",,
+"Dutiva Library","LibraryCommon.ownSecretKept","A key is already kept — enter it again if the server, bucket, folder or access key changes","Une clé est déjà gardée — saisissez-la de nouveau si le serveur, le compartiment, le dossier ou la clé d’accès change","",,
 "Dutiva Library","LibraryCommon.ownByDefault","Keep new files on your server","Garder les nouveaux fichiers sur votre serveur","",,
 "Dutiva Library","LibraryCommon.ownByDefaultBody","Each item can still be moved back from its details.","Chaque élément peut toujours être ramené depuis ses détails.","",,
 "Dutiva Library","LibraryCommon.ownTest","Test the connection","Tester la connexion","",,

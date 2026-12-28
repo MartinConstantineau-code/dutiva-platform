@@ -6114,7 +6114,7 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 | `LibraryCommon.ownRegionHint` | Optional — us-east-1 works for MinIO and Garage | Facultatif — us-east-1 convient à MinIO et Garage | _not shown yet_ |
 | `LibraryCommon.ownKeyId` | Access key | Clé d’accès | _not shown yet_ |
 | `LibraryCommon.ownSecret` | Secret key | Clé secrète | _not shown yet_ |
-| `LibraryCommon.ownSecretKept` | A key is already kept — enter a new one only to change it | Une clé est déjà gardée — saisissez-en une nouvelle seulement pour la changer | _not shown yet_ |
+| `LibraryCommon.ownSecretKept` | A key is already kept — enter it again if the server, bucket, folder or access key changes | Une clé est déjà gardée — saisissez-la de nouveau si le serveur, le compartiment, le dossier ou la clé d’accès change | _not shown yet_ |
 | `LibraryCommon.ownByDefault` | Keep new files on your server | Garder les nouveaux fichiers sur votre serveur | _not shown yet_ |
 | `LibraryCommon.ownByDefaultBody` | Each item can still be moved back from its details. | Chaque élément peut toujours être ramené depuis ses détails. | _not shown yet_ |
 | `LibraryCommon.ownTest` | Test the connection | Tester la connexion | _not shown yet_ |

@@ -155,6 +155,82 @@ def check_fingerprint(row):
         fail(f"{kind}: payload fingerprint differs")
 
 
+CONFORMANCE = ROOT / "docs" / "specs" / "library-sync-conformance-cases.json"
+
+
+def check_conformance_manifest():
+    """Static structural validation of the conformance case corpus.
+
+    This is not conformance evidence — the live runner is. It keeps the
+    manifest machine-checkable and free of drift in the shapes the runner
+    depends on, so a broken manifest fails fast in gates instead of
+    confusing a live run.
+    """
+    data = json.loads(CONFORMANCE.read_text(encoding="utf-8"))
+    if data.get("version") != 1:
+        fail("conformance manifest version must be 1")
+    cases = data.get("cases")
+    if not isinstance(cases, list) or not cases:
+        fail("conformance manifest has no cases")
+    ids = set()
+    for case in cases:
+        case_id = case.get("id")
+        if not case_id or case_id in ids:
+            fail(f"bad or duplicate case id: {case_id!r}")
+        ids.add(case_id)
+        if not re.fullmatch(r"[a-z0-9]+(\.[a-z0-9-]+)+", case_id):
+            fail(f"case id is not dotted-lowercase: {case_id!r}")
+        if not isinstance(case.get("protocolSection"), str) or not case["protocolSection"]:
+            fail(f"{case_id}: missing protocol section")
+        capabilities = case.get("capabilities")
+        if not isinstance(capabilities, list) or not all(
+            isinstance(capability, str) and capability for capability in capabilities
+        ):
+            fail(f"{case_id}: capabilities must be a list of non-empty strings")
+        if not isinstance(case.get("summary"), str) or not case["summary"]:
+            fail(f"{case_id}: missing summary")
+        depends = case.get("dependsOn")
+        if not isinstance(depends, list) or not all(isinstance(dep, str) for dep in depends):
+            fail(f"{case_id}: dependsOn must be a list of case ids")
+    for case in cases:
+        for dep in case.get("dependsOn", []):
+            if dep not in ids:
+                fail(f"{case['id']}: depends on unknown case {dep!r}")
+            if dep == case["id"]:
+                fail(f"{case['id']}: depends on itself")
+    # dependencies must be acyclic: repeated relaxation reaches a fixed point
+    # only when no cycle exists
+    order = {case_id: 0 for case_id in ids}
+    for _ in range(len(ids) + 1):
+        moved = False
+        for case in cases:
+            depth = max(
+                [order[dep] + 1 for dep in case.get("dependsOn", [])] or [0]
+            )
+            if depth != order[case["id"]]:
+                order[case["id"]] = depth
+                moved = True
+        if not moved:
+            break
+    else:
+        fail("case dependencies are cyclic")
+    if any(order[case["id"]] >= len(ids) for case in cases):
+        fail("case dependencies are cyclic")
+    return len(cases)
+
+
+def check_conformance_pg_override():
+    runner = (ROOT / "tool" / "library_sync_conformance.py").read_text(encoding="utf-8")
+    required = [
+        'if os.environ.get("DUTIVA_PG_BIN"):',
+        'os.environ["PATH"] = _pg_bin_dir + os.pathsep + os.environ.get("PATH", "")',
+        "portable migrations, pairing provisioning, the reference shape",
+    ]
+    for fragment in required:
+        if fragment not in runner:
+            fail("conformance runner does not propagate DUTIVA_PG_BIN to child psql users")
+
+
 def main():
     try:
         data = json.loads(VECTORS.read_text(encoding="utf-8"))
@@ -167,6 +243,8 @@ def main():
             fail("no fingerprint vectors")
         for row in fingerprints:
             check_fingerprint(row)
+        case_count = check_conformance_manifest()
+        check_conformance_pg_override()
     except Exception as error:
         print(f"library_sync_vector_test: {error}", file=sys.stderr)
         return 1
@@ -174,7 +252,8 @@ def main():
         "library_sync_vector_test: "
         f"{len(data['canonicalBase64'])} base64, "
         f"{len(data['uuidNormalization'])} UUID and "
-        f"{len(data['fingerprints'])} fingerprint vectors passed"
+        f"{len(data['fingerprints'])} fingerprint vectors passed; "
+        f"{case_count} conformance cases structurally valid; PostgreSQL override propagation present"
     )
     return 0
 

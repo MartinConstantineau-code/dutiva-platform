@@ -143,8 +143,11 @@ class _OwnScreenState extends State<OwnScreen> {
   @override
   Widget build(BuildContext context) {
     final t = DutivaTokens.of(context);
-    InputDecoration label(Msg m, [Msg? hint]) =>
-        InputDecoration(labelText: context.t(m), helperText: hint == null ? null : context.t(hint));
+    InputDecoration label(Msg m, [Msg? hint]) => InputDecoration(
+      labelText: context.t(m),
+      helperText: hint == null ? null : context.t(hint),
+      helperMaxLines: 4,
+    );
     return LibraryScreen(
       title: context.t(LibraryCommon.ownStorage),
       children: [

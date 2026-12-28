@@ -61,9 +61,167 @@ void main() {
       ),
     );
     final before = tester.getRect(find.byKey(const ValueKey('save')));
+    expect(tester.getRect(find.byType(PageFooter)).height, lessThan(100));
     await tester.dragFrom(const Offset(30, 600), const Offset(0, -400));
     await tester.pumpAndSettle();
     expect(tester.getRect(find.byKey(const ValueKey('save'))), before);
+  });
+
+  testWidgets('a footer appearing later keeps the scroll position', (tester) async {
+    tester.view.physicalSize = const Size(390, 500);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final show = ValueNotifier(false);
+    await tester.pumpWidget(
+      app(
+        ValueListenableBuilder<bool>(
+          valueListenable: show,
+          builder: (context, visible, _) => DutivaPage(
+            title: 'Tasks',
+            footer: visible ? const Text('Save', key: ValueKey('save')) : null,
+            children: [for (var i = 0; i < 60; i++) Text('Row $i')],
+          ),
+        ),
+      ),
+    );
+    final position = tester.state<ScrollableState>(find.byType(Scrollable).first).position;
+    await tester.dragFrom(const Offset(30, 400), const Offset(0, -400));
+    await tester.pumpAndSettle();
+    final before = position.pixels;
+    expect(before, greaterThan(0));
+    show.value = true;
+    await tester.pumpAndSettle();
+    final after = tester.state<ScrollableState>(find.byType(Scrollable).first).position.pixels;
+    expect(after, closeTo(before, 0.1));
+  });
+
+  testWidgets('a tall footer leaves the page reachable in a short window', (tester) async {
+    const small = Size(390, 320);
+    tester.view.physicalSize = small;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      app(
+        DutivaPage(
+          title: 'Tasks',
+          footer: const SizedBox(
+            height: 600,
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: Text('Save', key: ValueKey('save')),
+            ),
+          ),
+          children: [for (var i = 0; i < 60; i++) Text('Row $i')],
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getRect(find.byType(PageFooter)).height,
+      lessThanOrEqualTo(small.height * 0.4 + 0.1),
+    );
+    expect(tester.getRect(find.byType(Scrollable).first).height, greaterThan(0));
+    final footer = tester.getRect(find.byType(PageFooter));
+    expect(tester.getRect(find.byKey(const ValueKey('save'))).bottom > footer.bottom, isTrue);
+    await tester.dragFrom(footer.center, const Offset(0, -600));
+    await tester.pumpAndSettle();
+    expect(tester.getRect(find.byKey(const ValueKey('save'))).bottom <= footer.bottom, isTrue);
+  });
+
+  testWidgets('a footer on Android does not take the page keyboard scrolling', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    tester.view.physicalSize = const Size(390, 700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      app(
+        DesktopKeys(
+          child: Focus(
+            autofocus: true,
+            child: DutivaPage(
+              title: 'Tasks',
+              footer: const Text('Save', key: ValueKey('save')),
+              children: [for (var i = 0; i < 60; i++) Text('Row $i')],
+            ),
+          ),
+        ),
+      ),
+    );
+    final position = tester.state<ScrollableState>(find.byType(Scrollable).first).position;
+    await tester.sendKeyEvent(LogicalKeyboardKey.pageDown);
+    await tester.pumpAndSettle();
+    expect(position.pixels, greaterThan(0));
+  });
+
+  testWidgets('focus in a small footer still leaves page keyboard scrolling', (tester) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final node = FocusNode();
+    addTearDown(node.dispose);
+    await tester.pumpWidget(
+      app(
+        DesktopKeys(
+          child: DutivaPage(
+            title: 'Tasks',
+            footer: Focus(
+              focusNode: node,
+              child: const Text('Save', key: ValueKey('save')),
+            ),
+            children: [for (var i = 0; i < 80; i++) Text('Row $i')],
+          ),
+        ),
+      ),
+    );
+    node.requestFocus();
+    await tester.pump();
+    final position = tester.state<ScrollableState>(find.byType(Scrollable).first).position;
+    await tester.sendKeyEvent(LogicalKeyboardKey.pageDown);
+    await tester.pumpAndSettle();
+    expect(position.pixels, greaterThan(0));
+  });
+
+  testWidgets('focus in a fitting side list does not scroll another pane', (tester) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final node = FocusNode();
+    addTearDown(node.dispose);
+    await tester.pumpWidget(
+      app(
+        DesktopKeys(
+          child: Scaffold(
+            body: Row(
+              children: [
+                SizedBox(
+                  width: 240,
+                  child: ListView(
+                    primary: false,
+                    children: [
+                      Focus(focusNode: node, child: const Text('Employee')),
+                      const Text('Second employee'),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: ListView(
+                    primary: true,
+                    children: [for (var i = 0; i < 100; i++) Text('Form row $i')],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    node.requestFocus();
+    await tester.pump();
+    final form = tester.state<ScrollableState>(find.byType(Scrollable).last).position;
+    await tester.sendKeyEvent(LogicalKeyboardKey.pageDown);
+    await tester.pumpAndSettle();
+    expect(form.pixels, 0);
   });
 
   testWidgets('the rail chooses a destination, extends, and keeps a trailing action', (
