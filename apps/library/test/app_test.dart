@@ -2538,6 +2538,82 @@ void main() {
       expect(p.core.registrationCalls, 2);
       expect(p.core.deviceLabel, LibraryCommon.thisDevice.en);
       expect(find.text(LibraryCommon.portableOn.en), findsOneWidget);
+      expect(p.core.hostedMetadataSyncs, 1);
+      expect(p.core.hostedCalls, contains('metadata'));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('active portable sync retries and manages endpoint devices', (tester) async {
+      final portable = testPortablePairing(endpoint: endpoint);
+      final p = await pumpApp(tester, portable: portable);
+      p.core.hostedDeviceRows.add(
+        const LibraryDevice(
+          id: 'device-2',
+          label: 'Ada’s tablet',
+          registeredAt: '2026-12-18T00:00:00Z',
+          revoked: false,
+        ),
+      );
+      await openPortable(tester);
+      await tester.enterText(find.byKey(const ValueKey('portable-pairing-code')), code);
+      await tap(tester, 'portable-pair');
+      await tap(tester, 'portable-pair');
+      expect(find.text(LibraryCommon.portableOn.en), findsOneWidget);
+
+      await reveal(tester, find.text(LibraryCommon.hostedDevicesTitle.en));
+      await reveal(tester, find.byKey(const ValueKey('hosted-device-device-2')));
+      expect(find.text('Ada’s tablet'), findsOneWidget);
+      await tap(tester, 'revoke-device-device-2');
+      await tap(tester, 'revoke-device-confirm');
+      expect(p.core.revokeCalls, ['device-2']);
+      expect(find.text(LibraryCommon.hostedDeviceRevoked.en), findsOneWidget);
+
+      final before = p.core.hostedCalls.length;
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const ValueKey('portable-sync-now')));
+      await tap(tester, 'portable-sync-now');
+      expect(p.core.hostedCalls.length, greaterThan(before));
+      expect(find.text(LibraryCommon.hostedSyncDone.en), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('portable access loss uses pairing language', (tester) async {
+      final portable = testPortablePairing(endpoint: endpoint);
+      final p = await pumpApp(tester, portable: portable);
+      await openPortable(tester);
+      await tester.enterText(find.byKey(const ValueKey('portable-pairing-code')), code);
+      await tap(tester, 'portable-pair');
+      await tap(tester, 'portable-pair');
+      expect(find.text(LibraryCommon.portableOn.en), findsOneWidget);
+
+      p.core.hostedSyncFailure = const Failure(kind: FailureKind.signedOut, code: '');
+      await reveal(tester, find.byKey(const ValueKey('portable-sync-now')));
+      await tap(tester, 'portable-sync-now');
+      expect(find.text(LibraryCommon.portableAccessEnded.en), findsOneWidget);
+      expect(find.text(LibraryCommon.sessionEnded.en), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('portable item placement uses endpoint-neutral sync language', (tester) async {
+      final portable = testPortablePairing(endpoint: endpoint);
+      await pumpApp(
+        tester,
+        portable: portable,
+        files: [('letter.txt', text('The notary confirmed the estate.'))],
+      );
+      await openPortable(tester);
+      await tester.enterText(find.byKey(const ValueKey('portable-pairing-code')), code);
+      await tap(tester, 'portable-pair');
+      await tap(tester, 'portable-pair');
+      await back(tester);
+      await tester.tap(find.text(LibraryCommon.library.en).last);
+      await tester.pumpAndSettle();
+
+      await tap(tester, 'item-item-1');
+      await reveal(tester, find.byKey(const ValueKey('move-synced')));
+      expect(find.text('Keep with Dutiva sync'), findsNothing);
+      expect(find.text('Keep with encrypted sync'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });

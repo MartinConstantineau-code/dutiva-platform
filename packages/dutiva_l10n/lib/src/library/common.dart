@@ -507,6 +507,10 @@ abstract final class LibraryCommon {
     'Portable pairing did not finish. Nothing was registered twice; you can try again.',
     'Le jumelage portable n’a pas abouti. Rien n’a été enregistré deux fois; vous pouvez réessayer.',
   ); // [FR self-authored]
+  static const portableAccessEnded = Msg(
+    'Portable endpoint access ended — pair this device again.',
+    'L’accès portable au point de synchronisation est terminé — jumelez à nouveau cet appareil.',
+  ); // [FR self-authored]
 
   // Settings.
   static const appearance = Msg('Appearance', 'Apparence'); // [FR self-authored]

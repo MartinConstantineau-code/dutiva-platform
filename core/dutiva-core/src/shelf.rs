@@ -6907,7 +6907,7 @@ mod tests {
     }
 
     #[test]
-    fn hosted_collection_push_retries_the_exact_uncertain_write() {
+    fn hosted_collection_uncertain_write_is_reconciled_from_feed() {
         let (core, hosted) = hosted_sync_core();
         let collection = core.shelf_save_collection(None, "Letters").unwrap();
         lock(&hosted).offline_after_apply = 1;
@@ -6920,11 +6920,9 @@ mod tests {
         assert_eq!(first.len(), 1);
 
         let sync = core.library_sync_metadata().unwrap();
-        assert_eq!(sync.pushed, 1);
-        assert_eq!(sync.conflicts, 0);
+        assert_eq!((sync.pulled, sync.pushed, sync.conflicts), (1, 0, 0));
         let calls = lock(&hosted).write_calls.clone();
-        assert_eq!(calls.len(), 2);
-        assert_eq!(calls[0], calls[1]);
+        assert_eq!(calls.len(), 1);
         assert_eq!(calls[0].target_id, collection.id);
         assert_eq!(calls[0].write_kind, "upsert");
 
@@ -6940,6 +6938,85 @@ mod tests {
             .unwrap();
         assert_eq!(dirty, 0);
         assert_eq!(revision, 1);
+    }
+
+    #[test]
+    fn hosted_collection_exact_write_survives_losing_an_unflushed_envelope() {
+        let (core, hosted) = hosted_sync_core();
+        let collection = core.shelf_save_collection(None, "Letters").unwrap();
+        lock(&hosted).offline_after_apply = 1;
+        assert!(matches!(
+            core.library_sync_metadata(),
+            Err(CoreError::Offline)
+        ));
+        assert_eq!(lock(&hosted).write_calls.len(), 1);
+
+        // Browser vault retention is asynchronous. Simulate a restart in which
+        // the collection mutation survived but the just-prepared sync envelope
+        // did not. Its row returning through the feed must reconcile as this
+        // device's own applied write, not become a duplicate rebased operation.
+        core.borrow()
+            .db()
+            .conn
+            .execute(
+                "UPDATE shelf_hosted_collections SET \
+                   op_id = NULL, op_write_kind = NULL, op_base_revision = NULL, \
+                   op_ciphertext = NULL, op_updated_at = NULL \
+                 WHERE id = ?1",
+                [&collection.id],
+            )
+            .unwrap();
+
+        let sync = core.library_sync_metadata().unwrap();
+        assert_eq!((sync.pulled, sync.pushed), (1, 0));
+        assert_eq!(lock(&hosted).write_calls.len(), 1);
+        let dirty: i64 = core
+            .borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT dirty FROM shelf_hosted_collections WHERE id = ?1",
+                [&collection.id],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(dirty, 0);
+
+        core.shelf_save_collection(Some(&collection.id), "Letters again")
+            .unwrap();
+        assert_eq!(core.library_sync_metadata().unwrap().pushed, 1);
+        let calls = lock(&hosted).write_calls.clone();
+        assert_eq!(calls.len(), 2);
+        assert_ne!(calls[0].operation_id, calls[1].operation_id);
+    }
+
+    #[test]
+    fn hosted_collection_lost_envelope_regenerates_byte_exact_before_apply() {
+        let (core, hosted) = hosted_sync_core();
+        let collection = core.shelf_save_collection(None, "Letters").unwrap();
+        lock(&hosted).offline_before_apply = 1;
+        assert!(matches!(
+            core.library_sync_metadata(),
+            Err(CoreError::Offline)
+        ));
+        let first = lock(&hosted).write_calls.clone();
+        assert_eq!(first.len(), 1);
+        core.borrow()
+            .db()
+            .conn
+            .execute(
+                "UPDATE shelf_hosted_collections SET \
+                   op_id = NULL, op_write_kind = NULL, op_base_revision = NULL, \
+                   op_ciphertext = NULL, op_updated_at = NULL \
+                 WHERE id = ?1",
+                [&collection.id],
+            )
+            .unwrap();
+
+        assert_eq!(core.library_sync_metadata().unwrap().pushed, 1);
+        let calls = lock(&hosted).write_calls.clone();
+        assert_eq!(calls.len(), 2);
+        assert_eq!(calls[0], calls[1]);
     }
 
     #[test]
@@ -7554,7 +7631,7 @@ mod tests {
     }
 
     #[test]
-    fn hosted_item_push_retries_the_exact_uncertain_write() {
+    fn hosted_item_uncertain_write_is_reconciled_from_feed() {
         let (core, hosted) = hosted_sync_core();
         let (item, files, job) = hosted_prepare_item(&core);
         hosted_put_job(&core, &item, &files, &job);
@@ -7566,12 +7643,100 @@ mod tests {
             Err(CoreError::Offline)
         ));
         let sync = core.library_sync_metadata().unwrap();
-        assert_eq!(sync.pushed, 1);
+        assert_eq!((sync.pulled, sync.pushed), (1, 0));
+        let calls = lock(&hosted).write_calls.clone();
+        assert_eq!(calls.len(), 1);
+    }
+
+    #[test]
+    fn hosted_item_exact_write_survives_losing_an_unflushed_envelope() {
+        let (core, hosted) = hosted_sync_core();
+        let (item, files, job) = hosted_prepare_item(&core);
+        hosted_put_job(&core, &item, &files, &job);
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+        lock(&hosted).offline_after_apply = 1;
+        assert!(matches!(
+            core.library_sync_metadata(),
+            Err(CoreError::Offline)
+        ));
+        assert_eq!(lock(&hosted).write_calls.len(), 1);
+
+        // The item mutation and committed manifest survived this simulated
+        // browser restart, but the sync envelope prepared just before network
+        // use did not. Its row returning through the feed must reconcile as
+        // this device's own applied write, not become a duplicate rebased operation.
+        core.borrow()
+            .db()
+            .conn
+            .execute(
+                "UPDATE shelf_hosted_items SET \
+                   op_id = NULL, op_write_kind = NULL, op_base_revision = NULL, \
+                   op_ciphertext = NULL, op_updated_at = NULL, op_manifest_id = NULL \
+                 WHERE id = ?1",
+                [&item.id],
+            )
+            .unwrap();
+
+        let sync = core.library_sync_metadata().unwrap();
+        assert_eq!((sync.pulled, sync.pushed), (1, 0));
+        assert_eq!(lock(&hosted).write_calls.len(), 1);
+        let dirty: i64 = core
+            .borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT dirty FROM shelf_hosted_items WHERE id = ?1",
+                [&item.id],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(dirty, 0);
+
+        core.shelf_update(
+            &item.id,
+            dutiva_types::shelf::ShelfEdit {
+                title: "Edited after reconciliation".into(),
+                tags: Vec::new(),
+                notes: String::new(),
+                author: None,
+            },
+        )
+        .unwrap();
+        assert_eq!(core.library_sync_metadata().unwrap().pushed, 1);
         let calls = lock(&hosted).write_calls.clone();
         assert_eq!(calls.len(), 2);
-        assert_eq!(calls[0].operation_id, calls[1].operation_id);
-        assert_eq!(calls[0].ciphertext_base64, calls[1].ciphertext_base64);
-        assert_eq!(calls[0].manifest_id, calls[1].manifest_id);
+        assert_ne!(calls[0].operation_id, calls[1].operation_id);
+    }
+
+    #[test]
+    fn hosted_item_lost_envelope_regenerates_byte_exact_before_apply() {
+        let (core, hosted) = hosted_sync_core();
+        let (item, files, job) = hosted_prepare_item(&core);
+        hosted_put_job(&core, &item, &files, &job);
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+        lock(&hosted).offline_before_apply = 1;
+        assert!(matches!(
+            core.library_sync_metadata(),
+            Err(CoreError::Offline)
+        ));
+        let first = lock(&hosted).write_calls.clone();
+        assert_eq!(first.len(), 1);
+        core.borrow()
+            .db()
+            .conn
+            .execute(
+                "UPDATE shelf_hosted_items SET \
+                   op_id = NULL, op_write_kind = NULL, op_base_revision = NULL, \
+                   op_ciphertext = NULL, op_updated_at = NULL, op_manifest_id = NULL \
+                 WHERE id = ?1",
+                [&item.id],
+            )
+            .unwrap();
+
+        assert_eq!(core.library_sync_metadata().unwrap().pushed, 1);
+        let calls = lock(&hosted).write_calls.clone();
+        assert_eq!(calls.len(), 2);
+        assert_eq!(calls[0], calls[1]);
     }
 
     fn push_one_hosted_item(
@@ -7880,7 +8045,8 @@ mod tests {
         .unwrap();
         hosted_put_job(&core, &item, &files, &job);
         assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
-        let record = core.borrow().item_record(&item.id).unwrap();
+        let mut record = core.borrow().item_record(&item.id).unwrap();
+        record.title = "Remote item".into();
         let plain = crate::shelf_record::record_json(&record).unwrap();
         let sealed = crate::shelf_seal::seal(
             &core.borrow().library_key().unwrap(),
@@ -8381,6 +8547,67 @@ mod tests {
             .map(|one| vec![one])
             .unwrap();
         assert_eq!(operation_ids.len(), 1);
+    }
+
+    #[test]
+    fn hosted_upload_open_survives_losing_an_unflushed_operation_row() {
+        let (core, hosted) = hosted_sync_core();
+        let (item, _files) = keep(
+            &core,
+            "browser.txt",
+            b"browser retention exact upload bytes",
+        );
+        core.shelf_set_place(&item.id, "synced").unwrap();
+        lock(&hosted).offline_after_open = 1;
+        assert!(matches!(
+            core.library_hosted_uploads(),
+            Err(CoreError::Offline)
+        ));
+        let first_operation: String = core
+            .borrow()
+            .db()
+            .conn
+            .query_row("SELECT operation_id FROM shelf_hosted_uploads", [], |r| {
+                r.get(0)
+            })
+            .unwrap();
+        assert_eq!(lock(&hosted).uploads.len(), 1);
+
+        // The item's synced placement survived, but neither the upload row nor
+        // its declaration evidence reached the browser's durable vault copy.
+        // A metadata edit before admission must not change the object-upload
+        // epoch: the bytes and not-yet-admitted server revision are unchanged.
+        core.borrow()
+            .db()
+            .conn
+            .execute_batch(
+                "DELETE FROM shelf_hosted_upload_chunks; DELETE FROM shelf_hosted_uploads;",
+            )
+            .unwrap();
+        core.shelf_update(
+            &item.id,
+            dutiva_types::shelf::ShelfEdit {
+                title: "Edited before admission".into(),
+                tags: Vec::new(),
+                notes: String::new(),
+                author: None,
+            },
+        )
+        .unwrap();
+
+        let jobs = core.library_hosted_uploads().unwrap();
+        assert_eq!(jobs.len(), 1);
+        let second_operation: String = core
+            .borrow()
+            .db()
+            .conn
+            .query_row("SELECT operation_id FROM shelf_hosted_uploads", [], |r| {
+                r.get(0)
+            })
+            .unwrap();
+        assert_eq!(first_operation, second_operation);
+        assert_eq!(lock(&hosted).open_calls, 2);
+        assert_eq!(lock(&hosted).uploads.len(), 1);
     }
 
     #[test]

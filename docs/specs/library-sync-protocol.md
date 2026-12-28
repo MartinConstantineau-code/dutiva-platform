@@ -201,6 +201,27 @@ Fingerprints compare exact semantic payloads, not transport formatting.
 UUIDs are lowercase before fingerprinting. `baseRevision` is either JSON
 `null` or a safe positive integer.
 
+The endpoint treats operation ids as opaque client input. The first Library
+client additionally derives metadata-write operation ids and ciphertext
+deterministically under the library key from the exact target, write kind,
+base revision, manifest reference and plaintext, and derives upload-open
+operation ids from the exact chunk shape and object-upload epoch—the latest
+admitted server revision, with terminal rotations chaining from the prior id.
+Browser vault persistence is asynchronous; if a restart loses only a
+just-prepared envelope while the semantic local write survives, regeneration
+is byte-identical and exact replay can settle the first network attempt.
+Record compression is not guaranteed byte-stable across zstd or core versions,
+so exact regeneration is a same-version optimization; semantic feed
+reconciliation remains the recovery path after such an upgrade. If the
+returning feed row is visible first, the client semantically reconciles a row
+exactly equal to its dirty local record as already-applied desired state
+instead of rebasing a duplicate. Using the admitted revision as the epoch
+keeps an uncertain first upload replay stable across metadata edits before
+admission, while making a post-cleanup return a fresh logical upload. This
+deterministic client profile does not weaken endpoint requirements: durable
+receipts and `operation_conflict` remain mandatory for every operation id,
+however a client chooses it.
+
 ## 4. Common request and refusal rules
 
 Every non-registration member operation names the caller's active `deviceId`

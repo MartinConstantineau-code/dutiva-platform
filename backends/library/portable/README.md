@@ -21,10 +21,20 @@ pairing UI slice: first-run endpoint/pairing input, process-memory secret carryi
 endpoint-access pairing after the vault opens, explicit pre-pairing endpoint correction that
 abandons only the unfinished claim in the same open vault, and an explicit Settings finish step
 that can route through recovery-code/device-transfer key adoption before key-bound encrypted
-registration. The first-run choice is still either/or with
-backup restore; pairing a restored vault is part of the unfinished existing-vault endpoint
-migration. It is deliberately not yet endpoint-access recovery for an already registered vault,
-integrated key transfer pairing UX or rollback/fork detection.
+registration. Completing portable registration now starts the same serialized
+object-before-metadata interactive sync orchestration as the reference hosted profile. The
+active portable settings surface exposes manual sync retry plus endpoint device inventory,
+rename and revocation through the same endpoint-neutral core operations. A live
+two-device probe proves first upload, metadata pull, authenticated chunk download/opening,
+reverse metadata sync and revocation loss of endpoint access against this disposable adapter.
+Metadata writes and upload opens now derive deterministic exact-retry identities/ciphertext
+under the library key, and feed application semantically reconciles a row exactly equal to the
+dirty local record as already-applied desired state. Core regressions simulate browser vault
+retention gaps for metadata envelopes and upload rows; real browser interruption evidence is
+still missing. The first-run choice is still either/or with backup restore; pairing a restored
+vault is part of the unfinished existing-vault endpoint migration. It is deliberately not yet
+endpoint-access recovery for an already registered vault, integrated key transfer pairing UX,
+browser exact-retry sync durability evidence or rollback/fork detection.
 
 ## Components
 
@@ -130,12 +140,17 @@ python3 tool/library_portable_contract_test.py
   deno task test
 )
 python3 backends/library/portable/tests/live_test.py
-python3 tool/library_portable_client_probe.py   # low-level transport and high-level pairing/registration
+python3 tool/library_portable_client_probe.py   # transport, pairing/registration and two-device interactive sync
 ```
 
-The client probe additionally runs the real Rust transport against a fresh disposable endpoint:
+The client probe additionally runs the real Rust transport and high-level client against a fresh disposable endpoint:
 pairing claim, device registration, narrow device inventory, usage export, credential rotation,
-successor use and previous-credential refusal.
+successor use and previous-credential refusal; then two paired vaults synchronize an encrypted
+item record and its object bytes, open the original plaintext after authenticated download,
+reverse a metadata edit and prove revocation removes the second device's endpoint access. The
+interactive probe also closes and reopens the native vault between manifest preparation and
+byte upload, and again after receiver registration, proving those persisted operations resume
+without pairing, registration or manifest conflict.
 
 The live smoke currently proves migration application, bootstrap pairing claim exact retry after a
 dropped committed response, malformed/unknown/expired/consumed pairing refusal, altered claim

@@ -1135,6 +1135,7 @@ class Workspace extends ChangeNotifier implements AssistantHost {
       rethrow;
     }
     await _readHosted();
+    unawaited(_hostedQuiet());
   }
 
   /// Reads this account's device inventory through the core. Labels are

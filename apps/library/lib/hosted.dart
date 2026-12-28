@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'core_port.dart';
+import 'hosted_devices.dart';
 import 'ui.dart';
 import 'workspace.dart';
 
@@ -28,8 +29,7 @@ class _HostedScreenState extends State<HostedScreen> {
   var _sent = false;
   var _busy = false;
   var _seeded = false;
-  Future<List<LibraryDevice>>? _devices;
-  String? _devicesFor;
+  var _devicesVersion = 0;
   Msg? _error;
 
   @override
@@ -122,8 +122,6 @@ class _HostedScreenState extends State<HostedScreen> {
     await widget.workspace.hostedSignOut();
     if (mounted) {
       setState(() {
-        _devicesFor = null;
-        _devices = null;
         _sent = false;
         _code.clear();
       });
@@ -149,8 +147,6 @@ class _HostedScreenState extends State<HostedScreen> {
     final result = await widget.workspace.eraseHostedAccount();
     if (mounted) {
       setState(() {
-        _devicesFor = null;
-        _devices = null;
         _sent = false;
         _code.clear();
       });
@@ -172,7 +168,7 @@ class _HostedScreenState extends State<HostedScreen> {
     if (mounted) {
       // Manual sync is also the person-visible retry for this account's
       // device inventory; revocation or a second device may have changed it.
-      setState(() => _devicesFor = null);
+      setState(() => _devicesVersion += 1);
       say(
         context,
         context.t(
@@ -191,101 +187,6 @@ class _HostedScreenState extends State<HostedScreen> {
     helperText: hint == null ? null : context.t(hint),
   );
 
-  Future<void> _renameDevice(LibraryDevice device) async {
-    final renamed = await showAdaptiveDialog<bool>(
-      context: context,
-      animationStyle: motionStyle(context),
-      builder: (_) => _RenameDeviceDialog(workspace: widget.workspace, device: device),
-    );
-    if (renamed == true && mounted) {
-      setState(() {
-        _devicesFor = null;
-        _devices = null;
-      });
-      say(context, context.t(LibraryCommon.saved));
-    }
-  }
-
-  Future<void> _revokeDevice(LibraryDevice device) async {
-    final revoked = await showAdaptiveDialog<bool>(
-      context: context,
-      animationStyle: motionStyle(context),
-      builder: (_) => _RevokeDeviceDialog(workspace: widget.workspace, device: device),
-    );
-    if (revoked == true && mounted) {
-      setState(() {
-        _devicesFor = null;
-        _devices = null;
-      });
-      say(context, context.t(LibraryShelf.deviceRegistrationRevoked));
-    }
-  }
-
-  Widget _deviceList(BuildContext context, String currentId) => FutureBuilder<List<LibraryDevice>>(
-    future: _devices,
-    builder: (context, snapshot) {
-      if (snapshot.hasError) {
-        return Text(
-          context.t(LibraryCommon.hostedDevicesError),
-          key: const ValueKey('hosted-devices-error'),
-          style: Theme.of(context).textTheme.bodyMedium
-              ?.copyWith(color: DutivaTokens.of(context).neg),
-        );
-      }
-      final devices = snapshot.data;
-      if (devices == null) {
-        return const Padding(
-          padding: EdgeInsets.all(Space.md),
-          child: Center(child: CircularProgressIndicator.adaptive(strokeWidth: 2)),
-        );
-      }
-      return Column(
-        children: [
-          for (final device in devices)
-            ListTile(
-              key: ValueKey('hosted-device-${device.id}'),
-              contentPadding: EdgeInsets.zero,
-              leading: Icon(
-                LucideIcons.monitorSmartphone,
-                color: device.revoked
-                    ? DutivaTokens.of(context).text3
-                    : DutivaTokens.of(context).text2,
-              ),
-              title: Text(device.label),
-              subtitle: switch ((device.id == currentId, device.revoked)) {
-                (true, true) => Text(
-                  '${context.t(LibraryCommon.thisDevice)} · ${context.t(LibraryCommon.hostedDeviceRevoked)}',
-                ),
-                (true, false) => Text(context.t(LibraryCommon.thisDevice)),
-                (false, true) => Text(context.t(LibraryCommon.hostedDeviceRevoked)),
-                (false, false) => null,
-              },
-              trailing: device.revoked
-                  ? null
-                  : Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IconButton(
-                          key: ValueKey('rename-device-${device.id}'),
-                          tooltip: context.t(LibraryShelf.rename),
-                          onPressed: () => _renameDevice(device),
-                          icon: const Icon(LucideIcons.pencil),
-                        ),
-                        if (device.id != currentId)
-                          IconButton(
-                            key: ValueKey('revoke-device-${device.id}'),
-                            tooltip: context.t(LibraryShelf.revokeDevice),
-                            onPressed: () => _revokeDevice(device),
-                            icon: Icon(LucideIcons.ban, color: DutivaTokens.of(context).neg),
-                          ),
-                      ],
-                    ),
-            ),
-        ],
-      );
-    },
-  );
-
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: widget.workspace,
@@ -294,16 +195,6 @@ class _HostedScreenState extends State<HostedScreen> {
       final email = w.hostedEmail;
       final registration = w.hostedRegistration;
       final active = w.hostedActive;
-      if (active && registration != null) {
-        final id = registration.id;
-        if (_devicesFor != id) {
-          _devicesFor = id;
-          _devices = w.hostedDevices();
-        }
-      } else {
-        _devicesFor = null;
-        _devices = null;
-      }
       return LibraryScreen(
         title: context.t(LibraryCommon.hostedSync),
         children: [
@@ -355,11 +246,11 @@ class _HostedScreenState extends State<HostedScreen> {
               child: Text(context.t(LibraryCommon.hostedSignOut)),
             ),
             const SizedBox(height: Space.xl),
-            Text(
-              context.t(LibraryCommon.hostedDevicesTitle),
-              style: Theme.of(context).textTheme.titleMedium,
+            HostedDeviceSection(
+              workspace: w,
+              currentDeviceId: registration.id,
+              reloadToken: _devicesVersion,
             ),
-            _deviceList(context, registration.id),
             const SizedBox(height: Space.xl),
             TextButton(
               key: const ValueKey('hosted-erase-account'),
@@ -480,143 +371,5 @@ class _HostedScreenState extends State<HostedScreen> {
         ],
       );
     },
-  );
-}
-
-class _RevokeDeviceDialog extends StatefulWidget {
-  const _RevokeDeviceDialog({required this.workspace, required this.device});
-  final Workspace workspace;
-  final LibraryDevice device;
-
-  @override
-  State<_RevokeDeviceDialog> createState() => _RevokeDeviceDialogState();
-}
-
-class _RevokeDeviceDialogState extends State<_RevokeDeviceDialog> {
-  var _busy = false;
-  Msg? _error;
-
-  Future<void> _revoke() async {
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      await widget.workspace.revokeHostedDevice(widget.device.id);
-      Feel.commit();
-      if (mounted) Navigator.pop(context, true);
-    } on Object catch (e) {
-      if (mounted) {
-        setState(() {
-          _busy = false;
-          _error = failureWords(e);
-        });
-      }
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) => AlertDialog.adaptive(
-    title: Text(context.tf(LibraryShelf.revokeDeviceTitle, {'name': widget.device.label})),
-    content: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(context.t(LibraryShelf.revokeDeviceBody)),
-        if (_error != null) ...[
-          const SizedBox(height: Space.sm),
-          Text(
-            context.t(_error!),
-            key: const ValueKey('revoke-device-error'),
-            style: TextStyle(color: DutivaTokens.of(context).neg),
-          ),
-        ],
-      ],
-    ),
-    actions: [
-      TextButton(
-        key: const ValueKey('revoke-device-cancel'),
-        onPressed: _busy ? null : () => Navigator.pop(context, false),
-        child: Text(context.t(LibraryCommon.cancel)),
-      ),
-      FilledButton(
-        key: const ValueKey('revoke-device-confirm'),
-        onPressed: _busy ? null : _revoke,
-        child: _busy
-            ? const SizedBox(
-                width: 18,
-                height: 18,
-                child: CircularProgressIndicator.adaptive(strokeWidth: 2),
-              )
-            : Text(context.t(LibraryShelf.revokeDeviceConfirm)),
-      ),
-    ],
-  );
-}
-
-class _RenameDeviceDialog extends StatefulWidget {
-  const _RenameDeviceDialog({required this.workspace, required this.device});
-  final Workspace workspace;
-  final LibraryDevice device;
-
-  @override
-  State<_RenameDeviceDialog> createState() => _RenameDeviceDialogState();
-}
-
-class _RenameDeviceDialogState extends State<_RenameDeviceDialog> {
-  late final _label = TextEditingController(text: widget.device.label);
-  var _busy = false;
-  Msg? _error;
-
-  @override
-  void dispose() {
-    _label.dispose();
-    super.dispose();
-  }
-
-  Future<void> _save() async {
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      await widget.workspace.renameHostedDevice(widget.device.id, _label.text.trim());
-      Feel.commit();
-      if (mounted) Navigator.pop(context, true);
-    } on Object catch (e) {
-      if (mounted) {
-        setState(() {
-          _busy = false;
-          _error = failureWords(e);
-        });
-      }
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) => AlertDialog.adaptive(
-    title: Text(context.t(LibraryShelf.rename)),
-    content: TextField(
-      key: const ValueKey('rename-device-label'),
-      controller: _label,
-      autofocus: true,
-      textCapitalization: TextCapitalization.words,
-      decoration: InputDecoration(
-        labelText: context.t(LibraryCommon.deviceName),
-        errorText: _error == null ? null : context.t(_error!),
-      ),
-      onSubmitted: (_) => _busy ? null : _save(),
-    ),
-    actions: [
-      TextButton(
-        onPressed: _busy ? null : () => Navigator.pop(context, false),
-        child: Text(context.t(LibraryCommon.cancel)),
-      ),
-      FilledButton(
-        key: const ValueKey('rename-device-save'),
-        onPressed: _busy ? null : _save,
-        child: Text(context.t(LibraryCommon.save)),
-      ),
-    ],
   );
 }

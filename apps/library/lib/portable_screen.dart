@@ -11,6 +11,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core_port.dart';
+import 'hosted_devices.dart';
 import 'key.dart';
 import 'portable.dart';
 import 'ui.dart';
@@ -33,6 +34,7 @@ class _PortableScreenState extends State<PortableScreen> {
   var _seeded = false;
   var _correctingEndpoint = false;
   var _busy = false;
+  var _devicesVersion = 0;
   Msg? _error;
 
   @override
@@ -67,6 +69,7 @@ class _PortableScreenState extends State<PortableScreen> {
     Failure(kind: FailureKind.rejected, code: 'incompatible_devices') =>
       LibraryCommon.portableIncompatible,
     Failure(kind: FailureKind.rejected, code: 'rate_limited') => LibraryCommon.tooMany,
+    Failure(kind: FailureKind.signedOut) => LibraryCommon.portableAccessEnded,
     _ => failureWords(error),
   };
 
@@ -137,6 +140,34 @@ class _PortableScreenState extends State<PortableScreen> {
         false,
       _ => true,
     };
+  }
+
+  Future<void> _sync() async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final pass = await widget.workspace.hostedSyncNow();
+      if (mounted) {
+        setState(() => _devicesVersion += 1);
+        say(
+          context,
+          context.t(
+            pass.complete
+                ? LibraryCommon.hostedSyncDone
+                : widget.workspace.hostedLargeUploadsWaiting
+                ? LibraryCommon.hostedLargeWaiting
+                : LibraryCommon.hostedSyncWaiting,
+          ),
+        );
+      }
+    } on Object catch (error) {
+      if (mounted) setState(() => _error = _failure(error));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   InputDecoration _decoration(Msg label, [Msg? hint]) => InputDecoration(
@@ -218,6 +249,19 @@ class _PortableScreenState extends State<PortableScreen> {
                   'label': workspace.hostedRegistration!.label,
                 }),
               ),
+            ),
+            const SizedBox(height: Space.md),
+            FilledButton.icon(
+              key: const ValueKey('portable-sync-now'),
+              onPressed: _busy ? null : _sync,
+              icon: const Icon(LucideIcons.refreshCw),
+              label: Text(context.t(LibraryCommon.ownSyncNow)),
+            ),
+            const SizedBox(height: Space.xl),
+            HostedDeviceSection(
+              workspace: workspace,
+              currentDeviceId: workspace.hostedRegistration!.id,
+              reloadToken: _devicesVersion,
             ),
           ] else ...[
             if (paired) ...[

@@ -297,6 +297,23 @@ It starts empty; no app ships a demo in any build.
   The byte-carrier plumbing is explicit: `Workspace.hostedSync` commits hosted
   object transfer before the core's serialized collection/item metadata pass,
   because the server admits an item record only after the manifest it names.
+  Completing portable encrypted device registration starts that same coalesced
+  background pass; portable endpoint access uses the reference hosted plumbing
+  without exposing the compile-time hosted sign-in choice. The active portable
+  screen exposes the same manual retry and endpoint-neutral device inventory,
+  rename and revocation controls, factored out of the hosted screen rather than
+  reimplementing those operations.
+  Metadata-write operation ids/ciphertext and upload-open ids are deterministic
+  under the library key for their exact local write shape. Because browser
+  vault persistence is asynchronous, losing only a just-prepared envelope in a
+  restart regenerates the same exact network operation rather than a
+  conflicting duplicate. Compression is not byte-stable across zstd or core
+  upgrades, so that exact regeneration is a same-version optimization. When
+  the returning feed row is visible first, the
+  core treats a row exactly equal to the dirty local record as already-applied
+  desired state; a differing remote row still becomes the base for a non-blind
+  retry, and a genuinely different local mutation is never cleaned by that
+  reconciliation.
   An item still waiting for object bytes is pending work, not a blocker for
   unrelated item records in that pass. Uploads follow ADR-0028's metered-network
   rule: the app reports the current Network Information answer with each chunk,
@@ -347,14 +364,14 @@ On a computer each place has an address and a tab title
   `cross_file`'s `openRead` fetches the whole file again for every range.
 - **An item** (`item_screen.dart`): Open (or "This device can't open this
   file" and why), Save a copy, its details (author, type, file, size,
-  pages, added, where it is kept — this device, Dutiva sync or your own
+  pages, added, where it is kept — this device, encrypted sync or your own
   storage — where it was left off, tags, notes), its collections as chips,
   Edit (title, author, tags, notes; the core's refusals in words), a move
   between places where one is set up, and Delete, to Recently deleted with
   Undo. New items still start on this device (or the person's own storage
-  when that default was chosen): choosing Dutiva sync is explicit for each
-  item. Moving a hosted item back downloads every missing sealed chunk before
-  the place changes.
+  when that default was chosen): choosing encrypted endpoint sync is explicit
+  for each item. Moving an endpoint-synced item back downloads every missing
+  sealed chunk before the place changes.
 - **Viewers and players** (`viewer.dart`): pictures (zoom), text and
   subtitles, books chapter by chapter from the core's EPUB reading (where
   it was left off kept as `chapter:N`), PDFs in the browser's own viewer
@@ -386,7 +403,9 @@ On a computer each place has an address and a tab title
   6.6 MB", "5 éléments · 6,6 Mo"), Recently deleted (restore, or delete
   for good after one question), Your own storage (the setup and manage
   screen above), Dutiva sync in a configured hosted build (the sign-in,
-  activation state and Sync now screen above), the key's notice and the key
+  activation state and Sync now screen above), portable sync when a portable
+  endpoint is configured (pairing, active state, manual sync and endpoint
+  devices), the key's notice and the key
   screen (recovery and adding a device), theme, language, and the sensory and
   access settings every app has. Under what the device holds
   it says what that takes after compression and duplicates kept once
