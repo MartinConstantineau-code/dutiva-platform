@@ -20047,6 +20047,36 @@ impl LibraryCore {
         Ok(Arc::new(Self(core)))
     }
 
+    /// Opens Dutiva Library against a member-controlled portable endpoint.
+    ///
+    /// # Errors
+    /// As [`LibraryCore::open`], plus `Rejected` `bad_endpoint` for an
+    /// endpoint outside the portable address rules.
+    #[uniffi::constructor]
+    pub fn open_portable(
+        db_path: String,
+        key: Vec<u8>,
+        library_key: Vec<u8>,
+        endpoint_url: String,
+    ) -> Result<Arc<Self>> {
+        let key: [u8; 32] = key.try_into().map_err(|_| DutivaError::StoreLocked)?;
+        let library_key: [u8; 32] = library_key
+            .try_into()
+            .map_err(|_| DutivaError::StoreLocked)?;
+        let core = dutiva_core::LibraryCore::open_portable(
+            Path::new(&db_path),
+            &key,
+            &library_key,
+            &endpoint_url,
+        )?;
+        Ok(Arc::new(Self(core)))
+    }
+
+    /// Claims one portable pairing secret and adopts its device credential.
+    pub fn library_pair_portable(&self, pairing_secret: String) -> Result<()> {
+        Ok(self.0.library_pair_portable(&pairing_secret)?)
+    }
+
     /// Starts a sign-in code for the member's email.
     pub fn request_code(&self, email: String) -> Result<()> {
         Ok(self.0.request_code(&email)?)

@@ -3,7 +3,7 @@
 **Status:** implementation slice (2026-12-28). The adapter has live evidence against
 disposable PostgreSQL 18 and the repository's test-only SigV4 object double, including the first
 `DLP1` pairing/device-credential lifecycle. It is not yet full `DLS1` conformance evidence,
-production hardening evidence, provider evidence or client integration.
+production hardening evidence, provider evidence or complete product client integration.
 
 This directory is the first backend-neutral/member-controlled Library endpoint adapter. It reuses
 the reviewed edge routers and PostgreSQL functions while removing the Supabase Auth, PostgREST,
@@ -11,10 +11,12 @@ service-role client library, project reference and edge-function path requiremen
 remains the protocol substrate because `DLS1` needs atomic compare-write, revision allocation,
 exact-operation receipts, object lifecycle transitions and erasure state.
 
-The core now has a first portable client transport primitive (`core/dutiva-core/src/portable.rs`):
+The core now has portable client transport and first high-level pairing primitives
+(`core/dutiva-core/src/portable.rs`, `core/dutiva-core/src/shelf.rs`):
 endpoint validation, `DLP1` secret generation, pairing/rotation calls, exact interrupted-rotation
-recovery and action-shaped sync/storage HTTP. It is deliberately not yet product pairing,
-registration, UI binding or rollback/fork detection.
+recovery, durable exact pairing claims, pairing-bound registration-id seeding and action-shaped
+sync/storage HTTP. It is deliberately not yet product pairing UI, endpoint-access recovery for an
+already registered vault, key transfer UX or rollback/fork detection.
 
 ## Components
 
@@ -118,7 +120,7 @@ python3 tool/library_portable_contract_test.py
   deno task test
 )
 python3 backends/library/portable/tests/live_test.py
-python3 tool/library_portable_client_probe.py
+python3 tool/library_portable_client_probe.py   # low-level transport and high-level pairing/registration
 ```
 
 The client probe additionally runs the real Rust transport against a fresh disposable endpoint:
