@@ -189,6 +189,9 @@ def command_matrix(args: argparse.Namespace) -> int:
 
 
 def command_render(args: argparse.Namespace) -> int:
+    if args.product and args.product not in NON_HR:
+        print(f"render: {args.product} is excluded from the compat program (theoretical path only)", file=sys.stderr)
+        return 2
     products = [args.product] if args.product else NON_HR
     results = []
     for product in products:
@@ -231,7 +234,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--output")
     p.set_defaults(func=command_matrix)
     p = sub.add_parser("render", help="render one or all non-HR compatibility runtimes")
-    p.add_argument("product", nargs="?", choices=PRODUCT_ORDER)
+    # HR is excluded from the compat program entirely (theoretical-path-only):
+    # rendering it would write a runnable bundle whose migration runner applies
+    # HR's SQL before any configuration step can refuse.
+    p.add_argument("product", nargs="?", choices=NON_HR)
     p.add_argument("--output", help="output directory; valid only with one product")
     p.set_defaults(func=command_render)
     p = sub.add_parser("init-env", help="generate local secrets and JWT keys for a rendered runtime")

@@ -23,6 +23,18 @@ if [ "${DUTIVA_RESTORE_SCRATCH_CONFIRM:-}" != "YES" ]; then
   exit 2
 fi
 
+# Canonicalize every input to an absolute path before changing directory:
+# the script cds into the compose project, and relative arguments would
+# otherwise silently resolve against it instead of the caller's directory.
+abspath() {
+  # Resolve through the shell so git-bash drive paths (/c/...) and any
+  # other shell-resolvable form canonicalize the same way.
+  (cd "$1" 2>/dev/null && pwd) || { echo "restore: input path not found: $1" >&2; exit 2; }
+}
+archive=$(abspath "$archive")
+migrations=$(abspath "$migrations")
+compose_dir=$(abspath "$compose_dir")
+
 test -f "$archive/db/product-schema-data.dump"
 test -f "$archive/db/platform-account-storage-data.dump"
 test -f "$archive/db/runtime-bindings.sql"
@@ -54,6 +66,13 @@ docker cp "$archive/db/platform-account-storage-data.dump" "$dbcid:/tmp/platform
 docker cp "$archive/db/runtime-bindings.sql" "$dbcid:/tmp/runtime-bindings.sql"
 docker cp "$work/seed-ledger.sql" "$dbcid:/tmp/seed-ledger.sql"
 
+# Account and storage metadata loads before product rows: product tables
+# reference auth.users, and creating those foreign keys against an empty
+# auth.users fails validation and rolls the product restore back.
+echo "restore: restoring account and storage metadata rows (sessions excluded by export)"
+docker compose exec -T db pg_restore -U postgres -d postgres \
+  --no-owner --no-privileges --single-transaction --disable-triggers /tmp/platform-account-storage-data.dump
+
 echo "restore: restoring product schemas and rows"
 docker compose exec -T db pg_restore -U postgres -d postgres \
   --no-owner --no-privileges --single-transaction /tmp/product-schema-data.dump
@@ -61,10 +80,6 @@ docker compose exec -T db pg_restore -U postgres -d postgres \
 echo "restore: restoring product policies, triggers and realtime publication bindings"
 docker compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres \
   -f /tmp/runtime-bindings.sql
-
-echo "restore: restoring account and storage metadata rows (sessions excluded by export)"
-docker compose exec -T db pg_restore -U postgres -d postgres \
-  --no-owner --no-privileges --single-transaction --disable-triggers /tmp/platform-account-storage-data.dump
 
 if [ -f "$archive/db/cron-job-data.dump" ]; then
   echo "restore: restoring pg_cron job definitions"
@@ -85,9 +100,17 @@ docker compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres -f 
 
 if [ -f "$archive/storage/storage-manifest.json" ] && [ ! -f "$archive/storage/INCOMPLETE.txt" ]; then
   echo "restore: importing object bytes and verifying hashes/xattrs"
-  "$PY" "$script_dir/import_storage.py" \
+  # No pipeline here: tee would mask import_storage.py's exit status and a
+  # failed byte verification would read as a successful restore.
+  if "$PY" "$script_dir/import_storage.py" \
     --compose-dir "$compose_dir" \
-    --storage-export "$archive/storage" | tee restore-evidence/import-storage.json
+    --storage-export "$archive/storage" > restore-evidence/import-storage.json; then
+    cat restore-evidence/import-storage.json
+  else
+    cat restore-evidence/import-storage.json >&2
+    echo "restore: storage import/verification failed" >&2
+    exit 1
+  fi
 else
   echo "restore: storage object archive missing/incomplete" >&2
   exit 1

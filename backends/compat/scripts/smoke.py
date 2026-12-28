@@ -77,8 +77,10 @@ def main() -> int:
 
     for name, verify in sorted(policy.items()):
         target = base + "/functions/v1/" + name
+        # A 5xx here is the edge runtime reporting a worker that never booted;
+        # routing "succeeded" only when the function itself answers (any <500 status).
         options = request("OPTIONS", target, {"Origin": "http://localhost", "Access-Control-Request-Method": "POST"})
-        checks.append(check(f"function-routed-options:{name}", options.get("status") not in {None, 404}, {"status": options.get("status"), "error": options.get("error")}))
+        checks.append(check(f"function-routed-options:{name}", (options.get("status") not in {None, 404} and (options.get("status") or 500) < 500), {"status": options.get("status"), "error": options.get("error")}))
         if verify:
             missing = request("POST", target, body=b"{}", headers={"Content-Type": "application/json"})
             checks.append(check(f"gateway-rejects-missing-auth:{name}", missing.get("status") == 401 and "UNAUTHORIZED" in missing.get("body_preview", ""), {"status": missing.get("status"), "error": missing.get("error")}))

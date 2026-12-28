@@ -5448,7 +5448,7 @@
           "object": "public.invest_strategies"
         }
       ],
-      "verdict": "mixed"
+      "verdict": "legacy-maintenance"
     },
     {
       "dataMutations": [],
@@ -5466,7 +5466,7 @@
           "object": "public.invest_orders"
         }
       ],
-      "verdict": "hr-native"
+      "verdict": "legacy-maintenance"
     },
     {
       "dataMutations": [
@@ -5535,7 +5535,7 @@
           "object": "public.invest_accounts"
         }
       ],
-      "verdict": "hr-native"
+      "verdict": "legacy-maintenance"
     },
     {
       "dataMutations": [],
@@ -5565,7 +5565,7 @@
           "object": "public.invest_strategies"
         }
       ],
-      "verdict": "hr-native"
+      "verdict": "legacy-maintenance"
     },
     {
       "dataMutations": [],
@@ -5889,7 +5889,7 @@
           "object": "public.pr_mentions"
         }
       ],
-      "verdict": "hr-native"
+      "verdict": "legacy-maintenance"
     },
     {
       "dataMutations": [],
@@ -6037,7 +6037,7 @@
           "object": "public.health_chat_messages"
         }
       ],
-      "verdict": "hr-native"
+      "verdict": "legacy-maintenance"
     },
     {
       "dataMutations": [],
@@ -6050,7 +6050,7 @@
           "object": "public.health_journal_entries"
         }
       ],
-      "verdict": "hr-native"
+      "verdict": "legacy-maintenance"
     },
     {
       "dataMutations": [],
@@ -6068,7 +6068,7 @@
           "object": "public.invest_chat_messages"
         }
       ],
-      "verdict": "hr-native"
+      "verdict": "legacy-maintenance"
     },
     {
       "dataMutations": [],
@@ -6198,7 +6198,7 @@
           "object": "public.invest_market_snapshots"
         }
       ],
-      "verdict": "hr-native"
+      "verdict": "legacy-maintenance"
     },
     {
       "dataMutations": [],
@@ -6226,7 +6226,7 @@
           "object": "public.candidate_chat_messages"
         }
       ],
-      "verdict": "hr-native"
+      "verdict": "mixed"
     },
     {
       "dataMutations": [],
@@ -6249,7 +6249,7 @@
           "object": "public.candidate_chat_messages"
         }
       ],
-      "verdict": "hr-native"
+      "verdict": "mixed"
     },
     {
       "dataMutations": [],
@@ -6318,7 +6318,7 @@
           "object": "public.invest_orders"
         }
       ],
-      "verdict": "hr-native"
+      "verdict": "legacy-maintenance"
     },
     {
       "dataMutations": [],
@@ -6412,7 +6412,7 @@
           "object": "public.invest_signals"
         }
       ],
-      "verdict": "hr-native"
+      "verdict": "legacy-maintenance"
     },
     {
       "dataMutations": [],
@@ -6587,7 +6587,7 @@
           "object": "public.health_journal_entries"
         }
       ],
-      "verdict": "hr-native"
+      "verdict": "legacy-maintenance"
     },
     {
       "dataMutations": [],
@@ -6623,7 +6623,7 @@
           "object": "public.health_habits"
         }
       ],
-      "verdict": "hr-native"
+      "verdict": "legacy-maintenance"
     },
     {
       "dataMutations": [],
@@ -6646,7 +6646,7 @@
           "object": "public.portal_notification_prefs"
         }
       ],
-      "verdict": "hr-native"
+      "verdict": "mixed"
     },
     {
       "dataMutations": [],
@@ -6684,7 +6684,7 @@
           "object": "public.pr_geo_prompts"
         }
       ],
-      "verdict": "mixed"
+      "verdict": "legacy-maintenance"
     },
     {
       "dataMutations": [],
@@ -6814,7 +6814,7 @@
           "object": "public.invest_market_news"
         }
       ],
-      "verdict": "hr-native"
+      "verdict": "legacy-maintenance"
     },
     {
       "dataMutations": [],
@@ -6906,7 +6906,7 @@
           "object": "public.invest_market_news"
         }
       ],
-      "verdict": "hr-native"
+      "verdict": "legacy-maintenance"
     },
     {
       "dataMutations": [],
@@ -6924,7 +6924,7 @@
           "object": "public.invest_market_news"
         }
       ],
-      "verdict": "hr-native"
+      "verdict": "legacy-maintenance"
     },
     {
       "dataMutations": [],
@@ -6937,7 +6937,7 @@
           "object": "public.invest_market_snapshots"
         }
       ],
-      "verdict": "hr-native"
+      "verdict": "legacy-maintenance"
     },
     {
       "dataMutations": [],
@@ -6998,7 +6998,7 @@
           "object": "public.invest_theses"
         }
       ],
-      "verdict": "hr-native"
+      "verdict": "legacy-maintenance"
     },
     {
       "dataMutations": [],
@@ -7011,7 +7011,7 @@
           "object": "public.invest_signals"
         }
       ],
-      "verdict": "hr-native"
+      "verdict": "legacy-maintenance"
     },
     {
       "dataMutations": [],
@@ -7024,7 +7024,7 @@
           "object": "public.invest_user_profile"
         }
       ],
-      "verdict": "hr-native"
+      "verdict": "legacy-maintenance"
     },
     {
       "dataMutations": [],
@@ -8412,10 +8412,11 @@
   "schema": 1,
   "theoreticalPathOnly": true,
   "totals": {
-    "hr-native": 229,
+    "hr-native": 207,
     "infrastructure": 0,
+    "legacy-maintenance": 21,
     "migrations": 299,
-    "mixed": 4,
+    "mixed": 5,
     "no-extracted-objects": 37,
     "residue-origin": 27,
     "residue-removal": 2,

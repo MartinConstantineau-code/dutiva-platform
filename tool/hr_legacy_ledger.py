@@ -219,7 +219,14 @@ def verdict(operations, data_mutations):
         for op in operations
     )
     hr_side = "hr" in classes or "hr" in mutation_classes
-    legacy_side = creates_legacy or "legacy" in mutation_classes
+    # Any legacy-class operation counts as touching the residue, not only
+    # creates or data mutations: a migration that merely alters a legacy
+    # table (constraint, policy, trigger) is residue maintenance and must
+    # never read as hr-native in a keep/drop ledger.
+    legacy_touched = (
+        any(op["class"] == "legacy" for op in operations)
+        or "legacy" in mutation_classes
+    )
 
     if not operations and not data_mutations:
         return "no-extracted-objects"
@@ -231,8 +238,10 @@ def verdict(operations, data_mutations):
         return "residue-removal-mixed"
     if creates_legacy and hr_side:
         return "mixed"
-    if legacy_side:
+    if legacy_touched and hr_side:
         return "mixed"
+    if legacy_touched:
+        return "legacy-maintenance"
     if hr_side:
         return "hr-native"
     if all(cls == "infrastructure" for cls in classes) and not mutation_classes:
@@ -248,6 +257,7 @@ def generate():
         "residue-removal": 0,
         "residue-removal-mixed": 0,
         "mixed": 0,
+        "legacy-maintenance": 0,
         "hr-native": 0,
         "infrastructure": 0,
         "no-extracted-objects": 0,
@@ -319,7 +329,8 @@ def main():
             f"hr-legacy-ledger: {totals['migrations']} migrations — "
             f"{totals.get('hr-native', 0)} hr-native, {totals.get('residue-origin', 0)} residue-origin, "
             f"{totals.get('residue-removal', 0) + totals.get('residue-removal-mixed', 0)} residue-removal, "
-            f"{totals.get('mixed', 0)} mixed; {ledger['legacyObjectCount']} legacy objects, "
+            f"{totals.get('mixed', 0)} mixed, {totals.get('legacy-maintenance', 0)} legacy-maintenance; "
+            f"{ledger['legacyObjectCount']} legacy objects, "
             f"{ledger['hrObjectCount']} hr objects"
         )
         return 0

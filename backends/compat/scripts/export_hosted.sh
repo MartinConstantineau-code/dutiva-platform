@@ -51,9 +51,23 @@ for required in users identities; do
     exit 1
   }
 done
-set -- --schema=storage --exclude-table=storage.migrations
+# pg_dump ignores --schema once any --table is present (verified against
+# PostgreSQL 16/17 host binaries), so every required storage table is named
+# explicitly; omitting them would lose bucket/object metadata rows.
+storage_tables=$(psql -X -q -t -A "$SUPABASE_DB_URL" -c "select tablename from information_schema.tables where table_schema = 'storage' and tablename not in ('migrations') order by tablename")
+printf '%s\n' $storage_tables > "$out/evidence/storage-tables-exported.txt"
+for required in buckets objects; do
+  grep -q "^$required$" "$out/evidence/storage-tables-exported.txt" || {
+    echo "export: required storage.$required table was not found" >&2
+    exit 1
+  }
+done
+set --
 for table in $auth_tables; do
   set -- "$@" --table="auth.$table"
+done
+for table in $storage_tables; do
+  set -- "$@" --table="storage.$table"
 done
 pg_dump --format=custom --compress=6 --no-owner --no-privileges --data-only \
   "$@" --file="$out/db/platform-account-storage-data.dump" "$SUPABASE_DB_URL" || {
