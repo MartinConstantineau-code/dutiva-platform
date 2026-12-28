@@ -275,8 +275,9 @@ pub trait Remote: Send + Sync {
     }
 
     /// Reads one ascending device-id page of Library's registered devices for
-    /// the signed-in member. RLS is the visibility boundary; ciphertext labels
-    /// stay opaque here.
+    /// the signed-in member. The reference profile's visibility boundary is
+    /// member-scoped RLS; a portable profile instead uses `device_id` to read
+    /// the protocol export surface. Ciphertext labels stay opaque here.
     ///
     /// # Errors
     /// See the trait's error contract.
@@ -284,15 +285,17 @@ pub trait Remote: Send + Sync {
     fn library_devices(
         &self,
         access_token: &str,
+        device_id: Option<&str>,
         after_device_id: Option<&str>,
     ) -> Result<Vec<LibraryDeviceRow>> {
-        let _ = (access_token, after_device_id);
+        let _ = (access_token, device_id, after_device_id);
         Err(crate::CoreError::Offline)
     }
 
     /// Reads the server-maintained hosted Library storage gauge for the
-    /// signed-in member. This is presentation evidence only; upload admission
-    /// remains server-enforced.
+    /// signed-in member. As with inventory, `device_id` is required only by
+    /// profiles whose metadata surface is device-bound. This is presentation
+    /// evidence only; upload admission remains server-enforced.
     ///
     /// # Errors
     /// See the trait's error contract.
@@ -300,8 +303,9 @@ pub trait Remote: Send + Sync {
     fn library_hosted_usage(
         &self,
         access_token: &str,
+        device_id: Option<&str>,
     ) -> Result<dutiva_types::shelf::LibraryHostedUsage> {
-        let _ = access_token;
+        let _ = (access_token, device_id);
         Err(crate::CoreError::Offline)
     }
 

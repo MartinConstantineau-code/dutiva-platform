@@ -16,6 +16,11 @@ path = "examples/library_hosted_e2e_crypto.rs"
 required-features = ["library"]
 
 [[example]]
+name = "library-portable-transport-probe"
+path = "examples/library_portable_transport_probe.rs"
+required-features = ["library"]
+
+[[example]]
 name = "snapshot-restore-probe"
 path = "examples/snapshot_restore_probe.rs"
 required-features = ["careers"]
