@@ -1387,9 +1387,10 @@ impl LibraryCore {
     }
 
     /// Replaces the endpoint for a vault that has not paired or registered.
-    /// This explicit correction abandons any unfinished pairing claim before
-    /// it can be sent to another endpoint. Endpoint migration after pairing
-    /// or registration is a separate recovery flow.
+    /// An equivalent canonical endpoint is a no-op; an actual correction
+    /// abandons any unfinished pairing claim before it can be sent to another
+    /// endpoint. Endpoint migration after pairing or registration is a
+    /// separate recovery flow.
     ///
     /// # Errors
     /// `Rejected("bad_endpoint")` for malformed or disallowed endpoint text;
@@ -1405,6 +1406,9 @@ impl LibraryCore {
         let _one_at_a_time = lock(&self.core.shelf.portable_pairing);
         let _registration = lock(&self.core.shelf.hosted_registration);
         self.check_portable_pairing_available()?;
+        if control.get() == endpoint {
+            return Ok(endpoint);
+        }
         self.core.db().meta_set(PORTABLE_PAIRING_STATE, None)?;
         control.set(endpoint.clone());
         Ok(endpoint)
@@ -9083,6 +9087,39 @@ mod tests {
                     .unwrap_err()
             ),
             "already_signed_in"
+        );
+        drop(core);
+        let _ = std::fs::remove_file(&path);
+        let _ = std::fs::remove_file(format!("{}-wal", path.display()));
+        let _ = std::fs::remove_file(format!("{}-shm", path.display()));
+    }
+
+    #[test]
+    fn portable_endpoint_correction_with_an_equivalent_endpoint_preserves_the_claim() {
+        let path = std::env::temp_dir().join(format!(
+            "dutiva-library-endpoint-equivalent-{}.db",
+            Uuid::new_v4()
+        ));
+        let core =
+            LibraryCore::open_portable(&path, &[1; 32], &LIB, "http://127.0.0.1:9/").unwrap();
+        let (pairing_secret, _) = crate::portable::generate_pairing_secret().unwrap();
+        core.library_prepare_portable_pairing(&pairing_secret)
+            .unwrap();
+        let before = core
+            .core
+            .db()
+            .meta_get(PORTABLE_PAIRING_STATE)
+            .unwrap()
+            .unwrap();
+
+        assert_eq!(
+            core.library_replace_unpaired_portable_endpoint("http://127.0.0.1:9/")
+                .unwrap(),
+            "http://127.0.0.1:9"
+        );
+        assert_eq!(
+            core.core.db().meta_get(PORTABLE_PAIRING_STATE).unwrap(),
+            Some(before)
         );
         drop(core);
         let _ = std::fs::remove_file(&path);
