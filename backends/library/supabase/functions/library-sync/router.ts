@@ -85,7 +85,7 @@ function base64Value(char: string): number {
   return -1
 }
 
-function canonicalBase64(value: unknown): value is string {
+export function canonicalBase64(value: unknown): value is string {
   if (
     typeof value !== 'string' || value.length % 4 !== 0 || !/^[A-Za-z0-9+/]*={0,2}$/.test(value)
   ) {
@@ -178,7 +178,10 @@ function validRecoveryKeyCiphertext(value: unknown): value is string {
   return bytes >= 32 && bytes <= 4096
 }
 
-async function renamePayloadHash(targetDeviceId: string, ciphertext: string): Promise<string> {
+export async function renamePayloadHash(
+  targetDeviceId: string,
+  ciphertext: string,
+): Promise<string> {
   const ciphertextDigest = await sha256Hex(decodeCanonicalBase64(ciphertext))
   const canonical = JSON.stringify({
     v: 1,
@@ -188,13 +191,17 @@ async function renamePayloadHash(targetDeviceId: string, ciphertext: string): Pr
   return await sha256Hex(new TextEncoder().encode(canonical))
 }
 
-async function revocationPayloadHash(targetDeviceId: string): Promise<string> {
+export async function revocationPayloadHash(targetDeviceId: string): Promise<string> {
   const canonical = JSON.stringify({
     v: 1,
     action: 'revoke_device',
     targetDeviceId,
   })
   return await sha256Hex(new TextEncoder().encode(canonical))
+}
+
+export async function recoveryPayloadHash(ciphertext: string): Promise<string> {
+  return await sha256Hex(decodeCanonicalBase64(ciphertext))
 }
 
 async function registerDevice(
@@ -293,7 +300,7 @@ async function putRecoveryKey(
   if (!isUuid(body.opId) || !validRecoveryKeyCiphertext(body.ciphertext)) return invalid()
   const rateLimited = await limited(deps, caller.userId, 'put_recovery_key')
   if (rateLimited) return rateLimited
-  const payloadHash = await sha256Hex(decodeCanonicalBase64(body.ciphertext as string))
+  const payloadHash = await recoveryPayloadHash(body.ciphertext as string)
   try {
     const result = await deps.backend.rpc<Record<string, unknown>>('shelf_put_recovery_key', {
       p_user_id: caller.userId,

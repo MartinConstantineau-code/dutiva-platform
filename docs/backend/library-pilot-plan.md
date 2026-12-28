@@ -245,15 +245,23 @@ implementation rather than the object-only backup/export milestone:
    the [`DLB1` backup format](../specs/library-backup-format.md) as the
    implementation contract. This milestone must not synchronize live database
    files and must not claim interactive multi-device sync. As of 2026-12-27 the
-   native core publication/validation/cancellation primitives and validated
-   restore inputs are public on `LibraryCore` and mirrored in both bindings
-   with real restore evidence; app orchestration/UI, browser publication
-   support, incomplete-prefix retention sweeping and production/provider
-   validation remain open.
+   native core publication/validation/cancellation primitives, validated
+   restore inputs, app orchestration/UI, browser publication/restore and
+   incomplete-prefix sweeping are implemented on `main`; production-shaped
+   provider validation remains open and real Backblaze B2 validation is
+   currently deferred by the founder.
 2. Write the portable synchronization protocol specification and golden
-   vectors before refactoring interactive sync in the core.
+   vectors before refactoring interactive sync in the core. The proposed
+   extraction is [`DLS1`](../specs/library-sync-protocol.md), with canonical
+   vectors in [`library-sync-vectors.json`](../specs/library-sync-vectors.json);
+   endpoint conformance evidence remains open.
 3. Build the conformance harness against the existing disposable reference
-   implementation.
+   implementation, following the proposed
+   [endpoint conformance design](library-sync-conformance.md). The initial
+   [synchronization alternatives evaluation](library-sync-alternatives.md)
+   explains why established replication/sync libraries are design references
+   rather than drop-in replacements; revisit that evaluation before choosing
+   an implementation framework.
 4. Implement the narrowest member-controlled endpoint adapter needed by the
    approved profile.
 5. Prove backup/recovery and second-device activation before interactive

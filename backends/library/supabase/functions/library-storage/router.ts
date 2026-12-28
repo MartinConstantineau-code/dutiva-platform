@@ -247,6 +247,13 @@ async function signUpload(
       p_manifest_id: body.manifestId,
       p_chunk_id: body.chunkId,
     })
+    const raced = await deps.backend.chunk(caller.userId, body.chunkId)
+    if (raced) {
+      // The first completion may have won between the pre-check and signing
+      // evidence. The extra sign row is conservative drainage evidence only;
+      // never issue a capability that could overwrite the ledgered object.
+      return ok({ alreadyPresent: true, sealedBytes: raced.sealed_bytes })
+    }
     const url = await presignObject(
       config,
       'PUT',
@@ -786,6 +793,12 @@ async function deleteItemChunks(
     )
     let deleted = 0
     for (const row of claimed) {
+      if (
+        !isChunkId(row.chunk_id) || typeof row.object_key !== 'string' ||
+        !validChunkObjectKey(caller.userId, row.chunk_id, row.object_key)
+      ) {
+        return fail('storage_read_failed', 503)
+      }
       let res: Response
       try {
         const url = await presignObject(config, 'DELETE', row.object_key, deps.now(), 300)

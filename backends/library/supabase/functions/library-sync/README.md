@@ -99,10 +99,13 @@ A correct write returns `{ outcome: "applied", serverRevision: <number> }`. Retr
 with the same canonical payload replays its durable outcome without a second write. Reusing it with
 a different payload is `operation_conflict`.
 
-Item upserts require `manifestId` naming a committed upload manifest for the same item. The database
-atomically replaces the item's opaque chunk-reference set from that manifest, and refuses if any
-declared chunk is missing, wrong-sized or already deleting. Item deletes omit `manifestId`, keep the
-existing references for lifecycle deletion, set server tombstone metadata, and still carry the
+Item upserts require `manifestId` naming a committed, unexpired upload manifest for the same item
+that lifecycle has not already marked as orphan cleanup. The database atomically replaces the
+item's opaque chunk-reference set from that manifest, and refuses if any declared chunk is missing
+or already deleting. It does not require the ledgered byte count to equal the manifest declaration
+because a valid recompaction generation may have a different sealed length; initial ledgering still
+requires exact landed object-size evidence before any rewrite. Item deletes omit `manifestId`, keep
+the existing references for lifecycle deletion, set server tombstone metadata, and still carry the
 latest sealed record ciphertext so a later restore can recover the item state. Collection writes
 never have a manifest.
 

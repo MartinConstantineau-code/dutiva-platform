@@ -42,7 +42,10 @@ run_static() {
       run python3 tool/sentinel_config_test.py
       run python3 tool/sentinel_migration_contract_test.py
       ;;
-    library) run python3 tool/library_migration_contract_test.py ;;
+    library)
+      run python3 tool/library_migration_contract_test.py
+      run python3 tool/library_sync_vector_test.py
+      ;;
   esac
   run python3 tool/migration_contract_scanner_test.py
   run python3 tool/request_envelope_contract_test.py
