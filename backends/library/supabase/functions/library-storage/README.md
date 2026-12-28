@@ -13,9 +13,13 @@ Required secrets/environment:
 
 - `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
 - `LIBRARY_S3_ENDPOINT` — exactly `https://s3.ca-east-006.backblazeb2.com` for a non-loopback
-  store, or loopback HTTP only for a disposable local store; no userinfo, path, query or fragment
+  hosted store, or loopback HTTP only for a disposable local store; no userinfo, path, query or
+  fragment. In the operator-controlled portable adapter only,
+  `LIBRARY_S3_ALLOW_CONFIGURED_HTTPS_ENDPOINT=1` explicitly permits another configured HTTPS
+  endpoint; request input cannot alter it.
 - `LIBRARY_S3_BUCKET`
-- `LIBRARY_S3_REGION` — exactly `ca-east-006`
+- `LIBRARY_S3_REGION` — exactly `ca-east-006` for the hosted reference profile. The portable
+  opt-in accepts an operator-configured lowercase alphanumeric/hyphen SigV4 signing region.
 - `LIBRARY_S3_ACCESS_KEY_ID`
 - `LIBRARY_S3_SECRET_ACCESS_KEY`
 

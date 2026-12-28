@@ -263,7 +263,10 @@ implementation rather than the object-only backup/export milestone:
    rather than drop-in replacements; revisit that evaluation before choosing
    an implementation framework.
 4. Implement the narrowest member-controlled endpoint adapter needed by the
-   approved profile.
+   approved profile. The first direct-PostgreSQL adapter slice exists under
+   [`backends/library/portable/`](../../backends/library/portable/README.md);
+   it has disposable live smoke evidence only and still requires the
+   endpoint-neutral conformance corpus before client integration.
 5. Prove backup/recovery and second-device activation before interactive
    multi-device sync expansion.
 6. Only then integrate the Library client behind explicit configuration.

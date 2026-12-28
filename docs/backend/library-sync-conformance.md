@@ -20,13 +20,17 @@ The repository already has valuable reference evidence:
   Supabase stand-ins;
 - `library_supabase_e2e.py`, a disposable local Supabase/Auth/PostgREST plus
   host-edge and POSIX-backed S3-compatible end-to-end fixture;
+- `library_live_postgrest.py`, a disposable bare PostgreSQL/PostgREST fixture
+  with a small Supabase-shaped auth proxy, direct edge servers and a
+  SigV4-validating object double;
 - focused Deno router tests beside `backends/library/supabase/functions`.
 
-Those tests are deliberately coupled to Supabase local services, service-role
-provisioning, exact function paths and the disposable object fixture. They do
-not provide one reusable operation corpus that can run unchanged against a
-member-controlled endpoint or a malicious/lossy test double. They also do not
-yet have a portable machine-readable case manifest.
+`library_live_postgrest.py` already proves that the schema and direct database
+surface can run without Supabase local services, but it still embeds its
+assertions in one fixture-specific script, uses reference function shapes and a
+Supabase-shaped auth proxy, and does not expose a reusable operation corpus or
+machine-readable case manifest. None of these tests can yet run unchanged
+against a member-controlled endpoint or a malicious/lossy test double.
 
 `DLS1` conformance therefore uses three separable layers:
 

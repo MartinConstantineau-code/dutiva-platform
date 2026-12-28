@@ -43,7 +43,7 @@ Detailed split pages:
 | Press | `backends/press` | `eaiznmniqpqajmxjipnm` | migrations, RLS and edge functions |
 | Ops | `backends/ops` | `gihgqwxcrpvnlabnhfdx` | migrations, RLS and edge functions |
 | Sentinel | `backends/sentinel` | `jtvclevrecfdfsszodyl` | migrations, RLS and edge functions |
-| Library | `backends/library` | none | local schema/RLS plus undeployed `library-storage`/`library-sync`/`library-sweep` source only; no project, bucket or hosted deployment yet (ADR-0028) |
+| Library | `backends/library` | none | local schema/RLS plus undeployed reference `library-storage`/`library-sync`/`library-sweep` and portable direct-PostgreSQL endpoint source only; no project, bucket, production endpoint or hosted deployment yet (ADR-0028) |
 
 `tool/backend_deploy.sh` inventories and deploys product-scoped edge
 functions through Supabase's server-side bundler. It deliberately never

@@ -1,4 +1,4 @@
-import { type LibraryBackend } from './backend.ts'
+import type { LibraryBackend } from './types.ts'
 import { RpcError } from '../_shared/rpc.ts'
 import { bearer, fail, isChunkId, isUuid, json, ok } from '../_shared/http.ts'
 import { readJsonObjectAtMost } from '../_shared/httpBody.ts'

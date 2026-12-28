@@ -45,6 +45,9 @@ truth while the Supabase compatibility backends are deployed.
 11. [Library synchronization alternatives evaluation](library-sync-alternatives.md) —
     why established replication/sync libraries are references rather than
     drop-in replacements for `DLS1`.
+12. [Portable Library endpoint](../../backends/library/portable/README.md) — the
+    first backend-neutral endpoint adapter slice, its setup/security boundary
+    and current live-smoke evidence limits.
 
 ## Document boundaries
 
