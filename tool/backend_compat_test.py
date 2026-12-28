@@ -6,6 +6,7 @@ import csv
 import hashlib
 import hmac
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -118,6 +119,26 @@ class RenderTests(unittest.TestCase):
             self.assertIn("PRESS_SWEEP_SECRET=", functions_env)
             self.assertIn("# PRESS_ASSETS_BUCKET=", functions_env)
 
+    def test_init_env_replaces_secret_files_atomically_with_private_permissions(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "press"
+            render.render_product("press", out)
+            env_path = out / ".env"
+            placeholder = env_path.read_bytes()
+            fd = os.open(env_path, os.O_RDONLY)
+            try:
+                render.init_env(out, "http://127.0.0.1:8830", None)
+                held = b""
+                while True:
+                    chunk = os.read(fd, 65536)
+                    if not chunk:
+                        break
+                    held += chunk
+            finally:
+                os.close(fd)
+            self.assertEqual(held, placeholder)
+            for name in (".env", "functions.env"):
+                self.assertEqual((out / name).stat().st_mode & 0o777, 0o600, name)
 
 class StorageImportTests(unittest.TestCase):
     def test_current_rows_restore_to_their_versioned_file_backend_path(self) -> None:

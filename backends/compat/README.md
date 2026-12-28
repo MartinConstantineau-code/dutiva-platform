@@ -73,7 +73,7 @@ py -3 tool/backend_compat.py render [product]
 
 # Mint deployment-local secrets (HS256 anon/service JWTs, database password,
 # storage S3 keys, sweep secrets). Refuses non-HTTPS public URLs except
-# loopback; writes .env and functions.env mode 0600; never overwrites a
+# loopback; atomically writes .env and functions.env mode 0600; never overwrites a
 # configured file without --force (which is a key rotation event).
 py -3 tool/backend_compat.py init-env backends/compat/rendered/<product> \
   --public-url https://<host> [--site-url https://<app>]

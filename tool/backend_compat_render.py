@@ -10,6 +10,7 @@ import json
 import os
 import secrets
 import shutil
+import tempfile
 from pathlib import Path
 
 from backend_compat_inventory import (
@@ -627,6 +628,23 @@ def parse_env_file(path: Path) -> dict[str, str]:
     return result
 
 
+def write_secret_file(path: Path, text: str) -> None:
+    """Atomically replace a secret file without a readable intermediate state."""
+    fd, temporary = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)
+    try:
+        os.chmod(temporary, 0o600)
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(text.encode("utf-8"))
+        os.replace(temporary, path)
+    except Exception:
+        try:
+            os.close(fd)
+        except OSError:
+            pass
+        Path(temporary).unlink(missing_ok=True)
+        raise
+
+
 def init_env(rendered: Path, public_url: str, site_url: str | None, force: bool = False) -> dict:
     env_path = rendered / ".env"
     if env_path.exists() and not force and "CHANGE_ME_GENERATED" not in env_path.read_text(encoding="utf-8", errors="ignore"):
@@ -660,8 +678,7 @@ def init_env(rendered: Path, public_url: str, site_url: str | None, force: bool 
         "MAILER_SUBJECT_MAGIC_LINK=Your Dutiva sign-in code / Votre code Dutiva",
         f"MAILER_SUBJECT_MAGIC_LINK=Your {en} sign-in code / Votre code {fr}",
     )
-    env_path.write_text(env_text, encoding="utf-8", newline="\n")
-    os.chmod(env_path, 0o600)
+    write_secret_file(env_path, env_text)
     fenv_path = rendered / "functions.env"
     existing = parse_env_file(fenv_path)
     keys = sorted(set(existing) | set(manifest["inventory"].get("runtime_env_refs", [])) | set(LOCAL_SHARED_SECRETS[product]))
@@ -674,8 +691,7 @@ def init_env(rendered: Path, public_url: str, site_url: str | None, force: bool 
             lines.append(f"{key}={value}")
         else:
             lines.append(f"# {key}=")
-    fenv_path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
-    os.chmod(fenv_path, 0o600)
+    write_secret_file(fenv_path, "\n".join(lines) + "\n")
     return {"product": product, "env": str(env_path), "functions_env": str(fenv_path), "public_url": values["PUBLIC_URL"]}
 
 
