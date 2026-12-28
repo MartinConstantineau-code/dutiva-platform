@@ -28,6 +28,15 @@
       "summary": "second-device rename/revocation exact replay, altered operation conflicts and post-revocation access refusal"
     },
     {
+      "id": "sync.write-shape-rules-refused",
+      "protocolSection": "compare-write-and-feed",
+      "capabilities": [],
+      "dependsOn": [
+        "device.registration-exact-retry"
+      ],
+      "summary": "item upserts without manifests, collection/delete writes with manifests and feed limits above 50 are invalid_request"
+    },
+    {
       "id": "transport.invalid-write-base64-refused",
       "protocolSection": "canonical-transport",
       "capabilities": [],
@@ -52,7 +61,7 @@
       "dependsOn": [
         "upload.open-exact-retry-conflict"
       ],
-      "summary": "missing and partial object completion are refused, then signed PUT, completion retry, commit, signed GET and byte-exact object evidence succeed"
+      "summary": "missing/partial object completion and premature commit are refused, an interrupted first PUT is retried, then signed PUT, completion/commit retry, signed GET and byte-exact object evidence succeed"
     },
     {
       "id": "sync.write-exact-retry-feed",
@@ -119,6 +128,25 @@
         "sync.compare-write-conflict-and-advance"
       ],
       "summary": "two simultaneous upserts at the same base revision produce exactly one applied winner and one durable conflict"
+    },
+    {
+      "id": "sync.response-loss-exact-retry",
+      "protocolSection": "exact-retry",
+      "capabilities": [],
+      "dependsOn": [
+        "device.registration-exact-retry"
+      ],
+      "summary": "a committed write whose response is dropped after forwarding exact-retries to the original outcome and revision"
+    },
+    {
+      "id": "sync.mixed-feed-paging",
+      "protocolSection": "compare-write-and-feed",
+      "capabilities": [],
+      "dependsOn": [
+        "sync.response-loss-exact-retry",
+        "sync.concurrent-compare-writes"
+      ],
+      "summary": "mixed item/collection feed rows are revision ordered and row-limit paging exposes truthful cursor and completion evidence"
     },
     {
       "id": "sync.delete-tombstone-exact-retry",

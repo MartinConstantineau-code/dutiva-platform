@@ -14,6 +14,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 import hashlib
 import hmac
+import http.client
 import json
 import ipaddress
 import os
@@ -29,7 +30,7 @@ import urllib.error
 import urllib.request
 import urllib.parse
 import uuid
-from http.server import ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backends/library/supabase/tests"))
@@ -120,6 +121,59 @@ def post_json(url, body, headers=None, timeout=15):
             return err.code, {"ok": False, "error": "non_json_response"}
 
 
+def post_json_dropped_after_forward(target_url, body, headers):
+    """Forward one JSON POST to target_url, then close without a client response."""
+    forwarded = threading.Event()
+    upstream = {}
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, fmt, *args):
+            return
+
+        def do_POST(self):
+            length = int(self.headers.get("content-length") or "0")
+            payload = self.rfile.read(length)
+            forward_headers = {
+                key: value for key, value in self.headers.items()
+                if key.lower() not in {"host", "content-length", "connection"}
+            }
+            req = urllib.request.Request(
+                target_url,
+                data=payload,
+                method="POST",
+                headers=forward_headers,
+            )
+            try:
+                with JSON_OPENER.open(req, timeout=15) as res:
+                    upstream["status"] = res.status
+                    upstream["body"] = res.read()
+            except urllib.error.HTTPError as err:
+                upstream["status"] = err.code
+                upstream["body"] = err.read()
+            finally:
+                forwarded.set()
+            self.close_connection = True
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    server.daemon_threads = True
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    proxy_url = f"http://127.0.0.1:{server.server_address[1]}/"
+    try:
+        try:
+            result = post_json(proxy_url, body, headers=headers)
+            raise CaseFailure(f"lossy proxy unexpectedly returned a response: {result}")
+        except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.HTTPException):
+            pass
+        need(forwarded.wait(5), "lossy proxy did not forward the mutation")
+        need(200 <= upstream.get("status", 0) < 300, "lossy proxy upstream mutation failed", upstream.get("status"))
+        return upstream["status"], json.loads(upstream["body"])
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
+
+
 @dataclass
 class Endpoints:
     sync_url: str
@@ -145,6 +199,7 @@ class Context:
     server_revision: int | None = None
     initial_stored_bytes: int | None = None
     initial_write_body: dict | None = None
+    response_loss_collection_id: str | None = None
 
     def request(self, surface, action, token, device_id=None, **fields):
         body = dict(fields)
@@ -238,6 +293,66 @@ def case_device_registration(ctx):
     }
 
 
+def case_write_shape_rules(ctx):
+    ciphertext = base64.b64encode(b"\x4c" * 40).decode()
+    item_missing_manifest = expect_refusal(
+        ctx.request(
+            "sync", "write", ctx.endpoints.token,
+            opId=str(uuid.uuid4()),
+            targetKind="item",
+            targetId=str(uuid.uuid4()),
+            writeKind="upsert",
+            baseRevision=None,
+            ciphertext=ciphertext,
+        ),
+        400,
+        "invalid_request",
+        "item upsert without a manifest was accepted",
+    )
+    collection_with_manifest = expect_refusal(
+        ctx.request(
+            "sync", "write", ctx.endpoints.token,
+            opId=str(uuid.uuid4()),
+            targetKind="collection",
+            targetId=str(uuid.uuid4()),
+            writeKind="upsert",
+            baseRevision=None,
+            ciphertext=ciphertext,
+            manifestId=str(uuid.uuid4()),
+        ),
+        400,
+        "invalid_request",
+        "collection write with a manifest was accepted",
+    )
+    delete_with_manifest = expect_refusal(
+        ctx.request(
+            "sync", "write", ctx.endpoints.token,
+            opId=str(uuid.uuid4()),
+            targetKind="item",
+            targetId=str(uuid.uuid4()),
+            writeKind="delete",
+            baseRevision=None,
+            ciphertext=ciphertext,
+            manifestId=str(uuid.uuid4()),
+        ),
+        400,
+        "invalid_request",
+        "delete write with a manifest was accepted",
+    )
+    excessive_feed_limit = expect_refusal(
+        ctx.request("sync", "feed", ctx.endpoints.token, cursor=0, limit=51),
+        400,
+        "invalid_request",
+        "feed limit above the protocol maximum was accepted",
+    )
+    return {
+        "itemMissingManifest": item_missing_manifest,
+        "collectionWithManifest": collection_with_manifest,
+        "deleteWithManifest": delete_with_manifest,
+        "excessiveFeedLimit": excessive_feed_limit,
+    }
+
+
 def case_invalid_base64(ctx):
     vectors = json.loads((ROOT / "docs/specs/library-sync-vectors.json").read_text())
     invalid_vectors = [vector for vector in vectors["canonicalBase64"] if not vector["valid"]]
@@ -293,6 +408,32 @@ def case_object_roundtrip(ctx):
         chunks=[{"chunkId": ctx.chunk_id, "sealedBytes": len(ctx.sealed)}],
     )
     need(status == 200 and added.get("inserted") == 1, "add_chunks failed", (status, added))
+    status, added_retry = ctx.request(
+        "storage", "add_chunks", ctx.endpoints.token,
+        manifestId=ctx.manifest_id,
+        chunks=[{"chunkId": ctx.chunk_id, "sealedBytes": len(ctx.sealed)}],
+    )
+    need(status == 200 and added_retry.get("inserted") == 0, "add_chunks idempotent retry differed", (added, added_retry))
+    declaration_conflict = expect_refusal(
+        ctx.request(
+            "storage", "add_chunks", ctx.endpoints.token,
+            manifestId=ctx.manifest_id,
+            chunks=[{"chunkId": ctx.chunk_id, "sealedBytes": len(ctx.sealed) + 1}],
+        ),
+        409,
+        "operation_conflict",
+        "conflicting chunk byte declaration was accepted",
+    )
+    overflow = expect_refusal(
+        ctx.request(
+            "storage", "add_chunks", ctx.endpoints.token,
+            manifestId=ctx.manifest_id,
+            chunks=[{"chunkId": secrets.token_hex(32), "sealedBytes": len(ctx.sealed)}],
+        ),
+        409,
+        "manifest_overflow",
+        "chunk declaration beyond expectedChunks was accepted",
+    )
     status, signed = ctx.request(
         "storage", "sign_upload", ctx.endpoints.token,
         manifestId=ctx.manifest_id,
@@ -309,6 +450,17 @@ def case_object_roundtrip(ctx):
         "upload_incomplete",
         "missing object was accepted as complete",
     )
+    interrupted_put_retried = "not_applicable"
+    if ctx.control and hasattr(ctx.control, "cut_chunk_object_once"):
+        ctx.control.cut_chunk_object_once(ctx.user_id, ctx.chunk_id)
+        cut = False
+        try:
+            object_request("PUT", signed["url"], ctx.sealed, headers={"x-test-cut-once": "1"})
+        except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.HTTPException):
+            cut = True
+        need(cut, "simulated object-upload cut did not fail the first PUT")
+        need(not ctx.control.chunk_object_exists(ctx.user_id, ctx.chunk_id), "cut PUT left a partial object")
+        interrupted_put_retried = True
     partial_refusal = "not_applicable"
     if ctx.control and hasattr(ctx.control, "write_chunk_object"):
         ctx.control.write_chunk_object(ctx.user_id, ctx.chunk_id, ctx.sealed[:12])
@@ -322,6 +474,15 @@ def case_object_roundtrip(ctx):
             "upload_incomplete",
             "partially landed object was accepted as complete",
         )
+    premature_commit = expect_refusal(
+        ctx.request(
+            "storage", "commit_upload", ctx.endpoints.token,
+            manifestId=ctx.manifest_id,
+        ),
+        409,
+        "upload_incomplete",
+        "incomplete upload committed",
+    )
     put_status, _, _ = object_request("PUT", signed["url"], ctx.sealed)
     need(200 <= put_status < 300, "signed object PUT failed", put_status)
     status, completed = ctx.request(
@@ -341,6 +502,11 @@ def case_object_roundtrip(ctx):
         manifestId=ctx.manifest_id,
     )
     need(status == 200 and committed.get("committed") is True, "commit_upload failed", (status, committed))
+    status, committed_retry = ctx.request(
+        "storage", "commit_upload", ctx.endpoints.token,
+        manifestId=ctx.manifest_id,
+    )
+    need(status == 200 and committed_retry == committed, "commit_upload exact retry differed", (committed, committed_retry))
     status, download = ctx.request(
         "storage", "sign_download", ctx.endpoints.token,
         chunkId=ctx.chunk_id,
@@ -350,10 +516,16 @@ def case_object_roundtrip(ctx):
     need(get_status == 200 and got == ctx.sealed, "signed object GET bytes differed", {"status": get_status, "bytes": len(got)})
     return {
         "sealedBytes": len(ctx.sealed),
+        "declarationConflict": declaration_conflict,
+        "declarationIdempotentRetry": True,
+        "manifestOverflowRefusal": overflow,
         "incompleteRefusal": premature,
+        "interruptedPutRetried": interrupted_put_retried,
         "partialObjectRefusal": partial_refusal,
+        "prematureCommitRefusal": premature_commit,
         "objectRoundTrip": True,
         "completionExactRetry": True,
+        "commitExactRetry": True,
     }
 
 
@@ -632,7 +804,6 @@ def case_delete_tombstone_exact_retry(ctx):
     return {"deleteExactRetry": True, "tombstoneFeed": True, "stalePostDeleteConflict": True}
 
 
-
 def case_concurrent_compare_writes(ctx):
     base_revision = ctx.server_revision
     bodies = []
@@ -669,6 +840,72 @@ def case_concurrent_compare_writes(ctx):
     winning_request = next(body for body, (_, response) in zip(bodies, results) if response.get("outcome") == "applied")
     ctx.record_ciphertext = winning_request["ciphertext"]
     return {"winnerServerRevision": ctx.server_revision, "outcomes": outcomes}
+
+
+def case_response_loss_exact_retry(ctx):
+    write_body = dict(
+        opId=str(uuid.uuid4()),
+        targetKind="collection",
+        targetId=str(uuid.uuid4()),
+        writeKind="upsert",
+        baseRevision=None,
+        ciphertext=base64.b64encode(b"\x4b" * 40).decode(),
+    )
+    forwarded_body = dict(write_body, action="write", deviceId=ctx.device_id)
+    dropped_status, dropped_response = post_json_dropped_after_forward(
+        ctx.endpoints.sync_url,
+        forwarded_body,
+        {"authorization": f"Bearer {ctx.endpoints.token}"},
+    )
+    revision = dropped_response.get("serverRevision")
+    need(
+        dropped_status == 200 and dropped_response.get("outcome") == "applied" and isinstance(revision, int),
+        "dropped-response write did not commit upstream",
+        (dropped_status, dropped_response),
+    )
+    status, retry = ctx.request("sync", "write", ctx.endpoints.token, **write_body)
+    need(status == 200 and retry == dropped_response, "response-loss exact retry differed", (dropped_response, retry))
+    ctx.response_loss_collection_id = write_body["targetId"]
+    return {"droppedUpstreamStatus": dropped_status, "exactRetryAfterLoss": True, "serverRevision": revision}
+
+
+def case_mixed_feed_paging(ctx):
+    need(ctx.response_loss_collection_id, "missing mixed-feed collection fixture")
+    second_collection = str(uuid.uuid4())
+    second_body = dict(
+        opId=str(uuid.uuid4()),
+        targetKind="collection",
+        targetId=second_collection,
+        writeKind="upsert",
+        baseRevision=None,
+        ciphertext=base64.b64encode(b"\x4d" * 40).decode(),
+    )
+    status, written = ctx.request("sync", "write", ctx.endpoints.token, **second_body)
+    second_revision = written.get("serverRevision")
+    need(status == 200 and written.get("outcome") == "applied" and isinstance(second_revision, int), "second collection write failed", (status, written))
+
+    status, first_page = ctx.request("sync", "feed", ctx.endpoints.token, cursor=0, limit=2)
+    rows = first_page.get("rows") if isinstance(first_page, dict) else None
+    need(status == 200 and isinstance(rows, list) and len(rows) == 2, "first mixed feed page shape differed", (status, first_page))
+    kinds = [row.get("targetKind") for row in rows]
+    revisions = [row.get("serverRevision") for row in rows]
+    need(
+        kinds == ["item", "collection"] and rows[1].get("targetId") == ctx.response_loss_collection_id
+        and revisions[0] < revisions[1] and first_page.get("cursor") == revisions[1] and first_page.get("complete") is False,
+        "first mixed feed page ordering/cursor/completion differed",
+        first_page,
+    )
+    status, continuation = ctx.request("sync", "feed", ctx.endpoints.token, cursor=first_page["cursor"], limit=50)
+    continuation_rows = continuation.get("rows") if isinstance(continuation, dict) else None
+    need(
+        status == 200 and isinstance(continuation_rows, list) and len(continuation_rows) == 1
+        and continuation_rows[0].get("targetKind") == "collection" and continuation_rows[0].get("targetId") == second_collection
+        and continuation_rows[0].get("serverRevision") == second_revision
+        and continuation.get("cursor") == second_revision and continuation.get("complete") is True,
+        "mixed feed continuation differed",
+        (status, continuation),
+    )
+    return {"firstPageKinds": kinds, "continuationComplete": True, "secondCollectionRevision": second_revision}
 
 
 def case_rate_limited_exact_retry(ctx):
@@ -812,6 +1049,7 @@ CASE_IMPL = {
     "auth.inactive-token-refusals": case_inactive_tokens,
     "device.registration-exact-retry": case_device_registration,
     "device.rename-revoke-exact-retry": case_device_rename_revoke,
+    "sync.write-shape-rules-refused": case_write_shape_rules,
     "transport.invalid-write-base64-refused": case_invalid_base64,
     "upload.open-exact-retry-conflict": case_open_upload,
     "upload.chunk-object-roundtrip": case_object_roundtrip,
@@ -820,6 +1058,8 @@ CASE_IMPL = {
     "sync.recovery-key-exact-retry": case_recovery_key_exact_retry,
     "sync.compare-write-conflict-and-advance": case_compare_write_conflict_and_advance,
     "sync.concurrent-compare-writes": case_concurrent_compare_writes,
+    "sync.response-loss-exact-retry": case_response_loss_exact_retry,
+    "sync.mixed-feed-paging": case_mixed_feed_paging,
     "sync.delete-tombstone-exact-retry": case_delete_tombstone_exact_retry,
     "sync.export-metadata": case_export,
     "storage.cleanup-status-array": case_cleanup_status,
@@ -832,6 +1072,12 @@ CASE_IMPL = {
 class PortableControl:
     def __init__(self, admin_uri):
         self.admin_uri = admin_uri
+
+    def cut_chunk_object_once(self, user_id, chunk_id):
+        ObjectStore.cut_once.add(f"/library-live/owner/{user_id}/chunks/{chunk_id}")
+
+    def chunk_object_exists(self, user_id, chunk_id):
+        return f"/library-live/owner/{user_id}/chunks/{chunk_id}" in ObjectStore.objects
 
     def write_chunk_object(self, user_id, chunk_id, payload):
         ObjectStore.objects[f"/library-live/owner/{user_id}/chunks/{chunk_id}"] = payload
@@ -1064,6 +1310,12 @@ class ReferenceControl:
             "psql", "-X", "-A", "-t", "-v", "ON_ERROR_STOP=1", "-h", "127.0.0.1",
             "-p", str(self.pg_port), "-U", "postgres", "-d", "postgres", "-c", sql,
         ], env=env, text=True).strip()
+
+    def cut_chunk_object_once(self, user_id, chunk_id):
+        ObjectStore.cut_once.add(f"/library-live/owner/{user_id}/chunks/{chunk_id}")
+
+    def chunk_object_exists(self, user_id, chunk_id):
+        return f"/library-live/owner/{user_id}/chunks/{chunk_id}" in ObjectStore.objects
 
     def write_chunk_object(self, user_id, chunk_id, payload):
         ObjectStore.objects[f"/library-live/owner/{user_id}/chunks/{chunk_id}"] = payload
