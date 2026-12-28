@@ -280,15 +280,25 @@ implementation rather than the object-only backup/export milestone:
    vectors before refactoring interactive sync in the core. The proposed
    extraction is [`DLS1`](../specs/library-sync-protocol.md), with canonical
    vectors in [`library-sync-vectors.json`](../specs/library-sync-vectors.json);
-   an initial conformance subset exists, while full endpoint conformance
-   evidence remains open.
+   full endpoint conformance evidence now exists — the 26-case corpus passes
+   in full against the portable binding, with adversarial nonconformance
+   detection evidence alongside it (see step 3).
 3. Build the conformance harness against the existing disposable reference
    implementation, following the
-   [endpoint conformance design](library-sync-conformance.md). The initial
-   26-case endpoint-neutral runner is implemented; endpoint-neutral cases pass
-   against both disposable profiles, with the two `DLP1` profile cases passing
-   portable-local and skipping reference-local, but most adverse cases remain
-   open. The initial
+   [endpoint conformance design](library-sync-conformance.md). The 26-case
+   endpoint-neutral runner passes in full against both disposable profiles
+   (26/26 portable-local including the two `DLP1` pairing cases, 24 passed
+   with those two correctly skipping reference-local), host-only without
+   Docker. The adversarial-doubles meta-harness
+   ([validation 0262](../validation/0262-library-sync-adversarial-doubles.md))
+   closes the adverse-case gap: lossy-transport faults all recover
+   byte-identically, four misordering-endpoint MITM variants are detected
+   with matrix-predicted anchors and zero harness errors, object-tamper
+   behavior matches the documented ciphertext-opacity design, and the
+   rollback/fork, resurrection and clock-skew limits are machine-recorded
+   honesty entries rather than passes. Its first run caught and fixed a real
+   corpus vacuity — feed-page ordering/completion assertions now enforce the
+   DLS1 section 7.3 wire contract. The initial
    [synchronization alternatives evaluation](library-sync-alternatives.md)
    explains why established replication/sync libraries are design references
    rather than drop-in replacements; revisit that evaluation before choosing
