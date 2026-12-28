@@ -75,9 +75,10 @@ pg_dump --format=custom --compress=6 --no-owner --data-only \
     exit 1
   }
 
-echo "export: copying product runtime bindings on internal auth/storage/realtime tables"
+echo "export: copying product runtime bindings and product-owned database roles"
 "$PY" "$script_dir/export_runtime_bindings.py" \
   --database-url "$SUPABASE_DB_URL" \
+  --product "$product" \
   --out "$out/db"
 
 if psql -X -q -t -A "$SUPABASE_DB_URL" -c "select to_regclass('cron.job') is not null" 2>/dev/null | grep -q '^t$'; then
@@ -126,6 +127,7 @@ full_database=db/full-database.dump
 product_schema_data=db/product-schema-data.dump
 platform_account_storage_data=db/platform-account-storage-data.dump
 runtime_bindings=db/runtime-bindings.sql
+product_roles=db/product-roles.sql
 storage_manifest=storage/storage-manifest.json
 privileges_preserved=true
 checksums=SHA256SUMS

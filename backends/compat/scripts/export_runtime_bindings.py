@@ -145,6 +145,83 @@ end $$;""")
     return "\n".join(lines) + "\n"
 
 
+def product_role_queries(product: str) -> tuple[str, str]:
+    if not product or not product.replace("_", "").isalnum() or not product.islower():
+        raise RuntimeError("product role export requires a lowercase alphanumeric product name")
+    pattern = product.replace("_", "\\_") + "\\_%"
+    literal = sql_literal(pattern)
+    roles = f"""
+select coalesce(json_agg(row_to_json(x) order by x.rolname), '[]'::json) from (
+  select rolname, rolsuper, rolinherit, rolcreaterole, rolcreatedb,
+         rolcanlogin, rolreplication, rolbypassrls, rolconnlimit, rolvaliduntil
+  from pg_roles
+  where rolname like {literal} escape '\\'
+  order by rolname
+) x
+"""
+    memberships = f"""
+select coalesce(json_agg(row_to_json(x) order by x.role, x.member), '[]'::json) from (
+  select granted.rolname as role, member.rolname as member, am.admin_option
+  from pg_auth_members am
+  join pg_roles granted on granted.oid = am.roleid
+  join pg_roles member on member.oid = am.member
+  where granted.rolname like {literal} escape '\\'
+     or member.rolname like {literal} escape '\\'
+  order by granted.rolname, member.rolname
+) x
+"""
+    return roles, memberships
+
+
+def role_options(row: dict) -> str:
+    pairs = [
+        ("rolsuper", "superuser", "nosuperuser"),
+        ("rolinherit", "inherit", "noinherit"),
+        ("rolcreaterole", "createrole", "nocreaterole"),
+        ("rolcreatedb", "createdb", "nocreatedb"),
+        ("rolcanlogin", "login", "nologin"),
+        ("rolreplication", "replication", "noreplication"),
+        ("rolbypassrls", "bypassrls", "nobypassrls"),
+    ]
+    options = [positive if row.get(key) else negative for key, positive, negative in pairs]
+    options.append("connection limit " + str(int(row.get("rolconnlimit", -1))))
+    if row.get("rolvaliduntil"):
+        options.append("valid until " + sql_literal(str(row["rolvaliduntil"])))
+    return " ".join(options)
+
+
+def generate_product_roles_sql(roles: list[dict], memberships: list[dict]) -> str:
+    lines = [
+        "-- Generated product-owned database roles. Passwords are never exported; login roles need a deliberate local credential decision.",
+        "set client_min_messages to warning;",
+    ]
+    for row in roles:
+        name = row["rolname"]
+        create = "create role " + ident(name) + " with " + role_options(row)
+        alter = "alter role " + ident(name) + " with " + role_options(row)
+        lines.append(f"""
+do $$
+begin
+  if not exists (select 1 from pg_roles where rolname = {sql_literal(name)}) then
+    execute {sql_literal(create)};
+  end if;
+end $$;
+{alter};""")
+    for row in memberships:
+        grant = "grant " + ident(row["role"]) + " to " + ident(row["member"])
+        if row.get("admin_option"):
+            grant += " with admin option"
+        lines.append(f"""
+do $$
+begin
+  if exists (select 1 from pg_roles where rolname = {sql_literal(row['role'])})
+     and exists (select 1 from pg_roles where rolname = {sql_literal(row['member'])}) then
+    execute {sql_literal(grant)};
+  end if;
+end $$;""")
+    return "\n".join(lines) + "\n"
+
+
 def psql_json(database_url: str, query: str) -> list[dict]:
     res = subprocess.run(
         ["psql", "-X", "-q", "-t", "-A", database_url, "-c", query],
@@ -164,6 +241,7 @@ def psql_json(database_url: str, query: str) -> list[dict]:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--database-url", required=True)
+    parser.add_argument("--product", required=True)
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
     out = Path(args.out)
@@ -171,12 +249,24 @@ def main() -> int:
     policies = psql_json(args.database_url, POLICY_QUERY)
     triggers = psql_json(args.database_url, TRIGGER_QUERY)
     publications = psql_json(args.database_url, PUBLICATION_QUERY)
+    role_query, membership_query = product_role_queries(args.product)
+    roles = psql_json(args.database_url, role_query)
+    memberships = psql_json(args.database_url, membership_query)
     (out / "runtime-policies.json").write_text(json.dumps(policies, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     (out / "runtime-triggers.json").write_text(json.dumps(triggers, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     (out / "runtime-publications.json").write_text(json.dumps(publications, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    (out / "product-roles.json").write_text(json.dumps(roles, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    (out / "product-role-memberships.json").write_text(json.dumps(memberships, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     sql = generate_bindings_sql(policies, triggers, publications)
     (out / "runtime-bindings.sql").write_text(sql, encoding="utf-8", newline="\n")
-    print(json.dumps({"policies": len(policies), "triggers": len(triggers), "publications": len(publications)}, sort_keys=True))
+    (out / "product-roles.sql").write_text(generate_product_roles_sql(roles, memberships), encoding="utf-8", newline="\n")
+    print(json.dumps({
+        "policies": len(policies),
+        "triggers": len(triggers),
+        "publications": len(publications),
+        "productRoles": len(roles),
+        "productRoleMemberships": len(memberships),
+    }, sort_keys=True))
     return 0
 
 

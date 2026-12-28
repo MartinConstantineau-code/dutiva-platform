@@ -38,6 +38,10 @@ compose_dir=$(abspath "$compose_dir")
 test -f "$archive/db/product-schema-data.dump"
 test -f "$archive/db/platform-account-storage-data.dump"
 test -f "$archive/db/runtime-bindings.sql"
+test -f "$archive/db/product-roles.sql" || {
+  echo "restore: archive predates product-role preservation; refusing a privilege-incomplete restore" >&2
+  exit 1
+}
 test -f "$archive/evidence/supabase-migration-ledger.csv"
 grep -q '^privileges_preserved=true$' "$archive/evidence/export-manifest.txt" 2>/dev/null || {
   echo "restore: archive predates privilege-preserving export; refusing an authorization-unsafe restore" >&2
@@ -68,6 +72,7 @@ dbcid=$(docker compose ps -q db)
 docker cp "$archive/db/product-schema-data.dump" "$dbcid:/tmp/product-schema-data.dump"
 docker cp "$archive/db/platform-account-storage-data.dump" "$dbcid:/tmp/platform-account-storage-data.dump"
 docker cp "$archive/db/runtime-bindings.sql" "$dbcid:/tmp/runtime-bindings.sql"
+docker cp "$archive/db/product-roles.sql" "$dbcid:/tmp/product-roles.sql"
 docker cp "$work/seed-ledger.sql" "$dbcid:/tmp/seed-ledger.sql"
 
 # Account and storage metadata loads before product rows: product tables
@@ -76,6 +81,10 @@ docker cp "$work/seed-ledger.sql" "$dbcid:/tmp/seed-ledger.sql"
 echo "restore: restoring account and storage metadata rows (sessions excluded by export)"
 docker compose exec -T db pg_restore -U postgres -d postgres \
   --no-owner --single-transaction --disable-triggers /tmp/platform-account-storage-data.dump
+
+echo "restore: restoring product-owned database roles before privilege-bearing objects"
+docker compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres \
+  -f /tmp/product-roles.sql
 
 echo "restore: restoring product schemas and rows"
 # pg_dump emits CREATE SCHEMA public for the always-included public schema.

@@ -86,7 +86,7 @@ py -3 tool/backend_compat.py check
 ```
 
 `render` is deterministic and validated byte-for-byte in
-`tool/backend_compat_test.py` (19 tests, wired into `tool/gates.sh` and the CI
+`tool/backend_compat_test.py` (24 tests, wired into `tool/gates.sh` and the CI
 `backend-static-contracts` job). Editing any product migration, function
 config, upstream vendored file or script makes the committed matrix and/or
 previously rendered trees stale; re-run `matrix --write` and `render`, and
@@ -107,6 +107,10 @@ review the diff.
   only through the migration container environment; scripts never print them.
 - `.env`/`functions.env` are mode 0600 and the whole `rendered/` tree is
   gitignored.
+- Hosted preservation exports product-owned database role attributes and
+  memberships so restored access-control entries can resolve. Role passwords
+  are never exported; a role marked login needs a separate deliberate local
+  credential decision.
 
 ## Evidence boundaries
 

@@ -202,6 +202,35 @@ class RuntimeBindingTests(unittest.TestCase):
         self.assertIn('alter publication supabase_realtime add table "public"."community_posts"', sql)
         self.assertIn("not exists", sql)
 
+    def test_product_roles_are_recreated_before_privilege_bearing_restore(self) -> None:
+        scripts = Path(__file__).resolve().parents[1] / "backends" / "compat" / "scripts"
+        sys.path.insert(0, str(scripts))
+        import export_runtime_bindings
+
+        role_query, membership_query = export_runtime_bindings.product_role_queries("sentinel")
+        self.assertIn("like 'sentinel\\_%' escape", role_query)
+        self.assertIn("pg_auth_members", membership_query)
+        sql = export_runtime_bindings.generate_product_roles_sql(
+            [{
+                "rolname": "sentinel_execution_verifier",
+                "rolsuper": False,
+                "rolinherit": False,
+                "rolcreaterole": False,
+                "rolcreatedb": False,
+                "rolcanlogin": False,
+                "rolreplication": False,
+                "rolbypassrls": False,
+                "rolconnlimit": -1,
+                "rolvaliduntil": None,
+            }],
+            [{"role": "sentinel_execution_verifier", "member": "authenticator", "admin_option": False}],
+        )
+        self.assertIn('create role "sentinel_execution_verifier" with nosuperuser noinherit', sql)
+        self.assertIn("nologin", sql)
+        self.assertIn('grant "sentinel_execution_verifier" to "authenticator"', sql)
+        self.assertNotIn(" password ", sql.lower())
+        self.assertNotIn("password=", sql.lower())
+
 
 class CompatScriptTests(unittest.TestCase):
     def test_export_discovers_information_schema_tables_and_preserves_acls(self) -> None:
@@ -211,6 +240,8 @@ class CompatScriptTests(unittest.TestCase):
         self.assertNotIn("where table_schema = 'auth' and tablename", script)
         self.assertNotIn("where table_schema = 'storage' and tablename", script)
         self.assertNotIn("--no-privileges", script)
+        self.assertIn("--product \"$product\"", script)
+        self.assertIn("product_roles=db/product-roles.sql", script)
         self.assertIn("privileges_preserved=true", script)
 
     def test_restore_is_privilege_preserving_and_cdpath_immune(self) -> None:
@@ -221,6 +252,9 @@ class CompatScriptTests(unittest.TestCase):
         self.assertIn("(CDPATH= cd -- \"$1\" 2>/dev/null && pwd)", script)
         self.assertIn("SCHEMA - public ", script)
         self.assertIn("-L /tmp/product-schema-data.list", script)
+        self.assertIn("product-role preservation", script)
+        self.assertIn("restoring product-owned database roles before privilege-bearing objects", script)
+        self.assertIn("-f /tmp/product-roles.sql", script)
 
 
 class SeedLedgerTests(unittest.TestCase):
