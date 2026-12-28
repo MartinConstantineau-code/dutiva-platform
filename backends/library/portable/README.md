@@ -109,7 +109,8 @@ python3 backends/library/portable/tests/live_test.py
 
 The live smoke currently proves migration application, token authentication,
 wrong/expired/revoked-token refusal, unregistered-device refusal, device registration exact retry,
-upload open exact retry/conflict, signed object PUT, completion exact retry, manifest commit, sync
+rename/revocation exact retry, post-revocation exact-replay fail-closed boundary,
+revoked-device resurrection refusal, upload open exact retry/conflict, signed object PUT, completion exact retry, manifest commit, sync
 compare-write exact retry, feed/export evidence, response-loss exact retry, mixed feed paging,
 concurrent compare-write serialization, recompaction cancellation/exact-retry/generation
 download evidence, tombstone object-cleanup preparation/download-capability refusal during

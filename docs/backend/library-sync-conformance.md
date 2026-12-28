@@ -125,7 +125,8 @@ is the checked-in machine-readable manifest, with one entry per case: id,
 protocol section, required capability, dependencies and expected durable
 evidence summary. The implemented subset currently covers inactive-token
 refusal, device registration/rename/revocation exact retry and conflict,
-all seven invalid canonical-base64 vectors, uppercase UUID normalization,
+post-revocation exact-replay fail-closed boundary and revoked-device
+resurrection refusal, all seven invalid canonical-base64 vectors, uppercase UUID normalization,
 upload open retry/conflict, chunk declaration idempotence/conflict/overflow,
 missing-object and partial-object completion refusal, premature commit refusal,
 interrupted object PUT retry, byte-exact object round trip, sync write shape

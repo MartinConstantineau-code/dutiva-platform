@@ -593,6 +593,33 @@ def case_device_rename_revoke(ctx):
         labelCiphertext=DEVICE_LABEL,
     )
     need(status == 200 and registered.get("registered") is True, "second-device registration failed", (status, registered))
+    third_device = str(uuid.uuid4())
+    status, third_registered = ctx.request(
+        "sync", "register_device", ctx.endpoints.token,
+        deviceId=third_device,
+        labelCiphertext=DEVICE_LABEL,
+    )
+    need(status == 200 and third_registered.get("registered") is True, "third-device registration failed", (status, third_registered))
+
+    caller_mutation_op = str(uuid.uuid4())
+    caller_mutation_label = base64.b64encode(b"\x45" * 40).decode()
+    caller_mutation_body = dict(
+        opId=caller_mutation_op,
+        targetDeviceId=third_device,
+        labelCiphertext=caller_mutation_label,
+    )
+    status, caller_mutation = ctx.request(
+        "sync", "rename_device", ctx.endpoints.token,
+        device_id=second_device,
+        **caller_mutation_body,
+    )
+    need(status == 200 and caller_mutation.get("outcome") == "renamed", "second-device mutation failed", (status, caller_mutation))
+    status, active_replay = ctx.request(
+        "sync", "rename_device", ctx.endpoints.token,
+        device_id=second_device,
+        **caller_mutation_body,
+    )
+    need(status == 200 and active_replay.get("outcome") == "replayed", "active second-device exact retry differed", (status, active_replay))
 
     rename_op = str(uuid.uuid4())
     renamed_label = base64.b64encode(b"\x43" * 40).decode()
@@ -652,6 +679,26 @@ def case_device_rename_revoke(ctx):
         "device_not_registered",
         "revoked device retained endpoint access",
     )
+    post_revocation_replay = expect_refusal(
+        ctx.request(
+            "sync", "rename_device", ctx.endpoints.token,
+            device_id=second_device,
+            **caller_mutation_body,
+        ),
+        403,
+        "device_not_registered",
+        "post-revocation exact replay crossed the active-device boundary",
+    )
+    resurrect = expect_refusal(
+        ctx.request(
+            "sync", "register_device", ctx.endpoints.token,
+            deviceId=second_device,
+            labelCiphertext=DEVICE_LABEL,
+        ),
+        403,
+        "device_revoked",
+        "revoked device id was resurrected by registration",
+    )
     return {
         "renameReplayed": True,
         "alteredRenameConflict": altered_rename,
@@ -659,6 +706,8 @@ def case_device_rename_revoke(ctx):
         "alteredRevocationConflict": altered_revoke,
         "distinctRevocationRefusal": distinct_revoke,
         "revokedCallerRefusal": revoked_caller,
+        "postRevocationReplayRefusal": post_revocation_replay,
+        "resurrectionRefusal": resurrect,
     }
 
 
