@@ -1057,6 +1057,55 @@ def case_cleanup_status(ctx):
     return {"items": expected}
 
 
+def case_tombstone_object_cleanup(ctx):
+    status, before = ctx.request(
+        "storage", "cleanup_status", ctx.endpoints.token,
+        itemIds=[ctx.item_id],
+    )
+    need(
+        status == 200 and before.get("items") == [{"itemId": ctx.item_id, "itemRemaining": 0}],
+        "unprepared tombstone cleanup state differed",
+        (status, before),
+    )
+    status, first = ctx.request(
+        "storage", "delete_item_chunks", ctx.endpoints.token,
+        itemId=ctx.item_id,
+    )
+    need(
+        status == 200 and first.get("prepared") == 1 and first.get("deleted") == 0 and first.get("itemRemaining") == 1,
+        "tombstone cleanup did not prepare behind signed-PUT drainage",
+        (status, first),
+    )
+    status, prepared_status = ctx.request(
+        "storage", "cleanup_status", ctx.endpoints.token,
+        itemIds=[ctx.item_id],
+    )
+    need(
+        status == 200 and prepared_status.get("items") == [{"itemId": ctx.item_id, "itemRemaining": 1}],
+        "prepared tombstone cleanup status differed",
+        (status, prepared_status),
+    )
+    download_refusal = expect_refusal(
+        ctx.request("storage", "sign_download", ctx.endpoints.token, chunkId=ctx.chunk_id),
+        409,
+        "chunk_deleting",
+        "tombstone cleanup still issued a download capability during drainage",
+    )
+    status, feed = ctx.request("sync", "feed", ctx.endpoints.token, cursor=0, limit=50)
+    matching = [row for row in feed.get("rows", []) if row.get("targetId") == ctx.item_id]
+    need(
+        status == 200 and len(matching) == 1 and matching[0].get("tombstoned") is True,
+        "object cleanup preparation purged sync tombstone metadata",
+        (status, feed),
+    )
+    return {
+        "drainagePreparation": first,
+        "preparedStatus": prepared_status["items"],
+        "downloadCapabilityRefused": download_refusal,
+        "tombstoneRetained": True,
+    }
+
+
 def case_quota_reservation_refusal(ctx):
     need(ctx.control, "missing control hook")
     allowance = 5_000_000_000
@@ -1166,6 +1215,7 @@ CASE_IMPL = {
     "sync.response-loss-exact-retry": case_response_loss_exact_retry,
     "sync.mixed-feed-paging": case_mixed_feed_paging,
     "sync.delete-tombstone-exact-retry": case_delete_tombstone_exact_retry,
+    "storage.tombstone-object-cleanup": case_tombstone_object_cleanup,
     "sync.export-metadata": case_export,
     "storage.cleanup-status-array": case_cleanup_status,
     "storage.quota-reservation-refusal": case_quota_reservation_refusal,

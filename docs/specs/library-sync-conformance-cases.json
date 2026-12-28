@@ -168,6 +168,15 @@
       "summary": "delete compare-write exact retry exposes one tombstoned feed row and stale post-delete upsert remains conflicted"
     },
     {
+      "id": "storage.tombstone-object-cleanup",
+      "protocolSection": "object-lifecycle",
+      "capabilities": [],
+      "dependsOn": [
+        "sync.delete-tombstone-exact-retry"
+      ],
+      "summary": "tombstone object cleanup prepares behind signed-PUT drainage, refuses new download capability during drainage and retains sync tombstone metadata"
+    },
+    {
       "id": "storage.quota-reservation-refusal",
       "protocolSection": "upload-quota-reservation",
       "capabilities": [
