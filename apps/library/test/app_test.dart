@@ -2613,6 +2613,8 @@ void main() {
       expect(find.text(LibraryCommon.portableRecoveryBody.en), findsOneWidget);
       expect(find.text(LibraryCommon.portableRenewal.en), findsOneWidget);
       expect(find.byKey(const ValueKey('portable-correct-endpoint')), findsNothing);
+      expect(find.byKey(const ValueKey('portable-endpoint-input')), findsNothing);
+      expect(find.byKey(const ValueKey('portable-use-endpoint')), findsNothing);
       await reveal(tester, find.byKey(const ValueKey('portable-pairing-code')));
       expect(find.byKey(const ValueKey('portable-pairing-code')), findsOneWidget);
 
