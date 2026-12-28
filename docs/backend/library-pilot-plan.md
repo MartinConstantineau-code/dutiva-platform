@@ -195,6 +195,26 @@ behavior.
 
 ## 6. Explicit founder decisions
 
+**Founder input recorded 2026-12-28** (decommission sequencing conversation,
+also recorded in the [decommission runbook](supabase-decommission-runbook.md)):
+
+- zero recurring infrastructure cost is a hard constraint — no paid always-on
+  server, no paid managed database, for any product;
+- personal products move toward accountless local-first operation, endorsed
+  subject to being designed well; the identity/pairing design in decision 3
+  must treat accountless local use as the primary mode rather than a degraded
+  one;
+- local-only operation for a transition period is explicitly acceptable —
+  interactive multi-device sync is not a launch blocker for the pilot;
+- hosted non-HR projects contain no valuable data and may be deleted
+  per-product once the product runs local-first (see the runbook for the
+  full sequencing decision).
+
+This input constrains decisions 2, 3 and 5 below without closing them: it
+favors the local-only first increment and member-controlled or free-tier
+shapes, and it weighs against any Dutiva-hosted sync pilot with recurring
+cost.
+
 These decisions materially change privacy, cost or operational responsibility.
 The first is decided; the rest gate endpoint and interactive-sync
 implementation rather than the object-only backup/export milestone:

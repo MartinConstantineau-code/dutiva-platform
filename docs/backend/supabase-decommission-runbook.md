@@ -14,15 +14,54 @@ wins and this document is corrected in the same change.
 
 ## 0. Read this first
 
-**Today, deleting any hosted project is data loss.** Every non-HR product
-except Library is in state `compatibility-scaffolded-cutover-blocked`: the
-self-hosted compatibility runtime exists as a validated scaffold, but no live
-export, restore rehearsal, Docker bring-up, or client cutover has ever been
-proven. Library is `no-hosted-project-pilot-not-launched` — there is nothing
-to delete. HR is `theoretical-path-only-do-not-delete` and must not be
-touched. `deletion_ready` is `false` for every product in the matrix, and the
-tooling is deliberately unable to produce `true` statically: readiness can
-only be established by closing each blocker with dated operational evidence.
+### 0.1 The two deletion paths (founder sequencing decision, 2026-12-28)
+
+This runbook's full four-phase procedure below is the **full-preservation
+path**: it treats hosted data and production behavior as things that must
+survive deletion intact. On 2026-12-28 the founder established the facts that
+select a different, narrower path for every non-HR product:
+
+1. **Nothing is launched.** No real users depend on any non-HR product;
+   deletion harms no members.
+2. **No valuable hosted data.** The founder confirmed there is no personal or
+   test content in the hosted projects worth exporting. The export phases of
+   the full-preservation path are therefore optional insurance, not a gate.
+3. **Zero recurring infrastructure cost is a hard constraint.** No paid
+   always-on compat server, no paid managed database — which means the
+   self-hosted compatibility runtime in `backends/compat/` is a fallback
+   insurance artifact, not the critical path. Nobody will operate it.
+4. **Deletion timing is per-product, after local-first works.** A product's
+   hosted project may be deleted once that product demonstrably runs
+   local-first with no account and no hosted dependency. Local-only operation
+   for a transition period is explicitly acceptable; sync between devices
+   returns later through free-tier or member-owned storage.
+5. **Personal products move toward accountless local-first operation**,
+   endorsed by the founder subject to being designed well — the design work
+   is part of the Library pilot, not an afterthought.
+
+Under this decision, the live prerequisites before deleting a pre-launch
+hosted project shrink to: **retire active dependencies that would keep
+calling the dead project** (schedulers, crons, webhooks, deployed clients —
+the invest Vercel cron is the known example) and **confirm nothing
+public-facing depends on it**. The matrix's seven base blockers remain the
+correct criteria *if full behavior preservation is ever required* — for
+example if a product launches before its project is deleted, or if the
+founder's facts above stop being true. They are not gates on pre-launch
+deletion. `deletion_ready` in the matrix deliberately stays `false`: it means
+"full behavior preservation is proven," and the tooling does not confuse that
+with "safe to delete a pre-launch project."
+
+### 0.2 The full-preservation baseline
+
+Every non-HR product except Library is in state
+`compatibility-scaffolded-cutover-blocked`: the self-hosted compatibility
+runtime exists as a validated scaffold, but no live export, restore
+rehearsal, Docker bring-up, or client cutover has ever been proven. Library
+is `no-hosted-project-pilot-not-launched` — there is nothing to delete. HR
+is `theoretical-path-only-do-not-delete` and must not be touched.
+`deletion_ready` is `false` for every product in the matrix, and the tooling
+is deliberately unable to produce `true` statically: readiness can only be
+established by closing each blocker with dated operational evidence.
 
 The blockers are not paperwork. Each one names a way the deletion destroys
 member data or product behavior:
@@ -112,8 +151,9 @@ the ADR-0040 pilot. Do not parallelize first cutovers.
 2. Transfer edge secrets into `functions.env` (never committed); close
    `edge_secret_transfer_unverified` by exercising each secret-dependent path.
 3. Retire the old scheduler surface first. For invest specifically: disable
-   the Vercel cron `deploy/api/cron/invest-sweep.js` **before** enabling the
-   compat sweep, or the sweep double-fires. Verify no other automation
+   the Vercel cron **before** enabling any replacement sweep, or the sweep
+   double-fires — the live wiring, evidence and exact steps are in
+   [invest-cron-retirement.md](invest-cron-retirement.md). Verify no other automation
    (Vercel crons, GitHub/GitLab schedules, webhooks) targets the hosted
    project.
 4. Redeploy clients pointing at the compatibility endpoint; close

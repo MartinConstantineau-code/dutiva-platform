@@ -55,6 +55,9 @@ truth while the Supabase compatibility backends are deployed.
 13. [Hosted-Supabase decommission runbook](supabase-decommission-runbook.md) —
     the evidence-gated operator procedure for deleting hosted projects,
     including HR's theoretical path and Library's special case.
+14. [Invest sweep cron retirement preparation](invest-cron-retirement.md) —
+    the one live external scheduler dependency on a hosted non-HR project,
+    with production evidence and exact retirement steps.
 
 ## Document boundaries
 
