@@ -308,6 +308,56 @@ class Context:
         )
 
 
+def need_wellformed_feed_page(status, feed, cursor, limit, label):
+    """Assert the wire-level feed page contract (protocol section 7.3): rows
+    carry strictly ascending integer serverRevisions beyond the incoming
+    cursor, the page cursor is the last returned revision (or the incoming
+    cursor when empty), completion is a truthful boolean, and the row count
+    stays inside the requested limit. Empty pages cannot be incomplete: a
+    single oversized record is always returned alone, so an empty incomplete
+    page would make paging progress impossible."""
+    need(status == 200 and isinstance(feed, dict), f"{label}: feed page did not succeed", (status, feed))
+    rows = feed.get("rows")
+    need(isinstance(rows, list), f"{label}: feed rows missing", feed)
+    need(isinstance(feed.get("complete"), bool), f"{label}: completion flag missing or not boolean", feed)
+    page_cursor = feed.get("cursor")
+    need(isinstance(page_cursor, int) and not isinstance(page_cursor, bool), f"{label}: page cursor missing", feed)
+    revisions = []
+    for row in rows:
+        revision = row.get("serverRevision") if isinstance(row, dict) else None
+        need(
+            isinstance(revision, int) and not isinstance(revision, bool) and revision > cursor,
+            f"{label}: row revision missing or not strictly beyond the incoming cursor",
+            row,
+        )
+        revisions.append(revision)
+    for earlier, later in zip(revisions, revisions[1:]):
+        need(
+            earlier < later,
+            f"{label}: rows not strictly ascending by serverRevision",
+            revisions,
+        )
+    if rows:
+        need(
+            page_cursor == revisions[-1],
+            f"{label}: page cursor is not the last returned server revision",
+            (page_cursor, revisions),
+        )
+    else:
+        need(
+            page_cursor == cursor,
+            f"{label}: empty page cursor differs from the incoming cursor",
+            (page_cursor, cursor),
+        )
+        need(
+            feed.get("complete") is True,
+            f"{label}: empty page claims incompletion; paging cannot progress",
+            feed,
+        )
+    if limit is not None:
+        need(len(rows) <= limit, f"{label}: page exceeds the requested row limit", (len(rows), limit))
+
+
 def expect_refusal(result, status, error, label):
     code, body = result
     need((code, body.get("error")) == (status, error), label, result)
@@ -677,12 +727,14 @@ def case_sync_write_feed(ctx):
         "altered sync write reuse was accepted",
     )
     status, feed = ctx.request("sync", "feed", ctx.endpoints.token, cursor=0, limit=50)
+    need_wellformed_feed_page(status, feed, 0, 50, "write-feed first page")
     rows = feed.get("rows") if isinstance(feed, dict) else None
     need(status == 200 and isinstance(rows, list), "feed failed", (status, feed))
     matching = [row for row in rows if row.get("targetId") == ctx.item_id]
     need(len(matching) == 1 and matching[0].get("ciphertext") == ctx.record_ciphertext, "feed did not return exact ciphertext", matching)
     need(matching[0].get("serverRevision") == ctx.server_revision, "feed revision differed", matching[0])
     status, continuation = ctx.request("sync", "feed", ctx.endpoints.token, cursor=ctx.server_revision, limit=50)
+    need_wellformed_feed_page(status, continuation, ctx.server_revision, 50, "write-feed continuation")
     need(
         status == 200 and continuation.get("complete") is True and continuation.get("rows") == [],
         "feed cursor continuation was not empty and complete",
@@ -1080,6 +1132,7 @@ def case_pairing_rotation_revocation(ctx):
     need(status == 200 and renewed.get("rotated") is True, "fallback rotation with previous credential failed", (status, renewed))
     status, feed = ctx.request("sync", "feed", renewal_text, device_id=device_id, cursor=0, limit=1)
     need(status == 200, "renewed credential did not authenticate", (status, feed))
+    need_wellformed_feed_page(status, feed, 0, 1, "renewal feed page")
 
     revoke_op = str(uuid.uuid4())
     status, revoked = ctx.request(
@@ -1189,6 +1242,7 @@ def case_compare_write_conflict_and_advance(ctx):
     ctx.server_revision = revision
     ctx.record_ciphertext = advanced_ciphertext
     status, feed = ctx.request("sync", "feed", ctx.endpoints.token, cursor=old_revision, limit=50)
+    need_wellformed_feed_page(status, feed, old_revision, 50, "compare-write advance page")
     rows = feed.get("rows") if isinstance(feed, dict) else None
     matching = [row for row in rows or [] if row.get("targetId") == ctx.item_id]
     need(
@@ -1222,6 +1276,7 @@ def case_feed_byte_budget(ctx):
 
     status, first = ctx.request("sync", "feed", ctx.endpoints.token, cursor=0, limit=50)
     need(status == 200, "byte-budget first feed page failed", (status, first))
+    need_wellformed_feed_page(status, first, 0, 50, "byte-budget first page")
     rows = first.get("rows", [])
     large_rows = [row for row in rows if row.get("targetId") in large_ids]
     byte_total = sum(len(base64.b64decode(row["ciphertext"], validate=True)) for row in rows)
@@ -1240,6 +1295,7 @@ def case_feed_byte_budget(ctx):
         limit=50,
     )
     need(status == 200, "byte-budget continuation failed", (status, continuation))
+    need_wellformed_feed_page(status, continuation, first["cursor"], 50, "byte-budget continuation")
     continuation_rows = continuation.get("rows", [])
     need(
         continuation.get("complete") is True
@@ -1278,6 +1334,7 @@ def case_delete_tombstone_exact_retry(ctx):
     status, retry = ctx.request("sync", "write", ctx.endpoints.token, **delete_body)
     need(status == 200 and retry == deleted, "delete exact retry differed", (deleted, retry))
     status, feed = ctx.request("sync", "feed", ctx.endpoints.token, cursor=prior_revision, limit=50)
+    need_wellformed_feed_page(status, feed, prior_revision, 50, "tombstone feed page")
     rows = feed.get("rows") if isinstance(feed, dict) else None
     matching = [row for row in rows or [] if row.get("targetId") == ctx.item_id]
     need(
@@ -1490,6 +1547,7 @@ def case_mixed_feed_paging(ctx):
     need(status == 200 and written.get("outcome") == "applied" and isinstance(second_revision, int), "second collection write failed", (status, written))
 
     status, first_page = ctx.request("sync", "feed", ctx.endpoints.token, cursor=0, limit=2)
+    need_wellformed_feed_page(status, first_page, 0, 2, "mixed-feed first page")
     rows = first_page.get("rows") if isinstance(first_page, dict) else None
     need(status == 200 and isinstance(rows, list) and len(rows) == 2, "first mixed feed page shape differed", (status, first_page))
     kinds = [row.get("targetKind") for row in rows]
@@ -1501,6 +1559,7 @@ def case_mixed_feed_paging(ctx):
         first_page,
     )
     status, continuation = ctx.request("sync", "feed", ctx.endpoints.token, cursor=first_page["cursor"], limit=50)
+    need_wellformed_feed_page(status, continuation, first_page["cursor"], 50, "mixed-feed continuation")
     continuation_rows = continuation.get("rows") if isinstance(continuation, dict) else None
     need(
         status == 200 and isinstance(continuation_rows, list) and len(continuation_rows) == 1
@@ -1526,6 +1585,7 @@ def case_rate_limited_exact_retry(ctx):
     finally:
         ctx.control.clear_rate(ctx.user_id, "sync_write")
     status, feed = ctx.request("sync", "feed", ctx.endpoints.token, cursor=0, limit=50)
+    need_wellformed_feed_page(status, feed, 0, 50, "rate-limit feed page")
     matching = [row for row in feed.get("rows", []) if row.get("targetId") == ctx.item_id]
     need(
         status == 200 and len(matching) == 1 and matching[0].get("serverRevision") == ctx.server_revision,
@@ -1593,6 +1653,7 @@ def case_tombstone_object_cleanup(ctx):
         "tombstone cleanup still issued a download capability during drainage",
     )
     status, feed = ctx.request("sync", "feed", ctx.endpoints.token, cursor=0, limit=50)
+    need_wellformed_feed_page(status, feed, 0, 50, "cleanup feed page")
     matching = [row for row in feed.get("rows", []) if row.get("targetId") == ctx.item_id]
     need(
         status == 200 and len(matching) == 1 and matching[0].get("tombstoned") is True,
@@ -1753,6 +1814,7 @@ def case_tombstone_retention_lifecycle(ctx):
         cursor=deleted["serverRevision"] - 1,
         limit=1,
     )
+    need_wellformed_feed_page(status, feed, deleted["serverRevision"] - 1, 1, "retention lifecycle feed page")
     rows = feed.get("rows", [])
     need(
         status == 200
