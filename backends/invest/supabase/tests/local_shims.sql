@@ -124,3 +124,34 @@ alter default privileges in schema public
   grant usage, select on sequences to anon, authenticated, service_role;
 alter default privileges in schema public
   grant execute on functions to anon, authenticated, service_role;
+
+-- Vault and pg_net shapes for scheduler admission tests. The net shim records
+-- would-be requests instead of opening network connections; it exists only in
+-- this disposable stock-PostgreSQL harness.
+create schema if not exists vault;
+create table if not exists vault.decrypted_secrets (
+  id uuid primary key default gen_random_uuid(),
+  name text unique,
+  decrypted_secret text
+);
+
+create schema if not exists net;
+create table if not exists public.compat_net_http_requests (
+  id bigint generated always as identity primary key,
+  url text,
+  body jsonb,
+  params jsonb,
+  headers jsonb,
+  timeout_milliseconds integer
+);
+create or replace function net.http_post(
+  url text,
+  body jsonb default '{}'::jsonb,
+  params jsonb default '{}'::jsonb,
+  headers jsonb default '{}'::jsonb,
+  timeout_milliseconds int default 1000
+) returns bigint language sql as $$
+  insert into public.compat_net_http_requests(url, body, params, headers, timeout_milliseconds)
+  values (url, body, params, headers, timeout_milliseconds)
+  returning id
+$$;

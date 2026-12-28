@@ -48,6 +48,13 @@ truth while the Supabase compatibility backends are deployed.
 11. [Library synchronization alternatives evaluation](library-sync-alternatives.md) —
     why established replication/sync libraries are references rather than
     drop-in replacements for `DLS1`.
+12. [Hosted-Supabase decommission matrix](supabase-decommission-matrix.json) —
+    the machine-checkable per-product readiness truth (state, blockers, cron,
+    buckets, runtime bindings); regenerated and drift-checked by
+    `tool/backend_compat.py matrix --write` / `check`.
+13. [Hosted-Supabase decommission runbook](supabase-decommission-runbook.md) —
+    the evidence-gated operator procedure for deleting hosted projects,
+    including HR's theoretical path and Library's special case.
 
 ## Document boundaries
 

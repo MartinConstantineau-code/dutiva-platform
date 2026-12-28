@@ -22,6 +22,7 @@ BACKEND_CONTRACTS = (
     'tool/cross_product_isolation_test.py',
     'tool/check_backend_project_isolation.py',
     'tool/backend_project_isolation_test.py',
+    'tool/backend_compat_test.py',
 )
 
 ACCEPTANCE_CONTRACTS = (

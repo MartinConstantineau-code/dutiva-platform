@@ -28,7 +28,7 @@ of the same metadata.
 
 ## Metadata coverage
 
-- 9 of 284 records carry explicit `evidence-metadata` blocks.
+- 10 of 285 records carry explicit `evidence-metadata` blocks.
 - Older records remain indexed with inferred date/product/environment signals so
   they are machine-discoverable without pretending the inference is proof.
 
@@ -294,6 +294,7 @@ of the same metadata.
 | [0257-reversible-close-cache-policy.md](0257-reversible-close-cache-policy.md) | Validation 0257 — Reversible organization closing/deletion cache policy | focused validation | 2026-12-25 | unspecified | see-record | press, sentinel |
 | [0258-module-scope-cache-policy.md](0258-module-scope-cache-policy.md) | Validation 0258 — Ops member module-scope cache policy | focused validation | 2026-12-25 | unspecified | see-record | press, ops, sentinel |
 | [0259-helm-transcript-module-provenance.md](0259-helm-transcript-module-provenance.md) | Validation 0259 — Helm transcript module provenance and redaction | focused validation | 2026-12-25 | unspecified | see-record | ops |
+| [0260-supabase-compat-scaffold.md](0260-supabase-compat-scaffold.md) | Validation 0260 — self-hosted Supabase compatibility scaffold and portable sweep endpoints | focused validation | 2026-12-28 | disposable | passed | invest, wellness, press, ops, sentinel, library, hr |
 | [adr-compliance-round-11.md](adr-compliance-round-11.md) | Architecture compliance traceability — round 11 | ADR acceptance/history | 2026-12-07 | unspecified | see-record | hr, careers, invest, wellness, press |
 | [adr-engineering-continuation.md](adr-engineering-continuation.md) | Engineering continuation — 2026-12-08 | ADR acceptance/history | 2026-12-08 | unspecified | passed | — |
 | [adr-final-acceptance.md](adr-final-acceptance.md) | Architectural acceptance evidence snapshot — ADR-0001–0036, 2026-12 | ADR acceptance/history | 2026-12-06 | mixed | informational | hr, careers, invest, wellness, press, ops, sentinel, library |

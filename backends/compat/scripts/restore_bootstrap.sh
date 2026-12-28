@@ -1,0 +1,117 @@
+#!/bin/sh
+# Scratch bootstrap rehearsal for one exported hosted project.
+# This mutates the target Compose database. It refuses to run unless
+# DUTIVA_RESTORE_SCRATCH_CONFIRM=YES is present in the environment.
+set -eu
+
+archive=""
+migrations=""
+compose_dir="."
+for arg in "$@"; do
+  case "$arg" in
+    --archive=*) archive=${arg#--archive=} ;;
+    --migrations=*) migrations=${arg#--migrations=} ;;
+    --compose-dir=*) compose_dir=${arg#--compose-dir=} ;;
+  esac
+done
+if [ -z "$archive" ] || [ -z "$migrations" ]; then
+  echo "usage: $0 --archive=<export-dir> --migrations=<repo-migrations> [--compose-dir=<rendered-dir>]" >&2
+  exit 2
+fi
+if [ "${DUTIVA_RESTORE_SCRATCH_CONFIRM:-}" != "YES" ]; then
+  echo "refusing: set DUTIVA_RESTORE_SCRATCH_CONFIRM=YES only for a disposable scratch target" >&2
+  exit 2
+fi
+
+test -f "$archive/db/product-schema-data.dump"
+test -f "$archive/db/platform-account-storage-data.dump"
+test -f "$archive/db/runtime-bindings.sql"
+test -f "$archive/evidence/supabase-migration-ledger.csv"
+command -v docker >/dev/null || { echo "docker is required" >&2; exit 2; }
+command -v python3 >/dev/null || PY=python
+PY=${PY:-python3}
+script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+
+cd "$compose_dir"
+mkdir -p restore-evidence
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT HUP INT TERM
+
+echo "restore: starting database and internal Supabase services"
+docker compose up -d --wait db auth imgproxy storage realtime
+
+echo "restore: seeding compatibility migration ledger from hosted evidence"
+"$PY" "$script_dir/seed_compat_ledger.py" \
+  --migrations "$migrations" \
+  --ledger "$archive/evidence/supabase-migration-ledger.csv" \
+  --out "$work/seed-ledger.sql" > "$work/seed-report.json"
+cat "$work/seed-report.json" > restore-evidence/seed-report.json
+
+dbcid=$(docker compose ps -q db)
+[ -n "$dbcid" ] || { echo "restore: db container id not found" >&2; exit 1; }
+docker cp "$archive/db/product-schema-data.dump" "$dbcid:/tmp/product-schema-data.dump"
+docker cp "$archive/db/platform-account-storage-data.dump" "$dbcid:/tmp/platform-account-storage-data.dump"
+docker cp "$archive/db/runtime-bindings.sql" "$dbcid:/tmp/runtime-bindings.sql"
+docker cp "$work/seed-ledger.sql" "$dbcid:/tmp/seed-ledger.sql"
+
+echo "restore: restoring product schemas and rows"
+docker compose exec -T db pg_restore -U postgres -d postgres \
+  --no-owner --no-privileges --single-transaction /tmp/product-schema-data.dump
+
+echo "restore: restoring product policies, triggers and realtime publication bindings"
+docker compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres \
+  -f /tmp/runtime-bindings.sql
+
+echo "restore: restoring account and storage metadata rows (sessions excluded by export)"
+docker compose exec -T db pg_restore -U postgres -d postgres \
+  --no-owner --no-privileges --single-transaction --disable-triggers /tmp/platform-account-storage-data.dump
+
+if [ -f "$archive/db/cron-job-data.dump" ]; then
+  echo "restore: restoring pg_cron job definitions"
+  docker cp "$archive/db/cron-job-data.dump" "$dbcid:/tmp/cron-job-data.dump"
+  docker compose exec -T db pg_restore -U postgres -d postgres \
+    --no-owner --no-privileges --single-transaction --disable-triggers /tmp/cron-job-data.dump
+  docker compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres \
+    -c "select setval('cron.jobid_seq', coalesce(max(jobid), 1), max(jobid) is not null) from cron.job"
+elif grep -R -q 'cron\.schedule' "$migrations" 2>/dev/null; then
+  echo "restore: local migrations schedule pg_cron jobs but the export has no cron.job archive" >&2
+  exit 1
+else
+  echo "restore: no pg_cron jobs to restore"
+fi
+
+echo "restore: recording hosted migrations already represented in the restored schema"
+docker compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres -f /tmp/seed-ledger.sql
+
+if [ -f "$archive/storage/storage-manifest.json" ] && [ ! -f "$archive/storage/INCOMPLETE.txt" ]; then
+  echo "restore: importing object bytes and verifying hashes/xattrs"
+  "$PY" "$script_dir/import_storage.py" \
+    --compose-dir "$compose_dir" \
+    --storage-export "$archive/storage" | tee restore-evidence/import-storage.json
+else
+  echo "restore: storage object archive missing/incomplete" >&2
+  exit 1
+fi
+
+echo "restore: applying any local migrations missing from the hosted ledger"
+docker compose up -d migrate >/dev/null
+migratecid=$(docker compose ps -q migrate)
+attempt=0
+while :; do
+  state=$(docker inspect -f '{{.State.Status}} {{.State.ExitCode}}' "$migratecid" 2>/dev/null || echo 'missing 1')
+  set -- $state
+  [ "${1:-}" = "exited" ] && break
+  attempt=$((attempt + 1))
+  [ "$attempt" -le 180 ] || { echo "restore: migrate did not finish" >&2; exit 1; }
+  sleep 2
+done
+docker compose logs --no-color migrate > restore-evidence/migrate.log 2>&1 || true
+if [ "${2:-1}" != "0" ]; then
+  echo "restore: migration runner failed; see restore-evidence/migrate.log" >&2
+  exit 1
+fi
+
+echo "restore: starting remaining services"
+docker compose up -d --wait
+
+echo "restore: bootstrap completed; run scripts/smoke.py, then product workflow evidence. This script does not authorize deletion."

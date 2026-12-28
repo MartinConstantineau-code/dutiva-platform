@@ -516,6 +516,11 @@ try {
     );
   }
   process.stdout.write("charter confirm concurrency passed\n");
+
+  // 11. The portable sweep dispatcher admits only its configured HTTPS
+  // endpoint or the explicitly enabled internal compatibility gateway. The
+  // disposable harness records the request; it never opens a network connection.
+  psql(join(testsDir, "invest_portable_sweep_test.sql"));
   process.stdout.write("test:rls passed\n");
 } finally {
   if (ownServer) {

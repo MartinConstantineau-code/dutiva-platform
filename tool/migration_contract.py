@@ -93,7 +93,7 @@ def sql_code_only(sql):
 def migration_failures(migrations, pattern, label):
     failures = []
     for path in sorted(migrations.glob("*.sql")):
-        for number, line in enumerate(sql_code_only(path.read_text()).splitlines(), 1):
+        for number, line in enumerate(sql_code_only(path.read_text(encoding="utf-8")).splitlines(), 1):
             if pattern.search(line):
                 failures.append(f"{path.name}:{number}: {label}")
     return failures

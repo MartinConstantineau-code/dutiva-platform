@@ -160,6 +160,10 @@ run_sql() {
         run psql -X -v ON_ERROR_STOP=1 -d backend_lifecycle_test -f backends/library/supabase/tests/library_lifecycle_test.sql
         run fresh_db backend_recovery_test
         run psql -X -v ON_ERROR_STOP=1 -d backend_recovery_test -f backends/library/supabase/tests/library_recovery_key_test.sql
+        run fresh_db backend_sweep_schedule_test
+        run psql -X -v ON_ERROR_STOP=1 -d backend_sweep_schedule_test -f backends/library/supabase/tests/library_sweep_schedule_test.sql
+        run fresh_db backend_recompaction_test
+        run psql -X -v ON_ERROR_STOP=1 -d backend_recompaction_test -f backends/library/supabase/tests/library_recompaction_test.sql
         run bash backends/library/supabase/tests/library_migration_rollback.sh
         run bash backends/library/supabase/tests/library_quota_race.sh
         run bash backends/library/supabase/tests/library_sync_race.sh

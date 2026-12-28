@@ -1,0 +1,175 @@
+# Hosted-Supabase decommission runbook
+
+**Status:** operational procedure; **no product is currently deletion-ready**
+**Package:** [Backend documentation index](README.md)
+**Machine-readable matrix:** [supabase-decommission-matrix.json](supabase-decommission-matrix.json)
+**Runtime scaffold:** [backends/compat/README.md](../../backends/compat/README.md)
+**Decision frame:** [ADR-0040](../adr/0040-local-first-bring-your-own-cloud.md) and the [migration plan](supabase-migration.md)
+
+This runbook governs deletion of hosted Supabase projects for every product
+except HR, plus HR's theoretical path. It exists because the founder intends
+to delete the hosted projects. The matrix is the machine-checkable truth; this
+document is the human procedure around it. Where they disagree, the matrix
+wins and this document is corrected in the same change.
+
+## 0. Read this first
+
+**Today, deleting any hosted project is data loss.** Every non-HR product
+except Library is in state `compatibility-scaffolded-cutover-blocked`: the
+self-hosted compatibility runtime exists as a validated scaffold, but no live
+export, restore rehearsal, Docker bring-up, or client cutover has ever been
+proven. Library is `no-hosted-project-pilot-not-launched` — there is nothing
+to delete. HR is `theoretical-path-only-do-not-delete` and must not be
+touched. `deletion_ready` is `false` for every product in the matrix, and the
+tooling is deliberately unable to produce `true` statically: readiness can
+only be established by closing each blocker with dated operational evidence.
+
+The blockers are not paperwork. Each one names a way the deletion destroys
+member data or product behavior:
+
+| Blocker | What deletion would lose without it |
+|---|---|
+| `live_export_restore_unproven` | Everything. No proof the export captures the project or that a restore boots. |
+| `client_endpoint_redeploy_required` | Every signed-in client keeps pointing at a dead URL; the product is down. |
+| `edge_secret_transfer_unverified` | AI/provider keys, VAPID keys, webhook secrets — functions boot but fail closed. |
+| `smtp_auth_redirect_unverified` | Sign-in email delivery and magic-link redirects. |
+| `storage_object_migration_unverified` | Object bytes (invest-chat, press-assets, community-media). |
+| `cron_vault_configuration_unverified` | Sweeps never fire: verdicts, feeds, moderation, notifications silently stop. |
+| `production_runtime_evidence_missing` | No proof the compose stack even boots — Docker evidence does not exist yet. |
+| product-specific | Invest: the Vercel cron `deploy/api/cron/invest-sweep.js` must be retired or it double-fires. Wellness: realtime socket smoke plus push/AI keys. Press/Ops/Sentinel: organization workflow smoke. |
+
+## 1. The machine-checkable surface
+
+```sh
+py -3 tool/backend_compat.py check     # static validation, exit 1 on error
+py -3 tool/backend_compat.py matrix    # print the matrix
+py -3 tool/backend_compat.py inventory --product <name>
+```
+
+- `docs/backend/supabase-decommission-matrix.json` is committed and compared
+  byte-for-byte by `check` and by `tool/backend_compat_test.py` in CI. Any
+  migration, function config, cron schedule, bucket, vault-secret admission or
+  blocker-set change is a reviewable diff.
+- Rendered runtimes are regenerable: `py -3 tool/backend_compat.py render`.
+  Staleness of any rendered file (compose, policy, import map, scripts,
+  vendored upstream files) is a `check` error.
+- SQL-proven already (disposable PostgreSQL, recorded in
+  `docs/validation/0260-supabase-compat-scaffold.md`): the full migration
+  chains apply; the portable sweep/cron endpoint-admission matrices refuse
+  plaintext widening, query strings, whitespace secrets and arbitrary hosts.
+
+## 2. Per-product cutover procedure
+
+Run this per product, one at a time, in an order the founder chooses. Library
+is the natural first rehearsal because losing it costs the least; it is also
+the ADR-0040 pilot. Do not parallelize first cutovers.
+
+### Phase A — build the runtime evidence (no live data yet)
+
+1. On a machine **with Docker** (this scaffold's authoring machine does not
+   have it — `production_runtime_evidence_missing` exists precisely because no
+   compose bring-up has ever been run):
+   `py -3 tool/backend_compat.py render <product>`
+2. `py -3 tool/backend_compat.py init-env backends/compat/rendered/<product> --public-url http://127.0.0.1:<port>`
+   (loopback HTTP is allowed only for local rehearsal; production requires HTTPS).
+3. `docker compose up -d` in the rendered directory; wait for healthy.
+4. `python3 scripts/smoke.py --url http://127.0.0.1:<port> --env .env --manifest runtime-manifest.json` —
+   boundary smoke only. Record the output.
+5. Exercise the product's deep workflows against the scratch stack with
+   synthetic data: sign-in, sync write/read, verdict-producing edge paths,
+   one sweep tick, one realtime subscription where applicable
+   (`realtime_community_requires_socket_smoke` for wellness). Record evidence
+   in `docs/validation/`.
+
+### Phase B — export/restore rehearsal (live data, scratch target)
+
+1. Export the hosted project (environment carries secrets; nothing secret is
+   written to the artifact set):
+   `SUPABASE_DB_URL=postgres://... scripts/export_hosted.sh --product=<p> --out=<archive>`
+   This captures: full database archive, product-schema data, auth/storage
+   schema data, runtime bindings on internal tables (policies on
+   `auth.users`/`storage.objects`/`realtime.messages`, triggers, realtime
+   publication members), cron jobs, the migration ledger, and the storage
+   object inventory. Storage bytes are exported separately with
+   `export_storage.py`.
+2. Restore into the scratch runtime:
+   `DUTIVA_RESTORE_SCRATCH_CONFIRM=YES scripts/restore_bootstrap.sh --archive=<archive> --migrations=backends/<p>/supabase/migrations --compose-dir=backends/compat/rendered/<p>`
+   The restore seeds the compatibility ledger from the hosted migration
+   history, applies only migrations the hosted project never had (the portable
+   compat migrations), restores runtime bindings, and imports storage bytes
+   to their versioned file-backend paths.
+3. Verify: row counts per table against the export evidence, one real sign-in,
+   one real sync round-trip, cron job inventory matches the matrix
+   `cron_literal_names`, sweep fires and reaches the edge function (vault
+   admission green in the database logs).
+4. Only now close `live_export_restore_unproven` **for this product**, with a
+   dated validation record.
+
+### Phase C — cutover
+
+1. Deploy the runtime to its production host with HTTPS `PUBLIC_URL` and real
+   SMTP; close `smtp_auth_redirect_unverified` with an actual sign-in email.
+2. Transfer edge secrets into `functions.env` (never committed); close
+   `edge_secret_transfer_unverified` by exercising each secret-dependent path.
+3. Retire the old scheduler surface first. For invest specifically: disable
+   the Vercel cron `deploy/api/cron/invest-sweep.js` **before** enabling the
+   compat sweep, or the sweep double-fires. Verify no other automation
+   (Vercel crons, GitHub/GitLab schedules, webhooks) targets the hosted
+   project.
+4. Redeploy clients pointing at the compatibility endpoint; close
+   `client_endpoint_redeploy_required`. Old clients pointing at the hosted URL
+   must fail closed with a migration-required state, never silently degrade.
+5. Run both in parallel for an observation window. The hosted project is now
+   read-only evidence; the compat runtime is write-authoritative.
+
+### Phase D — deletion
+
+1. Confirm every matrix blocker for the product is closed with dated evidence.
+2. Take a final export and store it outside both systems.
+3. Delete the hosted project. Record the deletion in `docs/validation/` with
+   the export archive hash.
+4. Update the matrix: the product leaves `compatibility-scaffolded-cutover-blocked`
+   and the hosted-project rows become historical.
+
+## 3. HR's theoretical path (do not execute)
+
+HR stays hosted. Its matrix state is `theoretical-path-only-do-not-delete`,
+and two additional blockers make even planning premature:
+
+- `hr_legacy_residue_prerequisite` — HR's project carries the legacy monorepo
+  residue (299 migrations including invest/wellness-era cron names and tables
+  from products that no longer live there). Separating what HR actually needs
+  from that residue is a prerequisite audit, not a detail.
+- `hr_hardcoded_cron_urls` — 25 hardcoded hosted URLs in migrations with no
+  portable-endpoint migration yet. The invest/wellness/library pattern
+  (vault-secret-first, settings-derived, admission-tested) would have to be
+  replicated across HR's scheduler surface before anything else.
+
+If HR ever migrates, the same four phases apply, plus: the legacy residue
+audit must produce a per-object keep/drop ledger, and the theoretical render
+must be generated only after that audit exists. HR also has 40 functions —
+the largest edge surface in the platform.
+
+## 4. Library's special case
+
+Library has no hosted project (`no-hosted-project-pilot-not-launched`). Its
+matrix row is informational: 3 functions, 22 migrations, no buckets, no cron
+literals. Nothing is deleted for Library; its relevance is as the ADR-0040
+pilot and as the smallest rehearsal target for the Phase A/B evidence.
+
+## 5. Rollback
+
+At every phase before deletion, rollback is: keep the hosted project live and
+revert the client endpoint. After deletion there is no rollback — only
+restore-from-export, which is exactly why Phase B evidence is the gate. The
+final pre-deletion export is the only copy of the hosted project's exact
+final state; its archive hash belongs in the deletion record.
+
+## 6. What this runbook never does
+
+- It never treats static validation as production evidence.
+- It never widens plaintext: the endpoint-admission contract (HTTPS except
+  the exact internal gateway derivation) is load-bearing, and weakening it to
+  make a deployment easier is a security regression, not an operations fix.
+- It never deletes HR.
+- It never claims a blocker is closed without a dated validation record.
