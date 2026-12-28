@@ -1349,7 +1349,7 @@ impl LibraryCore {
     ///
     /// # Errors
     /// `Rejected("bad_endpoint")` when the endpoint is malformed or plaintext
-    /// outside a private/loopback network location.
+    /// outside loopback.
     pub fn portable_endpoint_base(endpoint_url: &str) -> Result<String> {
         crate::portable::endpoint_base(endpoint_url)
     }
@@ -1360,8 +1360,7 @@ impl LibraryCore {
     ///
     /// # Errors
     /// `Rejected("bad_endpoint")` when the endpoint is malformed or plaintext
-    /// outside a private/loopback network location; otherwise as
-    /// [`LibraryCore::open`].
+    /// outside loopback; otherwise as [`LibraryCore::open`].
     pub fn open_portable(
         db_path: &std::path::Path,
         key: &[u8; 32],

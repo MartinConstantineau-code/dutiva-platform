@@ -94,8 +94,10 @@ deno run --config backends/library/portable/deno.json --allow-env --allow-net \
   backends/library/portable/functions/server.ts
 ```
 
-`LIBRARY_PORTABLE_HOST` defaults to loopback. Expose the service through a reviewed TLS reverse
-proxy or private network binding before member use; the adapter does not terminate TLS itself.
+`LIBRARY_PORTABLE_HOST` defaults to loopback. Expose member access through a reviewed TLS reverse
+proxy before member use; the adapter does not terminate TLS itself. A plaintext private-network
+binding is deployment-internal only: it must not be the client-visible endpoint, because bearer
+credentials would otherwise cross a network link without transport protection.
 `LIBRARY_S3_ALLOW_CONFIGURED_HTTPS_ENDPOINT=1` is explicit operator opt-in for a portable provider
 endpoint. Without it the shared hosted validation still accepts only the approved Backblaze B2
 Canada East HTTPS endpoint or loopback test doubles. Plain HTTP remains loopback-only.

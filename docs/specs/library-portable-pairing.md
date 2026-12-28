@@ -28,8 +28,10 @@ cross-product identity.
   pilot simplification, not a claim that forced expiry is unnecessary forever.
 - Pairing is rate-limited and one-time. A pairing secret alone does not prove
   possession of the Library key and must not decrypt any Library content.
-- TLS remains a transport requirement outside reviewed loopback/private test
-  fixtures. The credential hash never substitutes for transport protection.
+- TLS remains a transport requirement outside reviewed loopback test fixtures.
+  Private or home-network plaintext HTTP is not sufficient because the bearer
+  credential would still cross a network link. The credential hash never
+  substitutes for transport protection.
 
 ## 2. Secrets and identifiers
 

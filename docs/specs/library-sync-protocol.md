@@ -103,8 +103,8 @@ in this specification. Endpoint or function path names are deployment details.
 
 Transport rules:
 
-- HTTPS except loopback/private disposable test endpoints under the platform's
-  private-address rules;
+- HTTPS except reviewed loopback disposable test endpoints; plaintext HTTP must
+  not carry member credentials across a network link;
 - no credentialed redirect following;
 - request bodies are bounded before parsing;
 - malformed JSON, arrays, non-object values and over-ceiling bodies are

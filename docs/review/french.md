@@ -6067,7 +6067,7 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 | `LibraryCommon.portableIntro` | Files are encrypted on this device before they sync. Pairing authorizes only the endpoint; it does not move your library key. Use your recovery code or device transfer for the key. | Les fichiers sont chiffrés sur cet appareil avant la synchronisation. Le jumelage autorise seulement le point de synchronisation; il ne déplace pas votre clé de bibliothèque. Utilisez votre code de récupération ou le transfert d’appareil pour la clé. | _not shown yet_ |
 | `LibraryCommon.portableFirstRun` | Pair portable sync | Jumeler la synchronisation portable | _not shown yet_ |
 | `LibraryCommon.portableEndpoint` | Endpoint address | Adresse du point de synchronisation | _not shown yet_ |
-| `LibraryCommon.portableEndpointHint` | https://… or http:// only on your own network | https://… ou http:// seulement sur votre propre réseau | _not shown yet_ |
+| `LibraryCommon.portableEndpointHint` | https://… or http:// only on this device | https://… ou http:// seulement sur cet appareil | _not shown yet_ |
 | `LibraryCommon.portableEndpointInvalid` | Portable sync cannot use that endpoint address | La synchronisation portable ne peut pas utiliser cette adresse de point de synchronisation | _not shown yet_ |
 | `LibraryCommon.portableChangeEndpoint` | Use a different endpoint | Utiliser un autre point de synchronisation | _not shown yet_ |
 | `LibraryCommon.portableUseEndpoint` | Use this endpoint | Utiliser ce point de synchronisation | _not shown yet_ |

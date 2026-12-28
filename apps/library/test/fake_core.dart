@@ -310,11 +310,11 @@ class FakeCore implements CorePort {
   Future<String> libraryReplaceUnpairedPortableEndpoint(String endpointUrl) async {
     if (email != null) _refuse('already_signed_in');
     final trimmed = endpointUrl.trim();
-    final privateHttp =
-        trimmed.startsWith('http://localhost') || trimmed.startsWith('http://192.168.');
+    final loopbackHttp =
+        trimmed.startsWith('http://localhost') || trimmed.startsWith('http://127.0.0.1');
     if (trimmed.isEmpty ||
         !(trimmed.startsWith('https://') || trimmed.startsWith('http://')) ||
-        (trimmed.startsWith('http://') && !privateHttp)) {
+        (trimmed.startsWith('http://') && !loopbackHttp)) {
       throw const Failure(kind: FailureKind.rejected, code: 'bad_endpoint');
     }
     portableEndpointReplacements.add(trimmed);

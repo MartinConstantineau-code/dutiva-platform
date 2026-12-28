@@ -446,8 +446,8 @@ abstract final class LibraryCommon {
     'Adresse du point de synchronisation',
   ); // [FR self-authored]
   static const portableEndpointHint = Msg(
-    'https://… or http:// only on your own network',
-    'https://… ou http:// seulement sur votre propre réseau',
+    'https://… or http:// only on this device',
+    'https://… ou http:// seulement sur cet appareil',
   ); // [FR self-authored]
   static const portableEndpointInvalid = Msg(
     'Portable sync cannot use that endpoint address',

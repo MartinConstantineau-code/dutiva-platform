@@ -135,11 +135,11 @@ String w(Msg m, {bool french = false}) => french ? m.fr : m.en;
 /// accepted/refused shapes they exercise.
 Future<String> fakePortableEndpoint(String endpoint) async {
   final trimmed = endpoint.trim();
-  final privateHttp =
-      trimmed.startsWith('http://localhost') || trimmed.startsWith('http://192.168.');
+  final loopbackHttp =
+      trimmed.startsWith('http://localhost') || trimmed.startsWith('http://127.0.0.1');
   if (trimmed.isEmpty ||
       !(trimmed.startsWith('https://') || trimmed.startsWith('http://')) ||
-      (trimmed.startsWith('http://') && !privateHttp)) {
+      (trimmed.startsWith('http://') && !loopbackHttp)) {
     throw const Failure(kind: FailureKind.rejected, code: 'bad_endpoint');
   }
   var canonical = trimmed;
@@ -2329,7 +2329,7 @@ void main() {
       await tap(tester, 'portable-correct-endpoint');
       await tester.enterText(
         find.byKey(const ValueKey('portable-endpoint-input')),
-        'http://public.example.com',
+        'http://192.168.1.20:8787',
       );
       await tap(tester, 'portable-use-endpoint');
       expect(find.text(LibraryCommon.portableEndpointInvalid.en), findsOneWidget);
