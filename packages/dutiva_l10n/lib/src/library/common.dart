@@ -511,6 +511,14 @@ abstract final class LibraryCommon {
     'Portable endpoint access ended — pair this device again.',
     'L’accès portable au point de synchronisation est terminé — jumelez à nouveau cet appareil.',
   ); // [FR self-authored]
+  static const portableRenewal = Msg(
+    'Endpoint access renews automatically during sync. If access has ended, pair again with a fresh pairing code.',
+    'L’accès au point de synchronisation se renouvelle automatiquement pendant la synchronisation. S’il est terminé, jumelez à nouveau avec un nouveau code de jumelage.',
+  ); // [FR self-authored]
+  static const portableRecoveryBody = Msg(
+    'Recovery pairs a replacement endpoint device and never moves your library key. After access returns, review devices and revoke any device you no longer use or any credential that may be compromised.',
+    'La récupération jumelle un appareil de remplacement au point de synchronisation et ne déplace jamais votre clé de bibliothèque. Quand l’accès revient, examinez les appareils et révoquez ceux que vous n’utilisez plus ou tout identifiant qui pourrait être compromis.',
+  ); // [FR self-authored]
 
   // Settings.
   static const appearance = Msg('Appearance', 'Apparence'); // [FR self-authored]

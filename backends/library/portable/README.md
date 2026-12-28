@@ -27,14 +27,20 @@ active portable settings surface exposes manual sync retry plus endpoint device 
 rename and revocation through the same endpoint-neutral core operations. A live
 two-device probe proves first upload, metadata pull, authenticated chunk download/opening,
 reverse metadata sync and revocation loss of endpoint access against this disposable adapter.
+The live pairing probe also expires a credential at the endpoint, proves access is cleared,
+recovers with a fresh pairing as a replacement device, registers it, explicitly revokes the old
+inventory row and syncs again with the item's synced placement preserved.
 Metadata writes and upload opens now derive deterministic exact-retry identities/ciphertext
 under the library key, and feed application semantically reconciles a row exactly equal to the
 dirty local record as already-applied desired state. Core regressions simulate browser vault
 retention gaps for metadata envelopes and upload rows; real browser interruption evidence is
-still missing. The first-run choice is still either/or with backup restore; pairing a restored
-vault is part of the unfinished existing-vault endpoint migration. It is deliberately not yet
-endpoint-access recovery for an already registered vault, integrated key transfer pairing UX,
-browser exact-retry sync durability evidence or rollback/fork detection.
+still missing. A signed-out vault that already belongs to a portable member can now recover
+endpoint access with a fresh pairing: adoption atomically retires only the local registration
+identity, pairs a replacement device identity, preserves content/sync state, and leaves the old
+server device row for explicit inventory review/revocation. The first-run choice is still
+either/or with backup restore; pairing a restored vault is part of the unfinished existing-vault
+endpoint migration. It is deliberately not yet integrated key transfer pairing UX, browser
+exact-retry sync durability evidence or rollback/fork detection.
 
 ## Components
 

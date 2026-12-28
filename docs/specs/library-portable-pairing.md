@@ -24,8 +24,10 @@ cross-product identity.
   client-generated device id. A credential for one device must not authenticate
   an operation naming another device.
 - Device credentials are high-entropy bearer secrets. They are revocable and
-  rotatable, but the first profile does not force expiry. This is a deliberate
-  pilot simplification, not a claim that forced expiry is unnecessary forever.
+  rotatable. The first profile expires a credential 180 days after claim or
+  rotation; clients rotate during use well before that boundary. If every
+  credential expires or is lost, bootstrap re-issue recovers endpoint access
+  only.
 - Pairing is rate-limited and one-time. A pairing secret alone does not prove
   possession of the Library key and must not decrypt any Library content.
 - TLS remains a transport requirement outside reviewed loopback test fixtures.
@@ -87,6 +89,11 @@ Bootstrap re-issue is also endpoint-access recovery when every device credential
 has been lost, expired or revoked. There is no email/account-recovery identity
 in this profile. That recovery authorizes endpoint access only; the local
 library and its recovery/device-transfer key ceremonies remain independent.
+The first client flow pairs a replacement device identity: it clears only the
+vault's retired local registration identity after the claim succeeds, preserves
+library content/sync state, and never deletes or revokes the prior server
+device row implicitly. The person reviews inventory after access returns and
+revokes a device they no longer use.
 
 ## 4. Additional-device pairing
 
@@ -221,9 +228,10 @@ committed but response lost" from "rotation never reached the endpoint"
 without widening access: the endpoint still requires either the previous or
 new secret for the same member/device and exact operation payload.
 
-Rotation is both renewal and hygiene. It is not key-compromise remediation by
-itself because an attacker holding the old credential may race the legitimate
-device. Compromise handling is revocation plus pairing a replacement device.
+Rotation is both renewal and hygiene. Successful rotation extends endpoint
+access for another 180 days. It is not key-compromise remediation by itself
+because an attacker holding the old credential may race the legitimate device.
+Compromise handling is revocation plus pairing a replacement device.
 
 ## 8. Revocation, erasure and lifecycle
 

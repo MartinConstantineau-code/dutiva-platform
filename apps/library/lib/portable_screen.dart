@@ -61,7 +61,11 @@ class _PortableScreenState extends State<PortableScreen> {
   Msg _failure(Object error) => switch (error) {
     Failure(
       kind: FailureKind.rejected,
-      code: 'invalid_pairing' || 'pairing_not_found' || 'pairing_expired' || 'pairing_consumed',
+      code: 'invalid_pairing' ||
+          'pairing_not_found' ||
+          'pairing_expired' ||
+          'pairing_consumed' ||
+          'different_account',
     ) =>
       LibraryCommon.portablePairingRefused,
     Failure(kind: FailureKind.rejected, code: 'bad_endpoint') =>
@@ -135,7 +139,11 @@ class _PortableScreenState extends State<PortableScreen> {
     return switch (widget.portable.lastError) {
       Failure(
         kind: FailureKind.rejected,
-        code: 'invalid_pairing' || 'pairing_not_found' || 'pairing_expired' || 'pairing_consumed',
+        code: 'invalid_pairing' ||
+            'pairing_not_found' ||
+            'pairing_expired' ||
+            'pairing_consumed' ||
+            'different_account',
       ) =>
         false,
       _ => true,
@@ -188,6 +196,8 @@ class _PortableScreenState extends State<PortableScreen> {
         title: context.t(LibraryCommon.portableSync),
         children: [
           Quiet(context.t(LibraryCommon.portableIntro)),
+          const SizedBox(height: Space.sm),
+          Quiet(context.t(LibraryCommon.portableRenewal)),
           const SizedBox(height: Space.lg),
           ListTile(
             key: const ValueKey('portable-endpoint-line'),
@@ -197,41 +207,47 @@ class _PortableScreenState extends State<PortableScreen> {
             subtitle: CopyableText(widget.portable.endpoint),
           ),
           if (!active && !paired) ...[
-            if (!_correctingEndpoint)
-              TextButton.icon(
-                key: const ValueKey('portable-correct-endpoint'),
-                onPressed: _busy
-                    ? null
-                    : () => setState(() {
-                        _endpoint.text = widget.portable.endpoint;
-                        _correctingEndpoint = true;
-                        _error = null;
-                      }),
-                icon: const Icon(LucideIcons.pencil),
-                label: Text(context.t(LibraryCommon.portableChangeEndpoint)),
-              )
-            else ...[
+            if (workspace.hostedRegistration != null) ...[
+              Quiet(context.t(LibraryCommon.portableRecoveryBody)),
               const SizedBox(height: Space.sm),
-              Quiet(context.t(LibraryCommon.portableEndpointChangeBody)),
-              const SizedBox(height: Space.sm),
-              TextField(
-                key: const ValueKey('portable-endpoint-input'),
-                controller: _endpoint,
-                autocorrect: false,
-                enableSuggestions: false,
-                decoration: _decoration(
-                  LibraryCommon.portableEndpoint,
-                  LibraryCommon.portableEndpointHint,
+            ],
+            if (workspace.hostedRegistration == null) ...[
+              if (!_correctingEndpoint)
+                TextButton.icon(
+                  key: const ValueKey('portable-correct-endpoint'),
+                  onPressed: _busy
+                      ? null
+                      : () => setState(() {
+                          _endpoint.text = widget.portable.endpoint;
+                          _correctingEndpoint = true;
+                          _error = null;
+                        }),
+                  icon: const Icon(LucideIcons.pencil),
+                  label: Text(context.t(LibraryCommon.portableChangeEndpoint)),
+                )
+              else ...[
+                const SizedBox(height: Space.sm),
+                Quiet(context.t(LibraryCommon.portableEndpointChangeBody)),
+                const SizedBox(height: Space.sm),
+                TextField(
+                  key: const ValueKey('portable-endpoint-input'),
+                  controller: _endpoint,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  decoration: _decoration(
+                    LibraryCommon.portableEndpoint,
+                    LibraryCommon.portableEndpointHint,
+                  ),
+                  textInputAction: TextInputAction.next,
                 ),
-                textInputAction: TextInputAction.next,
-              ),
-              const SizedBox(height: Space.sm),
-              OutlinedButton.icon(
-                key: const ValueKey('portable-use-endpoint'),
-                onPressed: _busy ? null : _useCorrectedEndpoint,
-                icon: const Icon(LucideIcons.check),
-                label: Text(context.t(LibraryCommon.portableUseEndpoint)),
-              ),
+                const SizedBox(height: Space.sm),
+                OutlinedButton.icon(
+                  key: const ValueKey('portable-use-endpoint'),
+                  onPressed: _busy ? null : _useCorrectedEndpoint,
+                  icon: const Icon(LucideIcons.check),
+                  label: Text(context.t(LibraryCommon.portableUseEndpoint)),
+                ),
+              ],
             ],
           ],
           if (active && workspace.hostedRegistration != null) ...[

@@ -47,10 +47,12 @@ def main():
                 "LIBRARY_PORTABLE_PAIRING_SECRET": pairing_text,
                 "LIBRARY_PORTABLE_MEMBER_ID": member_id,
             })
-            if example == "library-portable-interactive-sync-probe":
+            if example in {"library-portable-pairing-probe", "library-portable-interactive-sync-probe"}:
                 second_raw, second_text = conformance.pairing_secret()
                 control.provision_pairing(member_id, hashlib.sha256(second_raw).hexdigest())
                 env["LIBRARY_PORTABLE_SECOND_PAIRING_SECRET"] = second_text
+            if example == "library-portable-pairing-probe":
+                env["LIBRARY_PG_ADMIN_URL"] = control.admin_uri
             subprocess.run(
                 [str(ROOT / f"target/debug/examples/{example}")],
                 cwd=ROOT,

@@ -20086,6 +20086,8 @@ impl LibraryCore {
     }
 
     /// Claims one portable pairing secret and adopts its device credential.
+    /// A signed-out already-owned vault uses it as replacement-device endpoint
+    /// access recovery; key transfer remains separate.
     pub fn library_pair_portable(&self, pairing_secret: String) -> Result<()> {
         Ok(self.0.library_pair_portable(&pairing_secret)?)
     }
