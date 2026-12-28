@@ -24,6 +24,7 @@ import shutil
 import socket
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import urllib.error
@@ -36,6 +37,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backends/library/supabase/tests"))
 import library_live_postgrest as live_fixture  # noqa: E402
 from library_live_postgrest import ObjectStore, object_request  # noqa: E402
+
+sys.path.insert(0, str(ROOT / "tool"))
+import library_sync_reference_fixture as host_fixture  # noqa: E402
 
 DENO = os.environ.get("DENO") or shutil.which("deno") or "/home/ubuntu/toolchain/deno/deno"
 CASES_PATH = ROOT / "docs/specs/library-sync-conformance-cases.json"
@@ -57,6 +61,15 @@ def free_port():
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         return sock.getsockname()[1]
+
+
+def docker_available():
+    if not shutil.which("docker"):
+        return False
+    probe = subprocess.run(
+        ["docker", "info"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    )
+    return probe.returncode == 0
 
 
 def psql(pg_uri, sql):
@@ -1916,24 +1929,62 @@ def portable_local_fixture():
     pg = f"library-conformance-pg-{suffix}"
     server = None
     objects = None
+    use_docker = docker_available()
+    pgdata_dir = None
     try:
-        subprocess.run(["docker", "rm", "-f", pg], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        subprocess.run([
-            "docker", "run", "--rm", "-d", "--name", pg,
-            "-e", "POSTGRES_PASSWORD=test", "-p", "127.0.0.1::5432", "postgres:18",
-        ], check=True, stdout=subprocess.DEVNULL)
-        port_line = subprocess.check_output(["docker", "port", pg, "5432/tcp"], text=True).strip().splitlines()[0]
-        pg_port = int(port_line.rsplit(":", 1)[1])
         env = os.environ.copy()
         env["PGPASSWORD"] = "test"
-        subprocess.run(
-            ["bash", str(ROOT / "tool/wait_postgres.sh"), "127.0.0.1", str(pg_port), "postgres", "postgres"],
-            check=True,
-            env=env,
-        )
+        if use_docker:
+            subprocess.run(["docker", "rm", "-f", pg], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            subprocess.run([
+                "docker", "run", "--rm", "-d", "--name", pg,
+                "-e", "POSTGRES_PASSWORD=test", "-p", "127.0.0.1::5432", "postgres:18",
+            ], check=True, stdout=subprocess.DEVNULL)
+            port_line = subprocess.check_output(["docker", "port", pg, "5432/tcp"], text=True).strip().splitlines()[0]
+            pg_port = int(port_line.rsplit(":", 1)[1])
+            subprocess.run(
+                [shutil.which("bash") or "bash", (ROOT / "tool/wait_postgres.sh").as_posix(), "127.0.0.1", str(pg_port), "postgres", "postgres"],
+                check=True,
+                env=env,
+            )
+        else:
+            # Host-only scratch cluster, same arrangement as the reference
+            # fixture: initdb trust auth on loopback, no Docker dependency.
+            pgdata_dir = Path(tempfile.mkdtemp(prefix="library-conformance-portable-pgdata-"))
+            pg_port = free_port()
+            initdb = host_fixture.pg_bin("initdb")
+            pg_ctl = host_fixture.pg_bin("pg_ctl")
+            subprocess.run(
+                [initdb, "-D", str(pgdata_dir), "-U", "postgres", "--auth=trust",
+                 "--no-instructions", "--encoding=UTF8"],
+                check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            )
+            subprocess.run(
+                [pg_ctl, "-D", str(pgdata_dir), "-l", str(pgdata_dir / "postgres.log"),
+                 "-w", "-o", f"-p {pg_port} -c listen_addresses=127.0.0.1", "start"],
+                check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            )
+            psql_bin = host_fixture.pg_bin("psql")
+            for _ in range(60):
+                probe = subprocess.run(
+                    [psql_bin, "-X", "-h", "127.0.0.1", "-p", str(pg_port),
+                     "-U", "postgres", "-d", "postgres", "-c", "select 1"],
+                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                )
+                if probe.returncode == 0:
+                    break
+                time.sleep(0.5)
+            else:
+                raise RuntimeError("host scratch PostgreSQL did not become ready")
         admin_uri = f"postgres://postgres:test@127.0.0.1:{pg_port}/postgres"
+        # Invoked through bash explicitly: POSIX exec uses the shebang, but
+        # Windows has no shebang resolution, and git-bash is already a hard
+        # dependency of this repository's tooling. shutil.which is required
+        # rather than a bare "bash": CreateProcess searches System32 before
+        # PATH on Windows, which would silently resolve to WSL bash (no /c
+        # mounts, no MSYS path conversion) even when git-bash is installed.
         subprocess.run(
-            [str(ROOT / "backends/library/portable/migrate.sh"), admin_uri],
+            [shutil.which("bash") or "bash", (ROOT / "backends/library/portable/migrate.sh").as_posix(), admin_uri],
             check=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
@@ -2059,7 +2110,17 @@ def portable_local_fixture():
         if objects is not None:
             objects.shutdown()
             objects.server_close()
-        subprocess.run(["docker", "rm", "-f", pg], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if use_docker:
+            subprocess.run(["docker", "rm", "-f", pg], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if pgdata_dir is not None:
+            try:
+                subprocess.run(
+                    [host_fixture.pg_bin("pg_ctl"), "-D", str(pgdata_dir), "-m", "immediate", "stop"],
+                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                )
+            except Exception:
+                pass
+            shutil.rmtree(pgdata_dir, ignore_errors=True)
 
 
 
@@ -2212,22 +2273,59 @@ def reference_local_fixture():
     proxy = None
     objects = None
     edges = []
+    use_docker = False
+    pgdata_dir = None
+    rest_process = None
+    rest_log_handle = None
     try:
-        subprocess.run(["docker", "rm", "-f", pg], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        subprocess.run(["docker", "rm", "-f", rest], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        subprocess.run([
-            "docker", "run", "--rm", "-d", "--name", pg,
-            "-e", "POSTGRES_PASSWORD=test", "-p", "127.0.0.1::5432", "postgres:18",
-        ], check=True, stdout=subprocess.DEVNULL)
-        port_line = subprocess.check_output(["docker", "port", pg, "5432/tcp"], text=True).strip().splitlines()[0]
-        pg_port = int(port_line.rsplit(":", 1)[1])
+        use_docker = docker_available()
         env = os.environ.copy()
         env["PGPASSWORD"] = "test"
-        subprocess.run(
-            ["bash", str(ROOT / "tool/wait_postgres.sh"), "127.0.0.1", str(pg_port), "postgres", "postgres"],
-            check=True,
-            env=env,
-        )
+        if use_docker:
+            subprocess.run(["docker", "rm", "-f", pg], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            subprocess.run(["docker", "rm", "-f", rest], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            subprocess.run([
+                "docker", "run", "--rm", "-d", "--name", pg,
+                "-e", "POSTGRES_PASSWORD=test", "-p", "127.0.0.1::5432", "postgres:18",
+            ], check=True, stdout=subprocess.DEVNULL)
+            port_line = subprocess.check_output(["docker", "port", pg, "5432/tcp"], text=True).strip().splitlines()[0]
+            pg_port = int(port_line.rsplit(":", 1)[1])
+            subprocess.run(
+                [shutil.which("bash") or "bash", (ROOT / "tool/wait_postgres.sh").as_posix(), "127.0.0.1", str(pg_port), "postgres", "postgres"],
+                check=True,
+                env=env,
+            )
+        else:
+            # Host-only scratch cluster: initdb trust auth on loopback. psql is
+            # already a hard requirement of this fixture (ReferenceControl and
+            # the shape proxy shell out to it), so this path adds no new host
+            # dependency — it removes the Docker one.
+            pgdata_dir = Path(tempfile.mkdtemp(prefix="library-conformance-ref-pgdata-"))
+            pg_port = free_port()
+            initdb = host_fixture.pg_bin("initdb")
+            pg_ctl = host_fixture.pg_bin("pg_ctl")
+            subprocess.run(
+                [initdb, "-D", str(pgdata_dir), "-U", "postgres", "--auth=trust",
+                 "--no-instructions", "--encoding=UTF8"],
+                check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            )
+            subprocess.run(
+                [pg_ctl, "-D", str(pgdata_dir), "-l", str(pgdata_dir / "postgres.log"),
+                 "-w", "-o", f"-p {pg_port} -c listen_addresses=127.0.0.1", "start"],
+                check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            )
+            psql_bin = host_fixture.pg_bin("psql")
+            for _ in range(60):
+                probe = subprocess.run(
+                    [psql_bin, "-X", "-h", "127.0.0.1", "-p", str(pg_port),
+                     "-U", "postgres", "-d", "postgres", "-c", "select 1"],
+                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                )
+                if probe.returncode == 0:
+                    break
+                time.sleep(0.5)
+            else:
+                raise RuntimeError("host scratch PostgreSQL did not become ready")
         fixture_load = subprocess.run([
             "psql", "-X", "-v", "ON_ERROR_STOP=1", "-h", "127.0.0.1", "-p", str(pg_port),
             "-U", "postgres", "-d", "postgres",
@@ -2253,16 +2351,35 @@ def reference_local_fixture():
         rest_password = secrets.token_urlsafe(18)
         control.execute(f"alter role authenticator login password '{rest_password}' noinherit;")
         rest_uri = f"postgres://authenticator:{rest_password}@127.0.0.1:{pg_port}/postgres"
-        subprocess.run([
-            "docker", "run", "--rm", "-d", "--name", rest, "--network", "host",
-            "-e", f"PGRST_DB_URI={rest_uri}",
-            "-e", "PGRST_DB_SCHEMAS=public",
-            "-e", "PGRST_DB_ANON_ROLE=anon",
-            "-e", f"PGRST_JWT_SECRET={live_fixture.JWT_SECRET}",
-            "-e", f"PGRST_SERVER_PORT={rest_port}",
-            "-e", "PGRST_SERVER_HOST=127.0.0.1",
-            "postgrest/postgrest:v14.1",
-        ], check=True, stdout=subprocess.DEVNULL)
+        if use_docker:
+            subprocess.run([
+                "docker", "run", "--rm", "-d", "--name", rest, "--network", "host",
+                "-e", f"PGRST_DB_URI={rest_uri}",
+                "-e", "PGRST_DB_SCHEMAS=public",
+                "-e", "PGRST_DB_ANON_ROLE=anon",
+                "-e", f"PGRST_JWT_SECRET={live_fixture.JWT_SECRET}",
+                "-e", f"PGRST_SERVER_PORT={rest_port}",
+                "-e", "PGRST_SERVER_HOST=127.0.0.1",
+                "postgrest/postgrest:v14.1",
+            ], check=True, stdout=subprocess.DEVNULL)
+        else:
+            # Pinned native PostgREST v14.1 — the same version as the Docker
+            # reference image, sha256-pinned by the host fixture toolchain.
+            rest_exe = host_fixture.ensure_postgrest()
+            rest_env = os.environ.copy()
+            rest_env.update({
+                "PGRST_DB_URI": rest_uri,
+                "PGRST_DB_SCHEMAS": "public",
+                "PGRST_DB_ANON_ROLE": "anon",
+                "PGRST_JWT_SECRET": live_fixture.JWT_SECRET,
+                "PGRST_SERVER_PORT": str(rest_port),
+                "PGRST_SERVER_HOST": "127.0.0.1",
+            })
+            rest_log_handle = open(pgdata_dir / "postgrest.log", "w", encoding="utf-8")
+            rest_process = subprocess.Popen(
+                [rest_exe], env=rest_env,
+                stdout=rest_log_handle, stderr=subprocess.STDOUT, text=True,
+            )
         for _ in range(60):
             try:
                 urllib.request.urlopen(f"http://127.0.0.1:{rest_port}/", timeout=1).close()
@@ -2272,8 +2389,11 @@ def reference_local_fixture():
             except Exception:
                 time.sleep(0.25)
         else:
-            logs = subprocess.run(["docker", "logs", rest], text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT).stdout
-            raise RuntimeError(f"PostgREST did not become ready\n{logs}")
+            if use_docker:
+                logs = subprocess.run(["docker", "logs", rest], text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT).stdout
+            else:
+                logs = f"native postgrest; see {pgdata_dir / 'postgrest.log'}"
+            raise RuntimeError(f"PostgREST did not become ready: {logs}")
 
         live_fixture.REST_PORT = rest_port
         proxy_port = free_port()
@@ -2373,8 +2493,29 @@ def reference_local_fixture():
         if objects is not None:
             objects.shutdown()
             objects.server_close()
-        subprocess.run(["docker", "rm", "-f", rest], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        subprocess.run(["docker", "rm", "-f", pg], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if use_docker:
+            subprocess.run(["docker", "rm", "-f", rest], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            subprocess.run(["docker", "rm", "-f", pg], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if rest_process is not None and rest_process.poll() is None:
+            rest_process.terminate()
+            try:
+                rest_process.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                rest_process.kill()
+        if rest_log_handle is not None:
+            try:
+                rest_log_handle.close()
+            except Exception:
+                pass
+        if pgdata_dir is not None:
+            try:
+                subprocess.run(
+                    [host_fixture.pg_bin("pg_ctl"), "-D", str(pgdata_dir), "-m", "immediate", "stop"],
+                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                )
+            except Exception:
+                pass
+            shutil.rmtree(pgdata_dir, ignore_errors=True)
 
 
 def load_credential(reference, name):
