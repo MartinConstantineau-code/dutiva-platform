@@ -8,9 +8,27 @@ products: library
 -->
 
 Date: 2026-12-28
-Status: implemented; first-increment black-box conformance evidence passing —
+Status: **superseded in part on merge (2026-12-28)** — see the note below;
+first-increment black-box conformance evidence passing as recorded.
 **a conformance pass is a gate for client integration, not production
 authorization** (docs/backend/library-sync-conformance.md section 8)
+
+> **Merger note (same day).** A parallel session implemented a much broader
+> harness on `main` — a 26-case runner covering upload sessions,
+> compare-write/feed, recompaction, lifecycle, export/erasure, rate limits and
+> the `DLP1` pairing surface — and the merge took that implementation
+> wholesale. What this record uniquely contributes and the tree retains:
+> the **host-only fixture arrangement** (no Docker, no Supabase CLI —
+> scratch initdb PostgreSQL, pinned PostgREST v14.1 host binary, shared shape
+> proxy/object double, host Deno edge servers) in
+> `tool/library_sync_reference_fixture.py`, whose smoke evidence below is
+> unchanged and still reproducible; and the non-vacuity method. What did not
+> survive the merge: this record's 15-case declarative manifest and DSL
+> runner, subsumed by the broader implementation. Wiring the host-only
+> provisioning into the merged runner — so the 26-case corpus can execute on
+> Dockerless operator machines and minimal CI — is documented follow-up work,
+> not done yet. The fixture chain correction (22 migrations) did survive and
+> is load-bearing in the merged tree.
 
 ## Scope
 
