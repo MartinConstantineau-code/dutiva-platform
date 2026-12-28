@@ -1,6 +1,6 @@
 # Invest sweep cron retirement preparation
 
-**Status:** preparation analysis with live evidence (2026-12-28); no
+**Status:** draft preparation analysis with live evidence (2026-12-28); no
 production action taken. Retirement executes at invest's deletion time under
 the [decommission runbook](supabase-decommission-runbook.md), or earlier if
 the founder chooses.

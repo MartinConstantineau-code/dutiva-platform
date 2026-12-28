@@ -1,6 +1,6 @@
 # Hosted-Supabase decommission runbook
 
-**Status:** operational procedure; **no product is currently deletion-ready**
+**Status:** active operational procedure; **no product is currently deletion-ready**
 **Package:** [Backend documentation index](README.md)
 **Machine-readable matrix:** [supabase-decommission-matrix.json](supabase-decommission-matrix.json)
 **Runtime scaffold:** [backends/compat/README.md](../../backends/compat/README.md)
@@ -26,10 +26,18 @@ select a different, narrower path for every non-HR product:
 2. **No valuable hosted data.** The founder confirmed there is no personal or
    test content in the hosted projects worth exporting. The export phases of
    the full-preservation path are therefore optional insurance, not a gate.
-3. **Zero recurring infrastructure cost is a hard constraint.** No paid
-   always-on compat server, no paid managed database — which means the
-   self-hosted compatibility runtime in `backends/compat/` is a fallback
-   insurance artifact, not the critical path. Nobody will operate it.
+3. **Cost is a configuration choice, never an architectural requirement
+   (refined 2026-12-28, same conversation).** Every product must always
+   have a complete, working zero-cost configuration — no paid always-on
+   server, no paid managed database *is required for anything to function*.
+   Paid services are legitimate convenience substitutions along documented
+   seams, adopted over time at the founder's discretion, and both modes may
+   coexist simultaneously (example: the marketing site may stay on a paid
+   hosting plan for convenience while the personal products run local-first
+   at zero cost). The test is architectural: removing every paid service
+   must degrade convenience, never existence. Under this rule the
+   self-hosted compatibility runtime in `backends/compat/` remains a
+   fallback insurance artifact rather than the critical path.
 4. **Deletion timing is per-product, after local-first works.** A product's
    hosted project may be deleted once that product demonstrably runs
    local-first with no account and no hosted dependency. Local-only operation

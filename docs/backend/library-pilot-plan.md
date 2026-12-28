@@ -198,8 +198,11 @@ behavior.
 **Founder input recorded 2026-12-28** (decommission sequencing conversation,
 also recorded in the [decommission runbook](supabase-decommission-runbook.md)):
 
-- zero recurring infrastructure cost is a hard constraint — no paid always-on
-  server, no paid managed database, for any product;
+- cost is a configuration choice, never an architectural requirement:
+  a complete zero-cost configuration must always exist for every product,
+  while paid convenience substitutions (adopted over time, coexisting with
+  the zero-cost mode) are legitimate along documented seams — refined later
+  the same day from an absolute zero-cost constraint;
 - personal products move toward accountless local-first operation, endorsed
   subject to being designed well; the identity/pairing design in decision 3
   must treat accountless local use as the primary mode rather than a degraded

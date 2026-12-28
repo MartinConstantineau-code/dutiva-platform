@@ -65,6 +65,10 @@ truth while the Supabase compatibility backends are deployed.
 16. [Invest sweep cron retirement preparation](invest-cron-retirement.md) —
     the one live external scheduler dependency on a hosted non-HR project,
     with production evidence and exact retirement steps.
+17. [Cost audit 2026-12-28](cost-audit-2026-12-28.md) — the read-only audit
+    of everything the platform pays or could pay (headline: Vercel Pro at
+    $18/month is the only recurring cost), with the zero-cost configuration
+    each surface must keep under the cost-as-configuration rule.
 
 ## Document boundaries
 
