@@ -47,11 +47,13 @@ exactly.
 | rotation operation id | UUID | rotating device | durable exact-retry key |
 | device id | UUID | new device before claim | stable credential binding |
 
-Pairing secrets are person-copyable text. The canonical text form is `DLP1-`
-followed by RFC 4648 base32 without padding, grouped for display. The hash is
-of the decoded 20 bytes, not of punctuation or spacing. Implementations must
-reject noncanonical text rather than treating whitespace or case variants as
-distinct secrets.
+Pairing secrets are person-copyable text. The canonical wire text is `DLP1-`
+followed by eight hyphen-separated groups of four uppercase RFC 4648 base32
+characters (`DLP1-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX`). The 32 characters
+are the base32 encoding of 20 bytes without padding. The hash is of those
+decoded bytes, not of punctuation or spacing. Endpoint input must be canonical;
+a client may normalize person-entered surrounding whitespace before validation,
+but must not treat case or separator variants as distinct secrets.
 
 A device credential is not person-copyable product copy. It is 32 random bytes
 encoded as canonical unpadded base64url and transported as the bearer token.
@@ -74,6 +76,11 @@ member-visible unauthenticated enrollment endpoint.
 A deployment may expire bootstrap pairings quickly. The reference local profile
 uses ten minutes. An expired or consumed pairing secret cannot be resurrected;
 the operator issues a fresh one.
+
+Bootstrap re-issue is also endpoint-access recovery when every device credential
+has been lost, expired or revoked. There is no email/account-recovery identity
+in this profile. That recovery authorizes endpoint access only; the local
+library and its recovery/device-transfer key ceremonies remain independent.
 
 ## 4. Additional-device pairing
 

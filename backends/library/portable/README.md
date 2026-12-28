@@ -58,8 +58,9 @@ The plaintext `DLP1` pairing secret is shown once to the operator/member and nev
 endpoint. The first device claims it by generating its own device credential locally and sending
 only that credential's hash. Additional pairings are created by an already paired active device.
 Device credentials expire after 180 days and are rotated through `/pairing`; revocation is atomic
-with `DLS1` device revocation. Account erasure deletes the compatibility auth row, which cascades
-pairing, claim and credential rows.
+with `DLS1` device revocation. If every credential is lost, expired or revoked, the operator
+re-issues a fresh bootstrap pairing; that recovers endpoint access only, never the Library key.
+Account erasure deletes the compatibility auth row, which cascades pairing, claim and credential rows.
 
 Run the server with the reviewed configuration surface:
 
