@@ -6224,7 +6224,7 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 | `LibraryShelf.deleteForeverBody` | Delete “{title}” for good? It can’t be brought back. | Supprimer « {title} » définitivement? Il ne pourra pas être récupéré. | _not shown yet_ |
 | `LibraryShelf.revokeDevice` | Revoke device | Révoquer l’appareil | _not shown yet_ |
 | `LibraryShelf.revokeDeviceTitle` | Revoke {name}? | Révoquer {name}? | _not shown yet_ |
-| `LibraryShelf.revokeDeviceBody` | Revoking stops this registration from syncing or using hosted storage. Files already on the device are not erased, its sign-in is not revoked, and the shared library key does not change. | La révocation empêche cet enregistrement de se synchroniser ou d’utiliser le stockage hébergé. Les fichiers déjà présents sur l’appareil ne sont pas effacés, sa connexion n’est pas révoquée et la clé partagée de la bibliothèque ne change pas. | _not shown yet_ |
+| `LibraryShelf.revokeDeviceBody` | Revoking stops this device registration from using encrypted sync. Files already on the device are not erased, and the shared library key does not change. | La révocation empêche cet enregistrement d’appareil d’utiliser la synchronisation chiffrée. Les fichiers déjà présents sur l’appareil ne sont pas effacés et la clé partagée de la bibliothèque ne change pas. | _not shown yet_ |
 | `LibraryShelf.revokeDeviceConfirm` | Revoke registration | Révoquer l’enregistrement | _not shown yet_ |
 | `LibraryShelf.deviceRegistrationRevoked` | Device registration revoked | Enregistrement de l’appareil révoqué | _not shown yet_ |
 | `LibraryRules.codes['too_large']` | This file is over 16 GB, the most this device keeps. | Ce fichier dépasse 16 Go, le maximum que cet appareil garde. | _not shown yet_ |

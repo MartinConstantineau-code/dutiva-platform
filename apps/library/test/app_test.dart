@@ -2565,6 +2565,9 @@ void main() {
       await reveal(tester, find.byKey(const ValueKey('hosted-device-device-2')));
       expect(find.text('Ada’s tablet'), findsOneWidget);
       await tap(tester, 'revoke-device-device-2');
+      expect(find.text(LibraryShelf.revokeDeviceBody.en), findsOneWidget);
+      expect(find.textContaining('hosted storage'), findsNothing);
+      expect(find.textContaining('sign-in'), findsNothing);
       await tap(tester, 'revoke-device-confirm');
       expect(p.core.revokeCalls, ['device-2']);
       expect(find.text(LibraryCommon.hostedDeviceRevoked.en), findsOneWidget);

@@ -218,8 +218,8 @@ abstract final class LibraryShelf {
   static const revokeDeviceTitle = Msg('Revoke {name}?', 'Révoquer {name}?'); // [FR self-authored]
   static const revokeDeviceBody = Msg(
     // [FR self-authored]
-    'Revoking stops this registration from syncing or using hosted storage. Files already on the device are not erased, its sign-in is not revoked, and the shared library key does not change.',
-    'La révocation empêche cet enregistrement de se synchroniser ou d’utiliser le stockage hébergé. Les fichiers déjà présents sur l’appareil ne sont pas effacés, sa connexion n’est pas révoquée et la clé partagée de la bibliothèque ne change pas.',
+    'Revoking stops this device registration from using encrypted sync. Files already on the device are not erased, and the shared library key does not change.',
+    'La révocation empêche cet enregistrement d’appareil d’utiliser la synchronisation chiffrée. Les fichiers déjà présents sur l’appareil ne sont pas effacés et la clé partagée de la bibliothèque ne change pas.',
   );
   static const revokeDeviceConfirm = Msg(
     'Revoke registration',
