@@ -3,9 +3,11 @@
 Library's ciphertext object-session edge function. This source is local-only: there is no Supabase
 project, Backblaze B2 bucket, deployment or client integration yet.
 
-The member never receives an object-store key. The function verifies the member JWT, uses
-service-role database RPCs for ledger writes, and returns a short-lived SigV4 presigned URL for one
-opaque chunk object. Chunks travel directly between the device and the S3-compatible store.
+The member never receives an object-store key. The reference function verifies the member JWT,
+uses service-role database RPCs for ledger writes, and returns a short-lived SigV4 presigned URL
+for one opaque chunk object. A portable backend binding may additionally resolve the bearer
+credential to one device, in which case an object operation naming another device is
+`device_credential_mismatch`. Chunks travel directly between the device and the S3-compatible store.
 
 ## Configuration
 
@@ -13,9 +15,13 @@ Required secrets/environment:
 
 - `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
 - `LIBRARY_S3_ENDPOINT` — exactly `https://s3.ca-east-006.backblazeb2.com` for a non-loopback
-  store, or loopback HTTP only for a disposable local store; no userinfo, path, query or fragment
+  hosted store, or loopback HTTP only for a disposable local store; no userinfo, path, query or
+  fragment. In the operator-controlled portable adapter only,
+  `LIBRARY_S3_ALLOW_CONFIGURED_HTTPS_ENDPOINT=1` explicitly permits another configured HTTPS
+  endpoint; request input cannot alter it.
 - `LIBRARY_S3_BUCKET`
-- `LIBRARY_S3_REGION` — exactly `ca-east-006`
+- `LIBRARY_S3_REGION` — exactly `ca-east-006` for the hosted reference profile. The portable
+  opt-in accepts an operator-configured lowercase alphanumeric/hyphen SigV4 signing region.
 - `LIBRARY_S3_ACCESS_KEY_ID`
 - `LIBRARY_S3_SECRET_ACCESS_KEY`
 

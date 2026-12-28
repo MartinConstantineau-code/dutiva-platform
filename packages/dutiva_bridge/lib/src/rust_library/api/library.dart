@@ -120,6 +120,9 @@ abstract class LibraryCore implements RustOpaqueInterface {
   /// The server remains the upload enforcement boundary.
   Future<LibraryHostedUsage> libraryHostedUsage();
 
+  /// Claims one portable pairing secret and adopts its device credential.
+  Future<void> libraryPairPortable({required String pairingSecret});
+
   /// Registers this device for Library's hosted ciphertext sync.
   Future<String> libraryRegisterDevice({required String label});
 
@@ -172,6 +175,25 @@ abstract class LibraryCore implements RustOpaqueInterface {
     key: key,
     libraryKey: libraryKey,
   );
+
+  /// Opens Dutiva Library against a member-controlled portable endpoint.
+  static Future<LibraryCore> openPortable({
+    required String dbPath,
+    required List<int> key,
+    required List<int> libraryKey,
+    required String endpointUrl,
+  }) => RustLibLibrary.instance.api.crateApiLibraryLibraryCoreOpenPortable(
+    dbPath: dbPath,
+    key: key,
+    libraryKey: libraryKey,
+    endpointUrl: endpointUrl,
+  );
+
+  /// Validates and canonicalizes a member-controlled portable endpoint.
+  static Future<String> portableEndpointBase({required String endpointUrl}) => RustLibLibrary
+      .instance
+      .api
+      .crateApiLibraryLibraryCorePortableEndpointBase(endpointUrl: endpointUrl);
 
   /// Starts a sign-in code for the member's email.
   Future<void> requestCode({required String email});

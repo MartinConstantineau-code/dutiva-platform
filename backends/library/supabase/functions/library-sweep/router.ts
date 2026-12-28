@@ -1,4 +1,4 @@
-import { type SweepBackend } from './backend.ts'
+import type { SweepBackend } from './types.ts'
 import { RpcError } from '../_shared/rpc.ts'
 import { fail, isChunkId, isUuid, ok } from '../_shared/http.ts'
 import { declaredOver, readStreamAtMost } from '../_shared/httpBody.ts'

@@ -1,4 +1,5 @@
-import { RpcError, type SyncBackend } from './backend.ts'
+import type { SyncBackend } from './types.ts'
+import { RpcError } from '../_shared/rpc.ts'
 import { bearer, fail, isUuid, ok } from '../_shared/http.ts'
 import { readJsonObjectAtMost } from '../_shared/httpBody.ts'
 
@@ -16,14 +17,25 @@ const FEED_LIMIT = 50
 
 interface Caller {
   userId: string
+  deviceId?: string
 }
 
 async function authenticate(req: Request, deps: SyncDeps): Promise<Caller | Response> {
   const token = bearer(req)
   if (!token) return fail('not_signed_in', 401)
+  if (deps.backend.principal) {
+    const principal = await deps.backend.principal(token)
+    if (!principal || !isUuid(principal.userId)) return fail('not_signed_in', 401)
+    return principal
+  }
   const userId = await deps.backend.userId(token)
   if (!userId || !isUuid(userId)) return fail('not_signed_in', 401)
   return { userId }
+}
+
+function credentialMismatch(caller: Caller, body: Record<string, unknown>): boolean {
+  return caller.deviceId !== undefined &&
+    (!isUuid(body.deviceId) || (body.deviceId as string).toLowerCase() !== caller.deviceId)
 }
 
 function invalid(): Response {
@@ -210,6 +222,7 @@ async function registerDevice(
   deps: SyncDeps,
 ): Promise<Response> {
   if (!isUuid(body.deviceId) || !validDeviceLabel(body.labelCiphertext)) return invalid()
+  if (credentialMismatch(caller, body)) return fail('device_credential_mismatch', 403)
   const rateLimited = await limited(deps, caller.userId, 'register_device')
   if (rateLimited) return rateLimited
   try {
@@ -499,6 +512,31 @@ function validExportMetadata(value: unknown): value is Record<string, unknown> {
   return bytes >= 32 && bytes <= 4096
 }
 
+async function inspectDevices(
+  body: Record<string, unknown>,
+  caller: Caller,
+  deps: SyncDeps,
+): Promise<Response> {
+  if (!isUuid(body.deviceId)) return invalid()
+  /* Registration preflight is intentionally narrow: a pairing-issued but not
+     yet registered device may inspect only encrypted device-label inventory
+     to prove library-key compatibility. It receives no sync rows, object
+     metadata, usage gauge or recovery envelope. This does not widen access
+     meaningfully: the same pairing credential is already authorization to
+     register that device, after which ordinary inventory becomes available. */
+  const rateLimited = await limited(deps, caller.userId, 'export')
+  if (rateLimited) return rateLimited
+  try {
+    const metadata = await deps.backend.rpc<unknown>('shelf_export_metadata', {
+      p_user_id: caller.userId,
+    })
+    if (!validExportMetadata(metadata)) return fail('sync_read_failed', 503)
+    return ok({ devices: metadata.devices })
+  } catch (err) {
+    return rpcFailure(err, false)
+  }
+}
+
 async function exportSnapshot(
   body: Record<string, unknown>,
   caller: Caller,
@@ -530,9 +568,12 @@ export async function handle(req: Request, deps: SyncDeps): Promise<Response> {
   if (read.value.action === 'register_device') return await registerDevice(read.value, caller, deps)
   if (
     read.value.action !== 'write' && read.value.action !== 'feed' &&
-    read.value.action !== 'export' && read.value.action !== 'put_recovery_key' &&
+    read.value.action !== 'export' && read.value.action !== 'inspect_devices' &&
+    read.value.action !== 'put_recovery_key' &&
     read.value.action !== 'rename_device' && read.value.action !== 'revoke_device'
   ) return invalid()
+  if (credentialMismatch(caller, read.value)) return fail('device_credential_mismatch', 403)
+  if (read.value.action === 'inspect_devices') return await inspectDevices(read.value, caller, deps)
   const deviceFailure = await requireActiveDevice(read.value, caller, deps)
   if (deviceFailure) return deviceFailure
   if (read.value.action === 'write') return await write(read.value, caller, deps)

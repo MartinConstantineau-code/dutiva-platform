@@ -1,12 +1,10 @@
 # Library synchronization endpoint conformance design
 
-**Status:** first increment implemented (2026-12-28): the endpoint-neutral
-case runner, the machine-readable case manifest and a host-only reference
-fixture are implemented and green for the canonical-transport, device-inventory
-and recovery-envelope groups. Upload sessions, recompaction, lifecycle,
-export/erasure, the lossy/adversarial doubles and the portable-endpoint
-arrangement remain unimplemented, as does the lifecycle/object control hook
-surface beyond member creation.
+**Status:** implemented_local (2026-12-27); the vector validator and a
+26-case endpoint-neutral runner passes against the disposable portable-local
+profile; the two `DLP1`-specific cases skip in reference-local (24 pass, 2
+skip), while most adverse cases and malicious/lossy fixtures are not yet
+implemented.
 **Protocol:** [`DLS1`](../specs/library-sync-protocol.md)
 **Pilot plan:** [Library pilot preparation](library-pilot-plan.md)
 
@@ -24,13 +22,17 @@ The repository already has valuable reference evidence:
   Supabase stand-ins;
 - `library_supabase_e2e.py`, a disposable local Supabase/Auth/PostgREST plus
   host-edge and POSIX-backed S3-compatible end-to-end fixture;
+- `library_live_postgrest.py`, a disposable bare PostgreSQL/PostgREST fixture
+  with a small Supabase-shaped auth proxy, direct edge servers and a
+  SigV4-validating object double;
 - focused Deno router tests beside `backends/library/supabase/functions`.
 
-Those tests are deliberately coupled to Supabase local services, service-role
-provisioning, exact function paths and the disposable object fixture. They do
-not provide one reusable operation corpus that can run unchanged against a
-member-controlled endpoint or a malicious/lossy test double. They also do not
-yet have a portable machine-readable case manifest.
+`library_live_postgrest.py` already proves that the schema and direct database
+surface can run without Supabase local services, but it still embeds its
+assertions in one fixture-specific script, uses reference function shapes and a
+Supabase-shaped auth proxy, and does not expose a reusable operation corpus or
+machine-readable case manifest. None of these tests can yet run unchanged
+against a member-controlled endpoint or a malicious/lossy test double.
 
 `DLS1` conformance therefore uses three separable layers:
 
@@ -64,8 +66,10 @@ through exact retry and `operation_conflict`.
 
 ## 3. Endpoint-neutral operation runner
 
-`tool/library_sync_conformance.py` is implemented as a Python runner with no
-Supabase SDK dependency. Its required inputs are:
+`tool/library_sync_conformance.py` is the initial Python runner. It has no
+Supabase SDK dependency. Its reference-local and portable-local profiles create
+their own disposable database/object/endpoint fixtures; the external `other`
+profile uses these inputs:
 
 ```text
 --sync-base-url <url>
@@ -76,9 +80,19 @@ Supabase SDK dependency. Its required inputs are:
 --report <json path>
 ```
 
+`--sweep-base-url`, `--expired-token`, `--revoked-token` and `--sweep-secret`
+are optional capability inputs. Secret values use `env:NAME`, `file:PATH` or an
+existing file path; literal credentials are rejected. The portable-local
+profile requires only `--fixture-dir` and `--report` because it provisions its
+own disposable credentials. The external profile mutates and then erases the
+supplied member fixture; it requires `--destructive-member-fixture` and must
+never be pointed at production or a member's real account.
+
 Credentials must come from environment/secret references, never command-line
-literals that persist in shell history or test output. The runner treats URLs
-as deployment bindings, not protocol semantics. For member-controlled
+literals that persist in shell history or test output. External endpoint URLs
+must be HTTPS, except loopback HTTP for local fixtures, so member credentials
+are not sent over plaintext network transport. The runner treats URLs as
+deployment bindings, not protocol semantics. For member-controlled
 implementations one base URL may serve both surfaces.
 
 The endpoint fixture owner supplies a small control hook outside the member
@@ -107,10 +121,34 @@ A report with only HTTP 2xx results is not conformance evidence.
 
 ## 4. Case manifest
 
-The checked-in machine-readable manifest is
-`docs/specs/library-sync-conformance-cases.json`, with one entry per case:
-id, protocol section, required capability, seed state, operation sequence,
-fault injection and expected durable evidence. Initial groups:
+[`library-sync-conformance-cases.json`](../specs/library-sync-conformance-cases.json)
+is the checked-in machine-readable manifest, with one entry per case: id,
+protocol section, required capability, dependencies and expected durable
+evidence summary. The implemented subset currently covers inactive-token
+refusal, device registration/rename/revocation exact retry and conflict,
+post-revocation credential/access failure and revoked-device resurrection
+refusal, `DLP1` bootstrap pairing claim exact retry after response loss,
+pairing expiry/consumption/alteration refusal, member/device credential
+binding, additional-device pairing creation exact retry, credential rotation
+exact retry/fallback and revocation, all seven invalid canonical-base64 vectors, uppercase UUID normalization,
+upload open retry/conflict, chunk declaration idempotence/conflict/overflow,
+missing-object and partial-object completion refusal, premature commit refusal,
+interrupted object PUT retry, byte-exact object round trip, sync write shape
+refusals, exact retry/conflict/feed, response-loss exact retry, mixed
+item/collection feed paging, decoded-ciphertext byte-budget paging,
+rate-limited exact retry with unchanged durable
+state, wrapped recovery-envelope exact retry/replacement, stale/correct
+compare-write evidence, concurrent compare-write serialization,
+recompaction cancellation/exact-retry/generation download evidence, delete
+tombstones, tombstone object-cleanup preparation/download-capability refusal
+during signed-URL drainage, accelerated tombstone-retention preparation,
+lifecycle sweep deletion to exact per-item zero, export metadata, batched cleanup-status transport,
+quota-reservation refusal, sweep authorization and the
+drainage/account-erasure exact-retry path. Every
+endpoint-neutral case passes in both disposable local profiles; the two
+profile-specific `DLP1` cases pass in portable-local and skip in reference-local. That is still a
+small positive/control-hook subset, not full `DLS1` conformance. The full
+target matrix remains:
 
 ### 4.1 Canonical transport and fingerprints
 
@@ -239,27 +277,20 @@ limit explicitly rather than converting it into a pass.
 
 ## 6. Reference fixture arrangement
 
-For the disposable reference, two arrangements now exist. The original
-`library_supabase_e2e.py` / `library_live_postgrest.py` fixtures remain the
-high-value Docker-based integration evidence. The conformance runner uses the
-implemented host-only arrangement, which needs neither Docker nor the Supabase
-CLI and therefore runs on operator machines and minimal CI alike:
+For the disposable Supabase reference, reuse the existing pinned VersityGW
+POSIX-backed object fixture and local Supabase/Auth services. Extract reusable
+member operations from `library_supabase_e2e.py` rather than deleting that
+test; it remains the high-value reference integration fixture.
+
+The reference runner should layer as follows:
 
 ```text
-tool/library_sync_reference_fixture.py   (implemented)
-  scratch initdb PostgreSQL + full migration chain
-  pinned PostgREST v14.1 host binary (same version as the Docker reference)
-  shared shape proxy + SigV4 object double imported from the Docker fixture
-  library-storage and library-sync edge handlers from source under host Deno
-  control hook: member creation/token minting, object evidence, SQL access
-tool/library_sync_conformance.py --profile reference-local   (implemented)
-  runs endpoint-neutral cases against the live edge handlers
+tool/library_sync_reference_fixture.py
+  starts/stops disposable Supabase services and object fixture
+  exposes conformance control hook
+tool/library_sync_conformance.py --profile reference-local
+  runs endpoint-neutral cases against live edge handlers
 ```
-
-The pinned Windows PostgREST zip is sha256-pinned in the fixture source; other
-platforms supply `DUTIVA_PGRST` until their pins are added. Extracting reusable
-member operations into `library_supabase_e2e.py`-shared form remains open —
-that test is untouched and remains the Docker-based reference fixture.
 
 The SQL migration tests remain authoritative for database-internal atomicity
 details that black-box HTTP cannot observe directly. The conformance report

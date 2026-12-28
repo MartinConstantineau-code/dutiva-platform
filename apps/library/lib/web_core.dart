@@ -8,8 +8,14 @@ import 'package:dutiva_web/web_vault.dart';
 
 export 'package:dutiva_web/web_vault.dart' show VaultOpenElsewhere;
 
-/// Opens Library's core in the browser.
-Future<LibraryCore> openWebCore({String? supabaseUrl, String? anonKey}) async {
+/// Opens Library's core in the browser. A configured portable endpoint takes
+/// precedence over compile-time hosted access because it is the person's
+/// explicit sync choice for this vault.
+Future<LibraryCore> openWebCore({
+  String? supabaseUrl,
+  String? anonKey,
+  String? portableEndpoint,
+}) async {
   return openProductWebVault<LibraryCore>(
     name: 'library',
     dbPath: '/library.db',
@@ -18,6 +24,14 @@ Future<LibraryCore> openWebCore({String? supabaseUrl, String? anonKey}) async {
     // the restored vault, so a concurrent boot cannot keep a stale key.
     open: (dbPath, key) async {
       final libraryKey = await webVaultKey('library-items');
+      if (portableEndpoint != null && portableEndpoint.trim().isNotEmpty) {
+        return LibraryCore.openPortable(
+          dbPath: dbPath,
+          key: key,
+          libraryKey: libraryKey,
+          endpointUrl: portableEndpoint,
+        );
+      }
       return supabaseUrl == null || anonKey == null
           ? LibraryCore.openLibrary(dbPath: dbPath, key: key, libraryKey: libraryKey)
           : LibraryCore.openHosted(

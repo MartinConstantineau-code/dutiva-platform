@@ -8300,6 +8300,11 @@ public protocol LibraryCoreProtocol: AnyObject, Sendable {
     func libraryHostedUsage() throws  -> LibraryHostedUsage
 
     /**
+     * Claims one portable pairing secret and adopts its device credential.
+     */
+    func libraryPairPortable(pairingSecret: String) throws
+
+    /**
      * Registers this device for Library's hosted ciphertext sync and
      * returns its stable opaque device id.
      */
@@ -8797,6 +8802,25 @@ public static func openHosted(dbPath: String, key: Data, libraryKey: Data, url: 
 })
 }
 
+    /**
+     * Opens Dutiva Library against a member-controlled portable endpoint.
+     *
+     * # Errors
+     * As [`LibraryCore::open`], plus `Rejected` `bad_endpoint` for an
+     * endpoint outside the portable address rules.
+     */
+public static func openPortable(dbPath: String, key: Data, libraryKey: Data, endpointUrl: String)throws  -> LibraryCore  {
+    return try  FfiConverterTypeLibraryCore_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_constructor_librarycore_open_portable(
+        FfiConverterString.lower(dbPath),
+        FfiConverterData.lower(key),
+        FfiConverterData.lower(libraryKey),
+        FfiConverterString.lower(endpointUrl),uniffiCallStatus
+    )
+})
+}
+
 
 
     /**
@@ -9173,6 +9197,18 @@ open func libraryHostedUsage()throws  -> LibraryHostedUsage  {
             self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
+}
+
+    /**
+     * Claims one portable pairing secret and adopts its device credential.
+     */
+open func libraryPairPortable(pairingSecret: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_librarycore_library_pair_portable(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(pairingSecret),uniffiCallStatus
+    )
+}
 }
 
     /**
@@ -82543,6 +82579,21 @@ public func installMemoryEmbeddingModel(tokenizerBytes: Data, modelBytes: Data, 
 }
 }
 /**
+ * Validates and canonicalizes a member-controlled portable endpoint before
+ * a first vault chooses its remote profile.
+ *
+ * # Errors
+ * `Rejected` `bad_endpoint` for an endpoint outside the portable address rules.
+ */
+public func libraryPortableEndpointBase(endpointUrl: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_func_library_portable_endpoint_base(
+        FfiConverterString.lower(endpointUrl),uniffiCallStatus
+    )
+})
+}
+/**
  * Decodes a Library recovery code for the platform's key store before
  * opening a vault whose key was lost.
  *
@@ -82890,6 +82941,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_func_install_memory_embedding_model() != 56144) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_func_library_portable_endpoint_base() != 6635) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_func_library_recovery_key_bytes() != 38733) {
@@ -84015,6 +84069,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_library_hosted_usage() != 1499) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_librarycore_library_pair_portable() != 56581) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_library_register_device() != 58430) {
@@ -86223,6 +86280,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_constructor_librarycore_open_hosted() != 61638) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_constructor_librarycore_open_portable() != 63767) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_constructor_lipsyncline_device() != 22297) {

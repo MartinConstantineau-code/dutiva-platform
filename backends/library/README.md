@@ -17,7 +17,10 @@ bash tool/backend_checks_local.sh library-supabase
 
 That drill uses `supabase start` and a pinned S3-compatible container. It is not evidence of
 Backblaze B2 behavior, Canada-region placement, production CORS, production Auth configuration or
-deployed edge-runtime behavior.
+deployed edge-runtime behavior. `bash tool/backend_checks_local.sh library-conformance` runs the
+initial endpoint-neutral 26-case protocol subset against disposable reference-local and
+reference-local (24 pass/2 profile skips) and portable-local (26 pass) profiles and writes JSON reports under `/tmp`; it is local protocol evidence only,
+not full `DLS1` conformance or production/provider evidence.
 
 ## Founder actions before any hosted cutover
 

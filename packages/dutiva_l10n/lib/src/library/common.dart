@@ -422,6 +422,80 @@ abstract final class LibraryCommon {
     'Votre session est terminée — connectez-vous à nouveau.',
   ); // [FR self-authored]
 
+  // Portable encrypted sync through a member-controlled endpoint. Pairing
+  // authorizes endpoint access only; the library key still moves only through
+  // the recovery or device-transfer ceremonies.
+  static const portableSync = Msg(
+    'Portable sync',
+    'Synchronisation portable',
+  ); // [FR self-authored]
+  static const portableSyncHint = Msg(
+    'Pair this device with a sync endpoint you control',
+    'Jumelez cet appareil avec un point de synchronisation que vous contrôlez',
+  ); // [FR self-authored]
+  static const portableIntro = Msg(
+    'Files are encrypted on this device before they sync. Pairing authorizes only the endpoint; it does not move your library key. Use your recovery code or device transfer for the key.',
+    'Les fichiers sont chiffrés sur cet appareil avant la synchronisation. Le jumelage autorise seulement le point de synchronisation; il ne déplace pas votre clé de bibliothèque. Utilisez votre code de récupération ou le transfert d’appareil pour la clé.',
+  ); // [FR self-authored]
+  static const portableFirstRun = Msg(
+    'Pair portable sync',
+    'Jumeler la synchronisation portable',
+  ); // [FR self-authored]
+  static const portableEndpoint = Msg(
+    'Endpoint address',
+    'Adresse du point de synchronisation',
+  ); // [FR self-authored]
+  static const portableEndpointHint = Msg(
+    'https://… or http:// only on your own network',
+    'https://… ou http:// seulement sur votre propre réseau',
+  ); // [FR self-authored]
+  static const portableEndpointInvalid = Msg(
+    'Portable sync cannot use that endpoint address',
+    'La synchronisation portable ne peut pas utiliser cette adresse de point de synchronisation',
+  ); // [FR self-authored]
+  static const pairingCode = Msg('Pairing code', 'Code de jumelage'); // [FR self-authored]
+  static const pairingCodeHint = Msg(
+    'Starts with DLP1- and is used once',
+    'Commence par DLP1- et s’utilise une fois',
+  ); // [FR self-authored]
+  static const pairDevice = Msg('Pair this device', 'Jumeler cet appareil'); // [FR self-authored]
+  static const finishPortableSetup = Msg(
+    'Finish portable setup',
+    'Terminer la configuration portable',
+  ); // [FR self-authored]
+  static const portableOn = Msg(
+    'Portable sync is paired',
+    'La synchronisation portable est jumelée',
+  ); // [FR self-authored]
+  static const portablePending = Msg(
+    'This device’s portable setup is not finished yet',
+    'La configuration portable de cet appareil n’est pas encore terminée',
+  ); // [FR self-authored]
+  static const portablePendingBody = Msg(
+    'Finish it with the same encrypted device registration. Nothing is registered twice.',
+    'Terminez-la avec le même enregistrement chiffré de l’appareil. Rien n’est enregistré deux fois.',
+  ); // [FR self-authored]
+  static const portableKeyFirst = Msg(
+    'If this library already exists on another device, use its recovery code or device transfer before finishing',
+    'Si cette bibliothèque existe déjà sur un autre appareil, utilisez son code de récupération ou le transfert d’appareil avant de terminer',
+  ); // [FR self-authored]
+  static const useLibraryKeyFirst = Msg(
+    'Use the library key first',
+    'Utiliser d’abord la clé de bibliothèque',
+  ); // [FR self-authored]
+  static const portablePairingRefused = Msg(
+    'That pairing code did not work. Check it, or use a fresh one.',
+    'Ce code de jumelage n’a pas fonctionné. Vérifiez-le ou utilisez-en un nouveau.',
+  ); // [FR self-authored]
+  static const portableIncompatible = Msg(
+    'This library key does not match the devices already paired at that endpoint. Use the recovery code or device transfer for the matching library first.',
+    'Cette clé de bibliothèque ne correspond pas aux appareils déjà jumelés à ce point de synchronisation. Utilisez d’abord le code de récupération ou le transfert d’appareil de la bibliothèque correspondante.',
+  ); // [FR self-authored]
+  static const portableSetupIncomplete = Msg(
+    'Portable pairing did not finish. Nothing was registered twice; you can try again.',
+    'Le jumelage portable n’a pas abouti. Rien n’a été enregistré deux fois; vous pouvez réessayer.',
+  ); // [FR self-authored]
+
   // Settings.
   static const appearance = Msg('Appearance', 'Apparence'); // [FR self-authored]
   static const themeSystem = Msg('Device', 'Appareil'); // [FR self-authored]

@@ -19976,6 +19976,19 @@ pub fn library_recovery_key_bytes(code: String) -> Result<Vec<u8>> {
     Ok(dutiva_core::LibraryCore::shelf_recovery_key_bytes(&code)?.to_vec())
 }
 
+/// Validates and canonicalizes a member-controlled portable endpoint before
+/// a first vault chooses its remote profile.
+///
+/// # Errors
+/// `Rejected` `bad_endpoint` for an endpoint outside the portable address rules.
+#[cfg(feature = "library")]
+#[uniffi::export]
+pub fn library_portable_endpoint_base(endpoint_url: String) -> Result<String> {
+    Ok(dutiva_core::LibraryCore::portable_endpoint_base(
+        &endpoint_url,
+    )?)
+}
+
 /// Library's product core (ADR-0031). Thread-safe; hold one for the app's
 /// lifetime.
 #[cfg(feature = "library")]
@@ -20045,6 +20058,36 @@ impl LibraryCore {
             &anon_key,
         )?;
         Ok(Arc::new(Self(core)))
+    }
+
+    /// Opens Dutiva Library against a member-controlled portable endpoint.
+    ///
+    /// # Errors
+    /// As [`LibraryCore::open`], plus `Rejected` `bad_endpoint` for an
+    /// endpoint outside the portable address rules.
+    #[uniffi::constructor]
+    pub fn open_portable(
+        db_path: String,
+        key: Vec<u8>,
+        library_key: Vec<u8>,
+        endpoint_url: String,
+    ) -> Result<Arc<Self>> {
+        let key: [u8; 32] = key.try_into().map_err(|_| DutivaError::StoreLocked)?;
+        let library_key: [u8; 32] = library_key
+            .try_into()
+            .map_err(|_| DutivaError::StoreLocked)?;
+        let core = dutiva_core::LibraryCore::open_portable(
+            Path::new(&db_path),
+            &key,
+            &library_key,
+            &endpoint_url,
+        )?;
+        Ok(Arc::new(Self(core)))
+    }
+
+    /// Claims one portable pairing secret and adopts its device credential.
+    pub fn library_pair_portable(&self, pairing_secret: String) -> Result<()> {
+        Ok(self.0.library_pair_portable(&pairing_secret)?)
     }
 
     /// Starts a sign-in code for the member's email.

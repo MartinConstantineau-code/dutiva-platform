@@ -59,10 +59,17 @@ export function s3Config(env: (name: string) => string | undefined): S3Config | 
   // HTTPS endpoint is not evidence of Canada East placement, and a wrong B2
   // region can otherwise look like an ordinary credential/object failure.
   // Loopback remains exempt only so disposable object stores can validate the
-  // exact SigV4 transport without claiming provider behavior.
-  if (!loopback && endpoint.origin !== LIBRARY_B2_ENDPOINT) return null
+  // exact SigV4 transport without claiming provider behavior. The portable
+  // operator-controlled profile may explicitly opt into another HTTPS endpoint
+  // and signing region; request input cannot widen either setting.
+  const configuredHttpsAllowed = env('LIBRARY_S3_ALLOW_CONFIGURED_HTTPS_ENDPOINT') === '1'
+  if (!loopback && !configuredHttpsAllowed && endpoint.origin !== LIBRARY_B2_ENDPOINT) return null
   if (!/^[a-z0-9][a-z0-9.-]{1,62}$/.test(bucket) || bucket.includes('..')) return null
-  if (region !== LIBRARY_B2_REGION) return null
+  if (configuredHttpsAllowed) {
+    if (!/^[a-z0-9][a-z0-9-]{0,31}$/.test(region)) return null
+  } else if (region !== LIBRARY_B2_REGION) {
+    return null
+  }
   return { endpoint: endpoint.origin, bucket, region, accessKeyId, secretAccessKey }
 }
 

@@ -807,6 +807,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_func_install_memory_embedding_model(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_func_library_portable_endpoint_base(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_func_library_recovery_key_bytes(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_func_lipsync_line_key(
@@ -1556,6 +1558,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_library_hosted_uploads(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_library_hosted_usage(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_librarycore_library_pair_portable(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_library_register_device(
     ): Int
@@ -3029,6 +3033,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_constructor_librarycore_open_hosted(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_constructor_librarycore_open_portable(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_constructor_lipsyncline_device(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_constructor_lipsyncline_exact(
@@ -3761,6 +3767,8 @@ internal object UniffiLib {
     ): Long
     external fun uniffi_dutiva_uniffi_fn_constructor_librarycore_open_hosted(`dbPath`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`libraryKey`: RustBuffer.ByValue,`url`: RustBuffer.ByValue,`anonKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Long
+    external fun uniffi_dutiva_uniffi_fn_constructor_librarycore_open_portable(`dbPath`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`libraryKey`: RustBuffer.ByValue,`endpointUrl`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Long
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_accept_link(`ptr`: Long,`url`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_agent_approve(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
@@ -3817,6 +3825,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_hosted_usage(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_pair_portable(`ptr`: Long,`pairingSecret`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_register_device(`ptr`: Long,`label`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_rename_device(`ptr`: Long,`deviceId`: RustBuffer.ByValue,`label`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
@@ -5391,6 +5401,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_func_install_memory_embedding_model(`tokenizerBytes`: RustBuffer.ByValue,`modelBytes`: RustBuffer.ByValue,`configBytes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_func_library_portable_endpoint_base(`endpointUrl`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_func_library_recovery_key_bytes(`code`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_func_lipsync_line_key(`text`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
@@ -5618,6 +5630,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_func_install_memory_embedding_model() and 0xFFFF) != 56144) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_func_library_portable_endpoint_base() and 0xFFFF) != 6635) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_func_library_recovery_key_bytes() and 0xFFFF) != 38733) {
@@ -6743,6 +6758,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_library_hosted_usage() and 0xFFFF) != 1499) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_library_pair_portable() and 0xFFFF) != 56581) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_library_register_device() and 0xFFFF) != 58430) {
@@ -8951,6 +8969,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_constructor_librarycore_open_hosted() and 0xFFFF) != 61638) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_constructor_librarycore_open_portable() and 0xFFFF) != 63767) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_constructor_lipsyncline_device() and 0xFFFF) != 22297) {
@@ -19296,6 +19317,11 @@ public interface LibraryCoreInterface {
     fun `libraryHostedUsage`(): LibraryHostedUsage
 
     /**
+     * Claims one portable pairing secret and adopts its device credential.
+     */
+    fun `libraryPairPortable`(`pairingSecret`: kotlin.String)
+
+    /**
      * Registers this device for Library's hosted ciphertext sync and
      * returns its stable opaque device id.
      */
@@ -20303,6 +20329,23 @@ open class LibraryCore: Disposable, AutoCloseable, LibraryCoreInterface
     }
     )
     }
+
+
+
+    /**
+     * Claims one portable pairing secret and adopts its device credential.
+     */
+    @Throws(DutivaException::class)override fun `libraryPairPortable`(`pairingSecret`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_librarycore_library_pair_portable(
+        it,
+
+        FfiConverterString.lower(`pairingSecret`),_status)
+}
+    }
+
 
 
 
@@ -21690,6 +21733,29 @@ open class LibraryCore: Disposable, AutoCloseable, LibraryCoreInterface
         FfiConverterByteArray.lower(`libraryKey`),
         FfiConverterString.lower(`url`),
         FfiConverterString.lower(`anonKey`),_status)
+}
+    )
+    }
+
+
+
+    /**
+     * Opens Dutiva Library against a member-controlled portable endpoint.
+     *
+     * # Errors
+     * As [`LibraryCore::open`], plus `Rejected` `bad_endpoint` for an
+     * endpoint outside the portable address rules.
+     */
+    @Throws(DutivaException::class) fun `openPortable`(`dbPath`: kotlin.String, `key`: kotlin.ByteArray, `libraryKey`: kotlin.ByteArray, `endpointUrl`: kotlin.String): LibraryCore {
+            return FfiConverterTypeLibraryCore.lift(
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_constructor_librarycore_open_portable(
+
+
+        FfiConverterString.lower(`dbPath`),
+        FfiConverterByteArray.lower(`key`),
+        FfiConverterByteArray.lower(`libraryKey`),
+        FfiConverterString.lower(`endpointUrl`),_status)
 }
     )
     }
@@ -87948,6 +88014,25 @@ public object FfiConverterSequenceTypeSpeakSource: FfiConverterRustBuffer<List<S
         FfiConverterByteArray.lower(`configBytes`),_status)
 }
 
+
+
+        /**
+         * Validates and canonicalizes a member-controlled portable endpoint before
+         * a first vault chooses its remote profile.
+         *
+         * # Errors
+         * `Rejected` `bad_endpoint` for an endpoint outside the portable address rules.
+         */
+    @Throws(DutivaException::class) fun `libraryPortableEndpointBase`(`endpointUrl`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_func_library_portable_endpoint_base(
+
+
+        FfiConverterString.lower(`endpointUrl`),_status)
+}
+    )
+    }
 
 
         /**

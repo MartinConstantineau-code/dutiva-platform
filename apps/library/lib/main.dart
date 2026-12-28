@@ -22,6 +22,7 @@ import 'device_keys.dart';
 import 'device_state.dart';
 import 'files.dart';
 import 'first_run.dart';
+import 'portable.dart';
 import 'web_core.dart';
 import 'workspace.dart';
 
@@ -49,11 +50,13 @@ Future<void> main() async {
   String? theme;
   String? language;
   String? keyNotice;
+  String? portableEndpoint;
   final kept = <String, String?>{};
   try {
     theme = await store.getString(themeKey);
     language = await store.getString(languageKey);
     keyNotice = await store.getString(keyNoticeKey);
+    portableEndpoint = await store.getString(portableEndpointKey);
     for (final s in AccessSetting.values) {
       kept[s.key(prefsApp)] = await store.getString(s.key(prefsApp));
     }
@@ -67,6 +70,18 @@ Future<void> main() async {
     access: AccessSettings.fromStored((k) => kept[k], prefsApp),
     write: (key, value) => value == null ? store.remove(key) : store.setString(key, value),
   );
+  final portable = PortablePairing(
+    endpoint: portableEndpoint,
+    writeEndpoint: (endpoint) => endpoint == null
+        ? store.remove(portableEndpointKey)
+        : store.setString(portableEndpointKey, endpoint),
+    validateEndpoint: (endpoint) async {
+      await _initRust();
+      return LibraryCore.portableEndpointBase(endpointUrl: endpoint);
+    },
+  );
+  Future<Workspace> boot() => _boot(portable);
+
   // The look while the app is closed, scheduled where the member turned it on.
   await initBackgroundLook(backgroundLookDispatcher);
   GlideBinding.appReducedMotion = () => prefs.access.reduceMotion;
@@ -81,10 +96,11 @@ Future<void> main() async {
 
   runApp(
     LibraryApp(
-      boot: firstRunOffered ? firstRunGate.future.then((_) => _boot()) : _boot(),
+      boot: firstRunOffered ? firstRunGate.future.then((_) => boot()) : boot(),
       firstRunRestore: firstRunOffered ? firstRunRestore(_initRust) : null,
       firstRunReady: releaseFirstRun,
-      reboot: _boot,
+      reboot: boot,
+      portable: portable,
       quarantineDeviceCopy: kIsWeb
           ? null
           : () async => quarantineNativeVault(await deviceVaultPath('library.db')),
@@ -120,15 +136,19 @@ Future<void> _initRust() async {
   }
 }
 
-/// Opens the shelf. Without a configured project the core opens with no
-/// backend, every item on this device; a configured build uses Library's own.
-Future<Workspace> _boot() async {
+/// Opens the shelf. Without a configured project or portable endpoint the
+/// core opens with no backend, every item on this device; a configured build
+/// uses Library's own backend unless the person chose a portable endpoint.
+Future<Workspace> _boot(PortablePairing portable) async {
   await _initRust();
+  final portableEndpoint = portable.endpoint.trim();
   final LibraryCore core;
   if (kIsWeb) {
     // The browser keeps the store snapshot and its keys its own way
     // (ADR-0008); the store key itself is only migration input now.
-    core = _supabaseUrl.isEmpty || _anonKey.isEmpty
+    core = portableEndpoint.isNotEmpty
+        ? await openWebCore(portableEndpoint: portableEndpoint)
+        : _supabaseUrl.isEmpty || _anonKey.isEmpty
         ? await openWebCore()
         : await openWebCore(supabaseUrl: _supabaseUrl, anonKey: _anonKey);
   } else {
@@ -136,7 +156,14 @@ Future<Workspace> _boot() async {
     final dbPath = '${dir.path}/library.db';
     final libraryKey = await nativeVaultKey(keyName: libraryItemsKeyName);
     final key = await legacyLibraryStoreKey();
-    core = _supabaseUrl.isEmpty || _anonKey.isEmpty
+    core = portableEndpoint.isNotEmpty
+        ? await LibraryCore.openPortable(
+            dbPath: dbPath,
+            key: key,
+            libraryKey: libraryKey,
+            endpointUrl: portableEndpoint,
+          )
+        : _supabaseUrl.isEmpty || _anonKey.isEmpty
         ? await LibraryCore.openLibrary(dbPath: dbPath, key: key, libraryKey: libraryKey)
         : await LibraryCore.openHosted(
             dbPath: dbPath,
@@ -145,6 +172,22 @@ Future<Workspace> _boot() async {
             url: _supabaseUrl,
             anonKey: _anonKey,
           );
+  }
+  if (portable.hasSetup) {
+    try {
+      final secret = portable.pairingSecret;
+      if (secret != null && secret.isNotEmpty && await core.signedInEmail() == null) {
+        await core.libraryPairPortable(pairingSecret: secret);
+        portable.notePaired();
+      }
+      // Registration is deliberately not automatic: it is the first key-bound
+      // ciphertext. The person may still need to adopt this library's recovery
+      // code or complete device transfer before finishing it in Settings.
+      final registration = await core.libraryDeviceRegistration();
+      if (registration?.registered == true) portable.noteComplete();
+    } on Object catch (e) {
+      portable.noteFailed(e);
+    }
   }
   final workspace = Workspace(
     BridgeCore(core),
@@ -155,7 +198,7 @@ Future<Workspace> _boot() async {
     saveLibraryKey: kIsWeb
         ? (bytes) => replaceWebVaultKey('library-items', bytes)
         : (bytes) => _writeDeviceKey(libraryItemsKeyName, bytes),
-    hostedOffered: _supabaseUrl.isNotEmpty && _anonKey.isNotEmpty,
+    hostedOffered: portableEndpoint.isEmpty && _supabaseUrl.isNotEmpty && _anonKey.isNotEmpty,
   );
   await workspace.load();
   workspace.startRecompaction();

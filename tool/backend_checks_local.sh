@@ -22,6 +22,22 @@ case "$mode" in
     require deno
     clean python3 backends/library/supabase/tests/library_live_postgrest.py
     ;;
+  library-conformance)
+    require python3
+    require docker
+    require deno
+    require psql
+    report_dir="$(mktemp -d /tmp/dutiva-library-conformance.XXXXXXXX)"
+    clean python3 tool/library_sync_conformance.py \
+      --profile reference-local \
+      --fixture-dir "$report_dir/reference-fixture" \
+      --report "$report_dir/reference-report.json"
+    clean python3 tool/library_sync_conformance.py \
+      --profile portable-local \
+      --fixture-dir "$report_dir/portable-fixture" \
+      --report "$report_dir/portable-report.json"
+    echo "library conformance reports: $report_dir"
+    ;;
   sentinel-live)
     require python3
     require docker
@@ -243,7 +259,7 @@ case "$mode" in
     fi
     ;;
   *)
-    echo "Usage: bash tool/backend_checks_local.sh {integrity|library-live|sentinel-live|hr-advisor-live|invest-postgrest|invest-browser-export|press-postgrest|wellness-postgrest|library-supabase|hr-legacy-boundary|hr-node|invest-sql|wellness-sql|ops-sql|press-sql|sentinel-sql|library-sql|hr-proposal-sql|hr-full-sql|hr-candidate-sql|hr-vitest|invest-vitest|hr-scanner|hr-deno|invest-deno|wellness-deno|ops-deno|press-deno|sentinel-deno|library-deno}" >&2
+    echo "Usage: bash tool/backend_checks_local.sh {integrity|library-live|library-conformance|sentinel-live|hr-advisor-live|invest-postgrest|invest-browser-export|press-postgrest|wellness-postgrest|library-supabase|hr-legacy-boundary|hr-node|invest-sql|wellness-sql|ops-sql|press-sql|sentinel-sql|library-sql|hr-proposal-sql|hr-full-sql|hr-candidate-sql|hr-vitest|invest-vitest|hr-scanner|hr-deno|invest-deno|wellness-deno|ops-deno|press-deno|sentinel-deno|library-deno}" >&2
     exit 2
     ;;
 esac

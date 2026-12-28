@@ -325,6 +325,34 @@ impl LibraryCore {
             .map_err(Into::into)
     }
 
+    /// Validates and canonicalizes a member-controlled portable endpoint.
+    pub fn portable_endpoint_base(endpoint_url: String) -> Result<String, Failure> {
+        Ok(DutivaLibraryCore::portable_endpoint_base(&endpoint_url)?)
+    }
+
+    /// Opens Dutiva Library against a member-controlled portable endpoint.
+    pub fn open_portable(
+        db_path: String,
+        key: Vec<u8>,
+        library_key: Vec<u8>,
+        endpoint_url: String,
+    ) -> Result<Self, Failure> {
+        let key: [u8; 32] = key
+            .try_into()
+            .map_err(|_| Failure::of(crate::api::core::FailureKind::StoreLocked))?;
+        let library_key: [u8; 32] = library_key
+            .try_into()
+            .map_err(|_| Failure::of(crate::api::core::FailureKind::StoreLocked))?;
+        DutivaLibraryCore::open_portable(Path::new(&db_path), &key, &library_key, &endpoint_url)
+            .map(Self)
+            .map_err(Into::into)
+    }
+
+    /// Claims one portable pairing secret and adopts its device credential.
+    pub fn library_pair_portable(&self, pairing_secret: String) -> Result<(), Failure> {
+        Ok(self.0.library_pair_portable(&pairing_secret)?)
+    }
+
     /// Starts a sign-in code for the member's email.
     pub fn request_code(&self, email: String) -> Result<(), Failure> {
         Ok(self.0.request_code(&email)?)

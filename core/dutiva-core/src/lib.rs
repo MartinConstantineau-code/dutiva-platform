@@ -153,6 +153,8 @@ pub mod hr_sign;
 pub mod hr_work;
 #[cfg(feature = "sync")]
 mod http;
+#[cfg(feature = "shelf")]
+pub mod portable;
 #[cfg(feature = "sync")]
 #[doc(hidden)]
 pub use http::{OwnTransportCancelGuard, own_transport_cancel_guard};

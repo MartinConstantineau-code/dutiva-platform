@@ -656,6 +656,14 @@ pub(crate) struct Shelf {
     /// Hosted device inventory mutations. A durable exact operation must not
     /// race a second operation for the same device in this vault.
     pub(crate) hosted_devices: Mutex<()>,
+    /// Portable pairing and hosted registration both write the same durable
+    /// device identity. Serialize them so a pairing-seeded credential-bound id
+    /// cannot be overwritten by a concurrently minted registration id.
+    pub(crate) hosted_registration: Mutex<()>,
+    /// One portable pairing claim at a time. Its pre-network durable state is
+    /// exact, but exactness must not depend on the app serializing concurrent
+    /// pairing calls for the same vault.
+    pub(crate) portable_pairing: Mutex<()>,
 }
 
 impl Shelf {
@@ -732,6 +740,24 @@ pub(crate) const HOSTED_DEVICE_REGISTERED: &str = "library_hosted_device_registe
 pub(crate) const HOSTED_DEVICE_RENAME_PREFIX: &str = "library_hosted_device_rename:";
 pub(crate) const HOSTED_DEVICE_REVOKE_PREFIX: &str = "library_hosted_device_revoke:";
 const MAX_DEVICE_LABEL: usize = 80;
+
+/// A portable pairing claim's durable pre-network payload. The plaintext
+/// secrets stay inside this encrypted vault; object-only backup publication
+/// scrubs the row with the other member-endpoint credentials. It is written
+/// before the first claim network use so a lost answer can only be retried
+/// byte-for-byte.
+pub(crate) const PORTABLE_PAIRING_STATE: &str = "library_portable_pairing_claim";
+
+#[derive(serde::Serialize, serde::Deserialize)]
+struct PortablePairingState {
+    v: u8,
+    endpoint: String,
+    pairing_secret: String,
+    device_id: String,
+    credential: String,
+    credential_hash: String,
+    claim_id: String,
+}
 
 #[derive(serde::Serialize, serde::Deserialize)]
 struct HostedDeviceRenameOp {
@@ -1154,6 +1180,7 @@ impl LibraryCoreRef<'_> {
 /// narrow crate-private implementation context above.
 pub struct LibraryCore {
     core: Core,
+    portable_endpoint: Option<String>,
 }
 
 impl LibraryCore {
@@ -1289,7 +1316,10 @@ impl LibraryCore {
         core.protect_local_data_on_owner_change();
         *lock(&core.shelf.pack) = Some(Keys::derive(&key));
         *lock(&core.shelf.key) = Some(key);
-        Ok(Self { core })
+        Ok(Self {
+            core,
+            portable_endpoint: None,
+        })
     }
 
     /// Opens Dutiva Library against its Supabase project. The project holds
@@ -1312,6 +1342,191 @@ impl LibraryCore {
             library_key.expose(),
             Box::new(crate::supabase::Supabase::library(url, anon_key)),
         )
+    }
+
+    /// Validates and canonicalizes a member-controlled portable endpoint
+    /// address before a first vault chooses its remote profile.
+    ///
+    /// # Errors
+    /// `Rejected("bad_endpoint")` when the endpoint is malformed or plaintext
+    /// outside a private/loopback network location.
+    pub fn portable_endpoint_base(endpoint_url: &str) -> Result<String> {
+        crate::portable::endpoint_base(endpoint_url)
+    }
+
+    /// Opens Dutiva Library against a member-controlled portable endpoint.
+    /// The endpoint holds ciphertext sync state only; the unwrapped library
+    /// key never leaves this device.
+    ///
+    /// # Errors
+    /// `Rejected("bad_endpoint")` when the endpoint is malformed or plaintext
+    /// outside a private/loopback network location; otherwise as
+    /// [`LibraryCore::open`].
+    pub fn open_portable(
+        db_path: &std::path::Path,
+        key: &[u8; 32],
+        library_key: &[u8; 32],
+        endpoint_url: &str,
+    ) -> Result<Self> {
+        let endpoint = Self::portable_endpoint_base(endpoint_url)?;
+        let (store, library_key) = Self::open_store(db_path, key, library_key)?;
+        let mut opened = Self::with_store_remote(
+            store,
+            library_key.expose(),
+            Box::new(crate::portable::Portable::library(&endpoint)?),
+        )?;
+        opened.portable_endpoint = Some(endpoint);
+        Ok(opened)
+    }
+
+    /// Claims one portable pairing secret and adopts its device credential as
+    /// this vault's sign-in. The complete pairing payload is written inside
+    /// the encrypted vault before its first network use, so a lost answer is
+    /// retried byte-for-byte rather than becoming a second claim. Success also
+    /// seeds the hosted-device id that registration must use because `DLP1`
+    /// credentials are bound to that device.
+    ///
+    /// This first product primitive is for a fresh portable sign-in only:
+    /// restoring access for a vault that still carries registration material
+    /// remains a separate recovery flow.
+    ///
+    /// # Errors
+    /// `Rejected` for a malformed, unknown, expired or consumed pairing;
+    /// `InvalidShelf` (`not_portable`, `already_signed_in`,
+    /// `already_registered`, `pairing_pending`, `unreadable`) for local state
+    /// that cannot safely be overwritten; `Offline` for an uncertain network
+    /// effect; or a store/server failure.
+    pub fn library_pair_portable(&self, pairing_secret: &str) -> Result<()> {
+        let endpoint = self
+            .portable_endpoint
+            .as_deref()
+            .ok_or_else(|| invalid("not_portable"))?;
+        if !crate::portable::valid_pairing_secret(pairing_secret) {
+            return Err(CoreError::Rejected("invalid_pairing".into()));
+        }
+        let _one_at_a_time = lock(&self.core.shelf.portable_pairing);
+        let _registration = lock(&self.core.shelf.hosted_registration);
+        {
+            let db = self.core.db();
+            if crate::api::load_session(&db)?.is_some() {
+                return Err(invalid("already_signed_in"));
+            }
+            if db.meta_get(HOSTED_DEVICE_ID)?.is_some()
+                || db.meta_get(HOSTED_DEVICE_LABEL)?.is_some()
+                || db.meta_get(HOSTED_DEVICE_CIPHER)?.is_some()
+                || db.meta_get(HOSTED_DEVICE_REGISTERED)?.is_some()
+            {
+                return Err(invalid("already_registered"));
+            }
+        }
+
+        let state = self.portable_pairing_state(endpoint, pairing_secret)?;
+        let portable = crate::portable::Portable::library(endpoint)?;
+        let claimed = portable.claim_pairing(
+            &state.pairing_secret,
+            &state.device_id,
+            &state.credential_hash,
+            &state.claim_id,
+        );
+        let member_id = match claimed {
+            Ok(member_id) => member_id,
+            Err(error) => {
+                if matches!(
+                    &error,
+                    CoreError::Rejected(code)
+                        if matches!(
+                            code.as_str(),
+                            "invalid_pairing"
+                                | "pairing_not_found"
+                                | "pairing_expired"
+                                | "pairing_consumed"
+                                | "operation_conflict"
+                        )
+                ) {
+                    self.core.db().meta_set(PORTABLE_PAIRING_STATE, None)?;
+                }
+                return Err(error);
+            }
+        };
+        let session = crate::portable::initial_session(
+            &member_id,
+            &state.device_id,
+            endpoint,
+            &state.credential,
+        )?;
+        self.adopt_portable_pairing(&state, &session)
+    }
+
+    fn portable_pairing_state(
+        &self,
+        endpoint: &str,
+        pairing_secret: &str,
+    ) -> Result<PortablePairingState> {
+        let db = self.core.db();
+        if let Some(text) = db.meta_get(PORTABLE_PAIRING_STATE)? {
+            let state: PortablePairingState =
+                serde_json::from_str(&text).map_err(|_| invalid("unreadable"))?;
+            if state.v != 1
+                || !crate::portable::valid_lower_uuid(&state.device_id)
+                || !crate::portable::valid_lower_uuid(&state.claim_id)
+                || !crate::portable::valid_pairing_secret(&state.pairing_secret)
+                || crate::portable::credential_hash(&state.credential)
+                    .map_err(|_| invalid("unreadable"))?
+                    != state.credential_hash
+            {
+                return Err(invalid("unreadable"));
+            }
+            if state.endpoint != endpoint || state.pairing_secret != pairing_secret {
+                return Err(invalid("pairing_pending"));
+            }
+            return Ok(state);
+        }
+
+        let device_id = Uuid::new_v4().hyphenated().to_string();
+        let claim_id = Uuid::new_v4().hyphenated().to_string();
+        let (credential, credential_hash) = crate::portable::generate_device_credential()?;
+        let state = PortablePairingState {
+            v: 1,
+            endpoint: endpoint.to_owned(),
+            pairing_secret: pairing_secret.to_owned(),
+            device_id,
+            credential,
+            credential_hash,
+            claim_id,
+        };
+        let encoded = serde_json::to_string(&state).map_err(|_| CoreError::Store("json".into()))?;
+        db.meta_set(PORTABLE_PAIRING_STATE, Some(&encoded))?;
+        Ok(state)
+    }
+
+    fn adopt_portable_pairing(
+        &self,
+        state: &PortablePairingState,
+        session: &crate::remote::Session,
+    ) -> Result<()> {
+        let db = self.core.db();
+        if db
+            .meta_get(crate::api::OWNER_KEY)?
+            .is_some_and(|owner| owner != session.user_id)
+        {
+            return Err(CoreError::Rejected("different_account".into()));
+        }
+        let session_json =
+            serde_json::to_string(session).map_err(|_| CoreError::Store("bad_session".into()))?;
+        let tx = db.conn.unchecked_transaction()?;
+        for (meta_key, value) in [
+            (crate::api::OWNER_KEY, session.user_id.as_str()),
+            (crate::api::SESSION_KEY, session_json.as_str()),
+            (HOSTED_DEVICE_ID, state.device_id.as_str()),
+        ] {
+            tx.execute(
+                "INSERT INTO meta (key, value) VALUES (?1, ?2)                  ON CONFLICT (key) DO UPDATE SET value = excluded.value",
+                params![meta_key, value],
+            )?;
+        }
+        tx.execute("DELETE FROM meta WHERE key = ?1", [PORTABLE_PAIRING_STATE])?;
+        tx.commit()?;
+        Ok(())
     }
 
     /// Starts a sign-in code for the member's email. Library sign-up is
@@ -2654,6 +2869,7 @@ impl LibraryCoreRef<'_> {
     /// authoritative revocation evidence retires that exact retry and starts a
     /// fresh replacement identity.
     pub(crate) fn library_register_device(&self, label: &str) -> Result<String> {
+        let _registration = lock(&self.shelf_state().hosted_registration);
         self.library_register_device_inner(label, 0)
     }
 
@@ -2669,6 +2885,19 @@ impl LibraryCoreRef<'_> {
                 db.meta_get(HOSTED_DEVICE_CIPHER)?,
                 db.meta_get(HOSTED_DEVICE_REGISTERED)?,
             )
+        };
+        // Successful portable pairing seeds exactly this one-field partial
+        // state before any label exists. It is not a sent registration: it is
+        // the device id the `DLP1` credential is bound to, so registration
+        // must reuse it rather than minting an unpaired id.
+        let paired_device_id = if existing_id.is_some()
+            && existing_label.is_none()
+            && existing_cipher.is_none()
+            && existing_registered.is_none()
+        {
+            existing_id.clone()
+        } else {
+            None
         };
         let mut key_lifecycle = None;
         let mut compatibility_proven = false;
@@ -2701,7 +2930,9 @@ impl LibraryCoreRef<'_> {
                 });
                 self.ensure_hosted_device_key_compatible()?;
                 compatibility_proven = true;
-                let id = Uuid::new_v4().hyphenated().to_string();
+                let id =
+                    paired_device_id.unwrap_or_else(|| Uuid::new_v4().hyphenated().to_string());
+                Uuid::parse_str(&id).map_err(|_| invalid("unreadable"))?;
                 let key = self.library_key()?;
                 let cipher = seal_hosted_device_label(&key, &id, label)?;
                 let db = self.db();
@@ -3074,12 +3305,19 @@ impl LibraryCoreRef<'_> {
     /// expired access token once as every hosted read does.
     pub(crate) fn library_hosted_usage(&self) -> Result<LibraryHostedUsage> {
         self.shelf_product()?;
+        let device_id = self.db().meta_get(HOSTED_DEVICE_ID)?;
         let mut session = self.core.fresh_session()?;
-        match self.core.remote.library_hosted_usage(&session.access_token) {
+        match self
+            .core
+            .remote
+            .library_hosted_usage(&session.access_token, device_id.as_deref())
+        {
             Ok(usage) => Ok(usage),
             Err(CoreError::SignedOut) => {
                 session = self.core.renew(&session)?;
-                self.core.remote.library_hosted_usage(&session.access_token)
+                self.core
+                    .remote
+                    .library_hosted_usage(&session.access_token, device_id.as_deref())
             }
             Err(err) => Err(err),
         }
@@ -3091,19 +3329,22 @@ impl LibraryCoreRef<'_> {
         let mut rows = Vec::new();
         let mut seen = std::collections::HashSet::new();
         let mut after: Option<String> = None;
+        let device_id = self.db().meta_get(HOSTED_DEVICE_ID)?;
         let mut session = self.core.fresh_session()?;
         loop {
-            let page = match self
-                .core
-                .remote
-                .library_devices(&session.access_token, after.as_deref())
-            {
+            let page = match self.core.remote.library_devices(
+                &session.access_token,
+                device_id.as_deref(),
+                after.as_deref(),
+            ) {
                 Ok(page) => page,
                 Err(CoreError::SignedOut) => {
                     session = self.core.renew(&session)?;
-                    self.core
-                        .remote
-                        .library_devices(&session.access_token, after.as_deref())?
+                    self.core.remote.library_devices(
+                        &session.access_token,
+                        device_id.as_deref(),
+                        after.as_deref(),
+                    )?
                 }
                 Err(err) => return Err(err),
             };
@@ -3278,12 +3519,13 @@ impl LibraryCoreRef<'_> {
         }
         // Device registration ciphertext is key-bound network evidence even
         // before its completion marker: rekeying would orphan an exact retry
-        // or make a sent row unreadable. Signing in alone does not count;
-        // the owner marker is not sealed under the library key.
+        // or make a sent row unreadable. Signing in and a portable pairing's
+        // bare credential-bound device id do not count; neither is sealed
+        // under the library key, so endpoint access can be paired before the
+        // key-transfer ceremony and then register under the adopted key.
         let registration: i64 = db.conn.query_row(
-            "SELECT EXISTS(SELECT 1 FROM meta WHERE key IN (?1, ?2, ?3, ?4))",
+            "SELECT EXISTS(SELECT 1 FROM meta WHERE key IN (?1, ?2, ?3))",
             params![
-                HOSTED_DEVICE_ID,
                 HOSTED_DEVICE_LABEL,
                 HOSTED_DEVICE_CIPHER,
                 HOSTED_DEVICE_REGISTERED
@@ -5516,6 +5758,7 @@ mod tests {
         fn library_devices(
             &self,
             _: &str,
+            _: Option<&str>,
             after_device_id: Option<&str>,
         ) -> Result<Vec<crate::remote::LibraryDeviceRow>> {
             lock(&self.device_read_afters).push(after_device_id.map(str::to_owned));
@@ -5531,6 +5774,7 @@ mod tests {
         fn library_hosted_usage(
             &self,
             access_token: &str,
+            _: Option<&str>,
         ) -> Result<dutiva_types::shelf::LibraryHostedUsage> {
             let mut server = lock(&self.hosted);
             server.usage_calls.push(access_token.to_owned());
@@ -8636,6 +8880,259 @@ mod tests {
         let _ = std::fs::remove_file(&path);
         let _ = std::fs::remove_file(format!("{}-wal", path.display()));
         let _ = std::fs::remove_file(format!("{}-shm", path.display()));
+    }
+
+    #[test]
+    fn portable_endpoint_base_is_public_input_validation() {
+        assert_eq!(
+            LibraryCore::portable_endpoint_base(" HTTPS://SYNC.EXAMPLE/library/ ").unwrap(),
+            "https://sync.example/library"
+        );
+        assert!(matches!(
+            LibraryCore::portable_endpoint_base("http://sync.example"),
+            Err(CoreError::Rejected(reason)) if reason == "bad_endpoint"
+        ));
+    }
+
+    #[test]
+    fn portable_pairing_rejects_a_noncanonical_secret_before_network_use() {
+        let path = std::env::temp_dir().join(format!(
+            "dutiva-library-pairing-invalid-{}.db",
+            Uuid::new_v4()
+        ));
+        let core = LibraryCore::open_portable(&path, &[1; 32], &LIB, "http://127.0.0.1:9").unwrap();
+        for secret in [
+            "dlp1-aaaa-aaaa-aaaa-aaaa-aaaa-aaaa-aaaa-aaaa",
+            "DLP1-AAAA-AAAA",
+            "DLP1-AAAA-AAAA-AAAA-AAAA-AAAA-AAAA-AAAA-AAA0",
+        ] {
+            assert!(matches!(
+                core.library_pair_portable(secret),
+                Err(CoreError::Rejected(reason)) if reason == "invalid_pairing"
+            ));
+        }
+        assert_eq!(
+            core.core.db().meta_get(PORTABLE_PAIRING_STATE).unwrap(),
+            None
+        );
+        drop(core);
+        let _ = std::fs::remove_file(&path);
+        let _ = std::fs::remove_file(format!("{}-wal", path.display()));
+        let _ = std::fs::remove_file(format!("{}-shm", path.display()));
+    }
+
+    #[test]
+    fn portable_pairing_replays_the_exact_claim_after_a_dropped_answer() {
+        let member = "22222222-2222-4222-8222-222222222222";
+        let (address, rx) = crate::portable::tests::serve(vec![
+            (0, serde_json::Value::Null),
+            (
+                200,
+                serde_json::json!({ "ok": true, "claimed": true, "memberId": member }),
+            ),
+        ]);
+        let path =
+            std::env::temp_dir().join(format!("dutiva-library-pairing-{}.db", Uuid::new_v4()));
+        let core = LibraryCore::open_portable(&path, &[1; 32], &LIB, &address).unwrap();
+        let (pairing_secret, _) = crate::portable::generate_pairing_secret().unwrap();
+
+        assert!(matches!(
+            core.library_pair_portable(&pairing_secret),
+            Err(CoreError::Offline)
+        ));
+        assert!(
+            core.core
+                .db()
+                .meta_get(PORTABLE_PAIRING_STATE)
+                .unwrap()
+                .is_some()
+        );
+        core.library_pair_portable(&pairing_secret).unwrap();
+
+        let first = rx.recv_timeout(std::time::Duration::from_secs(2)).unwrap();
+        let second = rx.recv_timeout(std::time::Duration::from_secs(2)).unwrap();
+        assert_eq!(first.0, "POST /pairing HTTP/1.1");
+        assert_eq!(second.0, "POST /pairing HTTP/1.1");
+        assert_eq!(first.2, second.2);
+        let claim: serde_json::Value = serde_json::from_str(&first.2).unwrap();
+        assert_eq!(claim["action"], "claim_pairing");
+        assert_eq!(claim["pairingSecret"], pairing_secret);
+        let device_id = claim["deviceId"].as_str().unwrap();
+        assert_eq!(
+            core.core
+                .db()
+                .meta_get(HOSTED_DEVICE_ID)
+                .unwrap()
+                .as_deref(),
+            Some(device_id)
+        );
+        assert_eq!(
+            core.core.db().meta_get(PORTABLE_PAIRING_STATE).unwrap(),
+            None
+        );
+        assert_eq!(
+            core.signed_in_email().unwrap().as_deref(),
+            Some(address.as_str())
+        );
+
+        // Endpoint access is intentionally independent of the library key:
+        // the person can pair first, adopt the transferred key, and only then
+        // register the credential-bound device under that key.
+        let transferred_key = crate::shelf_crypt::SecretKey::from_bytes([9; 32]);
+        let transferred_recovery = crate::shelf_key::recovery_code(&transferred_key);
+        core.borrow()
+            .shelf_adopt_recovery_code(&transferred_recovery)
+            .unwrap();
+        assert_eq!(
+            core.borrow().shelf_recovery_code().unwrap(),
+            transferred_recovery
+        );
+        assert_eq!(
+            core.core
+                .db()
+                .meta_get(HOSTED_DEVICE_ID)
+                .unwrap()
+                .as_deref(),
+            Some(device_id)
+        );
+
+        assert_eq!(
+            code(core.library_pair_portable(&pairing_secret).unwrap_err()),
+            "already_signed_in"
+        );
+        drop(core);
+        let _ = std::fs::remove_file(&path);
+        let _ = std::fs::remove_file(format!("{}-wal", path.display()));
+        let _ = std::fs::remove_file(format!("{}-shm", path.display()));
+    }
+
+    #[test]
+    fn portable_pairing_pending_state_is_not_overwritten_and_terminal_refusal_clears_it() {
+        let member = "22222222-2222-4222-8222-222222222222";
+        let (pending_address, rx) = crate::portable::tests::serve(vec![
+            (0, serde_json::Value::Null),
+            (
+                200,
+                serde_json::json!({ "ok": true, "claimed": true, "memberId": member }),
+            ),
+        ]);
+        let path = std::env::temp_dir().join(format!(
+            "dutiva-library-pairing-pending-{}.db",
+            Uuid::new_v4()
+        ));
+        let core = LibraryCore::open_portable(&path, &[1; 32], &LIB, &pending_address).unwrap();
+        let (first_secret, _) = crate::portable::generate_pairing_secret().unwrap();
+        assert!(matches!(
+            core.library_pair_portable(&first_secret),
+            Err(CoreError::Offline)
+        ));
+        let first_body = rx.recv_timeout(std::time::Duration::from_secs(2)).unwrap();
+        let (other_secret, _) = crate::portable::generate_pairing_secret().unwrap();
+        assert_eq!(
+            code(core.library_pair_portable(&other_secret).unwrap_err()),
+            "pairing_pending"
+        );
+        assert!(
+            core.core
+                .db()
+                .meta_get(PORTABLE_PAIRING_STATE)
+                .unwrap()
+                .unwrap()
+                .contains(&first_secret)
+        );
+        drop(core);
+        let _ = first_body;
+        let _ = std::fs::remove_file(&path);
+        let _ = std::fs::remove_file(format!("{}-wal", path.display()));
+        let _ = std::fs::remove_file(format!("{}-shm", path.display()));
+
+        let (refusing_address, _rx) = crate::portable::tests::serve(vec![(
+            410,
+            serde_json::json!({ "ok": false, "error": "pairing_expired" }),
+        )]);
+        let path = std::env::temp_dir().join(format!(
+            "dutiva-library-pairing-expired-{}.db",
+            Uuid::new_v4()
+        ));
+        let core = LibraryCore::open_portable(&path, &[1; 32], &LIB, &refusing_address).unwrap();
+        let (expired_secret, _) = crate::portable::generate_pairing_secret().unwrap();
+        assert!(matches!(
+            core.library_pair_portable(&expired_secret),
+            Err(CoreError::Rejected(reason)) if reason == "pairing_expired"
+        ));
+        assert_eq!(
+            core.core.db().meta_get(PORTABLE_PAIRING_STATE).unwrap(),
+            None
+        );
+        drop(core);
+        let _ = std::fs::remove_file(&path);
+        let _ = std::fs::remove_file(format!("{}-wal", path.display()));
+        let _ = std::fs::remove_file(format!("{}-shm", path.display()));
+    }
+
+    #[test]
+    fn a_bare_portable_pairing_device_id_does_not_block_key_adoption() {
+        let core = LibraryCore::with_store(Store::open_in_memory(&[1; 32]).unwrap(), &LIB).unwrap();
+        assert!(core.borrow().shelf_empty().unwrap());
+        core.borrow()
+            .db()
+            .meta_set(
+                HOSTED_DEVICE_ID,
+                Some("11111111-1111-4111-8111-111111111111"),
+            )
+            .unwrap();
+        assert!(core.borrow().shelf_empty().unwrap());
+        let key = crate::shelf_crypt::SecretKey::from_bytes([9; 32]);
+        let recovery = crate::shelf_key::recovery_code(&key);
+        core.borrow().shelf_adopt_recovery_code(&recovery).unwrap();
+        assert_eq!(
+            core.borrow()
+                .db()
+                .meta_get(HOSTED_DEVICE_ID)
+                .unwrap()
+                .as_deref(),
+            Some("11111111-1111-4111-8111-111111111111")
+        );
+        assert_eq!(
+            core.borrow().shelf_recovery_code().unwrap(),
+            crate::shelf_key::recovery_code(&key)
+        );
+        core.borrow()
+            .db()
+            .meta_set(HOSTED_DEVICE_CIPHER, Some("ciphertext"))
+            .unwrap();
+        assert!(!core.borrow().shelf_empty().unwrap());
+    }
+
+    #[test]
+    fn hosted_registration_reuses_a_portable_pairing_device_id() {
+        let paired = "11111111-1111-4111-8111-111111111111";
+        let calls = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let fake = AuthFake {
+            registration_calls: calls.clone(),
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        core.borrow()
+            .db()
+            .meta_set(HOSTED_DEVICE_ID, Some(paired))
+            .unwrap();
+
+        assert_eq!(
+            core.library_register_device("Ada’s portable laptop")
+                .unwrap(),
+            paired
+        );
+        assert_eq!(lock(&calls)[0].0, paired);
+        let registration = core.library_device_registration().unwrap().unwrap();
+        assert_eq!(registration.id, paired);
+        assert!(registration.registered);
     }
 
     #[test]

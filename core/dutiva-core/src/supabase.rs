@@ -1020,8 +1020,10 @@ impl Remote for Supabase {
     fn library_devices(
         &self,
         access_token: &str,
+        device_id: Option<&str>,
         after_device_id: Option<&str>,
     ) -> Result<Vec<crate::remote::LibraryDeviceRow>> {
+        let _ = device_id;
         let mut path = "/rest/v1/shelf_devices?select=device_id,label_ciphertext,registered_at,revoked_at&order=device_id.asc&limit=500".to_owned();
         if let Some(after) = after_device_id {
             path.push_str("&device_id=gt.");
@@ -1034,7 +1036,9 @@ impl Remote for Supabase {
     fn library_hosted_usage(
         &self,
         access_token: &str,
+        device_id: Option<&str>,
     ) -> Result<dutiva_types::shelf::LibraryHostedUsage> {
+        let _ = device_id;
         let allowance = exactly_one(self.get::<Vec<LibraryAccountAllowanceRow>>(
             "/rest/v1/shelf_accounts?select=allowance_bytes",
             access_token,
@@ -4006,7 +4010,7 @@ impl Remote for Supabase {
     feature = "careers_core",
     feature = "shelf"
 ))]
-fn function_status(status: u16, answer: Value) -> Result<Value> {
+pub(crate) fn function_status(status: u16, answer: Value) -> Result<Value> {
     match status {
         200..=299 => Ok(answer),
         401 => Err(CoreError::SignedOut),

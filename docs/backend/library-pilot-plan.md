@@ -222,14 +222,15 @@ implementation rather than the object-only backup/export milestone:
 1. **Done:** the founder approved object storage plus a small sync endpoint as
    the first full bring-your-own-cloud target, with object-only encrypted
    backup/export implemented first.
-2. **Endpoint ownership:** choose the first endpoint shape. Options include a
-   member-operated small service, a Dutiva-documented self-hosted portable
-   PostgreSQL service, a constrained managed ordering service, or a local-only
-   first increment. The endpoint must not become a generalized Dutiva account
+2. **Done:** the founder chose the portable self-hosted PostgreSQL endpoint as
+   the first endpoint shape. It must not become a generalized Dutiva account
    backend by default.
-3. **Identity/pairing:** choose how devices authenticate to the endpoint and
-   how pairing/recovery material is represented without weakening local
-   accountless use.
+3. **Done:** the founder chose pairing-issued device credentials for endpoint
+   authentication. The accepted profile is [`DLP1`](../specs/library-portable-pairing.md):
+   bootstrap and additional-device pairing secrets are hash-only endpoint
+   evidence, device credentials are member/device-bound and hash-only
+   endpoint-side, and Library-key transfer remains the separate recovery or
+   device-transfer ceremony. Local accountless use remains independent.
 4. **Credential custody:** decide who holds object-store credentials in the
    member-owned profile, who may sign object operations, and how rotation or
    compromise is handled.
@@ -276,16 +277,25 @@ implementation rather than the object-only backup/export milestone:
    vectors before refactoring interactive sync in the core. The proposed
    extraction is [`DLS1`](../specs/library-sync-protocol.md), with canonical
    vectors in [`library-sync-vectors.json`](../specs/library-sync-vectors.json);
-   endpoint conformance evidence remains open.
+   an initial conformance subset exists, while full endpoint conformance
+   evidence remains open.
 3. Build the conformance harness against the existing disposable reference
-   implementation, following the proposed
+   implementation, following the
    [endpoint conformance design](library-sync-conformance.md). The initial
+   26-case endpoint-neutral runner is implemented; endpoint-neutral cases pass
+   against both disposable profiles, with the two `DLP1` profile cases passing
+   portable-local and skipping reference-local, but most adverse cases remain
+   open. The initial
    [synchronization alternatives evaluation](library-sync-alternatives.md)
    explains why established replication/sync libraries are design references
    rather than drop-in replacements; revisit that evaluation before choosing
    an implementation framework.
 4. Implement the narrowest member-controlled endpoint adapter needed by the
-   approved profile.
+   approved portable PostgreSQL/`DLP1` pairing profile. The first
+   direct-PostgreSQL adapter slice exists under
+   [`backends/library/portable/`](../../backends/library/portable/README.md);
+   it has disposable live pairing/device-credential evidence only and still
+   requires production hardening, provider evidence and client integration.
 5. Prove backup/recovery and second-device activation before interactive
    multi-device sync expansion.
 6. Only then integrate the Library client behind explicit configuration.
