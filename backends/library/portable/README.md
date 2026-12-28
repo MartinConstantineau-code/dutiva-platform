@@ -1,9 +1,13 @@
 # Portable Library endpoint
 
-**Status:** implementation slice (2026-12-28). The adapter has live evidence against
-disposable PostgreSQL 18 and the repository's test-only SigV4 object double, including the first
-`DLP1` pairing/device-credential lifecycle. It is not yet full `DLS1` conformance evidence,
-production hardening evidence, provider evidence or complete product client integration.
+**Status:** implementation slice (2026-12-29). The adapter passes the full 27-case `DLS1`
+conformance corpus under its own authentication and deployment binding — real migration chain, real
+pairing/device-credential lifecycle, real HTTP server — against disposable PostgreSQL 18 and the
+repository's test-only SigV4 object double, with corpus coverage of every black-box-testable
+protocol section 15 bullet and adversarial nonconformance-detection evidence alongside
+(validations 0261, 0262, 0263). A conformance pass is a gate for client integration, not production
+authorization: it is not yet production hardening evidence, provider evidence or complete product
+client integration.
 
 This directory is the first backend-neutral/member-controlled Library endpoint adapter. It reuses
 the reviewed edge routers and PostgreSQL functions while removing the Supabase Auth, PostgREST,
@@ -45,7 +49,7 @@ integrated key transfer pairing UX or rollback/fork detection.
 - `functions/server.ts` — one small HTTP server exposing `/pairing`, `/sync`, `/storage`,
   `/sweep` and `/health`.
 - `tests/live_test.py` — thin portable-local wrapper around
-  `tool/library_sync_conformance.py`. The resulting 26-case report is portable adapter evidence only;
+  `tool/library_sync_conformance.py`. The resulting 27-case report is portable adapter evidence only;
   it is not full `DLS1` conformance or production-shaped provider validation.
 
 ## Setup contract

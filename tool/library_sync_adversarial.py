@@ -293,10 +293,56 @@ def probe_duplicate_dedupe(endpoints, device_id):
     }
 
 
+def probe_endpoint_unavailability(endpoints, device_id):
+    """Endpoint unavailability (protocol section 15): a mutation attempted
+    against an unreachable endpoint surfaces as a transport failure — never
+    as a success, a protocol refusal or a hang — and commits nothing, so the
+    same operation bytes apply cleanly once the endpoint is reachable again."""
+    write_body = fresh_write_body()
+    forwarded = dict(write_body, action="write", deviceId=device_id)
+    sock = socket.socket()
+    sock.bind(("127.0.0.1", 0))
+    dead_port = sock.getsockname()[1]
+    sock.close()
+    refused = False
+    try:
+        post_json(
+            f"http://127.0.0.1:{dead_port}/",
+            forwarded,
+            {"authorization": f"Bearer {endpoints.token}"},
+            timeout=3,
+        )
+    except (urllib.error.URLError, ConnectionError, TimeoutError, OSError):
+        refused = True
+    need(refused, "unreachable endpoint write did not surface as a transport failure")
+    status, applied = post_json(
+        endpoints.sync_url,
+        forwarded,
+        {"authorization": f"Bearer {endpoints.token}"},
+    )
+    need(
+        status == 200 and applied.get("outcome") == "applied",
+        "write after unavailability did not apply cleanly — the unreachable attempt must have committed nothing",
+        (status, applied),
+    )
+    status, retry = post_json(
+        endpoints.sync_url,
+        forwarded,
+        {"authorization": f"Bearer {endpoints.token}"},
+    )
+    need(
+        status == 200 and retry == applied,
+        "exact retry after unavailability differed from committed receipt",
+        (applied, retry),
+    )
+    return {"unreachableSurfacedAsTransportFailure": True, "exactRetryAfterReavailability": True}
+
+
 RECOVERY_PROBES = {
     "lossy.truncated-body-exact-retry": probe_truncation_recovery,
     "lossy.delay-beyond-timeout-exact-retry": probe_delay_recovery,
     "lossy.duplicate-request-dedupe": probe_duplicate_dedupe,
+    "lossy.endpoint-unavailable-transport-failure": probe_endpoint_unavailability,
 }
 
 

@@ -19,6 +19,7 @@ import json
 import ipaddress
 import os
 from pathlib import Path
+import re
 import secrets
 import shutil
 import socket
@@ -249,6 +250,8 @@ class Context:
     response_loss_collection_id: str | None = None
     erasure_extra_chunks: int = 0
     erasure_extra_bytes: int = 0
+    dedupe_chunk_id: str | None = None
+    dedupe_bytes: bytes = b""
 
     def request(self, surface, action, token, device_id=None, **fields):
         body = dict(fields)
@@ -1595,6 +1598,39 @@ def case_rate_limited_exact_retry(ctx):
     return {"rateLimitedExactRetry": refusal, "feedUnchanged": True}
 
 
+EXPORT_TOP_LEVEL_KEYS = {
+    "ok", "allowanceBytes", "storedBytes", "metadataBytes", "usageUpdatedAt",
+    "devices", "recoveryKey", "rows", "cursor", "complete",
+}
+EXPORT_DEVICE_KEYS = {"deviceId", "labelCiphertext", "registeredAt", "revokedAt"}
+EXPORT_RECOVERY_KEYS = {"format", "ciphertext", "createdAt", "updatedAt"}
+EXPORT_ROW_KEYS = {
+    "targetKind", "targetId", "recordVersion", "ciphertext",
+    "tombstoned", "serverRevision", "serverUpdatedAt",
+}
+PLAINTEXT_KEY_PATTERN = re.compile(
+    r"title|file.?name|note|search|thumbnail|plaintext|library.?key|recovery.?code|secret", re.IGNORECASE
+)
+
+
+def scan_forbidden_keys(value, path="$"):
+    """Recursively collect key paths whose name suggests plaintext member
+    content. Protocol section 8.1 permits only ciphertext and opaque
+    lifecycle/quota metadata in an export answer: no plaintext titles, file
+    names, notes, search text, thumbnails, library keys or recovery codes."""
+    found = []
+    if isinstance(value, dict):
+        for key, child in value.items():
+            child_path = f"{path}.{key}"
+            if isinstance(key, str) and PLAINTEXT_KEY_PATTERN.search(key):
+                found.append(child_path)
+            found.extend(scan_forbidden_keys(child, child_path))
+    elif isinstance(value, list):
+        for index, child in enumerate(value):
+            found.extend(scan_forbidden_keys(child, f"{path}[{index}]"))
+    return found
+
+
 def case_export(ctx):
     status, exported = ctx.request("sync", "export", ctx.endpoints.token, cursor=0)
     need(status == 200 and exported.get("ok") is True, "export failed", (status, exported))
@@ -1605,7 +1641,147 @@ def case_export(ctx):
     need(isinstance(devices, list) and any(row.get("deviceId") == ctx.device_id for row in devices), "export omitted device", devices)
     rows = exported.get("rows")
     need(isinstance(rows, list) and any(row.get("targetId") == ctx.item_id for row in rows), "export omitted item row", rows)
-    return {"storedBytes": expected_bytes, "devicePresent": True, "itemPresent": True}
+    need(
+        exported.get("complete") is True,
+        "corpus ordering assumption broken: unpaged export must be complete within the endpoint row cap for paging comparison",
+        {"rows": len(rows), "complete": exported.get("complete")},
+    )
+
+    # Metadata minimization (protocol section 8.1): the answer is ciphertext
+    # and opaque lifecycle/quota metadata only. Shape assertions pin the exact
+    # permitted key sets so a future adapter cannot widen exposure silently.
+    unexpected_top = set(exported) - EXPORT_TOP_LEVEL_KEYS
+    need(not unexpected_top, "export carried unexpected top-level metadata keys", sorted(unexpected_top))
+    for row in devices:
+        need(
+            isinstance(row, dict) and set(row) <= EXPORT_DEVICE_KEYS,
+            "export device row carried keys beyond the minimized inventory shape",
+            sorted(set(row) - EXPORT_DEVICE_KEYS) if isinstance(row, dict) else row,
+        )
+    recovery = exported.get("recoveryKey")
+    if recovery is not None:
+        need(
+            isinstance(recovery, dict) and set(recovery) <= EXPORT_RECOVERY_KEYS,
+            "export recovery row carried keys beyond the minimized envelope shape",
+            sorted(set(recovery) - EXPORT_RECOVERY_KEYS) if isinstance(recovery, dict) else recovery,
+        )
+    for row in rows:
+        need(
+            isinstance(row, dict) and set(row) <= EXPORT_ROW_KEYS,
+            "export sync row carried keys beyond the sealed-row shape",
+            sorted(set(row) - EXPORT_ROW_KEYS) if isinstance(row, dict) else row,
+        )
+    forbidden = scan_forbidden_keys(exported)
+    need(not forbidden, "export carried plaintext-shaped metadata keys", forbidden)
+    return {
+        "storedBytes": expected_bytes,
+        "devicePresent": True,
+        "itemPresent": True,
+        "minimizationKeysPinned": True,
+    }
+
+
+def case_export_paging(ctx):
+    # Paging (protocol section 8.1): export rows follow the same cursor/limit
+    # contract as feed. Pagination is a pure segmentation of one ordered
+    # sequence — chained to completion, any page size must reconstruct the
+    # same row sequence. Rows may be cut short of the row limit by the byte
+    # budget, so no fixed page count is asserted; the invariant is the
+    # reconstruction itself. This case runs late in the corpus because
+    # meaningful paging needs the rows earlier cases accumulate; it is
+    # read-only and therefore safe to order anywhere before erasure.
+    def chain(limit, page_bound):
+        sequence = []
+        page_count = 0
+        cursor = 0
+        while True:
+            page_count += 1
+            need(page_count <= page_bound, "export paging did not terminate", {"pages": page_count, "limit": limit})
+            status, page = ctx.request("sync", "export", ctx.endpoints.token, cursor=cursor, limit=limit)
+            need_wellformed_feed_page(status, page, cursor, limit, f"export limit-{limit} page {page_count}")
+            need(
+                isinstance(page.get("devices"), list) and "storedBytes" in page,
+                f"export limit-{limit} page {page_count} omitted account metadata",
+                sorted(page.keys()) if isinstance(page, dict) else page,
+            )
+            page_rows = page.get("rows")
+            need(len(page_rows) <= limit, f"export limit-{limit} page {page_count} exceeded the requested row limit", page_rows)
+            sequence.extend((row.get("serverRevision"), row.get("targetId")) for row in page_rows)
+            if page.get("complete") is True:
+                break
+            need(page_rows, f"export limit-{limit} page {page_count} was empty yet incomplete — paging cannot progress", page)
+            need(page.get("cursor") != cursor, f"export limit-{limit} page {page_count} cursor did not advance", page)
+            cursor = page["cursor"]
+        return sequence, page_count
+
+    single_row_chain, single_row_pages = chain(1, 500)
+    need(len(single_row_chain) >= 2, "corpus ordering assumption broken: export paging needs at least two sync rows", single_row_chain)
+    wide_chain, wide_pages = chain(7, len(single_row_chain) + 2)
+    need(
+        wide_chain == single_row_chain,
+        "export paging reconstruction differed between page sizes — pagination is not a pure segmentation",
+        {"singleRow": single_row_chain, "wide": wide_chain},
+    )
+
+    # Object export paging (conformance design 4.8): export_chunks keyset
+    # pages must not repeat chunks, must chain truthfully to completion, and
+    # signed download bytes must match the exported chunk. The quota case's
+    # dedupe chunk is the byte-comparison fixture because its object is
+    # guaranteed present — earlier corpus chunks may already be drained.
+    need(ctx.dedupe_chunk_id and ctx.dedupe_bytes, "quota case did not stash the dedupe chunk fixture")
+    exported_chunks = []
+    chunk_pages = 0
+    after = None
+    while True:
+        chunk_pages += 1
+        need(chunk_pages <= 64, "export_chunks paging did not terminate", {"pages": chunk_pages})
+        fields = {"limit": 1}
+        if after is not None:
+            fields["afterChunkId"] = after
+        status, page = ctx.request("storage", "export_chunks", ctx.endpoints.token, **fields)
+        need(status == 200 and isinstance(page, dict), "export_chunks page failed", (status, page))
+        chunks = page.get("chunks")
+        need(isinstance(chunks, list), "export_chunks omitted chunk list", page)
+        need(len(chunks) <= 1, "export_chunks page exceeded the requested limit", chunks)
+        need(isinstance(page.get("complete"), bool), "export_chunks completion flag missing or not boolean", page)
+        for chunk in chunks:
+            need(
+                isinstance(chunk.get("sealedBytes"), int) and 43 <= chunk["sealedBytes"] <= 262186,
+                "export_chunks row byte size outside the declared sealed-bytes domain",
+                chunk,
+            )
+            exported_chunks.append(chunk)
+        if page.get("complete") is True:
+            break
+        need(chunks, "export_chunks page was empty yet incomplete — paging cannot progress", page)
+        need(page.get("cursor") and page.get("cursor") != after, "export_chunks cursor did not advance", page)
+        after = page["cursor"]
+    chunk_ids = [chunk.get("chunkId") for chunk in exported_chunks]
+    need(len(chunk_ids) == len(set(chunk_ids)), "object export pages repeated a chunk", chunk_ids)
+    need(
+        chunk_ids == sorted(chunk_ids),
+        "object export pages not in keyset order",
+        chunk_ids,
+    )
+    dedupe_matches = [chunk for chunk in exported_chunks if chunk.get("chunkId") == ctx.dedupe_chunk_id]
+    need(len(dedupe_matches) == 1, "dedupe chunk missing from object export", chunk_ids)
+    need(dedupe_matches[0].get("sealedBytes") == len(ctx.dedupe_bytes), "dedupe chunk export byte count differed", dedupe_matches[0])
+    need(dedupe_matches[0].get("url"), "dedupe chunk export omitted the signed download URL", {k: v for k, v in dedupe_matches[0].items() if k != "url"})
+    get_status, got, _ = object_request("GET", dedupe_matches[0]["url"])
+    need(
+        get_status == 200 and got == ctx.dedupe_bytes,
+        "signed export download bytes differed from the exported chunk",
+        {"status": get_status, "bytes": len(got)},
+    )
+    return {
+        "pagedRowsReconstructed": len(single_row_chain),
+        "singleRowPages": single_row_pages,
+        "widePages": wide_pages,
+        "segmentationConsistent": True,
+        "exportedChunks": len(chunk_ids),
+        "objectExportNoRepeats": True,
+        "signedBytesMatch": True,
+    }
 
 
 def case_cleanup_status(ctx):
@@ -1671,9 +1847,55 @@ def case_tombstone_object_cleanup(ctx):
 def case_quota_reservation_refusal(ctx):
     need(ctx.control, "missing control hook")
     allowance = 5_000_000_000
-    ctx.control.set_stored_bytes(ctx.user_id, allowance - 1)
     quota_item = str(uuid.uuid4())
     quota_chunk = secrets.token_hex(32)
+
+    # Ledger a self-contained minimal chunk first: the dedupe positive path
+    # needs a chunk that is still ledgered at quota time, and the shared
+    # corpus chunk has already been deleted by the tombstone cases.
+    dedupe_bytes = b"\x44" * 43
+    dedupe_item = str(uuid.uuid4())
+    dedupe_chunk = secrets.token_hex(32)
+    status, dedupe_opened = ctx.request(
+        "storage", "open_upload", ctx.endpoints.token,
+        opId=str(uuid.uuid4()),
+        itemId=dedupe_item,
+        expectedChunks=1,
+        totalSealedBytes=len(dedupe_bytes),
+    )
+    need(status == 200 and dedupe_opened.get("manifestId"), "dedupe open_upload failed", (status, dedupe_opened))
+    dedupe_manifest = dedupe_opened["manifestId"]
+    status, added = ctx.request(
+        "storage", "add_chunks", ctx.endpoints.token,
+        manifestId=dedupe_manifest,
+        chunks=[{"chunkId": dedupe_chunk, "sealedBytes": len(dedupe_bytes)}],
+    )
+    need(status == 200 and added.get("inserted") == 1, "dedupe add_chunks failed", (status, added))
+    status, signed = ctx.request(
+        "storage", "sign_upload", ctx.endpoints.token,
+        manifestId=dedupe_manifest,
+        chunkId=dedupe_chunk,
+    )
+    need(status == 200 and signed.get("url"), "dedupe sign_upload failed", (status, {k: v for k, v in signed.items() if k != "url"}))
+    put_status, _, _ = object_request("PUT", signed["url"], dedupe_bytes)
+    need(200 <= put_status < 300, "dedupe signed object PUT failed", put_status)
+    status, completed = ctx.request(
+        "storage", "complete_chunk", ctx.endpoints.token,
+        manifestId=dedupe_manifest,
+        chunkId=dedupe_chunk,
+    )
+    need(status == 200 and completed.get("sealedBytes") == len(dedupe_bytes), "dedupe complete_chunk failed", (status, completed))
+    status, committed = ctx.request(
+        "storage", "commit_upload", ctx.endpoints.token,
+        manifestId=dedupe_manifest,
+    )
+    need(status == 200 and committed.get("committed") is True, "dedupe commit_upload failed", (status, committed))
+    ctx.erasure_extra_bytes += len(dedupe_bytes)
+    ctx.erasure_extra_chunks += 1
+    ctx.dedupe_chunk_id = dedupe_chunk
+    ctx.dedupe_bytes = dedupe_bytes
+
+    ctx.control.set_stored_bytes(ctx.user_id, allowance - 1)
     try:
         status, opened = ctx.request(
             "storage", "open_upload", ctx.endpoints.token,
@@ -1693,9 +1915,52 @@ def case_quota_reservation_refusal(ctx):
             "quota_exceeded",
             "declared bytes exceeded the remaining quota boundary",
         )
+
+        # Dedupe positive path (protocol section 9): already-ledgered chunks
+        # add no reservation, so dedupe remains available even at a full
+        # allowance. Declaration of the ledgered chunk must not be
+        # quota-refused, signing must report the object already present, and
+        # the dedupe commit must succeed without new object bytes.
+        status, reup_opened = ctx.request(
+            "storage", "open_upload", ctx.endpoints.token,
+            opId=str(uuid.uuid4()),
+            itemId=str(uuid.uuid4()),
+            expectedChunks=1,
+            totalSealedBytes=len(dedupe_bytes),
+        )
+        need(status == 200 and reup_opened.get("manifestId"), "dedupe re-upload open failed at full allowance", (status, reup_opened))
+        status, redeclared = ctx.request(
+            "storage", "add_chunks", ctx.endpoints.token,
+            manifestId=reup_opened["manifestId"],
+            chunks=[{"chunkId": dedupe_chunk, "sealedBytes": len(dedupe_bytes)}],
+        )
+        need(
+            status == 200,
+            "already-ledgered chunk declaration was refused at a full allowance — dedupe must add no reservation",
+            (status, redeclared),
+        )
+        status, resigned = ctx.request(
+            "storage", "sign_upload", ctx.endpoints.token,
+            manifestId=reup_opened["manifestId"],
+            chunkId=dedupe_chunk,
+        )
+        need(
+            status == 200 and resigned.get("alreadyPresent") is True,
+            "dedupe re-upload did not report the ledgered object already present at a full allowance",
+            (status, {k: v for k, v in resigned.items() if k != "url"}),
+        )
+        status, recommitted = ctx.request(
+            "storage", "commit_upload", ctx.endpoints.token,
+            manifestId=reup_opened["manifestId"],
+        )
+        need(
+            status == 200 and recommitted.get("committed") is True,
+            "dedupe commit was refused at a full allowance — no new object bytes should be ledgered",
+            (status, recommitted),
+        )
     finally:
-        ctx.control.set_stored_bytes(ctx.user_id, len(ctx.sealed))
-    return {"boundaryOpenAdmitted": True, "reservationRefusal": refusal}
+        ctx.control.set_stored_bytes(ctx.user_id, len(ctx.sealed) + len(dedupe_bytes))
+    return {"boundaryOpenAdmitted": True, "reservationRefusal": refusal, "dedupeAvailableAtFullAllowance": True}
 
 
 def case_sweep(ctx):
@@ -1842,6 +2107,54 @@ def case_tombstone_retention_lifecycle(ctx):
 
 def case_erasure(ctx):
     need(ctx.control, "missing control hook")
+
+    # Incomplete-object evidence (protocol sections 13.1/15): erasure must
+    # cover the union of ledgered and upload-expected ciphertext objects.
+    # Land a full chunk object without committing its upload — present in
+    # the store, expected by an open manifest, never ledgered — so the
+    # finish assertions below prove erasure drained it too.
+    incomplete_bytes = b"\x45" * 43
+    incomplete_chunk = secrets.token_hex(32)
+    status, incomplete_opened = ctx.request(
+        "storage", "open_upload", ctx.endpoints.token,
+        opId=str(uuid.uuid4()),
+        itemId=str(uuid.uuid4()),
+        expectedChunks=1,
+        totalSealedBytes=len(incomplete_bytes),
+    )
+    need(status == 200 and incomplete_opened.get("manifestId"), "incomplete-fixture open_upload failed", (status, incomplete_opened))
+    incomplete_manifest = incomplete_opened["manifestId"]
+    status, added = ctx.request(
+        "storage", "add_chunks", ctx.endpoints.token,
+        manifestId=incomplete_manifest,
+        chunks=[{"chunkId": incomplete_chunk, "sealedBytes": len(incomplete_bytes)}],
+    )
+    need(status == 200 and added.get("inserted") == 1, "incomplete-fixture add_chunks failed", (status, added))
+    status, signed = ctx.request(
+        "storage", "sign_upload", ctx.endpoints.token,
+        manifestId=incomplete_manifest,
+        chunkId=incomplete_chunk,
+    )
+    need(status == 200 and signed.get("url"), "incomplete-fixture sign_upload failed", (status, {k: v for k, v in signed.items() if k != "url"}))
+    put_status, _, _ = object_request("PUT", signed["url"], incomplete_bytes)
+    need(200 <= put_status < 300, "incomplete-fixture object PUT failed", put_status)
+    status, completed = ctx.request(
+        "storage", "complete_chunk", ctx.endpoints.token,
+        manifestId=incomplete_manifest,
+        chunkId=incomplete_chunk,
+    )
+    need(status == 200 and completed.get("sealedBytes") == len(incomplete_bytes), "incomplete-fixture complete_chunk failed", (status, completed))
+    need(
+        ctx.control.chunk_object_exists(ctx.user_id, incomplete_chunk),
+        "incomplete-fixture object missing before erasure",
+        incomplete_chunk,
+    )
+    # complete_chunk ledgers the chunk atomically (protocol section 14 item
+    # 5) even though its upload never commits, so it joins the erasure
+    # ciphertext accounting exactly like a committed chunk.
+    ctx.erasure_extra_chunks += 1
+    ctx.erasure_extra_bytes += len(incomplete_bytes)
+
     operation_id = str(uuid.uuid4())
     status, erasing = ctx.request(
         "storage", "erase_account", ctx.endpoints.token,
@@ -1921,6 +2234,7 @@ CASE_IMPL = {
     "sync.delete-tombstone-exact-retry": case_delete_tombstone_exact_retry,
     "storage.tombstone-object-cleanup": case_tombstone_object_cleanup,
     "sync.export-metadata": case_export,
+    "sync.export-paging": case_export_paging,
     "storage.cleanup-status-array": case_cleanup_status,
     "storage.quota-reservation-refusal": case_quota_reservation_refusal,
     "sweep.authorization-and-empty-pass": case_sweep,

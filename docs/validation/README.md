@@ -28,7 +28,7 @@ of the same metadata.
 
 ## Metadata coverage
 
-- 12 of 287 records carry explicit `evidence-metadata` blocks.
+- 13 of 288 records carry explicit `evidence-metadata` blocks.
 - Older records remain indexed with inferred date/product/environment signals so
   they are machine-discoverable without pretending the inference is proof.
 
@@ -297,6 +297,7 @@ of the same metadata.
 | [0260-supabase-compat-scaffold.md](0260-supabase-compat-scaffold.md) | Validation 0260 — self-hosted Supabase compatibility scaffold and portable sweep endpoints | focused validation | 2026-12-28 | disposable | passed | invest, wellness, press, ops, sentinel, library, hr |
 | [0261-library-sync-conformance-harness.md](0261-library-sync-conformance-harness.md) | Validation 0261 — Library DLS1 conformance harness first increment | focused validation | 2026-12-28 | disposable | passed | library |
 | [0262-library-sync-adversarial-doubles.md](0262-library-sync-adversarial-doubles.md) | Validation 0262 — Library DLS1 adversarial doubles harness | focused validation | 2026-12-29 | disposable | passed | library |
+| [0263-library-sync-spec15-coverage.md](0263-library-sync-spec15-coverage.md) | Validation 0263 — Library DLS1 spec-15 coverage completion | focused validation | 2026-12-29 | disposable | passed | library |
 | [adr-compliance-round-11.md](adr-compliance-round-11.md) | Architecture compliance traceability — round 11 | ADR acceptance/history | 2026-12-07 | unspecified | see-record | hr, careers, invest, wellness, press |
 | [adr-engineering-continuation.md](adr-engineering-continuation.md) | Engineering continuation — 2026-12-08 | ADR acceptance/history | 2026-12-08 | unspecified | passed | — |
 | [adr-final-acceptance.md](adr-final-acceptance.md) | Architectural acceptance evidence snapshot — ADR-0001–0036, 2026-12 | ADR acceptance/history | 2026-12-06 | mixed | informational | hr, careers, invest, wellness, press, ops, sentinel, library |

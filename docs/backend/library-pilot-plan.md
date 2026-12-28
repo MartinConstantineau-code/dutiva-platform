@@ -280,16 +280,16 @@ implementation rather than the object-only backup/export milestone:
    vectors before refactoring interactive sync in the core. The proposed
    extraction is [`DLS1`](../specs/library-sync-protocol.md), with canonical
    vectors in [`library-sync-vectors.json`](../specs/library-sync-vectors.json);
-   full endpoint conformance evidence now exists — the 26-case corpus passes
+   full endpoint conformance evidence now exists — the 27-case corpus passes
    in full against the portable binding, with adversarial nonconformance
    detection evidence alongside it (see step 3).
 3. Build the conformance harness against the existing disposable reference
    implementation, following the
-   [endpoint conformance design](library-sync-conformance.md). The 26-case
+   [endpoint conformance design](library-sync-conformance.md). The 27-case
    endpoint-neutral runner passes in full against both disposable profiles
-   (26/26 portable-local including the two `DLP1` pairing cases, 24 passed
+   (27/27 portable-local including the two `DLP1` pairing cases, 25 passed
    with those two correctly skipping reference-local), host-only without
-   Docker. The adversarial-doubles meta-harness
+   Docker, with protocol section 15 coverage mapped in validation 0263. The adversarial-doubles meta-harness
    ([validation 0262](../validation/0262-library-sync-adversarial-doubles.md))
    closes the adverse-case gap: lossy-transport faults all recover
    byte-identically, four misordering-endpoint MITM variants are detected

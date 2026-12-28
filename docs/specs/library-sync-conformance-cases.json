@@ -122,7 +122,7 @@
       "dependsOn": [
         "sync.write-exact-retry-feed"
       ],
-      "summary": "export metadata reflects ciphertext object accounting and device inventory"
+      "summary": "export metadata reflects ciphertext object accounting and device inventory, and minimized key shapes exclude plaintext member content"
     },
     {
       "id": "storage.cleanup-status-array",
@@ -208,7 +208,7 @@
       "dependsOn": [
         "sync.delete-tombstone-exact-retry"
       ],
-      "summary": "one-byte remaining quota boundary admits open-upload state but refuses a 64-byte declaration as quota_exceeded without ledgering it"
+      "summary": "one-byte remaining quota boundary admits open-upload state but refuses a 64-byte declaration as quota_exceeded without ledgering it, while an already-ledgered chunk adds no reservation so dedupe signing and commit remain available at a full allowance"
     },
     {
       "id": "sweep.authorization-and-empty-pass",
@@ -241,6 +241,16 @@
         "sync.feed-byte-budget"
       ],
       "summary": "a fresh tombstone stays out of retention; an aged tombstone is prepared behind signed-PUT drainage, swept to exact per-item zero and retains sync tombstone metadata"
+    },
+    {
+      "id": "sync.export-paging",
+      "protocolSection": "export",
+      "capabilities": [],
+      "dependsOn": [
+        "sync.export-metadata",
+        "storage.quota-reservation-refusal"
+      ],
+      "summary": "export row paging follows the feed cursor contract: chained single-row pages reconstruct the unpaged row sequence exactly with truthful completion and account metadata present on every page; object export pages do not repeat chunks, chain in keyset order, and signed download bytes match the exported chunk"
     },
     {
       "id": "erasure.drainage-and-exact-retry",
