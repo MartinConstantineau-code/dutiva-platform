@@ -29,6 +29,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core_port.dart';
 import 'first_run.dart';
+import 'portable.dart';
 import 'first_run_screen.dart';
 import 'shell.dart';
 import 'ui.dart';
@@ -39,6 +40,7 @@ const prefsApp = 'library';
 const themeKey = 'library.theme';
 const languageKey = 'library.language';
 const keyNoticeKey = 'library.key_notice';
+const portableEndpointKey = 'library.portable_endpoint';
 
 /// Keeps one choice; `null` removes it.
 typedef PrefWriter = Future<void> Function(String key, String? value);
@@ -123,6 +125,7 @@ class LibraryApp extends StatefulWidget {
     this.quarantineDeviceCopy,
     this.firstRunRestore,
     this.firstRunReady,
+    this.portable,
     this.web = false,
     this.hosted = false,
     this.places,
@@ -144,8 +147,12 @@ class LibraryApp extends StatefulWidget {
   /// Native first-run restore, only while no vault file exists.
   final LibraryFirstRunRestore? firstRunRestore;
 
-  /// Lets the gated boot begin after Start empty or a completed restore.
+  /// Lets the gated boot begin after Start empty, portable pairing input or
+  /// a completed restore.
   final void Function()? firstRunReady;
+
+  /// Process-local portable pairing setup and its plain endpoint preference.
+  final PortablePairing? portable;
   final Prefs prefs;
 
   /// In a browser: the key's notice adds the browser's limits.
@@ -276,6 +283,7 @@ class _LibraryAppState extends State<LibraryApp> {
     if (firstRun != null && !_firstRunDone) {
       return FirstRunScreen(
         restore: firstRun,
+        portable: widget.portable,
         finish: () {
           widget.firstRunReady?.call();
           if (mounted) setState(() => _firstRunDone = true);
@@ -332,7 +340,13 @@ class _LibraryAppState extends State<LibraryApp> {
                   w.touch();
                   return KeyEventResult.ignored;
                 },
-                child: Shell(places: _places, prefs: prefs, workspace: w, web: web),
+                child: Shell(
+                  places: _places,
+                  prefs: prefs,
+                  workspace: w,
+                  portable: widget.portable,
+                  web: web,
+                ),
               ),
             ),
           );

@@ -15,8 +15,13 @@ The core now has portable client transport and first high-level pairing primitiv
 (`core/dutiva-core/src/portable.rs`, `core/dutiva-core/src/shelf.rs`):
 endpoint validation, `DLP1` secret generation, pairing/rotation calls, exact interrupted-rotation
 recovery, durable exact pairing claims, pairing-bound registration-id seeding and action-shaped
-sync/storage HTTP. It is deliberately not yet product pairing UI, endpoint-access recovery for an
-already registered vault, key transfer UX or rollback/fork detection.
+sync/storage HTTP. The app now has a fresh-device pairing UI slice: first-run endpoint/pairing
+input, process-memory secret carrying, automatic endpoint-access pairing after the vault opens,
+and an explicit Settings finish step that can route through recovery-code/device-transfer key
+adoption before key-bound encrypted registration. The first-run choice is still either/or with
+backup restore; pairing a restored vault is part of the unfinished existing-vault endpoint
+migration. It is deliberately not yet endpoint-access recovery for an already registered vault,
+integrated key transfer pairing UX or rollback/fork detection.
 
 ## Components
 

@@ -18,18 +18,27 @@ import 'backup.dart';
 import 'deleted.dart';
 import 'hosted.dart';
 import 'own.dart';
+import 'portable.dart';
+import 'portable_screen.dart';
 import 'ui.dart';
 import 'workspace.dart';
 
 class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({super.key, required this.workspace, required this.prefs, this.web = false});
+  const SettingsScreen({
+    super.key,
+    required this.workspace,
+    required this.prefs,
+    this.portable,
+    this.web = false,
+  });
   final Workspace workspace;
   final Prefs prefs;
+  final PortablePairing? portable;
   final bool web;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([workspace, prefs]),
+    listenable: Listenable.merge([workspace, prefs, ?portable]),
     builder: (context, _) {
       final u = workspace.usage;
       final fr = context.isFrench;
@@ -120,6 +129,29 @@ class SettingsScreen extends StatelessWidget {
                     workspace.setLargeUploadsOnMetered(v);
                   },
                 ),
+              if (portable case final portable?) ...[
+                if (portable.endpoint.isNotEmpty)
+                  ListTile(
+                    key: const ValueKey('portable-sync'),
+                    leading: const Icon(LucideIcons.link),
+                    title: Text(context.t(LibraryCommon.portableSync)),
+                    subtitle: Text(
+                      workspace.hostedActive
+                          ? context.t(LibraryCommon.portableOn)
+                          : portable.lastError != null
+                          ? context.t(LibraryCommon.portableSetupIncomplete)
+                          : workspace.hostedEmail != null
+                          ? context.t(LibraryCommon.portablePending)
+                          : context.t(LibraryCommon.portableSyncHint),
+                    ),
+                    trailing: const Icon(LucideIcons.chevronRight),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => PortableScreen(workspace: workspace, portable: portable),
+                      ),
+                    ),
+                  ),
+              ],
               if (workspace.hostedOffered)
                 ListTile(
                   key: const ValueKey('hosted-sync'),

@@ -14,6 +14,7 @@ import 'package:dutiva_library/core_port.dart'
 import 'package:dutiva_library/device_state.dart';
 import 'package:dutiva_library/files.dart';
 import 'package:dutiva_library/first_run.dart';
+import 'package:dutiva_library/portable.dart';
 import 'package:dutiva_library/ui.dart'
     show backupFailureWords, failureWords, formatBytes, formatClock;
 import 'package:dutiva_library/workspace.dart';
@@ -81,6 +82,7 @@ Future<Pumped> pumpApp(
   bool hosted = false,
   bool backupActive = false,
   PrefWriter? prefWrite,
+  PortablePairing? portable,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -117,12 +119,43 @@ Future<Pumped> pumpApp(
     keyNoticeRead: keyRead,
     write: prefWrite ?? (key, value) async {},
   );
-  await tester.pumpWidget(LibraryApp(boot: Future.value(workspace), prefs: prefs, hosted: hosted));
+  await tester.pumpWidget(
+    LibraryApp(boot: Future.value(workspace), prefs: prefs, hosted: hosted, portable: portable),
+  );
   await tester.pumpAndSettle();
   return Pumped(core, workspace, prefs, out, mem);
 }
 
 String w(Msg m, {bool french = false}) => french ? m.fr : m.en;
+
+/// The widget fake's endpoint validator: production validation is the core's
+/// generated `LibraryCore.portableEndpointBase`; tests need only the same
+/// accepted/refused shapes they exercise.
+Future<String> fakePortableEndpoint(String endpoint) async {
+  final trimmed = endpoint.trim();
+  final privateHttp =
+      trimmed.startsWith('http://localhost') || trimmed.startsWith('http://192.168.');
+  if (trimmed.isEmpty ||
+      !(trimmed.startsWith('https://') || trimmed.startsWith('http://')) ||
+      (trimmed.startsWith('http://') && !privateHttp)) {
+    throw const Failure(kind: FailureKind.rejected, code: 'bad_endpoint');
+  }
+  var canonical = trimmed;
+  while (canonical.endsWith('/')) {
+    canonical = canonical.substring(0, canonical.length - 1);
+  }
+  return canonical;
+}
+
+PortablePairing testPortablePairing({
+  String? endpoint,
+  PortableEndpointWriter? writeEndpoint,
+  PortableEndpointValidator? validateEndpoint,
+}) => PortablePairing(
+  endpoint: endpoint,
+  writeEndpoint: writeEndpoint ?? (_) async {},
+  validateEndpoint: validateEndpoint ?? fakePortableEndpoint,
+);
 
 /// The visible screen's outermost list; every `TextField` has a small
 /// inner one, so a bare `.last` can scroll the wrong thing.
@@ -2041,6 +2074,7 @@ void main() {
       WidgetTester tester, {
       bool french = false,
       ThemeMode theme = ThemeMode.light,
+      PortablePairing? portable,
     }) async {
       tester.view.physicalSize = phone;
       tester.view.devicePixelRatio = 1;
@@ -2064,6 +2098,7 @@ void main() {
             if (!boot.isCompleted) boot.complete(workspace);
           },
           prefs: prefs,
+          portable: portable,
         ),
       );
       await tester.pumpAndSettle();
@@ -2096,6 +2131,209 @@ void main() {
       expect(fake.restored, ['backup-test']);
       expect(released(), isTrue);
       expect(fake.access?.secret, 's');
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('first run carries portable setup without writing the pairing secret', (
+      tester,
+    ) async {
+      final endpointWrites = <String?>[];
+      final portable = testPortablePairing(
+        writeEndpoint: (endpoint) async => endpointWrites.add(endpoint),
+      );
+      final (_, released) = await pumpFirstRun(tester, portable: portable);
+      await tap(tester, 'first-portable');
+      expect(find.text(LibraryCommon.portableIntro.en), findsOneWidget);
+      await tester.enterText(
+        find.byKey(const ValueKey('first-portable-endpoint')),
+        'https://sync.example.com',
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey('first-pairing-code')),
+        'DLP1-AAAA-AAAA-AAAA-AAAA-AAAA-AAAA-AAAA-AAAA',
+      );
+      await tap(tester, 'first-pair-portable');
+      expect(released(), isTrue);
+      expect(endpointWrites, ['https://sync.example.com']);
+      expect(portable.endpoint, 'https://sync.example.com');
+      expect(portable.pairingSecret, 'DLP1-AAAA-AAAA-AAAA-AAAA-AAAA-AAAA-AAAA-AAAA');
+      expect(portable.deviceLabel, LibraryCommon.thisDevice.en);
+      expect(endpointWrites.any((value) => value?.contains('DLP1-') ?? false), isFalse);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('an unusable portable endpoint is refused before the vault boot', (tester) async {
+      final endpointWrites = <String?>[];
+      final portable = testPortablePairing(
+        writeEndpoint: (endpoint) async => endpointWrites.add(endpoint),
+      );
+      final (_, released) = await pumpFirstRun(tester, portable: portable);
+      await tap(tester, 'first-portable');
+      await tester.enterText(
+        find.byKey(const ValueKey('first-portable-endpoint')),
+        'http://sync.example',
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey('first-pairing-code')),
+        'DLP1-AAAA-AAAA-AAAA-AAAA-AAAA-AAAA-AAAA-AAAA',
+      );
+      await tap(tester, 'first-pair-portable');
+      expect(find.text(LibraryCommon.portableEndpointInvalid.en), findsOneWidget);
+      expect(endpointWrites, isEmpty);
+      expect(released(), isFalse);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('portable encrypted sync pairing', () {
+    const endpoint = 'https://sync.example.com';
+    const code = 'DLP1-AAAA-AAAA-AAAA-AAAA-AAAA-AAAA-AAAA-AAAA';
+
+    test('first-run endpoint validation delegates to the core canonical form', () async {
+      final inputs = <String>[];
+      final portable = testPortablePairing(
+        validateEndpoint: (input) async {
+          inputs.add(input);
+          return 'https://sync.example/library';
+        },
+      );
+      await portable.begin(' HTTPS://SYNC.EXAMPLE/library/ ', code, LibraryCommon.thisDevice.en);
+      expect(inputs, [' HTTPS://SYNC.EXAMPLE/library/ ']);
+      expect(portable.endpoint, 'https://sync.example/library');
+    });
+
+    Future<void> openPortable(WidgetTester tester, {bool french = false}) async {
+      await tester.tap(find.text(w(LibraryCommon.settings, french: french)).last);
+      await tester.pumpAndSettle();
+      await tap(tester, 'portable-sync');
+    }
+
+    for (final size in [phone, laptop]) {
+      for (final french in [false, true]) {
+        for (final theme in [ThemeMode.light, ThemeMode.dark]) {
+          testWidgets('the portable setup reads: ${size == phone ? 'phone' : 'laptop'}, '
+              '${french ? 'FR' : 'EN'}, ${theme.name}', (tester) async {
+            final portable = testPortablePairing(endpoint: endpoint);
+            await pumpApp(tester, size: size, french: french, theme: theme, portable: portable);
+            await openPortable(tester, french: french);
+            expect(find.text(w(LibraryCommon.portableIntro, french: french)), findsOneWidget);
+            expect(find.text(endpoint), findsOneWidget);
+            expect(find.byKey(const ValueKey('portable-pairing-code')), findsOneWidget);
+            expect(find.byKey(const ValueKey('portable-device-label')), findsOneWidget);
+            await reveal(tester, find.byKey(const ValueKey('portable-pair')));
+            expect(find.byKey(const ValueKey('portable-pair')), findsOneWidget);
+            expect(tester.takeException(), isNull);
+          });
+        }
+      }
+    }
+
+    testWidgets('first-run setup opens the explicit finish step after the vault boots', (
+      tester,
+    ) async {
+      final portable = testPortablePairing(endpoint: endpoint);
+      await portable.begin(endpoint, code, LibraryCommon.thisDevice.en);
+      await pumpApp(tester, portable: portable);
+      expect(find.byKey(const ValueKey('portable-pairing-code')), findsOneWidget);
+      expect(find.byKey(const ValueKey('portable-pair')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('pairing registers this device and shows it paired', (tester) async {
+      final portable = testPortablePairing(endpoint: endpoint);
+      final p = await pumpApp(tester, portable: portable);
+      await openPortable(tester);
+      await tester.enterText(find.byKey(const ValueKey('portable-pairing-code')), code);
+      await tap(tester, 'portable-pair');
+      expect(p.core.portablePairingCalls, [code]);
+      expect(p.core.registrationCalls, 1);
+      expect(portable.pairingSecret, isNull);
+      expect(portable.deviceLabel, isNull);
+      expect(find.text(LibraryCommon.portableOn.en), findsOneWidget);
+      expect(find.byKey(const ValueKey('portable-error')), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a refused pairing code is explained and nothing is registered', (tester) async {
+      final portable = testPortablePairing(endpoint: endpoint);
+      final p = await pumpApp(tester, portable: portable);
+      p.core.portablePairingFailure = const Failure(
+        kind: FailureKind.rejected,
+        code: 'pairing_consumed',
+      );
+      await openPortable(tester);
+      await tester.enterText(find.byKey(const ValueKey('portable-pairing-code')), code);
+      await tap(tester, 'portable-pair');
+      expect(find.text(LibraryCommon.portablePairingRefused.en), findsOneWidget);
+      expect(p.core.registrationCalls, 0);
+      expect(portable.pairingSecret, code);
+      expect(
+        tester.widget<TextField>(find.byKey(const ValueKey('portable-pairing-code'))).enabled,
+        isTrue,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('an uncertain pairing attempt keeps its exact retry input locked', (tester) async {
+      final portable = testPortablePairing(endpoint: endpoint);
+      final p = await pumpApp(tester, portable: portable);
+      p.core.portablePairingFailure = const Failure(kind: FailureKind.offline, code: '');
+      await openPortable(tester);
+      await tester.enterText(find.byKey(const ValueKey('portable-pairing-code')), code);
+      await tap(tester, 'portable-pair');
+      expect(portable.pairingSecret, code);
+      expect(
+        tester.widget<TextField>(find.byKey(const ValueKey('portable-pairing-code'))).enabled,
+        isFalse,
+      );
+
+      p.core.portablePairingFailure = null;
+      await tap(tester, 'portable-pair');
+      expect(p.core.portablePairingCalls, [code, code]);
+      expect(find.text(LibraryCommon.portableOn.en), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('pending registration offers library-key adoption before finishing', (
+      tester,
+    ) async {
+      final portable = testPortablePairing(endpoint: endpoint);
+      final p = await pumpApp(tester, portable: portable);
+      p.core.registrationFailures = 1;
+      await openPortable(tester);
+      await tester.enterText(find.byKey(const ValueKey('portable-pairing-code')), code);
+      await tap(tester, 'portable-pair');
+      await tap(tester, 'portable-key-first');
+      expect(find.text(LibraryCommon.aboutKey.en), findsOneWidget);
+      expect(find.byKey(const ValueKey('use-recovery')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('an interrupted registration retries exactly, without pairing again', (
+      tester,
+    ) async {
+      final portable = testPortablePairing(endpoint: endpoint);
+      final p = await pumpApp(tester, portable: portable);
+      p.core.registrationFailures = 1;
+      await openPortable(tester);
+      await tester.enterText(find.byKey(const ValueKey('portable-pairing-code')), code);
+      await tap(tester, 'portable-pair');
+      await reveal(tester, find.text(LibraryCommon.portablePending.en));
+      expect(find.text(LibraryCommon.portablePending.en), findsOneWidget);
+      expect(p.core.portablePairingCalls, [code]);
+      expect(p.core.registrationCalls, 1);
+      expect(portable.pairingSecret, isNull);
+      expect(portable.deviceLabel, LibraryCommon.thisDevice.en);
+      expect(
+        tester.widget<TextField>(find.byKey(const ValueKey('portable-device-label'))).enabled,
+        isFalse,
+      );
+
+      await tap(tester, 'portable-pair');
+      expect(p.core.portablePairingCalls, [code]);
+      expect(p.core.registrationCalls, 2);
+      expect(p.core.deviceLabel, LibraryCommon.thisDevice.en);
+      expect(find.text(LibraryCommon.portableOn.en), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });

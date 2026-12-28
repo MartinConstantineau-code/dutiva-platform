@@ -17,6 +17,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
 import 'collections.dart';
+import 'portable.dart';
+import 'portable_screen.dart';
 import 'search.dart';
 import 'settings.dart';
 import 'shelf_screen.dart';
@@ -29,6 +31,7 @@ class Shell extends StatefulWidget {
     required this.prefs,
     required this.workspace,
     required this.places,
+    this.portable,
     this.web = false,
   });
 
@@ -37,6 +40,9 @@ class Shell extends StatefulWidget {
 
   /// Where the person is, in the browser's address bar and tab title.
   final Places places;
+
+  /// Process-local portable pairing setup, when this boot offers it.
+  final PortablePairing? portable;
   final bool web;
 
   @override
@@ -52,6 +58,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Plac
     LibraryCommon.settings,
   ];
   int _tab = 0;
+  bool _portableSetupOpened = false;
   late final _fade = AnimationController(vsync: this, duration: Motion.fast, value: 1);
   final _keys = FocusScopeNode(debugLabel: 'places');
   @override
@@ -92,6 +99,36 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Plac
   );
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _openPortableSetup());
+  }
+
+  /// Portable pairing is endpoint access only. Bring the person straight to
+  /// its explicit key-aware registration step while that setup is incomplete.
+  void _openPortableSetup() {
+    final portable = widget.portable;
+    final pendingRegistration =
+        portable != null &&
+        portable.endpoint.isNotEmpty &&
+        widget.workspace.hostedEmail != null &&
+        !widget.workspace.hostedActive;
+    if (_portableSetupOpened ||
+        portable == null ||
+        !(portable.hasSetup || pendingRegistration) ||
+        !mounted) {
+      return;
+    }
+    _portableSetupOpened = true;
+    placeKeys[3].currentState?.push(
+      MaterialPageRoute<void>(
+        builder: (_) => PortableScreen(workspace: widget.workspace, portable: portable),
+      ),
+    );
+    if (_tab != 3) _select(3);
+  }
+
+  @override
   void dispose() {
     _fade.dispose();
     _keys.dispose();
@@ -127,7 +164,15 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Plac
         _stack(0, ShelfScreen(workspace: w, prefs: widget.prefs, web: widget.web)),
         _stack(1, CollectionsScreen(workspace: w)),
         _stack(2, SearchScreen(workspace: w)),
-        _stack(3, SettingsScreen(workspace: w, prefs: widget.prefs, web: widget.web)),
+        _stack(
+          3,
+          SettingsScreen(
+            workspace: w,
+            prefs: widget.prefs,
+            portable: widget.portable,
+            web: widget.web,
+          ),
+        ),
       ],
     );
     // Ctrl+1 to Ctrl+4 on a device; in the browser those switch the

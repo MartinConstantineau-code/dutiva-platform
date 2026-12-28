@@ -155,6 +155,15 @@ does not replace device inventory. The preflight returns encrypted device
 labels only, so key compatibility can be proven before registration writes a
 label sealed under the wrong library key.
 
+Client activation must preserve that separation. Pairing may complete before
+Library-key adoption because it writes no key-sealed content, but the client
+must not automatically follow it with first encrypted device registration.
+Registration is the first key-bound write, so the person must have an explicit
+opportunity to adopt the existing recovery code or complete device transfer
+first. If they continue without doing so, they are asserting that this vault's
+fresh Library key is the intended one. The first product slice makes that a
+separate finish step rather than hiding the decision in first-run pairing.
+
 ## 6. Credential-bound member operations
 
 The portable backend resolves a bearer credential to a principal containing

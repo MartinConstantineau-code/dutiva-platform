@@ -1344,6 +1344,16 @@ impl LibraryCore {
         )
     }
 
+    /// Validates and canonicalizes a member-controlled portable endpoint
+    /// address before a first vault chooses its remote profile.
+    ///
+    /// # Errors
+    /// `Rejected("bad_endpoint")` when the endpoint is malformed or plaintext
+    /// outside a private/loopback network location.
+    pub fn portable_endpoint_base(endpoint_url: &str) -> Result<String> {
+        crate::portable::endpoint_base(endpoint_url)
+    }
+
     /// Opens Dutiva Library against a member-controlled portable endpoint.
     /// The endpoint holds ciphertext sync state only; the unwrapped library
     /// key never leaves this device.
@@ -1358,7 +1368,7 @@ impl LibraryCore {
         library_key: &[u8; 32],
         endpoint_url: &str,
     ) -> Result<Self> {
-        let endpoint = crate::portable::endpoint_base(endpoint_url)?;
+        let endpoint = Self::portable_endpoint_base(endpoint_url)?;
         let (store, library_key) = Self::open_store(db_path, key, library_key)?;
         let mut opened = Self::with_store_remote(
             store,
@@ -8870,6 +8880,18 @@ mod tests {
         let _ = std::fs::remove_file(&path);
         let _ = std::fs::remove_file(format!("{}-wal", path.display()));
         let _ = std::fs::remove_file(format!("{}-shm", path.display()));
+    }
+
+    #[test]
+    fn portable_endpoint_base_is_public_input_validation() {
+        assert_eq!(
+            LibraryCore::portable_endpoint_base(" HTTPS://SYNC.EXAMPLE/library/ ").unwrap(),
+            "https://sync.example/library"
+        );
+        assert!(matches!(
+            LibraryCore::portable_endpoint_base("http://sync.example"),
+            Err(CoreError::Rejected(reason)) if reason == "bad_endpoint"
+        ));
     }
 
     #[test]

@@ -325,6 +325,11 @@ impl LibraryCore {
             .map_err(Into::into)
     }
 
+    /// Validates and canonicalizes a member-controlled portable endpoint.
+    pub fn portable_endpoint_base(endpoint_url: String) -> Result<String, Failure> {
+        Ok(DutivaLibraryCore::portable_endpoint_base(&endpoint_url)?)
+    }
+
     /// Opens Dutiva Library against a member-controlled portable endpoint.
     pub fn open_portable(
         db_path: String,
