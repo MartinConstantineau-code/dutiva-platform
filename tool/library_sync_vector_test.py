@@ -156,7 +156,6 @@ def check_fingerprint(row):
 
 
 CONFORMANCE = ROOT / "docs" / "specs" / "library-sync-conformance-cases.json"
-STEP_KEYS = ("op", "repeat", "mutate", "sql", "note")
 
 
 def check_conformance_manifest():
@@ -170,8 +169,6 @@ def check_conformance_manifest():
     data = json.loads(CONFORMANCE.read_text(encoding="utf-8"))
     if data.get("version") != 1:
         fail("conformance manifest version must be 1")
-    if data.get("protocol") != "DLS1":
-        fail("conformance manifest must name protocol DLS1")
     cases = data.get("cases")
     if not isinstance(cases, list) or not cases:
         fail("conformance manifest has no cases")
@@ -183,44 +180,42 @@ def check_conformance_manifest():
         ids.add(case_id)
         if not re.fullmatch(r"[a-z0-9]+(\.[a-z0-9-]+)+", case_id):
             fail(f"case id is not dotted-lowercase: {case_id!r}")
-        if not re.fullmatch(r"4\.[1-8]", str(case.get("section"))):
-            fail(f"{case_id}: section must be a design-doc group 4.1-4.8")
-        if case.get("capability") != "member-operations":
-            fail(f"{case_id}: unknown capability {case.get('capability')!r}")
-        steps = case.get("steps")
-        if not isinstance(steps, list) or not steps:
-            fail(f"{case_id}: no steps")
-        saved = set()
-        for step in steps:
-            forms = [key for key in STEP_KEYS if key in step]
-            if len(forms) != 1:
-                fail(f"{case_id}: step must have exactly one of {STEP_KEYS}")
-            if "op" in step:
-                if not isinstance(step["op"], str) or not step["op"]:
-                    fail(f"{case_id}: op step without action")
-                if not isinstance(step.get("args", {}), dict):
-                    fail(f"{case_id}: op args must be an object")
-                if "save" in step:
-                    if step["save"] in saved:
-                        fail(f"{case_id}: duplicate save name {step['save']!r}")
-                    saved.add(step["save"])
-            if "repeat" in step or "mutate" in step:
-                source = step.get("repeat") or step.get("mutate")
-                if source not in saved:
-                    fail(f"{case_id}: {source!r} re-sent before being saved")
-            if "expect" in step:
-                expect = step["expect"]
-                if not isinstance(expect, dict):
-                    fail(f"{case_id}: expect must be an object")
-                elif not expect:
-                    fail(f"{case_id}: empty expect proves nothing")
-                status = expect.get("status")
-                if status is not None and (not isinstance(status, int) or status < 100 or status > 599):
-                    fail(f"{case_id}: expect status is not an HTTP status")
-        # a case whose steps are all notes is allowed (documented limitation)
-        # but must say so in its summary so the report stays honest
-        if all("note" in step for step in steps) and "limitation" not in case.get("summary", "") and "recorded" not in case.get("summary", ""):
-            fail(f"{case_id}: note-only case summary must say it records a limitation")
+        if not isinstance(case.get("protocolSection"), str) or not case["protocolSection"]:
+            fail(f"{case_id}: missing protocol section")
+        capabilities = case.get("capabilities")
+        if not isinstance(capabilities, list) or not all(
+            isinstance(capability, str) and capability for capability in capabilities
+        ):
+            fail(f"{case_id}: capabilities must be a list of non-empty strings")
+        if not isinstance(case.get("summary"), str) or not case["summary"]:
+            fail(f"{case_id}: missing summary")
+        depends = case.get("dependsOn")
+        if not isinstance(depends, list) or not all(isinstance(dep, str) for dep in depends):
+            fail(f"{case_id}: dependsOn must be a list of case ids")
+    for case in cases:
+        for dep in case.get("dependsOn", []):
+            if dep not in ids:
+                fail(f"{case['id']}: depends on unknown case {dep!r}")
+            if dep == case["id"]:
+                fail(f"{case['id']}: depends on itself")
+    # dependencies must be acyclic: repeated relaxation reaches a fixed point
+    # only when no cycle exists
+    order = {case_id: 0 for case_id in ids}
+    for _ in range(len(ids) + 1):
+        moved = False
+        for case in cases:
+            depth = max(
+                [order[dep] + 1 for dep in case.get("dependsOn", [])] or [0]
+            )
+            if depth != order[case["id"]]:
+                order[case["id"]] = depth
+                moved = True
+        if not moved:
+            break
+    else:
+        fail("case dependencies are cyclic")
+    if any(order[case["id"]] >= len(ids) for case in cases):
+        fail("case dependencies are cyclic")
     return len(cases)
 
 
