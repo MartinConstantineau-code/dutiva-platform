@@ -1,13 +1,9 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { firstErrorMessage, RpcError } from '../_shared/rpc.ts'
+import type { SyncBackend } from './types.ts'
 
 export { RpcError }
-
-export interface SyncBackend {
-  userId(token: string): Promise<string | null>
-  deviceActive(userId: string, deviceId: string): Promise<boolean>
-  rpc<T>(name: string, args: Record<string, unknown>): Promise<T>
-}
+export type { SyncBackend }
 
 class SupabaseSyncBackend implements SyncBackend {
   constructor(

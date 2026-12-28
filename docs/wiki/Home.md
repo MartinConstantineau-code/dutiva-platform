@@ -33,7 +33,8 @@ code in this repository.
   see [the memory record](../specs/memory-record.md),
   [Library's `shelf` formats](../specs/shelf-format.md),
   [Library object-only backup format](../specs/library-backup-format.md) and
-  [Library synchronization protocol](../specs/library-sync-protocol.md).
+  [Library synchronization protocol](../specs/library-sync-protocol.md), and
+  [Library portable pairing profile](../specs/library-portable-pairing.md).
 - Each product's fact sheet for what the product may claim: HR
   `docs/CANONICAL_FACTS.md` in `dutiva-canada/hr`; Invest `docs/FACTS.md`
   in `dutiva-canada/invest`; Wellness `docs/CANONICAL_FACTS.md` in

@@ -1,0 +1,262 @@
+{
+  "version": 1,
+  "status": "initial implemented subset; not full DLS1 conformance",
+  "cases": [
+    {
+      "id": "auth.inactive-token-refusals",
+      "protocolSection": "authentication-boundary",
+      "capabilities": [
+        "inactive-tokens"
+      ],
+      "dependsOn": [],
+      "summary": "wrong, expired and revoked member credentials are refused before endpoint work"
+    },
+    {
+      "id": "device.registration-exact-retry",
+      "protocolSection": "device-inventory",
+      "capabilities": [],
+      "dependsOn": [],
+      "summary": "unregistered device refusal, registration exact replay and same-device altered-label conflict"
+    },
+    {
+      "id": "device.rename-revoke-exact-retry",
+      "protocolSection": "device-inventory",
+      "capabilities": [],
+      "dependsOn": [
+        "device.registration-exact-retry"
+      ],
+      "summary": "second-device rename/revocation exact replay, altered operation conflicts and post-revocation access refusal"
+    },
+    {
+      "id": "pairing.bootstrap-claim-exact-retry",
+      "protocolSection": "portable-pairing-profile",
+      "capabilities": [
+        "pairing:dlp1",
+        "control:pairing"
+      ],
+      "dependsOn": [
+        "device.registration-exact-retry"
+      ],
+      "summary": "malformed/unknown/expired bootstrap pairings are refused; a dropped committed claim exact-retries, concurrent claims serialize to one winner, consumed/altered claims conflict, registration is still required and credentials are device-bound"
+    },
+    {
+      "id": "pairing.rotation-exact-retry",
+      "protocolSection": "portable-pairing-profile",
+      "capabilities": [
+        "pairing:dlp1"
+      ],
+      "dependsOn": [
+        "pairing.bootstrap-claim-exact-retry"
+      ],
+      "summary": "additional pairing creation exact-retries; rotation exact-retries with the next credential after a dropped commit, unreached rotation falls back to the previous credential, and revocation disables the credential"
+    },
+    {
+      "id": "sync.write-shape-rules-refused",
+      "protocolSection": "compare-write-and-feed",
+      "capabilities": [],
+      "dependsOn": [
+        "device.registration-exact-retry"
+      ],
+      "summary": "item upserts without manifests, collection/delete writes with manifests and feed limits above 50 are invalid_request"
+    },
+    {
+      "id": "transport.invalid-write-base64-refused",
+      "protocolSection": "canonical-transport",
+      "capabilities": [],
+      "dependsOn": [
+        "device.registration-exact-retry"
+      ],
+      "summary": "every invalid canonical-base64 golden-vector variant is rejected before database admission"
+    },
+    {
+      "id": "upload.open-exact-retry-conflict",
+      "protocolSection": "upload-sessions",
+      "capabilities": [],
+      "dependsOn": [
+        "device.registration-exact-retry"
+      ],
+      "summary": "open-upload exact retry returns one manifest and altered reuse is operation_conflict"
+    },
+    {
+      "id": "upload.chunk-object-roundtrip",
+      "protocolSection": "upload-sessions",
+      "capabilities": [],
+      "dependsOn": [
+        "upload.open-exact-retry-conflict"
+      ],
+      "summary": "missing/partial object completion and premature commit are refused, an interrupted first PUT is retried, then signed PUT, completion/commit retry, signed GET and byte-exact object evidence succeed"
+    },
+    {
+      "id": "sync.write-exact-retry-feed",
+      "protocolSection": "compare-write-and-feed",
+      "capabilities": [],
+      "dependsOn": [
+        "upload.chunk-object-roundtrip"
+      ],
+      "summary": "uppercase UUID write exact-retries as lowercase canonical evidence; altered operation conflicts and feed/cursor evidence matches"
+    },
+    {
+      "id": "sync.rate-limited-exact-retry",
+      "protocolSection": "rate-limits",
+      "capabilities": [
+        "control:rate"
+      ],
+      "dependsOn": [
+        "sync.write-exact-retry-feed"
+      ],
+      "summary": "exact retry inside an exhausted write-rate window is rate_limited and leaves durable feed state unchanged"
+    },
+    {
+      "id": "sync.recovery-key-exact-retry",
+      "protocolSection": "wrapped-recovery-envelope",
+      "capabilities": [],
+      "dependsOn": [
+        "device.registration-exact-retry"
+      ],
+      "summary": "wrapped recovery-envelope insert/replacement exact retry and altered operation conflict without exposing key material"
+    },
+    {
+      "id": "sync.export-metadata",
+      "protocolSection": "export",
+      "capabilities": [],
+      "dependsOn": [
+        "sync.write-exact-retry-feed"
+      ],
+      "summary": "export metadata reflects ciphertext object accounting and device inventory"
+    },
+    {
+      "id": "storage.cleanup-status-array",
+      "protocolSection": "object-lifecycle",
+      "capabilities": [],
+      "dependsOn": [
+        "sync.write-exact-retry-feed"
+      ],
+      "summary": "batched cleanup status transport preserves array-valued RPC evidence"
+    },
+    {
+      "id": "sync.compare-write-conflict-and-advance",
+      "protocolSection": "compare-write-and-feed",
+      "capabilities": [],
+      "dependsOn": [
+        "sync.export-metadata",
+        "storage.cleanup-status-array"
+      ],
+      "summary": "stale base revision is a durable conflict outcome, exact retry preserves it, and correct compare-write advances feed state"
+    },
+    {
+      "id": "sync.concurrent-compare-writes",
+      "protocolSection": "compare-write-ordering",
+      "capabilities": [],
+      "dependsOn": [
+        "sync.compare-write-conflict-and-advance"
+      ],
+      "summary": "two simultaneous upserts at the same base revision produce exactly one applied winner and one durable conflict"
+    },
+    {
+      "id": "storage.recompaction-generations",
+      "protocolSection": "recompaction-generations",
+      "capabilities": [],
+      "dependsOn": [
+        "sync.concurrent-compare-writes"
+      ],
+      "summary": "missing and wrong-sized rewrite completion cancel without accounting mutation; valid rewrite exact retry switches download evidence to generation-specific smaller ciphertext"
+    },
+    {
+      "id": "sync.response-loss-exact-retry",
+      "protocolSection": "exact-retry",
+      "capabilities": [],
+      "dependsOn": [
+        "device.registration-exact-retry"
+      ],
+      "summary": "a committed write whose response is dropped after forwarding exact-retries to the original outcome and revision"
+    },
+    {
+      "id": "sync.mixed-feed-paging",
+      "protocolSection": "compare-write-and-feed",
+      "capabilities": [],
+      "dependsOn": [
+        "sync.response-loss-exact-retry",
+        "sync.concurrent-compare-writes"
+      ],
+      "summary": "mixed item/collection feed rows are revision ordered and row-limit paging exposes truthful cursor and completion evidence"
+    },
+    {
+      "id": "sync.delete-tombstone-exact-retry",
+      "protocolSection": "compare-write-and-feed",
+      "capabilities": [],
+      "dependsOn": [
+        "sync.compare-write-conflict-and-advance",
+        "sync.concurrent-compare-writes"
+      ],
+      "summary": "delete compare-write exact retry exposes one tombstoned feed row and stale post-delete upsert remains conflicted"
+    },
+    {
+      "id": "storage.tombstone-object-cleanup",
+      "protocolSection": "object-lifecycle",
+      "capabilities": [],
+      "dependsOn": [
+        "sync.delete-tombstone-exact-retry"
+      ],
+      "summary": "tombstone object cleanup prepares behind signed-PUT drainage, refuses new download capability during drainage and retains sync tombstone metadata"
+    },
+    {
+      "id": "storage.quota-reservation-refusal",
+      "protocolSection": "upload-quota-reservation",
+      "capabilities": [
+        "control:quota"
+      ],
+      "dependsOn": [
+        "sync.delete-tombstone-exact-retry"
+      ],
+      "summary": "one-byte remaining quota boundary admits open-upload state but refuses a 64-byte declaration as quota_exceeded without ledgering it"
+    },
+    {
+      "id": "sweep.authorization-and-empty-pass",
+      "protocolSection": "lifecycle-worker",
+      "capabilities": [
+        "sweep-secret"
+      ],
+      "dependsOn": [
+        "upload.chunk-object-roundtrip"
+      ],
+      "summary": "wrong sweep secret is refused and an authorized no-work lifecycle pass succeeds"
+    },
+    {
+      "id": "sync.feed-byte-budget",
+      "protocolSection": "compare-write-and-feed",
+      "capabilities": [],
+      "dependsOn": [
+        "sync.mixed-feed-paging"
+      ],
+      "summary": "decoded-ciphertext byte budget stops a row-limit page before the next large row and continuation exposes the remainder truthfully"
+    },
+    {
+      "id": "storage.tombstone-retention-lifecycle",
+      "protocolSection": "object-lifecycle",
+      "capabilities": [
+        "control:lifecycle"
+      ],
+      "dependsOn": [
+        "sweep.authorization-and-empty-pass",
+        "sync.feed-byte-budget"
+      ],
+      "summary": "a fresh tombstone stays out of retention; an aged tombstone is prepared behind signed-PUT drainage, swept to exact per-item zero and retains sync tombstone metadata"
+    },
+    {
+      "id": "erasure.drainage-and-exact-retry",
+      "protocolSection": "account-erasure",
+      "capabilities": [
+        "sweep-secret",
+        "control:lifecycle",
+        "control:object-evidence",
+        "control:auth-evidence"
+      ],
+      "dependsOn": [
+        "sweep.authorization-and-empty-pass",
+        "sync.export-metadata",
+        "storage.cleanup-status-array"
+      ],
+      "summary": "signed-URL drainage delays erasure; accelerated lifecycle control permits object deletion, auth removal and exact unauthenticated receipt retry"
+    }
+  ]
+}
