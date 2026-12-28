@@ -122,8 +122,8 @@ python3 tool/library_portable_client_probe.py
 ```
 
 The client probe additionally runs the real Rust transport against a fresh disposable endpoint:
-pairing claim, device registration, export inventory/usage, credential rotation, successor use and
-previous-credential refusal.
+pairing claim, device registration, narrow device inventory, usage export, credential rotation,
+successor use and previous-credential refusal.
 
 The live smoke currently proves migration application, bootstrap pairing claim exact retry after a
 dropped committed response, malformed/unknown/expired/consumed pairing refusal, altered claim

@@ -412,9 +412,9 @@ impl Portable {
         }
     }
 
-    /// Reads export metadata with the smallest valid ciphertext page. Export
-    /// is the protocol-shaped inventory/usage surface; unlike the legacy
-    /// reference client, portable members have no direct table reads.
+    /// Reads usage metadata with the smallest valid ciphertext page. Export
+    /// is the protocol-shaped usage surface; unlike the legacy reference
+    /// client, portable members have no direct table reads.
     #[cfg(feature = "shelf")]
     fn export_metadata(&self, access_token: &str, device_id: &str) -> Result<Value> {
         let (status, answer) = self.post(
@@ -433,6 +433,29 @@ impl Portable {
         } else {
             Err(bad())
         }
+    }
+
+    #[cfg(feature = "shelf")]
+    fn inspect_devices(&self, access_token: &str, device_id: &str) -> Result<Vec<Value>> {
+        let (status, answer) = self.post(
+            "/sync",
+            Some(access_token),
+            &json!({
+                "action": "inspect_devices",
+                "deviceId": device_id,
+            }),
+        )?;
+        let answer = crate::supabase::function_status(status, answer)?;
+        if answer["ok"] != true {
+            return Err(bad());
+        }
+        // Preflight must stay narrow. Do not tolerate a server that silently
+        // upgrades it into a metadata/content export.
+        let object = answer.as_object().ok_or_else(bad)?;
+        if object.keys().any(|key| key != "ok" && key != "devices") {
+            return Err(bad());
+        }
+        Ok(answer["devices"].as_array().ok_or_else(bad)?.clone())
     }
 
     fn renewed_session(grant: &PortableGrant) -> Result<Session> {
@@ -652,10 +675,9 @@ impl Remote for Portable {
         after_device_id: Option<&str>,
     ) -> Result<Vec<crate::remote::LibraryDeviceRow>> {
         let device_id = device_id.ok_or_else(|| CoreError::Rejected("device_required".into()))?;
-        let metadata = self.export_metadata(access_token, device_id)?;
-        let devices = metadata["devices"].as_array().ok_or_else(bad)?;
+        let devices = self.inspect_devices(access_token, device_id)?;
         let mut rows = Vec::with_capacity(devices.len());
-        for device in devices {
+        for device in &devices {
             let ciphertext = device["labelCiphertext"].as_str().ok_or_else(bad)?;
             let bytes = crate::shelf::unbase64(ciphertext).ok_or_else(bad)?;
             rows.push(crate::remote::LibraryDeviceRow {
@@ -1384,16 +1406,18 @@ mod tests {
     }
 
     #[test]
-    fn export_inventory_and_usage_use_the_protocol_export_shape() {
+    fn inventory_uses_narrow_preflight_and_usage_uses_export() {
         let ciphertext = crate::shelf::base64(b"sealed-label");
-        let mut first = export_answer();
-        first["devices"] = serde_json::json!([{
-            "deviceId": "11111111-1111-4111-8111-111111111111",
-            "labelCiphertext": ciphertext,
-            "registeredAt": "2026-12-28T00:00:00Z",
-            "revokedAt": null,
-        }]);
-        let (address, rx) = serve(vec![(200, first), (200, export_answer())]);
+        let inspection = serde_json::json!({
+            "ok": true,
+            "devices": [{
+                "deviceId": "11111111-1111-4111-8111-111111111111",
+                "labelCiphertext": ciphertext,
+                "registeredAt": "2026-12-28T00:00:00Z",
+                "revokedAt": null,
+            }],
+        });
+        let (address, rx) = serve(vec![(200, inspection), (200, export_answer())]);
         let portable = Portable::library(&address).unwrap();
         let rows = crate::remote::Remote::library_devices(
             &portable,
@@ -1416,14 +1440,44 @@ mod tests {
         assert_eq!(usage.allowance_bytes, 10);
         assert_eq!(usage.stored_bytes, 2);
         assert_eq!(usage.metadata_bytes, 3);
-        for _ in 0..2 {
-            let (first, auth, body) = rx.recv_timeout(std::time::Duration::from_secs(2)).unwrap();
-            assert_eq!(first, "POST /sync HTTP/1.1");
-            assert_eq!(auth, "Bearer credential");
-            let body: serde_json::Value = serde_json::from_str(&body).unwrap();
-            assert_eq!(body["action"], "export");
-            assert_eq!(body["deviceId"], "11111111-1111-4111-8111-111111111111");
-        }
+
+        let (first, first_auth, first_body) =
+            rx.recv_timeout(std::time::Duration::from_secs(2)).unwrap();
+        let (second, second_auth, second_body) =
+            rx.recv_timeout(std::time::Duration::from_secs(2)).unwrap();
+        assert_eq!(first, "POST /sync HTTP/1.1");
+        assert_eq!(first_auth, "Bearer credential");
+        assert_eq!(second, "POST /sync HTTP/1.1");
+        assert_eq!(second_auth, "Bearer credential");
+        let first_body: serde_json::Value = serde_json::from_str(&first_body).unwrap();
+        let second_body: serde_json::Value = serde_json::from_str(&second_body).unwrap();
+        assert_eq!(first_body["action"], "inspect_devices");
+        assert_eq!(
+            first_body["deviceId"],
+            "11111111-1111-4111-8111-111111111111"
+        );
+        assert_eq!(second_body["action"], "export");
+        assert_eq!(
+            second_body["deviceId"],
+            "11111111-1111-4111-8111-111111111111"
+        );
+    }
+
+    #[test]
+    fn inventory_refuses_a_widened_preflight_answer() {
+        let mut widened = export_answer();
+        widened["devices"] = serde_json::json!([]);
+        let (address, _rx) = serve(vec![(200, widened)]);
+        let portable = Portable::library(&address).unwrap();
+        assert!(
+            crate::remote::Remote::library_devices(
+                &portable,
+                "credential",
+                Some("11111111-1111-4111-8111-111111111111"),
+                None,
+            )
+            .is_err()
+        );
     }
 
     #[test]

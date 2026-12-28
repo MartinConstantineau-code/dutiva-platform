@@ -148,19 +148,23 @@ Exact retry semantics:
 - malformed, unknown and expired pairings are stable refusals and must not
   create partial credential rows.
 
-A claimed credential starts usable for `register_device` for its bound device
-id only. Other member operations still require successful device registration
-under `DLS1`; pairing does not replace device inventory.
+A claimed credential starts usable for `register_device` and the narrow
+`inspect_devices` preflight for its bound device id only. Other member
+operations still require successful device registration under `DLS1`; pairing
+does not replace device inventory. The preflight returns encrypted device
+labels only, so key compatibility can be proven before registration writes a
+label sealed under the wrong library key.
 
 ## 6. Credential-bound member operations
 
 The portable backend resolves a bearer credential to a principal containing
 both member id and device id. For every operation:
 
-- registration may use a pending/unregistered but unrevoked credential when its
-  bound device id equals `deviceId` in the operation;
-- every non-registration operation additionally requires the corresponding
-  `DLS1` device row to be active;
+- registration and `inspect_devices` may use a pending/unregistered but
+  unrevoked credential when the bound device id equals `deviceId` in the
+  operation;
+- every other non-registration operation additionally requires the
+  corresponding `DLS1` device row to be active;
 - an operation naming a different device id is `device_credential_mismatch`
   with HTTP 403;
 - a revoked, unknown or malformed credential is `not_signed_in` with HTTP 401.
@@ -224,8 +228,9 @@ profile-specific evidence for:
   retry after a dropped committed response;
 - claim altered-payload conflict and concurrent claims for one pairing;
 - credential/device mismatch refusal;
-- registration through a pending credential and no non-registration access
-  before registration;
+- registration through a pending credential, narrow `inspect_devices`
+  preflight before registration, and no other non-registration access before
+  registration;
 - rotation exact retry under both commit orders and expired-credential refusal;
 - revocation disabling the credential and prohibiting resurrection;
 - erasure removing credential and pairing access;

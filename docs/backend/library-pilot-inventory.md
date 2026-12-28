@@ -129,6 +129,7 @@ erasure audit; it is also ordinary lifecycle garbage-collection state.
 | `put_recovery_key` | exact-retry wrapped recovery-envelope write and replacement receipt |
 | `rename_device` | exact-retry ciphertext device-label replacement |
 | `revoke_device` | exact-retry registration revocation and subsequent active-device refusal |
+| `inspect_devices` | narrow ciphertext device-label inventory for registration key-compatibility preflight, including before activation |
 | `write` | serialized compare-write admission for sealed item/collection records, exact retry, conflict receipt, item-to-committed-manifest reference replacement |
 | `feed` | server-revision ordered ciphertext feed with row and byte paging bounds |
 | `export` | ciphertext export pages plus quota/usage/device/recovery metadata |

@@ -16,7 +16,7 @@
       "protocolSection": "device-inventory",
       "capabilities": [],
       "dependsOn": [],
-      "summary": "unregistered device refusal, registration exact replay and same-device altered-label conflict"
+      "summary": "unregistered device refusal, narrow pre-registration device inspection without full export access, registration exact replay and same-device altered-label conflict"
     },
     {
       "id": "device.rename-revoke-exact-retry",

@@ -512,6 +512,31 @@ function validExportMetadata(value: unknown): value is Record<string, unknown> {
   return bytes >= 32 && bytes <= 4096
 }
 
+async function inspectDevices(
+  body: Record<string, unknown>,
+  caller: Caller,
+  deps: SyncDeps,
+): Promise<Response> {
+  if (!isUuid(body.deviceId)) return invalid()
+  /* Registration preflight is intentionally narrow: a pairing-issued but not
+     yet registered device may inspect only encrypted device-label inventory
+     to prove library-key compatibility. It receives no sync rows, object
+     metadata, usage gauge or recovery envelope. This does not widen access
+     meaningfully: the same pairing credential is already authorization to
+     register that device, after which ordinary inventory becomes available. */
+  const rateLimited = await limited(deps, caller.userId, 'export')
+  if (rateLimited) return rateLimited
+  try {
+    const metadata = await deps.backend.rpc<unknown>('shelf_export_metadata', {
+      p_user_id: caller.userId,
+    })
+    if (!validExportMetadata(metadata)) return fail('sync_read_failed', 503)
+    return ok({ devices: metadata.devices })
+  } catch (err) {
+    return rpcFailure(err, false)
+  }
+}
+
 async function exportSnapshot(
   body: Record<string, unknown>,
   caller: Caller,
@@ -543,10 +568,12 @@ export async function handle(req: Request, deps: SyncDeps): Promise<Response> {
   if (read.value.action === 'register_device') return await registerDevice(read.value, caller, deps)
   if (
     read.value.action !== 'write' && read.value.action !== 'feed' &&
-    read.value.action !== 'export' && read.value.action !== 'put_recovery_key' &&
+    read.value.action !== 'export' && read.value.action !== 'inspect_devices' &&
+    read.value.action !== 'put_recovery_key' &&
     read.value.action !== 'rename_device' && read.value.action !== 'revoke_device'
   ) return invalid()
   if (credentialMismatch(caller, read.value)) return fail('device_credential_mismatch', 403)
+  if (read.value.action === 'inspect_devices') return await inspectDevices(read.value, caller, deps)
   const deviceFailure = await requireActiveDevice(read.value, caller, deps)
   if (deviceFailure) return deviceFailure
   if (read.value.action === 'write') return await write(read.value, caller, deps)

@@ -324,6 +324,22 @@ def case_device_registration(ctx):
         "device_not_registered",
         "unregistered device was accepted",
     )
+    status, preflight = ctx.request(
+        "sync", "inspect_devices", unregistered_token,
+        device_id=unregistered,
+    )
+    need(
+        status == 200 and preflight.get("ok") is True and isinstance(preflight.get("devices"), list)
+        and "rows" not in preflight and "recoveryKey" not in preflight and "allowanceBytes" not in preflight,
+        "registration preflight was not narrow device inventory",
+        (status, preflight),
+    )
+    unregistered_export = expect_refusal(
+        ctx.request("sync", "export", unregistered_token, device_id=unregistered, cursor=0),
+        403,
+        "device_not_registered",
+        "unregistered device reached full export",
+    )
     first_status, first = ctx.request(
         "sync", "register_device", ctx.endpoints.token,
         deviceId=ctx.device_id,
@@ -346,11 +362,20 @@ def case_device_registration(ctx):
         "device_conflict",
         "altered same-device registration was accepted",
     )
+    status, inspected = ctx.request("sync", "inspect_devices", ctx.endpoints.token)
+    need(
+        status == 200 and any(row.get("deviceId") == ctx.device_id for row in inspected.get("devices", [])),
+        "post-registration device inspection omitted the device",
+        (status, inspected),
+    )
     status, exported = ctx.request("sync", "export", ctx.endpoints.token, cursor=0)
     need(status == 200 and isinstance(exported.get("storedBytes"), int), "initial export accounting failed", (status, exported))
     ctx.initial_stored_bytes = exported["storedBytes"]
     return {
         "unregisteredRefusal": unregistered_refusal,
+        "registrationPreflight": True,
+        "unregisteredExportRefusal": unregistered_export,
+        "postRegistrationInspection": True,
         "exactRetry": retry_status == 200,
         "alteredConflict": conflict,
     }

@@ -667,6 +667,41 @@ Deno.test('export returns ciphertext feed rows plus ciphertext-only account meta
   assertEquals(rate?.args.p_action, 'export')
 })
 
+Deno.test('inspect_devices is narrow registration preflight before activation', async () => {
+  const backend = new FakeBackend()
+  backend.exportMetadata = exportMetadata()
+  const pending = '00000000-0000-0000-0000-000000000199'
+  const res = await handle(
+    request({ action: 'inspect_devices', deviceId: pending }),
+    deps(backend),
+  )
+  assertEquals(res.status, 200)
+  assertEquals(await res.json(), { ok: true, devices: exportMetadata().devices })
+  const rate = backend.calls.find((call) => call.name === 'shelf_claim_storage_rate')
+  assertEquals(rate?.args.p_action, 'export')
+  assertEquals(backend.calls.some((call) => call.name === 'shelf_sync_feed'), false)
+})
+
+Deno.test('inspect_devices validates shape and malformed metadata', async () => {
+  const backend = new FakeBackend()
+  backend.exportMetadata = exportMetadata()
+  const badShape = await handle(
+    request({ action: 'inspect_devices', deviceId: 'not-a-device' }),
+    deps(backend),
+  )
+  assertEquals(badShape.status, 400)
+  assertEquals((await badShape.json()).error, 'invalid_request')
+  assertEquals(backend.calls, [])
+
+  backend.exportMetadata = { ...exportMetadata(), recoveryKey: { format: 2 } }
+  const badMetadata = await handle(
+    request({ action: 'inspect_devices', deviceId: DEVICE }),
+    deps(backend),
+  )
+  assertEquals(badMetadata.status, 503)
+  assertEquals((await badMetadata.json()).error, 'sync_read_failed')
+})
+
 Deno.test('export fails closed for malformed metadata or feed rows', async () => {
   const backend = new FakeBackend()
   backend.feedRows = [feedRow(7)]
