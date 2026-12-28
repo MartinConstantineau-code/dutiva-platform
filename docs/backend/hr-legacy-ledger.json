@@ -1,7 +1,7 @@
 {
   "classificationRule": "legacy = documented invest_*/health_*/pr_* residue inventory or legacy scheduling markers; infrastructure = non-public platform schemas; everything else hr",
-  "hrObjectCount": 342,
-  "legacyObjectCount": 54,
+  "hrObjectCount": 341,
+  "legacyObjectCount": 55,
   "legacyObjectsBeyondKnownInventory": [
     "public._health_grant_dutiva_staff",
     "public._invest_grant_owner_access",
@@ -5836,7 +5836,7 @@
       "number": 196,
       "operations": [
         {
-          "class": "hr",
+          "class": "legacy",
           "kind": "create-table",
           "object": "public.portal_notification_prefs"
         },
@@ -5851,7 +5851,7 @@
           "object": "public.trigger_health_streak_notify"
         },
         {
-          "class": "hr",
+          "class": "legacy",
           "kind": "alter-table",
           "object": "public.portal_notification_prefs"
         },
@@ -6595,7 +6595,7 @@
       "number": 227,
       "operations": [
         {
-          "class": "hr",
+          "class": "legacy",
           "kind": "alter-table",
           "object": "public.portal_notification_prefs"
         },
@@ -6610,7 +6610,7 @@
           "object": "public.notification_log"
         }
       ],
-      "verdict": "hr-native"
+      "verdict": "mixed"
     },
     {
       "dataMutations": [],
@@ -6641,12 +6641,12 @@
           "object": "public.health_habits"
         },
         {
-          "class": "hr",
+          "class": "legacy",
           "kind": "alter-table",
           "object": "public.portal_notification_prefs"
         }
       ],
-      "verdict": "mixed"
+      "verdict": "legacy-maintenance"
     },
     {
       "dataMutations": [],
@@ -8412,9 +8412,9 @@
   "schema": 1,
   "theoreticalPathOnly": true,
   "totals": {
-    "hr-native": 207,
+    "hr-native": 206,
     "infrastructure": 0,
-    "legacy-maintenance": 21,
+    "legacy-maintenance": 22,
     "migrations": 299,
     "mixed": 5,
     "no-extracted-objects": 37,
