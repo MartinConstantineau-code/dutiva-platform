@@ -2,6 +2,7 @@
 // core; this screen only starts it, shows durable progress and lists what is
 // complete. Restore belongs to first-run setup, before any vault is open.
 
+import 'package:dutiva_design/copy_text.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/library.dart';
@@ -29,6 +30,10 @@ class _BackupScreenState extends State<BackupScreen> {
   bool _loadQueued = false;
 
   Workspace get workspace => widget.workspace;
+
+  void _fail(Msg error) {
+    if (mounted) setState(() => _error = error);
+  }
 
   void _loadWhenReady() {
     if (workspace.own == null || _backups != null || _loading || _loadQueued || _error != null) {
@@ -63,7 +68,7 @@ class _BackupScreenState extends State<BackupScreen> {
       final backups = await workspace.backupList();
       if (mounted) setState(() => _backups = backups);
     } on Object catch (e) {
-      if (mounted) setState(() => _error = backupFailureWords(e));
+      _fail(backupFailureWords(e));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -75,7 +80,7 @@ class _BackupScreenState extends State<BackupScreen> {
       await _load();
       if (mounted) say(context, context.t(LibraryCommon.backupDone));
     } on Object catch (e) {
-      if (mounted) setState(() => _error = backupFailureWords(e));
+      _fail(backupFailureWords(e));
     }
   }
 
@@ -91,7 +96,7 @@ class _BackupScreenState extends State<BackupScreen> {
     try {
       await workspace.backupCancel();
     } on Object catch (e) {
-      if (mounted) setState(() => _error = backupFailureWords(e));
+      _fail(backupFailureWords(e));
     }
   }
 
@@ -103,8 +108,19 @@ class _BackupScreenState extends State<BackupScreen> {
       final job = workspace.backupJob;
       final total = workspace.backupTotalParts;
       final progress = job == null || total == 0 ? null : job.uploadedParts / total;
+      final error = _error;
       return LibraryScreen(
         title: context.t(LibraryCommon.backup),
+        footer: error == null
+            ? null
+            : SizedBox(
+                width: double.infinity,
+                child: CopyableText(
+                  context.t(error),
+                  textKey: const ValueKey('backup-error'),
+                  style: TextStyle(color: DutivaTokens.of(context).status('broken')),
+                ),
+              ),
         children: [
           Quiet(context.t(LibraryCommon.backupBody)),
           const SizedBox(height: Space.lg),
@@ -165,14 +181,6 @@ class _BackupScreenState extends State<BackupScreen> {
                     title: Text(formatBackupLine(context, backup)),
                   ),
             ],
-          ],
-          if (_error case final error?) ...[
-            const SizedBox(height: Space.lg),
-            Text(
-              context.t(error),
-              key: const ValueKey('backup-error'),
-              style: TextStyle(color: DutivaTokens.of(context).status('broken')),
-            ),
           ],
         ],
       );

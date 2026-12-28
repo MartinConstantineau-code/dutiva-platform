@@ -381,7 +381,11 @@ void checkDocumentationSystem() {
           .listSync(recursive: true, followLinks: false)
           .whereType<File>()
           .where((f) => f.path.endsWith('.md') && f.uri.pathSegments.last != 'README.md')) {
-    final rel = file.path.replaceFirst('docs/validation/', '').replaceAll('\\', '/');
+    // Normalize separators before stripping the prefix: on Windows file.path
+    // uses backslashes and the forward-slash prefix otherwise never matches,
+    // making every record read as unindexed.
+    final normalized = file.path.replaceAll('\\', '/');
+    final rel = normalized.replaceFirst('docs/validation/', '');
     if (!validationIndex.contains(']($rel)')) {
       fail('docs/validation/README.md', 'validation record `$rel` is not indexed');
     }

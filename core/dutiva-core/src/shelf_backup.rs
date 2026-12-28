@@ -2245,6 +2245,8 @@ mod tests {
     /// bucket first, then run:
     /// `DUTIVA_OWN_E2E=http://127.0.0.1:9100,bucket,key,secret cargo test
     /// -p dutiva-core --features shelf_own live_backup_round_trip -- --ignored`.
+    /// Set `DUTIVA_OWN_REGION` when the provider is not the client's
+    /// `us-east-1` default.
     #[test]
     #[ignore = "needs a live S3 server; DUTIVA_OWN_E2E=url,bucket,key,secret"]
     fn live_backup_round_trip() {
@@ -2258,7 +2260,8 @@ mod tests {
         );
         let dir = TestDir::new("live");
         let core = LibraryCore::open(&dir.path(), &[1; 32], &LIB).unwrap();
-        core.shelf_own_set(url, bucket, "live-backup", "", key_id, secret, false)
+        let region = std::env::var("DUTIVA_OWN_REGION").unwrap_or_default();
+        core.shelf_own_set(url, bucket, "live-backup", &region, key_id, secret, false)
             .unwrap();
         core.shelf_own_test().unwrap();
 
@@ -2266,7 +2269,7 @@ mod tests {
         let info = publish_backup(&core, &files);
         let reader = LibraryCore::open_backup_reader(&LIB).unwrap();
         reader
-            .shelf_own_set(url, bucket, "live-backup", "", key_id, secret, false)
+            .shelf_own_set(url, bucket, "live-backup", &region, key_id, secret, false)
             .unwrap();
         assert!(
             reader
@@ -2326,7 +2329,7 @@ mod tests {
         );
 
         reader
-            .shelf_own_set(url, bucket, "live-backup", "", key_id, "wrong", false)
+            .shelf_own_set(url, bucket, "live-backup", &region, key_id, "wrong", false)
             .unwrap();
         let err = reader.shelf_backup_list().unwrap_err();
         assert!(matches!(err, CoreError::Rejected(refusal) if refusal == "wrong_key"));

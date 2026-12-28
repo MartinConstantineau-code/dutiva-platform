@@ -144,7 +144,7 @@ def infer_result(text: str) -> str:
 
 
 def metadata_for(path: Path) -> dict:
-    text = path.read_text(errors="replace")
+    text = path.read_text(encoding="utf-8", errors="replace")
     meta = explicit_metadata(text)
     inferred: dict[str, object] = {
         "date": first_date(text),
@@ -279,9 +279,9 @@ def main() -> None:
     target = VALIDATION / "README.md"
     if len(sys.argv) == 2 and sys.argv[1] == "--check":
         stale = []
-        if target.read_text(errors="replace") != output:
+        if target.read_text(encoding="utf-8", errors="replace") != output:
             stale.append("README.md")
-        if not REGISTER.exists() or REGISTER.read_text(errors="replace") != register:
+        if not REGISTER.exists() or REGISTER.read_text(encoding="utf-8", errors="replace") != register:
             stale.append("register.json")
         if stale:
             print(
@@ -296,8 +296,8 @@ def main() -> None:
     if len(sys.argv) != 1:
         print("usage: python3 tool/gen_validation_index.py [--check]", file=sys.stderr)
         raise SystemExit(2)
-    target.write_text(output)
-    REGISTER.write_text(register)
+    target.write_text(output, encoding="utf-8", newline="\n")
+    REGISTER.write_text(register, encoding="utf-8", newline="\n")
     print(f"validation index: {len(rows)} records")
 
 

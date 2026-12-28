@@ -5,6 +5,7 @@ import 'package:dutiva_vault/dutiva_vault.dart';
 
 import 'dart:typed_data';
 
+import 'package:dutiva_design/copy_text.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/library.dart';
 import 'package:dutiva_library/app.dart';
@@ -40,6 +41,7 @@ class FakeFirstRunRestore implements LibraryFirstRunRestore {
   final backupsSeen = <String>[];
   final restored = <String>[];
   BackupAccess? access;
+  var failBackups = false;
 
   static const backup = BackupInfo(
     id: 'backup-test',
@@ -52,6 +54,7 @@ class FakeFirstRunRestore implements LibraryFirstRunRestore {
   Future<List<BackupInfo>> backups(String recoveryCode, BackupAccess access) async {
     backupsSeen.add(recoveryCode);
     this.access = access;
+    if (failBackups) throw const Failure(kind: FailureKind.invalidShelf, code: 'unreadable');
     return const [backup];
   }
 
@@ -1877,7 +1880,9 @@ void main() {
       await see(tester, LibraryCommon.ownIntro.fr);
       // The kept key isn't read back; the field only offers to change it.
       await scrollTo(tester, 'own-secret');
-      expect(find.text(LibraryCommon.ownSecretKept.fr), findsOneWidget);
+      final kept = find.text(LibraryCommon.ownSecretKept.fr);
+      expect(kept, findsOneWidget);
+      expect(tester.getSize(kept).height, greaterThan(30));
       await scrollTo(tester, 'own-test');
       expect(find.text(LibraryCommon.ownTest.fr), findsOneWidget);
       await scrollTo(tester, 'own-forget');
@@ -2006,7 +2011,7 @@ void main() {
       expect(p.workspace.backupJob, isNull);
       expect(find.text(LibraryCommon.backupNone.en), findsNothing);
       expect(find.byKey(const ValueKey('backup-b-test')), findsOneWidget);
-      expect(find.textContaining('128 B'), findsOneWidget);
+      expect(find.textContaining('128 B'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -2035,6 +2040,61 @@ void main() {
       expect(p.core.backupCancelled, ['b-test']);
       expect(p.workspace.backupJob, isNull);
       expect(find.text(LibraryCommon.backupNow.en), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a backup load failure stays visible', (tester) async {
+      const small = Size(390, 500);
+      final p = await pumpApp(tester, size: small);
+      await p.workspace.ownSave('https://minio.example.com', 'shelf', '', '', 'K', 's', true);
+      p.core.backupListFails = true;
+      await tester.pumpAndSettle();
+      await openBackup(tester);
+      final error = find.byKey(const ValueKey('backup-error'));
+      expect(error, findsOneWidget);
+      final rect = tester.getRect(error);
+      expect(rect.top >= 0, isTrue);
+      expect(rect.bottom <= small.height, isTrue);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('an upload failure stays visible from deep in backup history', (tester) async {
+      const small = Size(390, 500);
+      final p = await pumpApp(tester, size: small, files: [('a.txt', text('hello'))]);
+      addTearDown(() {
+        if (!p.core.backupVaultRelease.isCompleted) p.core.backupVaultRelease.complete();
+      });
+      await p.workspace.ownSave('https://minio.example.com', 'shelf', '', '', 'K', 's', true);
+      for (var index = 0; index < 20; index++) {
+        p.core.backupInfos.add(
+          BackupInfo(
+            id: 'b-history-$index',
+            createdAt: '2026-12-27T12:00:00Z',
+            files: 1,
+            bytes: 128,
+          ),
+        );
+      }
+      p.core.backupVaultWaits = true;
+      await tester.pumpAndSettle();
+      await openBackup(tester);
+      await reveal(tester, find.byKey(const ValueKey('backup-now')));
+      await tester.tap(find.byKey(const ValueKey('backup-now')));
+      await tester.pump();
+      await reveal(tester, find.byKey(const ValueKey('backup-b-history-19')));
+      final beforeFailure = tester.state<ScrollableState>(screenScrollable()).position.pixels;
+      expect(beforeFailure, greaterThan(0));
+      p.core.backupVaultFails = true;
+      p.core.backupVaultRelease.complete();
+      await tester.pumpAndSettle();
+      final afterFailure = tester.state<ScrollableState>(screenScrollable()).position.pixels;
+      expect(afterFailure, closeTo(beforeFailure, 0.1));
+      final error = find.byKey(const ValueKey('backup-error'));
+      expect(error, findsOneWidget);
+      expect(find.ancestor(of: error, matching: find.byType(CopyableText)), findsOneWidget);
+      final rect = tester.getRect(error);
+      expect(rect.top >= 0, isTrue);
+      expect(rect.bottom <= small.height, isTrue);
       expect(tester.takeException(), isNull);
     });
 
@@ -2074,9 +2134,10 @@ void main() {
       WidgetTester tester, {
       bool french = false,
       ThemeMode theme = ThemeMode.light,
+      Size size = phone,
       PortablePairing? portable,
     }) async {
-      tester.view.physicalSize = phone;
+      tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final fake = FakeFirstRunRestore();
@@ -2110,6 +2171,58 @@ void main() {
       expect(find.text(LibraryCommon.firstRunBody.en), findsOneWidget);
       await tap(tester, 'first-start-empty');
       expect(released(), isTrue);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a first-run backup-access failure is scrolled into view', (tester) async {
+      const small = Size(390, 500);
+      final (fake, _) = await pumpFirstRun(tester, size: small);
+      fake.failBackups = true;
+      await tap(tester, 'first-restore');
+      await tester.enterText(find.byKey(const ValueKey('first-recovery-code')), 'code');
+      await tester.enterText(
+        find.byKey(const ValueKey('first-own-url')),
+        'https://minio.example.com',
+      );
+      await tester.enterText(find.byKey(const ValueKey('first-own-bucket')), 'shelf');
+      await tester.enterText(find.byKey(const ValueKey('first-own-key-id')), 'K');
+      await tester.enterText(find.byKey(const ValueKey('first-own-secret')), 's');
+      await tap(tester, 'first-find-backups');
+      expect(fake.backupsSeen, ['code']);
+      final error = find.byKey(const ValueKey('first-run-error'));
+      expect(error, findsOneWidget);
+      final rect = tester.getRect(error);
+      expect(rect.top >= 0, isTrue);
+      expect(rect.bottom <= small.height, isTrue);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('reduced motion makes first-run failure scrolling immediate', (tester) async {
+      const small = Size(390, 500);
+      tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+        disableAnimations: true,
+      );
+      addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      final (fake, _) = await pumpFirstRun(tester, size: small);
+      fake.failBackups = true;
+      await tap(tester, 'first-restore');
+      await tester.enterText(find.byKey(const ValueKey('first-recovery-code')), 'code');
+      await tester.enterText(
+        find.byKey(const ValueKey('first-own-url')),
+        'https://minio.example.com',
+      );
+      await tester.enterText(find.byKey(const ValueKey('first-own-bucket')), 'shelf');
+      await tester.enterText(find.byKey(const ValueKey('first-own-key-id')), 'K');
+      await tester.enterText(find.byKey(const ValueKey('first-own-secret')), 's');
+      await reveal(tester, find.byKey(const ValueKey('first-find-backups')));
+      await tester.tap(find.byKey(const ValueKey('first-find-backups')));
+      await tester.pump();
+      await tester.pump();
+      final position = tester.state<ScrollableState>(screenScrollable()).position;
+      final immediate = position.pixels;
+      await tester.pumpAndSettle();
+      expect(position.pixels, immediate);
+      expect(find.byKey(const ValueKey('first-run-error')), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 

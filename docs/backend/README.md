@@ -33,7 +33,10 @@ truth while the Supabase compatibility backends are deployed.
 7. [Library pilot preparation](library-pilot-plan.md) — the approved pilot
    direction, scope, evidence requirements and founder decisions that remain
    before endpoint/interactive-sync implementation.
-8. [Library `DLB1` backup format](../specs/library-backup-format.md) — the
+8. [Library object-provider evidence](library-provider-evidence.md) — the
+   reviewed first-validation provider facts, limitations and required
+   disposable evidence shape before a real-account validation decision.
+9. [Library `DLB1` backup format](../specs/library-backup-format.md) — the
    object-only encrypted backup/export contract for the first
    implementation milestone.
 9. [Library `DLS1` synchronization protocol](../specs/library-sync-protocol.md) —
@@ -52,6 +55,20 @@ truth while the Supabase compatibility backends are deployed.
 13. [Portable Library endpoint](../../backends/library/portable/README.md) — the
     first backend-neutral endpoint adapter slice, its setup/security boundary
     and current live evidence limits.
+14. [Hosted-Supabase decommission matrix](supabase-decommission-matrix.json) —
+    the machine-checkable per-product readiness truth (state, blockers, cron,
+    buckets, runtime bindings); regenerated and drift-checked by
+    `tool/backend_compat.py matrix --write` / `check`.
+15. [Hosted-Supabase decommission runbook](supabase-decommission-runbook.md) —
+    the evidence-gated operator procedure for deleting hosted projects,
+    including HR's theoretical path and Library's special case.
+16. [Invest sweep cron retirement preparation](invest-cron-retirement.md) —
+    the one live external scheduler dependency on a hosted non-HR project,
+    with production evidence and exact retirement steps.
+17. [Cost audit 2026-12-28](cost-audit-2026-12-28.md) — the read-only audit
+    of everything the platform pays or could pay (headline: Vercel Pro at
+    $18/month is the only recurring cost), with the zero-cost configuration
+    each surface must keep under the cost-as-configuration rule.
 
 ## Document boundaries
 

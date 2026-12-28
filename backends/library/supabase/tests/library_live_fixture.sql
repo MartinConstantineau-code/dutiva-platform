@@ -21,6 +21,7 @@
 \ir ../migrations/20261219010000_library_generation_deletion.sql
 \ir ../migrations/20261219020000_library_upload_quota_reservation.sql
 \ir ../migrations/20261221000000_library_metadata_usage.sql
+\ir ../migrations/20261227010000_compat_internal_sweep_endpoint.sql
 
 do $$ begin
   create role authenticator noinherit;

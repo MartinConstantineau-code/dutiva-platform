@@ -195,6 +195,29 @@ behavior.
 
 ## 6. Explicit founder decisions
 
+**Founder input recorded 2026-12-28** (decommission sequencing conversation,
+also recorded in the [decommission runbook](supabase-decommission-runbook.md)):
+
+- cost is a configuration choice, never an architectural requirement:
+  a complete zero-cost configuration must always exist for every product,
+  while paid convenience substitutions (adopted over time, coexisting with
+  the zero-cost mode) are legitimate along documented seams — refined later
+  the same day from an absolute zero-cost constraint;
+- personal products move toward accountless local-first operation, endorsed
+  subject to being designed well; the identity/pairing design in decision 3
+  must treat accountless local use as the primary mode rather than a degraded
+  one;
+- local-only operation for a transition period is explicitly acceptable —
+  interactive multi-device sync is not a launch blocker for the pilot;
+- hosted non-HR projects contain no valuable data and may be deleted
+  per-product once the product runs local-first (see the runbook for the
+  full sequencing decision).
+
+This input constrains decisions 2, 3 and 5 below without closing them: it
+favors the local-only first increment and member-controlled or free-tier
+shapes, and it weighs against any Dutiva-hosted sync pilot with recurring
+cost.
+
 These decisions materially change privacy, cost or operational responsibility.
 The first is decided; the rest gate endpoint and interactive-sync
 implementation rather than the object-only backup/export milestone:
@@ -226,7 +249,9 @@ implementation rather than the object-only backup/export milestone:
    tombstone retention and provider hidden-version disclosure.
 8. **Provider/cost evidence:** choose the first disposable object provider
    only after technical requirements and cost evidence are reviewed. Do not
-   implement multiple providers simultaneously.
+   implement multiple providers simultaneously. The reviewed evidence and
+   validation shape are in [Library object-provider evidence](library-provider-evidence.md);
+   the provider choice itself remains open.
 
 ## 7. Non-goals for this pilot
 

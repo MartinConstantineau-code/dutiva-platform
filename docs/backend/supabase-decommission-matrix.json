@@ -1,0 +1,733 @@
+{
+  "deletion_ready": false,
+  "products": {
+    "hr": {
+      "blockers": [
+        {
+          "id": "hr_theoretical_path_only",
+          "severity": "theoretical",
+          "summary": "HR is intentionally excluded from near-term deletion. This is a design/inventory path, not authorization to delete its project."
+        },
+        {
+          "id": "live_export_restore_unproven",
+          "severity": "blocker",
+          "summary": "No production export has been restored into a scratch compatibility runtime and verified row/object/hash-for-hash."
+        },
+        {
+          "id": "client_endpoint_redeploy_required",
+          "severity": "blocker",
+          "summary": "Installed apps and deployed web shells still target the hosted project until rebuilt/redeployed with the replacement URL and anon key."
+        },
+        {
+          "id": "edge_secret_transfer_unverified",
+          "severity": "blocker",
+          "summary": "Hosted edge-function secrets are not enumerable in source; every required secret must be inventoried manually and proven by a real function smoke."
+        },
+        {
+          "id": "smtp_auth_redirect_unverified",
+          "severity": "blocker",
+          "summary": "SMTP, Site URL, redirect allow-list, and email template behavior must be proven with a real sign-in before deletion."
+        },
+        {
+          "id": "storage_object_migration_unverified",
+          "severity": "blocker",
+          "summary": "Object bytes and storage metadata require an export/restore rehearsal; a Postgres dump alone does not carry object bytes."
+        },
+        {
+          "id": "cron_vault_configuration_unverified",
+          "severity": "blocker",
+          "summary": "pg_cron jobs depend on deployment-local Vault URL/secret entries that must be recreated and observed through one successful sweep."
+        },
+        {
+          "id": "production_runtime_evidence_missing",
+          "severity": "blocker",
+          "summary": "No production-shaped Docker evidence exists in this checkout/session; Docker is unavailable on the authoring machine."
+        },
+        {
+          "id": "hr_hardcoded_cron_urls",
+          "severity": "blocker",
+          "summary": "Many HR cron trigger bodies hardcode the hosted project URL and would need the same portable-endpoint correction as Wellness."
+        },
+        {
+          "id": "hr_legacy_residue_prerequisite",
+          "severity": "blocker",
+          "summary": "Accepted migration docs require removing live pre-split product residue before any HR decommissioning can even be reasoned about."
+        }
+      ],
+      "cron_literal_names": [
+        "candidate-job-agent-daily",
+        "finance-debt-maturity-daily",
+        "health-streak-notify",
+        "invest-bot-daily",
+        "invest-bot-midday",
+        "invest-market-sync-daily",
+        "invest-market-sync-hour-news",
+        "invest-market-sync-quarter-hour",
+        "law-update-digest-weekly",
+        "monitor-law-changes-daily",
+        "policy-review-sweep",
+        "pr-geo-check",
+        "pr-mentions-sync",
+        "purge-ai-telemetry-data",
+        "purge-client-error-data",
+        "purge-organizations",
+        "purge-support-analytics-rate-limit",
+        "record-score-snapshots-daily",
+        "record-score-snapshots-month-close",
+        "signing-reminder-sweep",
+        "support-analytics-rollup",
+        "support-attachment-scan",
+        "support-call-scheduler-sweep",
+        "support-notify-drain"
+      ],
+      "deletion_ready": false,
+      "function_count": 40,
+      "functions_verify_jwt": {
+        "advisor-agent-action": true,
+        "advisor-chat": true,
+        "advisor-safety-event": true,
+        "beta-cohort-status": false,
+        "candidate-ai": true,
+        "candidate-job-agent": false,
+        "create-advisor-pack-checkout": true,
+        "create-beta-signup": false,
+        "create-checkout-session": true,
+        "create-portal-session": true,
+        "create-public-support-ticket": false,
+        "create-support-ticket": true,
+        "delete-personal-account": false,
+        "export-audit-trail": true,
+        "inbound-email": false,
+        "integration-webhook": false,
+        "monitor-law-changes": false,
+        "notify-signing-status": false,
+        "organization-deletion-notify": false,
+        "policy-review-scheduler": false,
+        "purge-organizations": false,
+        "record-export": true,
+        "record-score-snapshots": false,
+        "report-error": false,
+        "resend-webhook": false,
+        "send-law-updates": false,
+        "send-org-invite": true,
+        "send-signing-invite": false,
+        "set-service-status": true,
+        "signing-reminder-scheduler": false,
+        "stripe-webhook": false,
+        "support-agent-action": true,
+        "support-analytics-event": false,
+        "support-attachment-action": true,
+        "support-attachment-scan": false,
+        "support-call-scheduler": false,
+        "support-confirm-call": true,
+        "support-firstline": true,
+        "support-notify": false,
+        "workspace-integration": true
+      },
+      "hardcoded_supabase_url_count": 25,
+      "hosted_project_ref": "khtwpxnvziiyplaflwru",
+      "migration_count": 299,
+      "private_schemas": [
+        "candidate_private",
+        "doclib",
+        "hr_private"
+      ],
+      "runtime_bindings": {
+        "internal_policy_tables": [
+          "storage.objects"
+        ],
+        "internal_trigger_tables": [
+          "auth.users"
+        ],
+        "realtime_publication_tables": []
+      },
+      "runtime_env_refs": [
+        "ACCOUNT_EMAIL_FROM",
+        "ADVISOR_AGENT_ACTIONS",
+        "CAPTCHA_PROVIDER",
+        "CAPTCHA_SECRET_KEY",
+        "ERROR_REPORT_SALT",
+        "GOOGLE_CALENDAR_CLIENT_EMAIL",
+        "GOOGLE_CALENDAR_ID",
+        "GOOGLE_CALENDAR_PRIVATE_KEY",
+        "HF_TOKEN",
+        "INBOUND_EMAIL_DOMAIN",
+        "PLAN_FEATURE_GATES_ENABLED",
+        "PUBLIC_INTAKE_REQUIRE_CAPTCHA",
+        "PUBLIC_INTAKE_SALT",
+        "RESEND_API_KEY",
+        "RESEND_INBOUND_WEBHOOK_SECRET",
+        "RESEND_WEBHOOK_SECRET",
+        "SIGNING_EMAIL_FROM",
+        "SITE_URL",
+        "STRIPE_ADVISOR_METER_EVENT_NAME",
+        "STRIPE_SECRET_KEY",
+        "STRIPE_WEBHOOK_SECRET",
+        "SUPABASE_SECRET_KEY",
+        "SUPPORT_APP_URL",
+        "SUPPORT_ATTACHMENT_SCAN_KEY",
+        "SUPPORT_ATTACHMENT_SCAN_URL",
+        "SUPPORT_EMAIL_FROM",
+        "SUPPORT_EMAIL_PROVIDER_API_KEY",
+        "SUPPORT_NOTIFY_SECRET",
+        "SUPPORT_OPERATOR_EMAIL"
+      ],
+      "runtime_support_claim": {
+        "auth": "selfhost-compatible-with-external-smtp-required",
+        "edge_functions": "selfhost-compatible-main-router-explicit-policy",
+        "pg_cron_pg_net": "container-image-support-present-vault-config-required",
+        "postgres_schema_migrations": "portable-runner-implemented",
+        "postgrest": "selfhost-compatible",
+        "realtime": "selfhost-compatible-tenant-per-product",
+        "storage_api": "selfhost-compatible-local-volume"
+      },
+      "state": "theoretical-path-only-do-not-delete",
+      "storage_buckets": [
+        "finance-evidence",
+        "health-journal-images",
+        "hr-document-exports",
+        "support-attachments"
+      ]
+    },
+    "invest": {
+      "blockers": [
+        {
+          "id": "live_export_restore_unproven",
+          "severity": "blocker",
+          "summary": "No production export has been restored into a scratch compatibility runtime and verified row/object/hash-for-hash."
+        },
+        {
+          "id": "client_endpoint_redeploy_required",
+          "severity": "blocker",
+          "summary": "Installed apps and deployed web shells still target the hosted project until rebuilt/redeployed with the replacement URL and anon key."
+        },
+        {
+          "id": "edge_secret_transfer_unverified",
+          "severity": "blocker",
+          "summary": "Hosted edge-function secrets are not enumerable in source; every required secret must be inventoried manually and proven by a real function smoke."
+        },
+        {
+          "id": "smtp_auth_redirect_unverified",
+          "severity": "blocker",
+          "summary": "SMTP, Site URL, redirect allow-list, and email template behavior must be proven with a real sign-in before deletion."
+        },
+        {
+          "id": "storage_object_migration_unverified",
+          "severity": "blocker",
+          "summary": "Object bytes and storage metadata require an export/restore rehearsal; a Postgres dump alone does not carry object bytes."
+        },
+        {
+          "id": "cron_vault_configuration_unverified",
+          "severity": "blocker",
+          "summary": "pg_cron jobs depend on deployment-local Vault URL/secret entries that must be recreated and observed through one successful sweep."
+        },
+        {
+          "id": "production_runtime_evidence_missing",
+          "severity": "blocker",
+          "summary": "No production-shaped Docker evidence exists in this checkout/session; Docker is unavailable on the authoring machine."
+        },
+        {
+          "id": "vercel_cron_invest_sweep_must_be_retired",
+          "severity": "blocker",
+          "summary": "Invest sweep scheduling currently also lives in deploy/api/cron/invest-sweep.js on Vercel; the replacement scheduler must be live before the hosted cron path is removed."
+        }
+      ],
+      "cron_literal_names": [
+        "invest-market-sweep",
+        "invest-memory-housekeeping"
+      ],
+      "deletion_ready": false,
+      "function_count": 4,
+      "functions_verify_jwt": {
+        "invest-ai": true,
+        "invest-bot": false,
+        "invest-invite": false,
+        "invest-sweep-health": false
+      },
+      "hardcoded_supabase_url_count": 0,
+      "hosted_project_ref": "agzqfnalvgzlyhclwllm",
+      "migration_count": 75,
+      "private_schemas": [
+        "invest_private"
+      ],
+      "runtime_bindings": {
+        "internal_policy_tables": [
+          "storage.objects"
+        ],
+        "internal_trigger_tables": [
+          "auth.users"
+        ],
+        "realtime_publication_tables": []
+      },
+      "runtime_env_refs": [
+        "BEDROCK_CA",
+        "BEDROCK_CA_ACCESS_KEY_ID",
+        "BEDROCK_CA_SECRET_ACCESS_KEY",
+        "BRAVE_SEARCH_API_KEY",
+        "EDGE_WALL_MS",
+        "INVEST_SWEEP_SECRET",
+        "OPENROUTER_API_KEY"
+      ],
+      "runtime_support_claim": {
+        "auth": "selfhost-compatible-with-external-smtp-required",
+        "edge_functions": "selfhost-compatible-main-router-explicit-policy",
+        "pg_cron_pg_net": "container-image-support-present-vault-config-required",
+        "postgres_schema_migrations": "portable-runner-implemented",
+        "postgrest": "selfhost-compatible",
+        "realtime": "selfhost-compatible-tenant-per-product",
+        "storage_api": "selfhost-compatible-local-volume"
+      },
+      "state": "compatibility-scaffolded-cutover-blocked",
+      "storage_buckets": [
+        "invest-chat"
+      ]
+    },
+    "library": {
+      "blockers": [
+        {
+          "id": "no_hosted_library_project",
+          "severity": "informational",
+          "summary": "Library has no hosted Supabase project to delete; its gate is first launch of the new backend, not hosted decommissioning."
+        }
+      ],
+      "cron_literal_names": [],
+      "deletion_ready": false,
+      "function_count": 3,
+      "functions_verify_jwt": {
+        "library-storage": true,
+        "library-sweep": false,
+        "library-sync": true
+      },
+      "hardcoded_supabase_url_count": 0,
+      "hosted_project_ref": null,
+      "migration_count": 22,
+      "private_schemas": [
+        "shelf_private"
+      ],
+      "runtime_bindings": {
+        "internal_policy_tables": [],
+        "internal_trigger_tables": [],
+        "realtime_publication_tables": []
+      },
+      "runtime_env_refs": [
+        "LIBRARY_SWEEP_SECRET",
+        "LIBRARY_WEB_ORIGINS"
+      ],
+      "runtime_support_claim": {
+        "auth": "selfhost-compatible-with-external-smtp-required",
+        "edge_functions": "selfhost-compatible-main-router-explicit-policy",
+        "pg_cron_pg_net": "container-image-support-present-vault-config-required",
+        "postgres_schema_migrations": "portable-runner-implemented",
+        "postgrest": "selfhost-compatible",
+        "realtime": "selfhost-compatible-tenant-per-product",
+        "storage_api": "selfhost-compatible-local-volume"
+      },
+      "state": "no-hosted-project-pilot-not-launched",
+      "storage_buckets": []
+    },
+    "ops": {
+      "blockers": [
+        {
+          "id": "live_export_restore_unproven",
+          "severity": "blocker",
+          "summary": "No production export has been restored into a scratch compatibility runtime and verified row/object/hash-for-hash."
+        },
+        {
+          "id": "client_endpoint_redeploy_required",
+          "severity": "blocker",
+          "summary": "Installed apps and deployed web shells still target the hosted project until rebuilt/redeployed with the replacement URL and anon key."
+        },
+        {
+          "id": "edge_secret_transfer_unverified",
+          "severity": "blocker",
+          "summary": "Hosted edge-function secrets are not enumerable in source; every required secret must be inventoried manually and proven by a real function smoke."
+        },
+        {
+          "id": "smtp_auth_redirect_unverified",
+          "severity": "blocker",
+          "summary": "SMTP, Site URL, redirect allow-list, and email template behavior must be proven with a real sign-in before deletion."
+        },
+        {
+          "id": "storage_object_migration_unverified",
+          "severity": "blocker",
+          "summary": "Object bytes and storage metadata require an export/restore rehearsal; a Postgres dump alone does not carry object bytes."
+        },
+        {
+          "id": "cron_vault_configuration_unverified",
+          "severity": "blocker",
+          "summary": "pg_cron jobs depend on deployment-local Vault URL/secret entries that must be recreated and observed through one successful sweep."
+        },
+        {
+          "id": "production_runtime_evidence_missing",
+          "severity": "blocker",
+          "summary": "No production-shaped Docker evidence exists in this checkout/session; Docker is unavailable on the authoring machine."
+        },
+        {
+          "id": "organization_workflow_smoke_required",
+          "severity": "blocker",
+          "summary": "Invitation, sync, assistant, sweep and member/organization workflows need one real end-to-end smoke on the replacement before deletion."
+        }
+      ],
+      "cron_literal_names": [
+        "ops-sweep"
+      ],
+      "deletion_ready": false,
+      "function_count": 2,
+      "functions_verify_jwt": {
+        "ops-ai": false,
+        "ops-sweep": false
+      },
+      "hardcoded_supabase_url_count": 0,
+      "hosted_project_ref": "gihgqwxcrpvnlabnhfdx",
+      "migration_count": 19,
+      "private_schemas": [
+        "ops_private"
+      ],
+      "runtime_bindings": {
+        "internal_policy_tables": [],
+        "internal_trigger_tables": [],
+        "realtime_publication_tables": []
+      },
+      "runtime_env_refs": [
+        "OPS_ATTACHMENTS_BUCKET",
+        "OPS_SWEEP_SECRET",
+        "OPS_WEB_ORIGINS"
+      ],
+      "runtime_support_claim": {
+        "auth": "selfhost-compatible-with-external-smtp-required",
+        "edge_functions": "selfhost-compatible-main-router-explicit-policy",
+        "pg_cron_pg_net": "container-image-support-present-vault-config-required",
+        "postgres_schema_migrations": "portable-runner-implemented",
+        "postgrest": "selfhost-compatible",
+        "realtime": "selfhost-compatible-tenant-per-product",
+        "storage_api": "selfhost-compatible-local-volume"
+      },
+      "state": "compatibility-scaffolded-cutover-blocked",
+      "storage_buckets": []
+    },
+    "press": {
+      "blockers": [
+        {
+          "id": "live_export_restore_unproven",
+          "severity": "blocker",
+          "summary": "No production export has been restored into a scratch compatibility runtime and verified row/object/hash-for-hash."
+        },
+        {
+          "id": "client_endpoint_redeploy_required",
+          "severity": "blocker",
+          "summary": "Installed apps and deployed web shells still target the hosted project until rebuilt/redeployed with the replacement URL and anon key."
+        },
+        {
+          "id": "edge_secret_transfer_unverified",
+          "severity": "blocker",
+          "summary": "Hosted edge-function secrets are not enumerable in source; every required secret must be inventoried manually and proven by a real function smoke."
+        },
+        {
+          "id": "smtp_auth_redirect_unverified",
+          "severity": "blocker",
+          "summary": "SMTP, Site URL, redirect allow-list, and email template behavior must be proven with a real sign-in before deletion."
+        },
+        {
+          "id": "storage_object_migration_unverified",
+          "severity": "blocker",
+          "summary": "Object bytes and storage metadata require an export/restore rehearsal; a Postgres dump alone does not carry object bytes."
+        },
+        {
+          "id": "cron_vault_configuration_unverified",
+          "severity": "blocker",
+          "summary": "pg_cron jobs depend on deployment-local Vault URL/secret entries that must be recreated and observed through one successful sweep."
+        },
+        {
+          "id": "production_runtime_evidence_missing",
+          "severity": "blocker",
+          "summary": "No production-shaped Docker evidence exists in this checkout/session; Docker is unavailable on the authoring machine."
+        },
+        {
+          "id": "organization_workflow_smoke_required",
+          "severity": "blocker",
+          "summary": "Invitation, sync, assistant, sweep and member/organization workflows need one real end-to-end smoke on the replacement before deletion."
+        }
+      ],
+      "cron_literal_names": [
+        "press-desk-daily",
+        "press-desk-feeds"
+      ],
+      "deletion_ready": false,
+      "function_count": 3,
+      "functions_verify_jwt": {
+        "press-ai": false,
+        "press-desk": false,
+        "press-file": false
+      },
+      "hardcoded_supabase_url_count": 0,
+      "hosted_project_ref": "eaiznmniqpqajmxjipnm",
+      "migration_count": 20,
+      "private_schemas": [
+        "press_private"
+      ],
+      "runtime_bindings": {
+        "internal_policy_tables": [],
+        "internal_trigger_tables": [],
+        "realtime_publication_tables": []
+      },
+      "runtime_env_refs": [
+        "BRAVE_SEARCH_API_KEY",
+        "PRESS_ASSETS_BUCKET",
+        "PRESS_ATTACHMENTS_BUCKET",
+        "PRESS_DESK_COOLDOWN_SECONDS",
+        "PRESS_SWEEP_SECRET",
+        "PRESS_WEB_ORIGINS"
+      ],
+      "runtime_support_claim": {
+        "auth": "selfhost-compatible-with-external-smtp-required",
+        "edge_functions": "selfhost-compatible-main-router-explicit-policy",
+        "pg_cron_pg_net": "container-image-support-present-vault-config-required",
+        "postgres_schema_migrations": "portable-runner-implemented",
+        "postgrest": "selfhost-compatible",
+        "realtime": "selfhost-compatible-tenant-per-product",
+        "storage_api": "selfhost-compatible-local-volume"
+      },
+      "state": "compatibility-scaffolded-cutover-blocked",
+      "storage_buckets": [
+        "press-assets"
+      ]
+    },
+    "sentinel": {
+      "blockers": [
+        {
+          "id": "live_export_restore_unproven",
+          "severity": "blocker",
+          "summary": "No production export has been restored into a scratch compatibility runtime and verified row/object/hash-for-hash."
+        },
+        {
+          "id": "client_endpoint_redeploy_required",
+          "severity": "blocker",
+          "summary": "Installed apps and deployed web shells still target the hosted project until rebuilt/redeployed with the replacement URL and anon key."
+        },
+        {
+          "id": "edge_secret_transfer_unverified",
+          "severity": "blocker",
+          "summary": "Hosted edge-function secrets are not enumerable in source; every required secret must be inventoried manually and proven by a real function smoke."
+        },
+        {
+          "id": "smtp_auth_redirect_unverified",
+          "severity": "blocker",
+          "summary": "SMTP, Site URL, redirect allow-list, and email template behavior must be proven with a real sign-in before deletion."
+        },
+        {
+          "id": "storage_object_migration_unverified",
+          "severity": "blocker",
+          "summary": "Object bytes and storage metadata require an export/restore rehearsal; a Postgres dump alone does not carry object bytes."
+        },
+        {
+          "id": "cron_vault_configuration_unverified",
+          "severity": "blocker",
+          "summary": "pg_cron jobs depend on deployment-local Vault URL/secret entries that must be recreated and observed through one successful sweep."
+        },
+        {
+          "id": "production_runtime_evidence_missing",
+          "severity": "blocker",
+          "summary": "No production-shaped Docker evidence exists in this checkout/session; Docker is unavailable on the authoring machine."
+        },
+        {
+          "id": "organization_workflow_smoke_required",
+          "severity": "blocker",
+          "summary": "Invitation, sync, assistant, sweep and member/organization workflows need one real end-to-end smoke on the replacement before deletion."
+        }
+      ],
+      "cron_literal_names": [
+        "sentinel-bot-daily"
+      ],
+      "deletion_ready": false,
+      "function_count": 12,
+      "functions_verify_jwt": {
+        "sentinel-ai": true,
+        "sentinel-bot": false,
+        "sentinel-managed-audit-export": false,
+        "sentinel-managed-command": false,
+        "sentinel-managed-dispatch": false,
+        "sentinel-managed-enrollment": false,
+        "sentinel-managed-enrollment-renewal": false,
+        "sentinel-managed-enrollment-rotation": false,
+        "sentinel-managed-enrollment-status": false,
+        "sentinel-managed-execution-precheck": false,
+        "sentinel-managed-receipt": false,
+        "sentinel-probe": false
+      },
+      "hardcoded_supabase_url_count": 0,
+      "hosted_project_ref": "jtvclevrecfdfsszodyl",
+      "migration_count": 73,
+      "private_schemas": [
+        "sentinel_private"
+      ],
+      "runtime_bindings": {
+        "internal_policy_tables": [],
+        "internal_trigger_tables": [],
+        "realtime_publication_tables": []
+      },
+      "runtime_env_refs": [
+        "NVD_API_KEY",
+        "SENTINEL_AUDIT_EXPORT_RATE_LIMIT_PER_MINUTE",
+        "SENTINEL_AUDIT_EXPORT_SECRET",
+        "SENTINEL_AUDIT_EXPORT_SECRET_PREVIOUS",
+        "SENTINEL_COMMAND_RATE_LIMIT_PER_MINUTE",
+        "SENTINEL_COMMAND_SECRET",
+        "SENTINEL_COMMAND_SECRET_PREVIOUS",
+        "SENTINEL_DISPATCH_RATE_LIMIT_PER_MINUTE",
+        "SENTINEL_DISPATCH_SECRET",
+        "SENTINEL_DISPATCH_SECRET_PREVIOUS",
+        "SENTINEL_ENROLLMENT_RATE_LIMIT_PER_MINUTE",
+        "SENTINEL_EXECUTION_RATE_LIMIT_PER_MINUTE",
+        "SENTINEL_EXECUTION_SECRET",
+        "SENTINEL_EXECUTION_SECRET_PREVIOUS",
+        "SENTINEL_RECEIPT_RATE_LIMIT_PER_MINUTE",
+        "SENTINEL_SWEEP_SECRET",
+        "SENTINEL_WEB_ORIGINS",
+        "SUPABASE_REST_URL"
+      ],
+      "runtime_support_claim": {
+        "auth": "selfhost-compatible-with-external-smtp-required",
+        "edge_functions": "selfhost-compatible-main-router-explicit-policy",
+        "pg_cron_pg_net": "container-image-support-present-vault-config-required",
+        "postgres_schema_migrations": "portable-runner-implemented",
+        "postgrest": "selfhost-compatible",
+        "realtime": "selfhost-compatible-tenant-per-product",
+        "storage_api": "selfhost-compatible-local-volume"
+      },
+      "state": "compatibility-scaffolded-cutover-blocked",
+      "storage_buckets": []
+    },
+    "wellness": {
+      "blockers": [
+        {
+          "id": "live_export_restore_unproven",
+          "severity": "blocker",
+          "summary": "No production export has been restored into a scratch compatibility runtime and verified row/object/hash-for-hash."
+        },
+        {
+          "id": "client_endpoint_redeploy_required",
+          "severity": "blocker",
+          "summary": "Installed apps and deployed web shells still target the hosted project until rebuilt/redeployed with the replacement URL and anon key."
+        },
+        {
+          "id": "edge_secret_transfer_unverified",
+          "severity": "blocker",
+          "summary": "Hosted edge-function secrets are not enumerable in source; every required secret must be inventoried manually and proven by a real function smoke."
+        },
+        {
+          "id": "smtp_auth_redirect_unverified",
+          "severity": "blocker",
+          "summary": "SMTP, Site URL, redirect allow-list, and email template behavior must be proven with a real sign-in before deletion."
+        },
+        {
+          "id": "storage_object_migration_unverified",
+          "severity": "blocker",
+          "summary": "Object bytes and storage metadata require an export/restore rehearsal; a Postgres dump alone does not carry object bytes."
+        },
+        {
+          "id": "cron_vault_configuration_unverified",
+          "severity": "blocker",
+          "summary": "pg_cron jobs depend on deployment-local Vault URL/secret entries that must be recreated and observed through one successful sweep."
+        },
+        {
+          "id": "production_runtime_evidence_missing",
+          "severity": "blocker",
+          "summary": "No production-shaped Docker evidence exists in this checkout/session; Docker is unavailable on the authoring machine."
+        },
+        {
+          "id": "realtime_community_requires_socket_smoke",
+          "severity": "blocker",
+          "summary": "Community realtime depends on the self-hosted Realtime service, tenant publication, RLS, and browser websocket smoke evidence."
+        },
+        {
+          "id": "push_and_ai_provider_keys_required",
+          "severity": "blocker",
+          "summary": "VAPID, AI, voice/embed and related provider keys are deployment secrets; absence must remain a clear unavailable state rather than silent feature loss."
+        }
+      ],
+      "cron_literal_names": [
+        "community-moderate",
+        "portal-memory-housekeeping",
+        "portal-notify"
+      ],
+      "deletion_ready": false,
+      "function_count": 8,
+      "functions_verify_jwt": {
+        "community-moderate": false,
+        "community-review": true,
+        "community-submit": true,
+        "mira-chat": true,
+        "portal-account": false,
+        "portal-embed": true,
+        "portal-notify": false,
+        "portal-voice": true
+      },
+      "hardcoded_supabase_url_count": 4,
+      "hosted_project_ref": "oxvlggxlovwcdrzfgmcm",
+      "migration_count": 116,
+      "private_schemas": [],
+      "runtime_bindings": {
+        "internal_policy_tables": [
+          "realtime.messages",
+          "storage.objects"
+        ],
+        "internal_trigger_tables": [
+          "auth.users"
+        ],
+        "realtime_publication_tables": [
+          "public.community_note_messages",
+          "public.community_note_requests",
+          "public.community_posts"
+        ]
+      },
+      "runtime_env_refs": [
+        "APNS_BUNDLE_ID",
+        "APNS_KEY_ID",
+        "APNS_PRIVATE_KEY",
+        "APNS_SANDBOX",
+        "APNS_TEAM_ID",
+        "BEDROCK_AWS_ACCESS_KEY_ID",
+        "BEDROCK_AWS_SECRET_ACCESS_KEY",
+        "COMMUNITY_CRON_KEY",
+        "FCM_CLIENT_EMAIL",
+        "FCM_PRIVATE_KEY",
+        "FCM_PROJECT_ID",
+        "MIRA_EMBED_CF_ID",
+        "MIRA_EMBED_CF_SECRET",
+        "MIRA_EMBED_KEY",
+        "MIRA_MODEL_CF_ID",
+        "MIRA_MODEL_CF_SECRET",
+        "MIRA_MODEL_KEY",
+        "MIRA_SEARCH_FETCH_URL",
+        "MIRA_SEARCH_KEY",
+        "MIRA_SEARCH_URL",
+        "MIRA_TTS_FORMAT",
+        "MIRA_TTS_KEY",
+        "MIRA_TTS_MODEL",
+        "MIRA_TTS_URL",
+        "MIRA_TTS_VOICE",
+        "NOTIFY_CRON_KEY",
+        "OPENROUTER_API_KEY",
+        "PUTER_AUTH_TOKEN",
+        "VAPID_PRIVATE_JWK",
+        "VAPID_PUBLIC_KEY",
+        "VAPID_SUBJECT"
+      ],
+      "runtime_support_claim": {
+        "auth": "selfhost-compatible-with-external-smtp-required",
+        "edge_functions": "selfhost-compatible-main-router-explicit-policy",
+        "pg_cron_pg_net": "container-image-support-present-vault-config-required",
+        "postgres_schema_migrations": "portable-runner-implemented",
+        "postgrest": "selfhost-compatible",
+        "realtime": "selfhost-compatible-tenant-per-product",
+        "storage_api": "selfhost-compatible-local-volume"
+      },
+      "state": "compatibility-scaffolded-cutover-blocked",
+      "storage_buckets": [
+        "community-media"
+      ]
+    }
+  },
+  "purpose": "hosted-Supabase decommission readiness matrix; deletion_ready is never true here",
+  "schema_version": 1
+}
