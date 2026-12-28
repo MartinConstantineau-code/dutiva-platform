@@ -41,6 +41,16 @@ from library_live_postgrest import ObjectStore, object_request  # noqa: E402
 sys.path.insert(0, str(ROOT / "tool"))
 import library_sync_reference_fixture as host_fixture  # noqa: E402
 
+# Host-only fixtures may use PostgreSQL binaries outside PATH. Child shell
+# scripts (portable migrations, pairing provisioning, the reference shape
+# proxy and ReferenceControl) intentionally invoke `psql` by name, so make
+# the explicit operator override visible to the whole runner process rather
+# than only to initdb/pg_ctl readiness probes.
+if os.environ.get("DUTIVA_PG_BIN"):
+    _pg_bin_dir = str(Path(os.environ["DUTIVA_PG_BIN"]).resolve())
+    if _pg_bin_dir not in os.environ.get("PATH", "").split(os.pathsep):
+        os.environ["PATH"] = _pg_bin_dir + os.pathsep + os.environ.get("PATH", "")
+
 DENO = os.environ.get("DENO") or shutil.which("deno") or "/home/ubuntu/toolchain/deno/deno"
 CASES_PATH = ROOT / "docs/specs/library-sync-conformance-cases.json"
 DEVICE_LABEL = base64.b64encode(b"\x41" * 40).decode()

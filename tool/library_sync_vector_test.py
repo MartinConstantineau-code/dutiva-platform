@@ -219,6 +219,18 @@ def check_conformance_manifest():
     return len(cases)
 
 
+def check_conformance_pg_override():
+    runner = (ROOT / "tool" / "library_sync_conformance.py").read_text(encoding="utf-8")
+    required = [
+        'if os.environ.get("DUTIVA_PG_BIN"):',
+        'os.environ["PATH"] = _pg_bin_dir + os.pathsep + os.environ.get("PATH", "")',
+        "portable migrations, pairing provisioning, the reference shape",
+    ]
+    for fragment in required:
+        if fragment not in runner:
+            fail("conformance runner does not propagate DUTIVA_PG_BIN to child psql users")
+
+
 def main():
     try:
         data = json.loads(VECTORS.read_text(encoding="utf-8"))
@@ -232,6 +244,7 @@ def main():
         for row in fingerprints:
             check_fingerprint(row)
         case_count = check_conformance_manifest()
+        check_conformance_pg_override()
     except Exception as error:
         print(f"library_sync_vector_test: {error}", file=sys.stderr)
         return 1
@@ -240,7 +253,7 @@ def main():
         f"{len(data['canonicalBase64'])} base64, "
         f"{len(data['uuidNormalization'])} UUID and "
         f"{len(data['fingerprints'])} fingerprint vectors passed; "
-        f"{case_count} conformance cases structurally valid"
+        f"{case_count} conformance cases structurally valid; PostgreSQL override propagation present"
     )
     return 0
 
