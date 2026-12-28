@@ -9,6 +9,7 @@
 //! transport. Portable endpoint addresses are `https` anywhere, or `http` only
 //! on loopback/private/link-local/home-network addresses for local operation.
 
+use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
@@ -22,6 +23,12 @@ use crate::remote::{Remote, Session};
 
 fn bad() -> CoreError {
     CoreError::Server("bad_response".into())
+}
+
+fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
+    mutex
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
 fn valid_port(port: &str) -> bool {
@@ -294,8 +301,25 @@ pub fn initial_session(
 /// A portable Library endpoint. Construction is fallible because the endpoint
 /// is member-controlled text, unlike the fixed hosted project URL.
 pub struct Portable {
-    base: String,
+    base: Arc<Mutex<String>>,
     agent: Client,
+}
+
+/// The pre-registration endpoint correction handle retained by
+/// `LibraryCore`. It changes no pairing or sign-in state by itself.
+#[derive(Clone)]
+pub(crate) struct PortableEndpointControl {
+    base: Arc<Mutex<String>>,
+}
+
+impl PortableEndpointControl {
+    pub(crate) fn get(&self) -> String {
+        lock(&self.base).clone()
+    }
+
+    pub(crate) fn set(&self, endpoint: String) {
+        *lock(&self.base) = endpoint;
+    }
 }
 
 impl Portable {
@@ -306,13 +330,20 @@ impl Portable {
     /// outside a private/loopback network location.
     pub fn library(endpoint_url: &str) -> Result<Self> {
         Ok(Self {
-            base: endpoint_base(endpoint_url)?,
+            base: Arc::new(Mutex::new(endpoint_base(endpoint_url)?)),
             agent: Client::new_own(Duration::from_secs(20)),
         })
     }
 
+    pub(crate) fn endpoint_control(&self) -> PortableEndpointControl {
+        PortableEndpointControl {
+            base: self.base.clone(),
+        }
+    }
+
     fn post(&self, path: &str, token: Option<&str>, body: &Value) -> Result<(u16, Value)> {
-        let mut request = Request::new(Method::Post, format!("{}{path}", self.base)).json(body);
+        let base = lock(&self.base).clone();
+        let mut request = Request::new(Method::Post, format!("{base}{path}")).json(body);
         if let Some(token) = token {
             request = request.header("Authorization", format!("Bearer {token}"));
         }

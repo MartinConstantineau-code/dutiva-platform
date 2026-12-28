@@ -13,7 +13,8 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:dutiva_notice/background.dart' show initBackgroundLook;
-import 'package:dutiva_web/web_vault.dart' show replaceWebVaultKey, takeOverVault;
+import 'package:dutiva_web/web_vault.dart'
+    show flushProductWebVault, replaceWebVaultKey, takeOverVault;
 
 import 'app.dart';
 import 'background_look.dart';
@@ -173,11 +174,25 @@ Future<Workspace> _boot(PortablePairing portable) async {
             anonKey: _anonKey,
           );
   }
+  final workspace = Workspace(
+    BridgeCore(core),
+    shelfFiles(),
+    plainOut(),
+    kept: storageKept,
+    device: platformDevice(),
+    flushVault: kIsWeb ? () => flushProductWebVault('library') : null,
+    saveLibraryKey: kIsWeb
+        ? (bytes) => replaceWebVaultKey('library-items', bytes)
+        : (bytes) => _writeDeviceKey(libraryItemsKeyName, bytes),
+    hostedOffered: portableEndpoint.isEmpty && _supabaseUrl.isNotEmpty && _anonKey.isNotEmpty,
+    syncUploadsOffered:
+        portableEndpoint.isNotEmpty || (_supabaseUrl.isNotEmpty && _anonKey.isNotEmpty),
+  );
   if (portable.hasSetup) {
     try {
       final secret = portable.pairingSecret;
       if (secret != null && secret.isNotEmpty && await core.signedInEmail() == null) {
-        await core.libraryPairPortable(pairingSecret: secret);
+        await workspace.pairPortable(secret);
         portable.notePaired();
       }
       // Registration is deliberately not automatic: it is the first key-bound
@@ -189,17 +204,6 @@ Future<Workspace> _boot(PortablePairing portable) async {
       portable.noteFailed(e);
     }
   }
-  final workspace = Workspace(
-    BridgeCore(core),
-    shelfFiles(),
-    plainOut(),
-    kept: storageKept,
-    device: platformDevice(),
-    saveLibraryKey: kIsWeb
-        ? (bytes) => replaceWebVaultKey('library-items', bytes)
-        : (bytes) => _writeDeviceKey(libraryItemsKeyName, bytes),
-    hostedOffered: portableEndpoint.isEmpty && _supabaseUrl.isNotEmpty && _anonKey.isNotEmpty,
-  );
   await workspace.load();
   workspace.startRecompaction();
   return workspace;

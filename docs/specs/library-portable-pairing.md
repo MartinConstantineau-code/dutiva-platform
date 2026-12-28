@@ -148,6 +148,14 @@ Exact retry semantics:
 - malformed, unknown and expired pairings are stable refusals and must not
   create partial credential rows.
 
+The client must write the exact claim durably before its first network use. On
+browser vaults, where encrypted persistence is asynchronous, submission must
+wait for the vault flush containing that write. Before pairing succeeds, an
+explicit endpoint correction may abandon the local unfinished claim; the
+abandoned claim must never be sent to the corrected endpoint. After pairing or
+registration, endpoint migration is a separate recovery flow rather than silent
+rewriting.
+
 A claimed credential starts usable for `register_device` and the narrow
 `inspect_devices` preflight for its bound device id only. Other member
 operations still require successful device registration under `DLS1`; pairing

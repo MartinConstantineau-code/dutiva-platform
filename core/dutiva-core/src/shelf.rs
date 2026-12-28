@@ -1180,7 +1180,7 @@ impl LibraryCoreRef<'_> {
 /// narrow crate-private implementation context above.
 pub struct LibraryCore {
     core: Core,
-    portable_endpoint: Option<String>,
+    portable_endpoint_control: Option<crate::portable::PortableEndpointControl>,
 }
 
 impl LibraryCore {
@@ -1318,7 +1318,7 @@ impl LibraryCore {
         *lock(&core.shelf.key) = Some(key);
         Ok(Self {
             core,
-            portable_endpoint: None,
+            portable_endpoint_control: None,
         })
     }
 
@@ -1370,13 +1370,42 @@ impl LibraryCore {
     ) -> Result<Self> {
         let endpoint = Self::portable_endpoint_base(endpoint_url)?;
         let (store, library_key) = Self::open_store(db_path, key, library_key)?;
-        let mut opened = Self::with_store_remote(
-            store,
-            library_key.expose(),
-            Box::new(crate::portable::Portable::library(&endpoint)?),
-        )?;
-        opened.portable_endpoint = Some(endpoint);
+        let portable = crate::portable::Portable::library(&endpoint)?;
+        let control = portable.endpoint_control();
+        let mut opened = Self::with_store_remote(store, library_key.expose(), Box::new(portable))?;
+        opened.portable_endpoint_control = Some(control);
         Ok(opened)
+    }
+
+    fn portable_endpoint(&self) -> Result<String> {
+        self.portable_endpoint_control
+            .as_ref()
+            .map(crate::portable::PortableEndpointControl::get)
+            .ok_or_else(|| invalid("not_portable"))
+    }
+
+    /// Replaces the endpoint for a vault that has not paired or registered.
+    /// This explicit correction abandons any unfinished pairing claim before
+    /// it can be sent to another endpoint. Endpoint migration after pairing
+    /// or registration is a separate recovery flow.
+    ///
+    /// # Errors
+    /// `Rejected("bad_endpoint")` for malformed or disallowed endpoint text;
+    /// `InvalidShelf` (`not_portable`, `already_signed_in`,
+    /// `already_registered`) when correction is no longer safe; or a store
+    /// failure.
+    pub fn library_replace_unpaired_portable_endpoint(&self, endpoint_url: &str) -> Result<String> {
+        let endpoint = Self::portable_endpoint_base(endpoint_url)?;
+        let control = self
+            .portable_endpoint_control
+            .clone()
+            .ok_or_else(|| invalid("not_portable"))?;
+        let _one_at_a_time = lock(&self.core.shelf.portable_pairing);
+        let _registration = lock(&self.core.shelf.hosted_registration);
+        self.check_portable_pairing_available()?;
+        self.core.db().meta_set(PORTABLE_PAIRING_STATE, None)?;
+        control.set(endpoint.clone());
+        Ok(endpoint)
     }
 
     /// Claims one portable pairing secret and adopts its device credential as
@@ -1397,31 +1426,55 @@ impl LibraryCore {
     /// that cannot safely be overwritten; `Offline` for an uncertain network
     /// effect; or a store/server failure.
     pub fn library_pair_portable(&self, pairing_secret: &str) -> Result<()> {
-        let endpoint = self
-            .portable_endpoint
-            .as_deref()
-            .ok_or_else(|| invalid("not_portable"))?;
+        self.library_prepare_portable_pairing(pairing_secret)?;
+        self.library_finish_portable_pairing(pairing_secret)
+    }
+
+    /// Writes the exact portable pairing claim inside the encrypted vault
+    /// before its first network use. Browser callers must make that vault
+    /// write durable before calling [`LibraryCore::library_finish_portable_pairing`].
+    ///
+    /// # Errors
+    /// `Rejected` for malformed pairing text; `InvalidShelf` (`not_portable`,
+    /// `already_signed_in`, `already_registered`, `pairing_pending`,
+    /// `unreadable`) for local state that cannot safely be overwritten; or a
+    /// store failure.
+    pub fn library_prepare_portable_pairing(&self, pairing_secret: &str) -> Result<()> {
+        let endpoint = self.portable_endpoint()?;
         if !crate::portable::valid_pairing_secret(pairing_secret) {
             return Err(CoreError::Rejected("invalid_pairing".into()));
         }
         let _one_at_a_time = lock(&self.core.shelf.portable_pairing);
         let _registration = lock(&self.core.shelf.hosted_registration);
-        {
-            let db = self.core.db();
-            if crate::api::load_session(&db)?.is_some() {
-                return Err(invalid("already_signed_in"));
-            }
-            if db.meta_get(HOSTED_DEVICE_ID)?.is_some()
-                || db.meta_get(HOSTED_DEVICE_LABEL)?.is_some()
-                || db.meta_get(HOSTED_DEVICE_CIPHER)?.is_some()
-                || db.meta_get(HOSTED_DEVICE_REGISTERED)?.is_some()
-            {
-                return Err(invalid("already_registered"));
-            }
-        }
+        self.check_portable_pairing_available()?;
+        self.portable_pairing_state(&endpoint, pairing_secret)?;
+        Ok(())
+    }
 
-        let state = self.portable_pairing_state(endpoint, pairing_secret)?;
-        let portable = crate::portable::Portable::library(endpoint)?;
+    /// Sends the durable exact portable pairing claim and adopts its device
+    /// credential as this vault's sign-in. Preparation and submission are
+    /// separate so browser callers can commit the encrypted vault snapshot
+    /// in between; after the first send, the same claim is retried
+    /// byte-for-byte rather than becoming a second claim.
+    ///
+    /// # Errors
+    /// `Rejected` for a malformed, unknown, expired or consumed pairing;
+    /// `InvalidShelf` (`not_portable`, `already_signed_in`,
+    /// `already_registered`, `pairing_not_prepared`, `pairing_pending`,
+    /// `unreadable`) for local state that cannot safely be overwritten;
+    /// `Offline` for an uncertain network effect; or a store/server failure.
+    pub fn library_finish_portable_pairing(&self, pairing_secret: &str) -> Result<()> {
+        let endpoint = self.portable_endpoint()?;
+        if !crate::portable::valid_pairing_secret(pairing_secret) {
+            return Err(CoreError::Rejected("invalid_pairing".into()));
+        }
+        let _one_at_a_time = lock(&self.core.shelf.portable_pairing);
+        let _registration = lock(&self.core.shelf.hosted_registration);
+        self.check_portable_pairing_available()?;
+        let Some(state) = self.read_portable_pairing_state(&endpoint, pairing_secret)? else {
+            return Err(invalid("pairing_not_prepared"));
+        };
+        let portable = crate::portable::Portable::library(&endpoint)?;
         let claimed = portable.claim_pairing(
             &state.pairing_secret,
             &state.device_id,
@@ -1451,10 +1504,52 @@ impl LibraryCore {
         let session = crate::portable::initial_session(
             &member_id,
             &state.device_id,
-            endpoint,
+            &endpoint,
             &state.credential,
         )?;
         self.adopt_portable_pairing(&state, &session)
+    }
+
+    fn check_portable_pairing_available(&self) -> Result<()> {
+        let db = self.core.db();
+        if crate::api::load_session(&db)?.is_some() {
+            return Err(invalid("already_signed_in"));
+        }
+        if db.meta_get(HOSTED_DEVICE_ID)?.is_some()
+            || db.meta_get(HOSTED_DEVICE_LABEL)?.is_some()
+            || db.meta_get(HOSTED_DEVICE_CIPHER)?.is_some()
+            || db.meta_get(HOSTED_DEVICE_REGISTERED)?.is_some()
+        {
+            return Err(invalid("already_registered"));
+        }
+        Ok(())
+    }
+
+    fn read_portable_pairing_state(
+        &self,
+        endpoint: &str,
+        pairing_secret: &str,
+    ) -> Result<Option<PortablePairingState>> {
+        let db = self.core.db();
+        let Some(text) = db.meta_get(PORTABLE_PAIRING_STATE)? else {
+            return Ok(None);
+        };
+        let state: PortablePairingState =
+            serde_json::from_str(&text).map_err(|_| invalid("unreadable"))?;
+        if state.v != 1
+            || !crate::portable::valid_lower_uuid(&state.device_id)
+            || !crate::portable::valid_lower_uuid(&state.claim_id)
+            || !crate::portable::valid_pairing_secret(&state.pairing_secret)
+            || crate::portable::credential_hash(&state.credential)
+                .map_err(|_| invalid("unreadable"))?
+                != state.credential_hash
+        {
+            return Err(invalid("unreadable"));
+        }
+        if state.endpoint != endpoint || state.pairing_secret != pairing_secret {
+            return Err(invalid("pairing_pending"));
+        }
+        Ok(Some(state))
     }
 
     fn portable_pairing_state(
@@ -1462,23 +1557,7 @@ impl LibraryCore {
         endpoint: &str,
         pairing_secret: &str,
     ) -> Result<PortablePairingState> {
-        let db = self.core.db();
-        if let Some(text) = db.meta_get(PORTABLE_PAIRING_STATE)? {
-            let state: PortablePairingState =
-                serde_json::from_str(&text).map_err(|_| invalid("unreadable"))?;
-            if state.v != 1
-                || !crate::portable::valid_lower_uuid(&state.device_id)
-                || !crate::portable::valid_lower_uuid(&state.claim_id)
-                || !crate::portable::valid_pairing_secret(&state.pairing_secret)
-                || crate::portable::credential_hash(&state.credential)
-                    .map_err(|_| invalid("unreadable"))?
-                    != state.credential_hash
-            {
-                return Err(invalid("unreadable"));
-            }
-            if state.endpoint != endpoint || state.pairing_secret != pairing_secret {
-                return Err(invalid("pairing_pending"));
-            }
+        if let Some(state) = self.read_portable_pairing_state(endpoint, pairing_secret)? {
             return Ok(state);
         }
 
@@ -1495,7 +1574,9 @@ impl LibraryCore {
             claim_id,
         };
         let encoded = serde_json::to_string(&state).map_err(|_| CoreError::Store("json".into()))?;
-        db.meta_set(PORTABLE_PAIRING_STATE, Some(&encoded))?;
+        self.core
+            .db()
+            .meta_set(PORTABLE_PAIRING_STATE, Some(&encoded))?;
         Ok(state)
     }
 
@@ -8914,6 +8995,92 @@ mod tests {
         assert_eq!(
             core.core.db().meta_get(PORTABLE_PAIRING_STATE).unwrap(),
             None
+        );
+        drop(core);
+        let _ = std::fs::remove_file(&path);
+        let _ = std::fs::remove_file(format!("{}-wal", path.display()));
+        let _ = std::fs::remove_file(format!("{}-shm", path.display()));
+    }
+
+    #[test]
+    fn portable_pairing_preparation_is_required_before_submission() {
+        let path = std::env::temp_dir().join(format!(
+            "dutiva-library-pairing-prepare-{}.db",
+            Uuid::new_v4()
+        ));
+        let core = LibraryCore::open_portable(&path, &[1; 32], &LIB, "http://127.0.0.1:9").unwrap();
+        let (pairing_secret, _) = crate::portable::generate_pairing_secret().unwrap();
+        assert_eq!(
+            code(
+                core.library_finish_portable_pairing(&pairing_secret)
+                    .unwrap_err()
+            ),
+            "pairing_not_prepared"
+        );
+        core.library_prepare_portable_pairing(&pairing_secret)
+            .unwrap();
+        assert!(
+            core.core
+                .db()
+                .meta_get(PORTABLE_PAIRING_STATE)
+                .unwrap()
+                .is_some()
+        );
+        assert!(matches!(
+            core.library_finish_portable_pairing(&pairing_secret),
+            Err(CoreError::Offline)
+        ));
+        drop(core);
+        let _ = std::fs::remove_file(&path);
+        let _ = std::fs::remove_file(format!("{}-wal", path.display()));
+        let _ = std::fs::remove_file(format!("{}-shm", path.display()));
+    }
+
+    #[test]
+    fn portable_endpoint_correction_abandons_an_unsent_claim_before_pairing() {
+        let member = "22222222-2222-4222-8222-222222222222";
+        let (corrected, rx) = crate::portable::tests::serve(vec![(
+            200,
+            serde_json::json!({ "ok": true, "claimed": true, "memberId": member }),
+        )]);
+        let path = std::env::temp_dir().join(format!(
+            "dutiva-library-endpoint-correction-{}.db",
+            Uuid::new_v4()
+        ));
+        let core = LibraryCore::open_portable(&path, &[1; 32], &LIB, "http://127.0.0.1:9").unwrap();
+        let (pairing_secret, _) = crate::portable::generate_pairing_secret().unwrap();
+        core.library_prepare_portable_pairing(&pairing_secret)
+            .unwrap();
+        assert!(
+            core.core
+                .db()
+                .meta_get(PORTABLE_PAIRING_STATE)
+                .unwrap()
+                .is_some()
+        );
+
+        assert_eq!(
+            core.library_replace_unpaired_portable_endpoint(&format!("{corrected}/"))
+                .unwrap(),
+            corrected
+        );
+        assert_eq!(
+            core.core.db().meta_get(PORTABLE_PAIRING_STATE).unwrap(),
+            None
+        );
+        core.library_pair_portable(&pairing_secret).unwrap();
+        let request = rx.recv_timeout(std::time::Duration::from_secs(2)).unwrap();
+        assert_eq!(request.0, "POST /pairing HTTP/1.1");
+        assert_eq!(
+            core.signed_in_email().unwrap().as_deref(),
+            Some(corrected.as_str())
+        );
+        assert_eq!(
+            code(
+                core.library_replace_unpaired_portable_endpoint(&corrected)
+                    .unwrap_err()
+            ),
+            "already_signed_in"
         );
         drop(core);
         let _ = std::fs::remove_file(&path);

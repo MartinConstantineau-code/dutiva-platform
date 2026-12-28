@@ -20090,6 +20090,26 @@ impl LibraryCore {
         Ok(self.0.library_pair_portable(&pairing_secret)?)
     }
 
+    /// Replaces the endpoint before pairing, abandoning any unfinished claim.
+    pub fn library_replace_unpaired_portable_endpoint(
+        &self,
+        endpoint_url: String,
+    ) -> Result<String> {
+        Ok(self
+            .0
+            .library_replace_unpaired_portable_endpoint(&endpoint_url)?)
+    }
+
+    /// Writes the exact portable pairing claim before its first network use.
+    pub fn library_prepare_portable_pairing(&self, pairing_secret: String) -> Result<()> {
+        Ok(self.0.library_prepare_portable_pairing(&pairing_secret)?)
+    }
+
+    /// Sends the durable exact portable pairing claim and adopts its credential.
+    pub fn library_finish_portable_pairing(&self, pairing_secret: String) -> Result<()> {
+        Ok(self.0.library_finish_portable_pairing(&pairing_secret)?)
+    }
+
     /// Starts a sign-in code for the member's email.
     pub fn request_code(&self, email: String) -> Result<()> {
         Ok(self.0.request_code(&email)?)

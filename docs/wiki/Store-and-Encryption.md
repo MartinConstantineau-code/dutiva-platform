@@ -247,7 +247,10 @@ block a later retry. Native snapshot export uses SQLite's online backup API
 so committed transactions stay atomic while WAL readers and writers continue;
 browser snapshot export still refuses an incomplete checkpoint. A failed
 browser save is retried and shown as a persistent bilingual warning until a
-write succeeds. When a vault opens from bytes already durable, the keeper's
+write succeeds. Network-affecting exact-retry preparation may instead await the
+product vault's explicit flush: unlike the quiet periodic retry, that flush
+fails its caller when the durable write does not complete, so no network use is
+made from an unpersisted claim. When a vault opens from bytes already durable, the keeper's
 first pass compares the memory snapshot with those bytes and does not rewrite
 an identical copy; a fresh, missing or changed vault still writes immediately.
 Once any write has failed, even an unchanged snapshot is written again because

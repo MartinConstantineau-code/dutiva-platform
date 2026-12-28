@@ -167,6 +167,9 @@ abstract interface class CorePort {
   Future<void> verifyCode(String email, String code);
   Future<String?> signedInEmail();
   Future<void> libraryPairPortable(String pairingSecret);
+  Future<String> libraryReplaceUnpairedPortableEndpoint(String endpointUrl);
+  Future<void> libraryPreparePortablePairing(String pairingSecret);
+  Future<void> libraryFinishPortablePairing(String pairingSecret);
   Future<String> libraryRegisterDevice(String label);
   Future<void> libraryRenameDevice(String deviceId, String label);
   Future<void> libraryRevokeDevice(String deviceId);
@@ -442,6 +445,18 @@ class BridgeCore implements CorePort {
   @override
   Future<void> libraryPairPortable(String pairingSecret) =>
       _core.libraryPairPortable(pairingSecret: pairingSecret);
+
+  @override
+  Future<String> libraryReplaceUnpairedPortableEndpoint(String endpointUrl) =>
+      _core.libraryReplaceUnpairedPortableEndpoint(endpointUrl: endpointUrl);
+
+  @override
+  Future<void> libraryPreparePortablePairing(String pairingSecret) =>
+      _core.libraryPreparePortablePairing(pairingSecret: pairingSecret);
+
+  @override
+  Future<void> libraryFinishPortablePairing(String pairingSecret) =>
+      _core.libraryFinishPortablePairing(pairingSecret: pairingSecret);
 
   @override
   Future<String> libraryRegisterDevice(String label) => _core.libraryRegisterDevice(label: label);

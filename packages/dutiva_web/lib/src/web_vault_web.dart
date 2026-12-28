@@ -124,6 +124,18 @@ Future<void> writeFreshWebVault(
       .toDart;
 }
 
+final _keepers = <String, Future<void> Function()>{};
+
+/// Waits until the named product vault's current encrypted bytes are committed
+/// to the browser's private file system. Exact-retry preparations use this
+/// before their first network send; a missing or failed durable write must
+/// stop that send, never silently pass.
+Future<void> flushProductWebVault(String name) async {
+  final keep = _keepers[name];
+  if (keep == null) throw StateError('browser vault keeper is not open: $name');
+  await keep();
+}
+
 /// Opens a product core in the browser, with its vault as the member left
 /// it. The product passes its own open, restore, snapshot and change-count
 /// calls (ADR-0031). A refused key always leaves the saved vault for
@@ -151,13 +163,15 @@ Future<T> openProductWebVault<T>({
     }
     final core = await open(dbPath, key);
     unawaited(store.persist().toDart);
-    _Keeper(
+    final keeper = _Keeper(
       core,
       store,
       snapshot,
       changes,
       saved != null && saved.isNotEmpty ? saved : null,
-    ).start();
+    );
+    _keepers[name] = keeper.flush;
+    keeper.start();
     return core;
   } on VaultOpenElsewhere {
     rethrow;
@@ -221,7 +235,7 @@ class _Keeper<T> {
     // vault_store.js calls this before a newer window's takeover reloads
     // this one. Returning the save's promise lets it close the sub-second
     // gap between the periodic keeper and the handover.
-    globalContext.setProperty('dutivaVaultFlush'.toJS, (() => keep().toJS).toJS);
+    globalContext.setProperty('dutivaVaultFlush'.toJS, (() => flush().toJS).toJS);
     Timer.periodic(const Duration(seconds: 1), (_) => keep());
     _document.addEventListener(
       'visibilitychange',
@@ -232,11 +246,18 @@ class _Keeper<T> {
     keep();
   }
 
-  Future<void> keep() {
+  Future<void> _queueKeep() {
     final run = _pending.then((_) => _keepOnce());
     _pending = run.catchError((_) {});
     return run;
   }
+
+  /// Periodic/event-driven retention retries quietly; the visible warning
+  /// stays set until a later write succeeds.
+  Future<void> keep() => _queueKeep().catchError((_) {});
+
+  /// An exact-retry flush must know whether the durable write really finished.
+  Future<void> flush() => _queueKeep();
 
   Future<void> _keepOnce() async {
     try {
@@ -264,6 +285,7 @@ class _Keeper<T> {
       _writeFailed = true;
       webVaultSaveFailed.value = true;
       debugPrint('dutiva_web: vault not kept yet: ${e.runtimeType}');
+      rethrow;
     }
   }
 }

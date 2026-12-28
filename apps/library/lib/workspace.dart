@@ -67,6 +67,8 @@ class Workspace extends ChangeNotifier implements AssistantHost {
     this.saveLibraryKey = _keepNoLibraryKey,
     this.device = const UnknownDevice(),
     this.hostedOffered = false,
+    this.syncUploadsOffered = false,
+    this.flushVault,
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now {
     _lastInput = _clock();
@@ -93,6 +95,13 @@ class Workspace extends ChangeNotifier implements AssistantHost {
 
   /// Whether this build has Library's hosted backend configured.
   final bool hostedOffered;
+
+  /// Whether this vault has any remote sync upload path, hosted or portable.
+  final bool syncUploadsOffered;
+
+  /// Commits the platform's encrypted vault copy when it is asynchronously
+  /// kept (the browser). Exact-retry preparation awaits it before network use.
+  final Future<void> Function()? flushVault;
 
   /// Whether the platform keeps the library (`storageKept`).
   final Future<bool?> Function() kept;
@@ -154,7 +163,7 @@ class Workspace extends ChangeNotifier implements AssistantHost {
   /// Maintenance retries it whenever the shelf is opened or synced.
   bool fileCleanupFailed = false;
 
-  /// Whether a hosted item over 100 MB is waiting because this device is on
+  /// Whether an endpoint-sync item over 100 MB is waiting because this device is on
   /// a metered network and the person has not allowed large uploads there.
   bool hostedLargeUploadsWaiting = false;
 
@@ -332,8 +341,8 @@ class Workspace extends ChangeNotifier implements AssistantHost {
     notifyListeners();
   }
 
-  /// Records this device's answer for large hosted uploads on metered
-  /// networks. Saying yes immediately retries work already waiting.
+  /// Records this device's answer for large endpoint-sync uploads on
+  /// metered networks. Saying yes immediately retries work already waiting.
   Future<void> setLargeUploadsOnMetered(bool allowed) async {
     settings = await core.setLargeUploadsOnMetered(allowed);
     if (allowed && hostedLargeUploadsWaiting) {
@@ -380,7 +389,7 @@ class Workspace extends ChangeNotifier implements AssistantHost {
     });
   }
 
-  /// Retries deferred large hosted chunks once the network is unmetered.
+  /// Retries deferred large endpoint-sync chunks once the network is unmetered.
   /// The minute maintenance timer calls this while the app is open; sync
   /// remains serialized through the same hosted turn as every other pass.
   Future<void> retryHostedLargeUploads() async {
@@ -1090,12 +1099,23 @@ class Workspace extends ChangeNotifier implements AssistantHost {
     return registration?.registered == true;
   }
 
+  /// Replaces the portable endpoint before pairing. The core abandons any
+  /// unfinished exact claim locally; committing that vault write first keeps a
+  /// browser restart from resurrecting it against the corrected endpoint.
+  Future<String> replaceUnpairedPortableEndpoint(String endpoint) async {
+    final canonical = await core.libraryReplaceUnpairedPortableEndpoint(endpoint);
+    await flushVault?.call();
+    return canonical;
+  }
+
   /// Claims portable endpoint access for this vault. Pairing writes no
   /// key-sealed content and is therefore deliberately separate from first
   /// encrypted device registration.
   Future<void> pairPortable(String pairingSecret) async {
     if (await core.signedInEmail() == null) {
-      await core.libraryPairPortable(pairingSecret);
+      await core.libraryPreparePortablePairing(pairingSecret);
+      await flushVault?.call();
+      await core.libraryFinishPortablePairing(pairingSecret);
     }
     await _readHosted();
   }

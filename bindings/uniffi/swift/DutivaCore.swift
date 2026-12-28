@@ -8263,6 +8263,11 @@ public protocol LibraryCoreProtocol: AnyObject, Sendable {
     func libraryEraseAccount() throws
 
     /**
+     * Sends the durable exact portable pairing claim and adopts its credential.
+     */
+    func libraryFinishPortablePairing(pairingSecret: String) throws
+
+    /**
      * Commits every fully uploaded hosted manifest.
      */
     func libraryHostedCommitUploads() throws  -> UInt32
@@ -8305,6 +8310,11 @@ public protocol LibraryCoreProtocol: AnyObject, Sendable {
     func libraryPairPortable(pairingSecret: String) throws
 
     /**
+     * Writes the exact portable pairing claim before its first network use.
+     */
+    func libraryPreparePortablePairing(pairingSecret: String) throws
+
+    /**
      * Registers this device for Library's hosted ciphertext sync and
      * returns its stable opaque device id.
      */
@@ -8314,6 +8324,11 @@ public protocol LibraryCoreProtocol: AnyObject, Sendable {
      * Renames one active hosted device through ciphertext-only exact retry.
      */
     func libraryRenameDevice(deviceId: String, label: String) throws
+
+    /**
+     * Replaces the endpoint before pairing, abandoning any unfinished claim.
+     */
+    func libraryReplaceUnpairedPortableEndpoint(endpointUrl: String) throws  -> String
 
     /**
      * Revokes another active hosted device's current registration through exact retry.
@@ -9105,6 +9120,18 @@ open func libraryEraseAccount()throws   {try rustCallWithError(FfiConverterTypeD
 }
 
     /**
+     * Sends the durable exact portable pairing claim and adopts its credential.
+     */
+open func libraryFinishPortablePairing(pairingSecret: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_librarycore_library_finish_portable_pairing(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(pairingSecret),uniffiCallStatus
+    )
+}
+}
+
+    /**
      * Commits every fully uploaded hosted manifest.
      */
 open func libraryHostedCommitUploads()throws  -> UInt32  {
@@ -9212,6 +9239,18 @@ open func libraryPairPortable(pairingSecret: String)throws   {try rustCallWithEr
 }
 
     /**
+     * Writes the exact portable pairing claim before its first network use.
+     */
+open func libraryPreparePortablePairing(pairingSecret: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_librarycore_library_prepare_portable_pairing(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(pairingSecret),uniffiCallStatus
+    )
+}
+}
+
+    /**
      * Registers this device for Library's hosted ciphertext sync and
      * returns its stable opaque device id.
      */
@@ -9236,6 +9275,19 @@ open func libraryRenameDevice(deviceId: String, label: String)throws   {try rust
         FfiConverterString.lower(label),uniffiCallStatus
     )
 }
+}
+
+    /**
+     * Replaces the endpoint before pairing, abandoning any unfinished claim.
+     */
+open func libraryReplaceUnpairedPortableEndpoint(endpointUrl: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_librarycore_library_replace_unpaired_portable_endpoint(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(endpointUrl),uniffiCallStatus
+    )
+})
 }
 
     /**
@@ -84050,6 +84102,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_library_erase_account() != 4509) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_librarycore_library_finish_portable_pairing() != 22316) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_library_hosted_commit_uploads() != 30451) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -84074,10 +84129,16 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_library_pair_portable() != 56581) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_librarycore_library_prepare_portable_pairing() != 56910) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_library_register_device() != 58430) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_library_rename_device() != 55035) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_librarycore_library_replace_unpaired_portable_endpoint() != 5554) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_library_revoke_device() != 39129) {

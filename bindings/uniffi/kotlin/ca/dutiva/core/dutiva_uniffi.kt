@@ -1545,6 +1545,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_library_erase_account(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_librarycore_library_finish_portable_pairing(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_library_hosted_commit_uploads(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_library_hosted_complete_present(
@@ -1561,9 +1563,13 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_library_pair_portable(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_librarycore_library_prepare_portable_pairing(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_library_register_device(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_library_rename_device(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_librarycore_library_replace_unpaired_portable_endpoint(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_library_revoke_device(
     ): Int
@@ -3811,6 +3817,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_erase_account(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_finish_portable_pairing(`ptr`: Long,`pairingSecret`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_hosted_commit_uploads(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Int
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_hosted_complete_present(`ptr`: Long,`itemId`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
@@ -3827,10 +3835,14 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_pair_portable(`ptr`: Long,`pairingSecret`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_prepare_portable_pairing(`ptr`: Long,`pairingSecret`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_register_device(`ptr`: Long,`label`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_rename_device(`ptr`: Long,`deviceId`: RustBuffer.ByValue,`label`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_replace_unpaired_portable_endpoint(`ptr`: Long,`endpointUrl`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_revoke_device(`ptr`: Long,`deviceId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_sign_out(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
@@ -6739,6 +6751,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_library_erase_account() and 0xFFFF) != 4509) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_library_finish_portable_pairing() and 0xFFFF) != 22316) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_library_hosted_commit_uploads() and 0xFFFF) != 30451) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -6763,10 +6778,16 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_library_pair_portable() and 0xFFFF) != 56581) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_library_prepare_portable_pairing() and 0xFFFF) != 56910) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_library_register_device() and 0xFFFF) != 58430) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_library_rename_device() and 0xFFFF) != 55035) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_library_replace_unpaired_portable_endpoint() and 0xFFFF) != 5554) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_library_revoke_device() and 0xFFFF) != 39129) {
@@ -19280,6 +19301,11 @@ public interface LibraryCoreInterface {
     fun `libraryEraseAccount`()
 
     /**
+     * Sends the durable exact portable pairing claim and adopts its credential.
+     */
+    fun `libraryFinishPortablePairing`(`pairingSecret`: kotlin.String)
+
+    /**
      * Commits every fully uploaded hosted manifest.
      */
     fun `libraryHostedCommitUploads`(): kotlin.UInt
@@ -19322,6 +19348,11 @@ public interface LibraryCoreInterface {
     fun `libraryPairPortable`(`pairingSecret`: kotlin.String)
 
     /**
+     * Writes the exact portable pairing claim before its first network use.
+     */
+    fun `libraryPreparePortablePairing`(`pairingSecret`: kotlin.String)
+
+    /**
      * Registers this device for Library's hosted ciphertext sync and
      * returns its stable opaque device id.
      */
@@ -19331,6 +19362,11 @@ public interface LibraryCoreInterface {
      * Renames one active hosted device through ciphertext-only exact retry.
      */
     fun `libraryRenameDevice`(`deviceId`: kotlin.String, `label`: kotlin.String)
+
+    /**
+     * Replaces the endpoint before pairing, abandoning any unfinished claim.
+     */
+    fun `libraryReplaceUnpairedPortableEndpoint`(`endpointUrl`: kotlin.String): kotlin.String
 
     /**
      * Revokes another active hosted device's current registration through exact retry.
@@ -20203,6 +20239,23 @@ open class LibraryCore: Disposable, AutoCloseable, LibraryCoreInterface
 
 
     /**
+     * Sends the durable exact portable pairing claim and adopts its credential.
+     */
+    @Throws(DutivaException::class)override fun `libraryFinishPortablePairing`(`pairingSecret`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_librarycore_library_finish_portable_pairing(
+        it,
+
+        FfiConverterString.lower(`pairingSecret`),_status)
+}
+    }
+
+
+
+
+    /**
      * Commits every fully uploaded hosted manifest.
      */
     @Throws(DutivaException::class)override fun `libraryHostedCommitUploads`(): kotlin.UInt {
@@ -20350,6 +20403,23 @@ open class LibraryCore: Disposable, AutoCloseable, LibraryCoreInterface
 
 
     /**
+     * Writes the exact portable pairing claim before its first network use.
+     */
+    @Throws(DutivaException::class)override fun `libraryPreparePortablePairing`(`pairingSecret`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_librarycore_library_prepare_portable_pairing(
+        it,
+
+        FfiConverterString.lower(`pairingSecret`),_status)
+}
+    }
+
+
+
+
+    /**
      * Registers this device for Library's hosted ciphertext sync and
      * returns its stable opaque device id.
      */
@@ -20383,6 +20453,24 @@ open class LibraryCore: Disposable, AutoCloseable, LibraryCoreInterface
 }
     }
 
+
+
+
+    /**
+     * Replaces the endpoint before pairing, abandoning any unfinished claim.
+     */
+    @Throws(DutivaException::class)override fun `libraryReplaceUnpairedPortableEndpoint`(`endpointUrl`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_librarycore_library_replace_unpaired_portable_endpoint(
+        it,
+
+        FfiConverterString.lower(`endpointUrl`),_status)
+}
+    }
+    )
+    }
 
 
 
