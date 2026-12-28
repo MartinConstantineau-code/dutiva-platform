@@ -118,7 +118,7 @@ fn unix_now() -> Result<i64> {
         })
 }
 
-fn valid_lower_uuid(value: &str) -> bool {
+pub(crate) fn valid_lower_uuid(value: &str) -> bool {
     uuid::Uuid::parse_str(value).is_ok_and(|id| id.hyphenated().to_string() == value)
 }
 
@@ -168,7 +168,7 @@ fn credential_bytes(secret: &str) -> Option<Vec<u8>> {
     (bytes.len() == 32).then_some(bytes)
 }
 
-fn credential_hash(secret: &str) -> Result<String> {
+pub(crate) fn credential_hash(secret: &str) -> Result<String> {
     credential_bytes(secret)
         .map(|bytes| sha256_hex(&bytes))
         .ok_or_else(|| CoreError::Rejected("bad_device_credential".into()))
@@ -186,6 +186,21 @@ pub fn generate_device_credential() -> Result<(String, String)> {
     let secret = credential_encode(&bytes);
     let hash = sha256_hex(&bytes);
     Ok((secret, hash))
+}
+
+/// Whether text is the canonical `DLP1` pairing-secret wire form.
+pub(crate) fn valid_pairing_secret(secret: &str) -> bool {
+    let Some(encoded) = secret.strip_prefix("DLP1-") else {
+        return false;
+    };
+    let groups: Vec<&str> = encoded.split('-').collect();
+    groups.len() == 8
+        && groups.iter().all(|group| {
+            group.len() == 4
+                && group
+                    .bytes()
+                    .all(|byte| byte.is_ascii_uppercase() || matches!(byte, b'2'..=b'7'))
+        })
 }
 
 /// Generates one canonical bootstrap/additional-device pairing secret and its
@@ -1191,10 +1206,10 @@ impl Remote for Portable {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
 
-    type Captured = (String, String, String);
+    pub(crate) type Captured = (String, String, String);
 
     fn read_request(stream: &mut std::net::TcpStream) -> Captured {
         use std::io::Read;
@@ -1243,7 +1258,7 @@ mod tests {
         (first, auth, body)
     }
 
-    fn serve(
+    pub(crate) fn serve(
         answers: Vec<(u16, serde_json::Value)>,
     ) -> (String, std::sync::mpsc::Receiver<Captured>) {
         use std::io::Write;
@@ -1254,6 +1269,9 @@ mod tests {
             for (status, answer) in answers {
                 let (mut stream, _) = listener.accept().unwrap();
                 tx.send(read_request(&mut stream)).unwrap();
+                if status == 0 {
+                    continue;
+                }
                 let response = serde_json::to_vec(&answer).unwrap();
                 let text = match status {
                     200 => "OK",

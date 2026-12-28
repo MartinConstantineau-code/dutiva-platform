@@ -1243,6 +1243,7 @@ fn scrub_open_connection(conn: &mut rusqlite::Connection) -> Result<()> {
             crate::shelf::HOSTED_DEVICE_LABEL,
             crate::shelf::HOSTED_DEVICE_CIPHER,
             crate::shelf::HOSTED_DEVICE_REGISTERED,
+            crate::shelf::PORTABLE_PAIRING_STATE,
             "erasure_operation",
         ] {
             tx.execute("DELETE FROM meta WHERE key = ?1", [key_name])?;
@@ -1544,6 +1545,11 @@ mod tests {
             db.meta_set(crate::api::OWNER_KEY, Some("owner")).unwrap();
             db.meta_set(crate::shelf::HOSTED_DEVICE_ID, Some("device"))
                 .unwrap();
+            db.meta_set(
+                crate::shelf::PORTABLE_PAIRING_STATE,
+                Some("portable-pairing-secret-xyz"),
+            )
+            .unwrap();
             db.meta_set(crate::shelf::HOSTED_DEVICE_CIPHER, Some("cipher"))
                 .unwrap();
             db.meta_set("erasure_operation", Some("hosted-erasure-receipt-xyz"))
@@ -1694,6 +1700,10 @@ mod tests {
             assert_eq!(db.meta_get(crate::api::SESSION_KEY).unwrap(), None);
             assert_eq!(db.meta_get(crate::api::OWNER_KEY).unwrap(), None);
             assert_eq!(db.meta_get(crate::shelf::HOSTED_DEVICE_ID).unwrap(), None);
+            assert_eq!(
+                db.meta_get(crate::shelf::PORTABLE_PAIRING_STATE).unwrap(),
+                None
+            );
             assert_eq!(
                 db.meta_get(crate::shelf::HOSTED_DEVICE_CIPHER).unwrap(),
                 None

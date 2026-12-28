@@ -5,6 +5,7 @@ import importlib.util
 import os
 import subprocess
 import sys
+import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -16,23 +17,41 @@ SPEC.loader.exec_module(conformance)
 
 
 def main():
-    subprocess.run(
-        ["cargo", "build", "-p", "dutiva-core", "--features", "library", "--example", "library-portable-transport-probe"],
-        cwd=ROOT,
-        check=True,
-    )
-    binary = ROOT / "target/debug/examples/library-portable-transport-probe"
+    examples = [
+        "library-portable-transport-probe",
+        "library-portable-pairing-probe",
+    ]
+    for example in examples:
+        subprocess.run(
+            [
+                "cargo", "build", "-p", "dutiva-core", "--features", "library",
+                "--example", example,
+            ],
+            cwd=ROOT,
+            check=True,
+        )
     with conformance.portable_local_fixture() as (endpoints, control, user_id):
-        pairing_raw, pairing_text = conformance.pairing_secret()
-        control.provision_pairing(user_id, hashlib.sha256(pairing_raw).hexdigest())
         endpoint = endpoints.sync_url.removesuffix("/sync")
-        env = os.environ.copy()
-        env.update({
-            "LIBRARY_PORTABLE_ENDPOINT": endpoint,
-            "LIBRARY_PORTABLE_PAIRING_SECRET": pairing_text,
-            "LIBRARY_PORTABLE_MEMBER_ID": user_id,
-        })
-        subprocess.run([str(binary)], cwd=ROOT, env=env, check=True)
+        for example in examples:
+            # The high-level probe must prove pre-registration key
+            # compatibility against an empty inventory. Give it its own
+            # disposable member so the low-level transport probe's deliberately
+            # envelope-shaped dummy label cannot poison that proof.
+            member_id = user_id if example == "library-portable-transport-probe" else str(uuid.uuid4())
+            pairing_raw, pairing_text = conformance.pairing_secret()
+            control.provision_pairing(member_id, hashlib.sha256(pairing_raw).hexdigest())
+            env = os.environ.copy()
+            env.update({
+                "LIBRARY_PORTABLE_ENDPOINT": endpoint,
+                "LIBRARY_PORTABLE_PAIRING_SECRET": pairing_text,
+                "LIBRARY_PORTABLE_MEMBER_ID": member_id,
+            })
+            subprocess.run(
+                [str(ROOT / f"target/debug/examples/{example}")],
+                cwd=ROOT,
+                env=env,
+                check=True,
+            )
     print("LIBRARY PORTABLE CLIENT PROBE PASSED")
     return 0
 
