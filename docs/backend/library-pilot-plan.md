@@ -259,7 +259,7 @@ implementation rather than the object-only backup/export milestone:
 3. Build the conformance harness against the existing disposable reference
    implementation, following the
    [endpoint conformance design](library-sync-conformance.md). The initial
-   22-case endpoint-neutral runner is implemented and passes against disposable
+   23-case endpoint-neutral runner is implemented and passes against disposable
    reference-local and portable-local profiles, but most adverse cases remain
    open. The initial
    [synchronization alternatives evaluation](library-sync-alternatives.md)

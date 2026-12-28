@@ -27,7 +27,7 @@ exact-operation receipts, object lifecycle transitions and erasure state.
 - `functions/server.ts` — one small HTTP server exposing `/sync`, `/storage`, `/sweep` and
   `/health`.
 - `tests/live_test.py` — thin portable-local wrapper around
-  `tool/library_sync_conformance.py`. The resulting 22-case report is portable adapter evidence only;
+  `tool/library_sync_conformance.py`. The resulting 23-case report is portable adapter evidence only;
   it is not full `DLS1` conformance or production-shaped provider validation.
 
 ## Setup contract
@@ -111,7 +111,7 @@ The live smoke currently proves migration application, token authentication,
 wrong/expired/revoked-token refusal, unregistered-device refusal, device registration exact retry,
 rename/revocation exact retry, post-revocation exact-replay fail-closed boundary,
 revoked-device resurrection refusal, upload open exact retry/conflict, signed object PUT, completion exact retry, manifest commit, sync
-compare-write exact retry, feed/export evidence, response-loss exact retry, mixed feed paging,
+compare-write exact retry, feed/export evidence, response-loss exact retry, mixed feed paging, decoded-ciphertext byte-budget paging,
 concurrent compare-write serialization, recompaction cancellation/exact-retry/generation
 download evidence, tombstone object-cleanup preparation/download-capability refusal during
 signed-URL drainage, rate-limited exact retry, invalid canonical-base64 refusal, chunk declaration idempotence/conflict/overflow, missing/partial-object completion

@@ -805,6 +805,63 @@ def case_compare_write_conflict_and_advance(ctx):
     return {"staleConflictExactRetry": True, "advancedExactRetry": True, "alteredConflict": altered, "feedAdvanced": True}
 
 
+
+def case_feed_byte_budget(ctx):
+    large_ids = []
+    large_revisions = []
+    large_size = 500_000
+    for index in range(17):
+        plaintext = index.to_bytes(4, "big") + b"\x4e" * (large_size - 4)
+        body = dict(
+            opId=str(uuid.uuid4()),
+            targetKind="collection",
+            targetId=str(uuid.uuid4()),
+            writeKind="upsert",
+            baseRevision=None,
+            ciphertext=base64.b64encode(plaintext).decode(),
+        )
+        status, response = ctx.request("sync", "write", ctx.endpoints.token, **body)
+        need(status == 200 and response.get("outcome") == "applied", "byte-budget fixture write failed", (index, status, response))
+        large_ids.append(body["targetId"])
+        large_revisions.append(response["serverRevision"])
+
+    status, first = ctx.request("sync", "feed", ctx.endpoints.token, cursor=0, limit=50)
+    need(status == 200, "byte-budget first feed page failed", (status, first))
+    rows = first.get("rows", [])
+    large_rows = [row for row in rows if row.get("targetId") in large_ids]
+    byte_total = sum(len(base64.b64decode(row["ciphertext"], validate=True)) for row in rows)
+    need(
+        len(large_rows) == 16 and first.get("complete") is False,
+        "byte-budget page did not stop before the seventeenth large row",
+        {"largeRows": len(large_rows), "complete": first.get("complete"), "bytes": byte_total},
+    )
+    need(first.get("cursor") == large_rows[-1].get("serverRevision"), "byte-budget cursor was not the last returned revision", first.get("cursor"))
+    need(byte_total <= 8 * 1024 * 1024, "byte-budget page exceeded 8 MiB", byte_total)
+    need(byte_total + large_size > 8 * 1024 * 1024, "byte-budget page had room for another large row", byte_total)
+
+    status, continuation = ctx.request(
+        "sync", "feed", ctx.endpoints.token,
+        cursor=first["cursor"],
+        limit=50,
+    )
+    need(status == 200, "byte-budget continuation failed", (status, continuation))
+    continuation_rows = continuation.get("rows", [])
+    need(
+        continuation.get("complete") is True
+        and len(continuation_rows) == 1
+        and continuation_rows[0].get("targetId") == large_ids[16],
+        "byte-budget continuation did not expose exactly the remaining large row",
+        (status, continuation),
+    )
+    return {
+        "firstPageRows": len(rows),
+        "firstPageLargeRows": len(large_rows),
+        "firstPageDecodedBytes": byte_total,
+        "continuationRows": len(continuation_rows),
+        "complete": continuation.get("complete") is True,
+    }
+
+
 def case_delete_tombstone_exact_retry(ctx):
     need(ctx.server_revision and ctx.record_ciphertext, "advanced sync write did not establish state")
     prior_revision = ctx.server_revision
@@ -1263,6 +1320,7 @@ CASE_IMPL = {
     "storage.recompaction-generations": case_recompaction_generations,
     "sync.response-loss-exact-retry": case_response_loss_exact_retry,
     "sync.mixed-feed-paging": case_mixed_feed_paging,
+    "sync.feed-byte-budget": case_feed_byte_budget,
     "sync.delete-tombstone-exact-retry": case_delete_tombstone_exact_retry,
     "storage.tombstone-object-cleanup": case_tombstone_object_cleanup,
     "sync.export-metadata": case_export,

@@ -1,7 +1,7 @@
 # Library synchronization endpoint conformance design
 
 **Status:** implemented_local (2026-12-27); the vector validator and a
-22-case endpoint-neutral runner passes against disposable reference-local and
+23-case endpoint-neutral runner passes against disposable reference-local and
 portable-local profiles, while most adverse cases and malicious/lossy fixtures
 are not yet implemented.
 **Protocol:** [`DLS1`](../specs/library-sync-protocol.md)
@@ -131,7 +131,8 @@ upload open retry/conflict, chunk declaration idempotence/conflict/overflow,
 missing-object and partial-object completion refusal, premature commit refusal,
 interrupted object PUT retry, byte-exact object round trip, sync write shape
 refusals, exact retry/conflict/feed, response-loss exact retry, mixed
-item/collection feed paging, rate-limited exact retry with unchanged durable
+item/collection feed paging, decoded-ciphertext byte-budget paging,
+rate-limited exact retry with unchanged durable
 state, wrapped recovery-envelope exact retry/replacement, stale/correct
 compare-write evidence, concurrent compare-write serialization,
 recompaction cancellation/exact-retry/generation download evidence, delete

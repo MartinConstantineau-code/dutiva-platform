@@ -199,6 +199,15 @@
       "summary": "wrong sweep secret is refused and an authorized no-work lifecycle pass succeeds"
     },
     {
+      "id": "sync.feed-byte-budget",
+      "protocolSection": "compare-write-and-feed",
+      "capabilities": [],
+      "dependsOn": [
+        "sync.mixed-feed-paging"
+      ],
+      "summary": "decoded-ciphertext byte budget stops a row-limit page before the next large row and continuation exposes the remainder truthfully"
+    },
+    {
       "id": "erasure.drainage-and-exact-retry",
       "protocolSection": "account-erasure",
       "capabilities": [
