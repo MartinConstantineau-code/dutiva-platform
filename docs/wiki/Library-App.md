@@ -302,12 +302,13 @@ It starts empty; no app ships a demo in any build.
   rule: the app reports the current Network Information answer with each chunk,
   and the core refuses an item strictly over 100 decimal MB with
   `large_upload_waits` before chunk signing or object network use while the
-  network is metered. Settings has a bilingual per-device large-files control;
-  small independent items continue, manual sync says large files are waiting
-  rather than up to date, and the minute maintenance pass retries a deferred
-  upload when the network becomes unmetered. The rule applies to Dutiva-hosted
-  encrypted sync; the person's own S3-compatible storage remains their own
-  network/policy choice.
+  network is metered. Whenever the vault has a remote sync upload path (the
+  compile-time hosted profile or a configured portable endpoint), Settings has
+  a bilingual per-device large-files control; small independent items continue,
+  manual sync says large files are waiting rather than up to date, and the
+  minute maintenance pass retries a deferred upload when the network becomes
+  unmetered. The rule applies to endpoint encrypted sync; the person's own
+  S3-compatible storage remains their own network/policy choice.
   Server object-deletion evidence is generation-specific: retiring a
   superseded rewrite generation does not make the chunk's current live
   generation unavailable, while deletion of that current generation still
