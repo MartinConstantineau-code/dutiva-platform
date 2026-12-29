@@ -193,7 +193,7 @@ Use a versioned encrypted backup envelope. Recommended first implementation:
 
 - preserve compatibility with KindBudget's passphrase-envelope shape where practical: strong passphrase requirement, random salt/nonce, authenticated encryption, bounded file size and authenticated header;
 - use a distinct Économie magic/version so KindBudget and Économie backups are never confused;
-- implement a separate KindBudget importer that understands the legacy magic and payload schema;
+- implement a separate KindBudget importer that understands both legacy magics/schemas where feasible: `KINDBUDGET-LOCAL-BACKUP-1` local-document backups and `KINDBUDGET-BACKUP-1` signed-in record backups, because the backup screen chooses by account mode and members may not know which they have;
 - keep plaintext validation in memory bounded and zeroized where practical;
 - reject wrong passphrase, truncation, unsupported version, oversized files, noncanonical financial values and tampering before any restore write;
 - restore inside a transaction with a preflight backup/copy or complete rollback evidence.
@@ -407,7 +407,7 @@ These should be resolved before or during Batch 1, not silently chosen by implem
 2. **Currency model:** recommend explicit currency per account/transaction with CAD-only slice-one storage unless a bounded currency-exponent design is approved; legacy imports require member-confirmed CAD attribution.
 3. **Amount ceiling:** recommend preserving KindBudget's conservative transaction-entry ceiling unless a product reason exists to raise it; account-balance bounds may differ but must be explicit.
 4. **Category deletion:** recommend archive semantics instead of destructive deletion when transaction history exists.
-5. **Backup cryptography:** recommend compatibility-oriented passphrase envelope plus distinct Économie format, unless a platform cryptography review chooses an existing stronger shared primitive.
+5. **Backup cryptography/import breadth:** recommend compatibility-oriented passphrase envelope plus distinct Économie format, and recommend supporting both KindBudget backup formats unless implementation evidence shows the signed-in record format must be deferred behind an exact unsupported-format message.
 6. **Native UniFFI surface:** recommend deferring unless a watch/native companion is actually in slice one; Flutter/frb is required.
 7. **Browser persistence claims:** recommend implementing same-code browser support but making no durability/security claim until automated browser evidence exists.
 8. **App lock/passkey hardening:** recommend explicitly deferring from slice one unless the founder wants it in the first usable build; at-rest encryption and backup recovery do not depend on it.

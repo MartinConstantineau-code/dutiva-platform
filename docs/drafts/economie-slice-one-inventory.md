@@ -148,7 +148,28 @@ The target need not port unrelated tests for debts, savings goals, coach actions
 
 ## 4. Backup/import compatibility constraints
 
-KindBudget's local backup envelope is `KINDBUDGET-LOCAL-BACKUP-1` with PBKDF2-HMAC-SHA256 (600,000 iterations) and AES-256-GCM, a 16-byte salt, 12-byte IV, 16-byte authentication tag, passphrase length 12–256 chars and bounded file size. The encrypted payload is versioned JSON.
+KindBudget has **two user-facing encrypted backup formats**, chosen by account mode rather than clearly exposed as different product concepts:
+
+| Format | Magic | Source shape | Maximum size | Slice-one recommendation |
+|---|---|---|---:|---|
+| Local-account document backup | `KINDBUDGET-LOCAL-BACKUP-1` | owner plus `documents[]`; each document has collection, id, canonical payload, timestamps, revision and tombstone flag | 16 MiB | support as the primary import format |
+| Signed-in/Firestore record backup | `KINDBUDGET-BACKUP-1` | owner plus `records[]`; each record has collection enum, id and flattened `fields` | 8 MiB | support in the same importer if possible, because a member may not know which format their backup screen produced |
+
+Both use the same passphrase envelope machinery: PBKDF2-HMAC-SHA256 (600,000 iterations) and AES-256-GCM, a 16-byte salt, 12-byte IV, 16-byte authentication tag, passphrase length 12–256 UTF-16 code units in the Kotlin implementation, and bounded file size. The encrypted payload is versioned JSON.
+
+### 4.1 Signed-in record-backup mapping differences
+
+The signed-in `FinanceBackup` format differs from the local document format in ways that matter to the importer:
+
+- record ids are outside `fields`; there is no `userId` inside the row and no `payloadVersion`;
+- timestamps are millisecond numbers named `createdAt` and `updatedAt`, not payload fields named `createdAtMillis`/`updatedAtMillis`;
+- transaction `entryType` is optional; absent legacy rows mean the historical default, normally expense, only when validated as such by the format's compatibility rules;
+- recurring `anchorDayOfMonth` is optional; recurring `entryType` validation excludes transfer;
+- tombstones, sync lineage and payload canonical hashes are absent;
+- unsupported slices still exist (`SAVINGS`, `DEBTS`, `REMINDERS`, registered finance and forecast events) and must be counted rather than imported partially;
+- validation itself uses finite/integral numeric checks through floating-point conversion in Kotlin. Économie must implement stricter exact integer/decimal parsing rather than copying that weakness.
+
+Recommended implementation shape: decrypt and validate each format separately, then normalize only the supported rows into one explicitly versioned intermediate import representation. Do not treat the flattened signed-in format as if it were the local canonical payload format.
 
 Implementation constraints:
 
@@ -429,7 +450,8 @@ Recurring vectors:
 - monthly anchor day 31 across February and short months;
 - repeated logging of the same period fails;
 - logging after the rule changed fails;
-- missed occurrences do not silently create duplicates.
+- missed occurrences do not silently create duplicates;
+- occurrence date semantics are explicit: the target recommendation is the schedule due date, not silently copying KindBudget auto-log’s “time when the receiver happened to run” behavior.
 
 Backup/import vectors:
 
@@ -437,6 +459,7 @@ Backup/import vectors:
 - wrong passphrase;
 - truncated file;
 - authentication-tag tampering;
+- non-ASCII passphrase compatibility and Unicode/length semantics against known Java/PBKDF2 vectors;
 - unsupported version/magic;
 - fractional legacy cents;
 - conflicting legacy exact/inexact money fields;
@@ -458,4 +481,6 @@ These still need Batch 1 design review:
 - exact product copy for unsupported-import collections in English and French;
 - whether debt-linked transactions are inert-provenance imports or unsupported rows;
 - exact edit constraints for imported legacy one-sided transfers;
+- whether both KindBudget backup formats are in slice one or the signed-in/Firestore format is an explicitly deferred compatibility slice;
+- exact recurring catch-up/occurrence-date UX for missed manual occurrences;
 - whether slice one is CAD-only or includes a deliberately bounded multi-currency exponent design.
