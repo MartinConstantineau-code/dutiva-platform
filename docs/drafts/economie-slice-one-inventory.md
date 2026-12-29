@@ -47,12 +47,13 @@ Source fields:
 
 Mapping recommendations:
 
-1. Preserve the account type exactly. Do not copy KindBudget's fallback-to-chequing parse behavior during import; unknown types are malformed input.
+1. Preserve the account type exactly. Do not copy KindBudget's fallback-to-chequing parse behavior during import; unknown types are malformed input. In the target, account type and currency should be immutable after creation because changing either invalidates the meaning of historical signed deltas; name, credit limit, default/preference state and archive state are the editable account fields. Balance changes only through exact transaction effects or reconciliation, never free-form editing.
 2. Add explicit currency in Économie. Recommended slice-one constraint is CAD-only storage (`currency = 'CAD'`) because KindBudget does not carry currency and currency-exponent handling is not yet designed. Ask the member to confirm that imported legacy amounts are CAD; never silently assume it. Multi-currency support is a later explicit decision.
 3. Preserve signed balance exactly. Credit-card positive balance means amount owed; negative balance means issuer credit.
 4. Preserve reconciliation timestamp exactly because edit/delete correctness depends on it. In both KindBudget implementations, creating an account sets that timestamp to creation time because the entered opening balance is already member-confirmed; target account creation should do the same rather than treating the opening balance as unreconciled. The comparison is strict: only entries occurring after the cutoff have balance effects; an entry exactly at the cutoff is treated as already reconciled.
 5. Validate balance and credit-limit bounds before and after any write. KindBudget validates input balances but does not clearly enforce the account bound after applying every transaction delta; Économie must use checked arithmetic and fail the whole SQLite transaction if either side of a transaction/transfer would leave an account outside explicit bounds.
 6. Treat imported `defaultAccount` only as a weak hint, not authoritative member preference. In KindBudget the durable default used by the UI is an Android-local preference absent from backups; the account field is written at creation but is not maintained when the preference changes. Do not repair multiple flags as if they were exact financial facts.
+7. Recommended archive dependency rule: refuse to archive an account while active recurring rules still reference it. The member should pause or reassign those rules first; silently pausing, detaching or deleting them would hide a financial behavior change.
 
 ### 2.3 Reconciliation adjustment semantics
 
@@ -85,7 +86,7 @@ Mapping recommendations:
 6. Provide a built-in or first-run `General` spending category for blank/uncategorized expense/refund transactions. If source rows reference a missing spending category, map only after explicit import policy records the fallback; never invent transaction amounts.
 7. New KindBudget category writes require positive monthly limits up to 100,000,000 cents and names up to 40 characters, while backup validation admits nonnegative limits up to 1,000,000,000 cents. Import must preserve valid legacy rows without silently tightening them; new target writes need an explicit stricter bound.
 8. KindBudget has an atomic “transfer budget between buckets” operation that moves monthly limit from one category to another while leaving at least one cent in the source. This is a budget-allocation adjustment, not an account/money transfer. Slice one must either implement it in the core or explicitly defer it; it must not reappear as UI-local arithmetic.
-9. KindBudget destructively deletes categories even when history references them. The target archive behavior is an intentional improvement, not source parity.
+9. KindBudget destructively deletes categories even when history references them. The target archive behavior is an intentional improvement, not source parity. Recommended dependency rule: refuse to archive a category while active expense/refund recurring rules still reference it; historical transactions remain valid either way.
 
 ### 2.5 Transactions
 
@@ -143,6 +144,7 @@ Mapping recommendations:
    - use local-noon or calendar-date logic to avoid DST drift.
 6. Preserve compare-check behavior: logging an occurrence requires the expected current schedule state and exact period key; a changed schedule or already-logged period fails atomically. The source compares active state, expected next-due instant, title, amount, entry type, category id/name and account linkage before writing. If Économie derives the next occurrence in the core, it must not copy the fallback that silently uses “now” when a next-due value is absent.
 7. Validate account/category references or report the repair path explicitly.
+8. Editing a recurring rule changes future occurrences only. It must never retroactively rewrite already logged transactions; the compare-check exists precisely so a stale review cannot log under changed terms.
 
 ## 3. Budget-calculation policy to port or improve
 

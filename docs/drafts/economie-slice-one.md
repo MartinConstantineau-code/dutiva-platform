@@ -62,11 +62,11 @@ The first slice includes only these member-visible capabilities:
    - exact signed balances in minor units;
    - credit-limit and liability semantics;
    - reconciliation timestamp behavior needed for edit/delete correctness;
-   - account archiving rather than destructive deletion when history exists;
+   - account archiving rather than destructive deletion when history exists, with dependent active recurring rules blocking archive until paused/reassigned;
    - core-owned exact account summaries where shown, never UI-local financial arithmetic;
 
 3. **Budget categories**
-   - category creation, rename, monthly exact limit, archive behavior;
+   - category creation, rename, monthly exact limit, archive behavior with the same active-schedule dependency rule;
    - budget-limit transfer between categories only if retained as an explicit core operation;
    - monthly budget use computed in the Rust core from exact local-calendar-month transactions, with explicit refund/net-credit semantics;
    - starter categories may be offered, but no gamified reward system.
@@ -418,8 +418,8 @@ These should be resolved before or during Batch 1, not silently chosen by implem
 
 1. **Internal code name:** recommend `economie` everywhere code identifiers are needed, with displayed product name `Dutiva Économie`.
 2. **Currency model:** recommend explicit currency per account/transaction with CAD-only slice-one storage unless a bounded currency-exponent design is approved; legacy imports require member-confirmed CAD attribution.
-3. **Amount ceiling:** recommend preserving KindBudget's conservative ordinary transaction-entry ceiling unless a product reason exists to raise it, while explicitly deciding whether transfer/card-payment rows keep their higher source ceiling; account-balance bounds may differ but must be explicit.
-4. **Category deletion:** recommend archive semantics instead of destructive deletion when transaction history exists.
+3. **Amount ceiling:** recommend preserving KindBudget's conservative ordinary transaction-entry ceiling and preserving the higher transfer/card-payment source ceiling only for transfer/card-payment rows, so valid legacy payments are not rejected; account-balance bounds may differ but must be explicit.
+4. **Category/account deletion:** recommend archive semantics instead of destructive deletion when history exists, and recommend refusing archive while active recurring rules still depend on the account/category until the member pauses or reassigns them.
 5. **Backup cryptography/import breadth:** recommend compatibility-oriented passphrase envelope plus distinct Économie format, and recommend supporting both KindBudget backup formats unless implementation evidence shows the signed-in record format must be deferred behind an exact unsupported-format message.
 6. **Native UniFFI surface:** recommend deferring unless a watch/native companion is actually in slice one; Flutter/frb is required.
 7. **Browser persistence claims:** recommend implementing same-code browser support but making no durability/security claim until automated browser evidence exists.
