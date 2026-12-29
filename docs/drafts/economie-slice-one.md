@@ -85,7 +85,7 @@ The first slice includes only these member-visible capabilities:
    - weekly, biweekly, semi-monthly and monthly schedules;
    - active/paused state;
    - manual logging or skipping of a due occurrence, with skipped occurrences represented deliberately rather than silently indistinguishable from missed occurrences;
-   - exact period identity and compare-checks that prevent duplicate logging after a schedule changed;
+   - exact period identity, occurrence provenance and compare-checks that prevent duplicate logging after a schedule changed;
    - no background auto-logging, notifications or recurring transfers in slice one.
 
 6. **Home/activity/budget interface**

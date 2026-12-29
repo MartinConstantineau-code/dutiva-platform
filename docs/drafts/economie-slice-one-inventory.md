@@ -145,7 +145,7 @@ Mapping recommendations:
    - KindBudget duplicate period keys are the occurrence's local `YYYY-MM-DD` civil date for every cadence. That rule is consistent but still depends on the device timezone in effect when the epoch due instant is interpreted. Économie should make the due civil date itself the stored period identity rather than reconverting an epoch through hidden ambient timezone state.
 6. Preserve compare-check behavior: logging an occurrence requires the expected current schedule state and exact period key; a changed schedule or already-logged period fails atomically. The source compares active state, expected next-due instant, title, amount, entry type, category id/name and account linkage before writing. Économie should compare the full behavior-bearing schedule input, including cadence/anchor as applicable, rather than treating that source subset as sufficient. If Économie derives the next occurrence in the core, it must not copy the fallback that silently uses “now” when a next-due value is absent.
 7. Validate account/category references or report the repair path explicitly.
-8. Editing a recurring rule changes future occurrences only. It must never retroactively rewrite already logged transactions; the compare-check exists precisely so a stale review cannot log under changed terms.
+8. Editing a recurring rule changes future occurrences only. It must never retroactively rewrite already logged transactions; the compare-check exists precisely so a stale review cannot log under changed terms. KindBudget also writes a hardcoded English “Logged from recurring schedule” note and hardcoded `ESSENTIAL` mood into generated transactions; Économie must not copy either as member-entered truth. Generated occurrence provenance belongs in structured recurring linkage/provenance, and slice-one mood remains absent unless the deferred mood feature is approved.
 9. KindBudget skip behavior only advances `nextDueAtMillis`; it records no durable skipped-occurrence outcome, so later audit cannot distinguish a deliberate skip from a missed occurrence and backup round-trip carries only the advanced schedule. Économie should either implement explicit occurrence outcome evidence (recommended) or consciously document this reduced auditability before exposing skip.
 
 ## 3. Budget-calculation policy to port or improve
@@ -570,7 +570,7 @@ Recurring vectors:
 - deleting a logged occurrence does not silently reopen the same period;
 - logging after the rule changed fails;
 - missed occurrences do not silently create duplicates;
-- occurrence date semantics are explicit: the target recommendation is the schedule due date, not silently copying KindBudget auto-log’s “time when the receiver happened to run” behavior.
+- occurrence date semantics are explicit: the target recommendation is the schedule due date, not silently copying KindBudget’s “time when manual/auto logging happened to run” behavior. KindBudget manual recurring logging also writes the current time as the transaction occurrence time;
 - retried member mutations with the same client operation id return the original result rather than duplicating rows, while same-id/different-payload retries refuse;
 
 Backup/import vectors:
