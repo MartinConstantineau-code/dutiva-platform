@@ -223,7 +223,7 @@ Import admission needs a different failure policy from native restore:
 
 Implementation constraints:
 
-1. Native Économie backup must be a logical, versioned row-level export — never a copy of the live SQLCipher file. It needs deterministic ordering/canonical serialization sufficient for round-trip vectors, explicit format/schema compatibility versions and bounded plaintext size. Restore must refuse newer unsupported versions fail-closed and may migrate older versions only through explicit reviewed pure migration functions with golden vectors; backup compatibility must never become implicit schema drift. Copying the database file would be neither portable across keys/schema versions nor compliant with the no-live-database-file synchronization rule.
+1. Native Économie backup must be a logical, versioned row-level export — never a copy of the live SQLCipher file. It needs deterministic ordering/canonical serialization sufficient for round-trip vectors, explicit format/schema compatibility versions and bounded plaintext size. Restore must fail closed on newer unsupported versions and may migrate older versions only through explicit reviewed pure migration functions with golden vectors; backup compatibility must never become implicit schema drift. Copying the database file would be neither portable across keys/schema versions nor compliant with the no-live-database-file synchronization rule.
 2. Native Économie restore should follow the same additive recovery discipline as KindBudget's local restore unless a different native format decision is explicitly approved: validate the whole backup first, skip identical rows, refuse conflicting keys without overwrite, create only missing rows and never delete target rows merely because they are absent from the backup. A fresh/empty vault therefore recovers the full snapshot, while restore into a non-empty vault is merge-only recovery rather than time travel.
 3. If compatibility is chosen, implement the envelope exactly and test known vectors generated from the transitional implementation.
 4. Do not confuse the legacy magic with a native Économie backup magic. The importer and exporter are separate format paths even if they share cryptographic machinery.
@@ -232,8 +232,9 @@ Implementation constraints:
 7. Fractional cents are invalid, never rounded.
 8. Backup validation is stricter than stored-payload migration: `LocalBackupPayloadValidator` re-encodes each supported live payload and rejects noncanonical shape, including unexpected keys. Slice one should therefore make unknown-key/noncanonical financial records ineligible for import rather than treating them as forward-compatible. Unknown fields inside the older stored-payload migration path are a separate hash-preservation behavior, not importer permission. Whether one bad record quarantines only that record or fails the entire legacy import is governed by the preview/admission policy above.
 9. Tombstones in local backups are part of the source snapshot. Slice one should not import tombstones as live records and must not use them to delete rows already imported into Économie; count them in evidence. Restoring deletion lineage is not meaningful without sync, and merge-only import is not synchronization.
-10. Direct database migration is not the slice-one path. KindBudget's local database is app-private and protected by an Android Keystore-wrapped random database passphrase; Économie neither can nor should read another app's sandbox. The member-visible encrypted backup file is therefore the only portable migration artifact, which means import UX must explain that the member first exports a current backup from KindBudget.
-11. `local_mutations` are explicitly derived on restore in KindBudget's own format. Économie slice one has no sync outbox to reconstruct, so mutation lineage must not be represented as sync evidence.
+10. Imported balances are current only at the backup's `createdAtMillis`, not at import time. Preview must show that snapshot time, warn that later KindBudget activity is absent and guide the member to reconcile accounts after import before treating balances as current. This is a migration-truth requirement, not optional polish.
+11. Direct database migration is not the slice-one path. KindBudget's local database is app-private and protected by an Android Keystore-wrapped random database passphrase; Économie neither can nor should read another app's sandbox. The member-visible encrypted backup file is therefore the only portable migration artifact, which means import UX must explain that the member first exports a current backup from KindBudget.
+12. `local_mutations` are explicitly derived on restore in KindBudget's own format. Économie slice one has no sync outbox to reconstruct, so mutation lineage must not be represented as sync evidence.
 
 ## 6. Platform integration constraints discovered
 
@@ -571,6 +572,7 @@ Backup/import vectors:
 - unsupported version/magic;
 - fractional legacy cents;
 - conflicting legacy exact/inexact money fields;
+- preview exposes backup snapshot time/staleness before commit;
 - repeated import idempotency;
 - same source key with changed content refuses rather than overwriting;
 - rows absent or tombstoned in a later backup never delete target rows;
