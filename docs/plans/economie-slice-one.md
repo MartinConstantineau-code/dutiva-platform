@@ -1,9 +1,9 @@
 # Économie slice one: local exact-money ledger foundation
 
-**Status:** draft for founder review, 2026-12-29; not implementation authorization
-**Next review:** before any Économie implementation, provider selection, migration/cutover or public product claim
+**Status:** accepted active plan, amended through Batch 1 founder design review, 2026-12-29
+**Next review:** before production migration/cutover, provider selection or public product claim
 **Decision records:** [ADR-0043](../adr/0043-platform-public-surface.md), [ADR-0044](../adr/0044-experience-accessibility.md), [ADR-0045](../adr/0045-local-first-storage-backend.md), [ADR-0046](../adr/0046-identity-privacy-security.md), [ADR-0047](../adr/0047-ai-speech-autonomy.md), [ADR-0056](../adr/0056-product-consolidation.md)
-**Audit input:** [transitional-app audit](transitional-apps-audit.md), [implementation inventory](economie-slice-one-inventory.md) and [Imported personal apps](../wiki/Imported-personal-apps.md)
+**Audit input:** [transitional-app audit](../drafts/transitional-apps-audit.md), [implementation inventory](economie-slice-one-inventory.md) and [Imported personal apps](../wiki/Imported-personal-apps.md)
 **Review path:** read sections 1, 3, 6, 8 and 13 first; treat the inventory as the detailed evidence appendix
 **Implementation status:** no Économie implementation exists yet
 
@@ -82,7 +82,7 @@ The approved first slice includes these member-visible capabilities:
    - active expense-scoped mood tagging with optional member-selected `planned`/`essential`/`treat`/`impulse` values; mood is never inferred from merchant, amount or model output and is impossible outside expense entries;
    - optional member-entered tax-review metadata (`pre-tax income`, `flagged for tax review` and bounded tax category) as classification/export facts only, never tax-engine behavior or tax advice;
    - arithmetic-expression amount entry and split/tax/tip quick helpers as input assistance only. Evaluation is core-owned exact decimal/rational arithmetic, never floating point; plain amounts must be exact to cents, and any helper/expression producing fractional cents requires explicit member-visible half-up rounding confirmation rather than silent rounding. Helpers adjust the amount being entered; they do not create multi-category split transactions or a tax engine;
-   - transfer linkage without duplicate independent rows;
+   - transfer linkage without duplicate independent rows, using the strict asset/liability two-account delta matrix and exact stored source/destination effects;
    - edit and delete behavior that reverses only known exact account effects;
    - reconciliation may guide entry of missing backdated transactions or an explicit reconciliation-adjustment transaction with member-chosen type/category and no account effect; it never infers direction or creates adjustment rows automatically;
    - no inferred legacy account effect except through an explicit reviewed import rule.
@@ -90,9 +90,10 @@ The approved first slice includes these member-visible capabilities:
 5. **Recurring rules**
    - weekly, biweekly, semi-monthly and monthly schedules;
    - active/paused state and archive behavior that preserves generated-occurrence provenance;
-   - manual logging or skipping of a due occurrence, with durable occurrence-outcome rows rather than occurrences silently indistinguishable from missed occurrences;
-   - exact period identity, occurrence provenance and compare-checks that prevent duplicate logging after a schedule changed;
-   - no background auto-logging, notifications or recurring transfers in slice one.
+   - automation-first logging of exact due occurrences: valid unambiguous occurrences auto-commit chronologically, including catch-up occurrences after the app was closed, while ambiguous/invalid occurrences become review items;
+   - member-visible pause/disable control per rule, with durable occurrence-outcome rows rather than occurrences silently indistinguishable from missed occurrences;
+   - exact period identity, occurrence provenance, deterministic operation identity and compare-checks that prevent duplicate logging after a schedule changed or a retry occurs;
+   - no notification surface or recurring transfers in slice one.
 
 6. **Home/activity/budget interface**
    - a small adaptive Flutter shell with bottom navigation on narrow layouts and navigation rail on wide layouts;
@@ -119,12 +120,14 @@ The approved first slice includes these member-visible capabilities:
 9. **KindBudget subset import**
    - copy-only import from KindBudget's encrypted local-document backup format and, where feasible, its encrypted signed-in record backup format;
    - supported collections: cash accounts, budget categories, transactions and recurring rules; debt-linked transaction rows may import only with debt fields as inert provenance, never active debt behavior;
-   - unsupported collections and ineligible malformed rows are counted/previewed and reported, never silently dropped or partially guessed;
-   - owner identifiers are never authorization or cross-product joinable provenance; multiple/different owners require explicit preview warning and confirmation using only a vault-local privacy-preserving comparison mechanism;
-   - accepted rows commit as one atomic import batch after explicit confirmation;
+   - after the member selects a backup and passphrase, exact valid rows and safe deterministic repairs import automatically where possible; malformed, conflicting or financially inconsistent rows are counted/reported/quarantined rather than blocking unrelated valid rows or being silently guessed;
+   - unsupported collections and ineligible malformed rows are counted and reported, never silently dropped or partially guessed;
+   - owner identifiers are never authorization or cross-product joinable provenance; multiple/different owners require one explicit warning/confirmation using only a vault-local privacy-preserving comparison mechanism;
+   - exact category ids win; blank expense/refund categories use counted uncategorized repair; exact unique-name repairs apply automatically; duplicate/no-match categories become uncategorized with original labels preserved and counted rather than blocking the row;
+   - accepted rows commit as one atomic import batch, with the resulting report and review items visible after commit;
    - the source app/backup remains unchanged, so rollback is simply not cutting over;
    - there is no automatic direct database migration: the member must first export a current encrypted backup from KindBudget because its local database is app-private; KindBudget's own 5,000-record backup cap means unusually large datasets may not have any complete supported migration artifact in slice one;
-   - import preview must show the backup snapshot time and post-import reconciliation guidance because balances are current only when that backup was exported;
+   - import reporting must show the backup snapshot time and post-import reconciliation guidance because balances are current only when that backup was exported; optional dry-run preview remains useful but is not a mandatory second approval for a clean import;
 
 ### 3.2 Excluded from slice one
 
@@ -162,13 +165,16 @@ No Kotlin or TypeScript product rule becomes target architecture. KindBudget rem
 
 The current core's product facades mostly open against Supabase-shaped remotes. Économie slice one needs a first-class local opening mode:
 
-- construct the encrypted store with the existing SQLCipher infrastructure;
+- reuse the existing SQLCipher connection, key, file-permission, rekey and hardening infrastructure;
+- introduce composable product-scoped schema/store composition for Économie now, rather than adding Économie tables to the legacy global linear migration chain;
+- track schema versions in a namespaced migration-ledger table with product namespace, version, checksum and application time;
+- leave existing products on their current linear migration chain until a separately evidenced migration slice;
 - bind the existing offline/no-network remote internally rather than requiring Supabase URL/keys;
 - expose no sign-in/sync methods on the Économie product surface;
 - use `economie` as the product domain label wherever product isolation or diagnostics need one;
 - do not weaken existing product account/session behavior.
 
-This is an adapter addition in the core, not a new storage engine.
+This is scoped composition over shared storage hardening, not a second encryption/storage engine.
 
 ### 4.3 Exact money representation
 
@@ -176,7 +182,7 @@ Money rules must be stricter than “use decimal somewhere in the UI”:
 
 - public core input accepts member-entered decimal text through one shared parsing path;
 - canonical arithmetic uses exact minor units or exact fixed-precision decimal without binary floating point;
-- calendar behavior is explicit-timezone behavior: month boundaries and “today” use the member/device timezone supplied across the binding; native transactions store the member-intended civil date for display/month totals and store an occurred-at instant only when actually known, never a fabricated exact time for date-only input; recurring due dates are civil local dates rather than UTC instants, and period keys use the stored due civil date rather than hidden ambient timezone state;
+- calendar behavior is explicit-timezone behavior: platform bindings pass an IANA timezone into operations that need month boundaries, import conversion, reconciliation civil dates or “today”; the core does not read hidden ambient timezone state inside financial rules; native transactions store the member-intended civil date for display/month totals and store an occurred-at instant only when actually known, never a fabricated exact time for date-only input; recurring due dates are civil local dates rather than UTC instants, and period keys use the stored due civil date rather than hidden ambient timezone state;
 - stored amounts are exact integer minor units or exact decimal text, with one documented conversion boundary;
 - no `f32`, `f64`, JavaScript `number` arithmetic or model-produced numeric type participates in money calculation;
 - every currency is explicit at the account/category/transaction boundary using a multi-currency-safe representation, even though slice-one domain admission is CAD-only;
@@ -193,25 +199,27 @@ Initial schema tables, subject to migration naming at implementation time:
 - `economie_categories`: stable id, user-entered name or built-in semantic key, icon/color keys, currency and created/updated/archive state, with no mutable all-history budget scalar;
 - `economie_budget_allocations`: stable id, category reference, effective civil month, nullable exact limit minor units where no-row/no-limit and explicit zero are distinct, legacy provenance and created/updated state;
 - `economie_transactions`: stable id, title, positive source amount minor units, currency, optional positive destination amount for future exact conversion transfers, category reference plus preserved category label, optional expense-scoped mood tag, note, civil occurred date plus optional occurred-at instant, entry type, account reference, exact account delta, transfer target, native recurring-occurrence provenance, optional structured reconciliation-adjustment provenance, tax/import provenance fields only where supported, created/updated state;
-- `economie_recurring_rules`: stable id, title, amount, currency, entry type, category/account references, cadence, civil next-due date, active state, last logged period, anchor day, created/updated/archive state;
-- `economie_recurring_occurrences`: stable id, recurring rule reference, civil period key, logged/skipped outcome, transaction provenance/deletion state and created state, with uniqueness per rule/period;
-- `economie_operations` or equivalent local idempotency evidence for client operation ids, canonical payload hashes and original mutation results;
+- `economie_recurring_rules`: stable id, title, amount, currency, entry type, category/account references, cadence, civil next-due date, active state, member-visible automation-enabled state, last logged period, anchor day, created/updated/archive state;
+- `economie_recurring_occurrences`: stable id, recurring rule reference, civil period key, logged/skipped/review-required outcome, review reason, transaction provenance/deletion state and created state, with uniqueness per rule/period;
+- `economie_operations`: local idempotency evidence for client operation ids, mutation kinds, canonical payload hashes and original mutation results;
+- `economie_balance_effects`: append-only exact audit rows for post/edit/delete/reconciliation balance effects and reversals, committed atomically with the state mutation they describe;
+- `economie_reconciliations`: append-only reconciliation history with account, prior/actual balances, signed difference, cutoff instant, reconciliation civil date and operation identity;
 - `economie_backup_receipts` or equivalent local evidence rows for export/restore/import outcomes;
 - `economie_vault_identity`: singleton random product-local vault-instance id used only for restore lineage/warnings;
 - `economie_tombstones`: minimal subject table/id, deletion instant and operation evidence for deletable rows, without deleted private row content.
 
-Schema must use the existing migration chain. At the time of writing, migration `0082_shelf_backup.sql` is the latest, so the first Économie migration is expected to be `0083_*`, subject to rebase if another migration lands first.
+Schema must use the new composable migration-ledger infrastructure. Économie migrations are append-only within the `economie` namespace; corrections are new migrations and downgrades/newer unknown schemas refuse. Existing product migration files and linear `user_version` behavior remain unchanged in this slice.
 
 ### 4.5 Atomic invariants to port or improve
 
 Port these behaviors as core-owned invariants, not UI conventions:
 
-1. transaction creation, recurring-occurrence logging and account-balance update commit in one SQLite transaction;
+1. transaction creation, recurring-occurrence logging, operation receipt, balance-effect audit row and account-balance update commit in one SQLite transaction;
 2. transaction edit reverses only a known previous account effect before applying the new exact effect;
 3. transaction delete reverses only a known exact effect;
 4. a pre/post-reconciliation boundary is never crossed by guessing a missing legacy delta;
 5. new account-to-account transfer entries atomically affect both participating accounts through one durable record using the exact asset/liability source/destination delta matrix, while imported legacy one-sided transfers use only their stored exact primary-account effect;
-6. recurring occurrence logging compares the expected behavior-bearing schedule state and exact period identity before writing;
+6. recurring occurrence auto-commit/manual logging compares the expected behavior-bearing schedule state and exact period identity before writing, uses deterministic operation identity and never duplicates a retry;
 7. category archive never invalidates historical transaction display;
 8. member-initiated mutations carry client operation ids so UI/binding retries are idempotent; same-payload retries return the original result and conflicting reuse refuses;
 9. account archive preserves history and prevents new writes;
@@ -292,7 +300,7 @@ They become inputs to later explicitly scoped slices.
 Slice one creates a new product vault and never writes back to KindBudget. Therefore:
 
 - KindBudget remains the authoritative source for any existing transitional data during slice one;
-- import is copy-only, merge-only and repeatable only through explicit idempotent behavior: identical rows skip, conflicting legacy rows are previewed/refused rather than overwritten, target-owned tombstones block silent resurrection, and absent/tombstoned KindBudget source rows never delete target rows; native restore remains stricter and refuses the whole restore on conflict, while native tombstones are restored as lineage rather than deletion instructions;
+- import is copy-only, merge-only and repeatable only through explicit idempotent behavior: identical rows skip, conflicting legacy rows are reported/refused rather than overwritten, target-owned tombstones block silent resurrection, and absent/tombstoned KindBudget source rows never delete target rows; valid rows may auto-commit without a second preview approval, while owner mismatch remains a narrow confirmation checkpoint; native restore remains stricter and refuses the whole restore on conflict, while native tombstones are restored as lineage rather than deletion instructions;
 - import inserts historical rows without replaying account effects because source account balances are already current;
 - rollback means deleting or ignoring the new Économie vault, not reversing shared production state;
 - no transitional user is cut over by this slice;
@@ -334,7 +342,7 @@ The slice is not complete merely because code compiles. Evidence must cover:
 2. no floating-point money arithmetic in the core implementation;
 3. account-balance effects for expense/refund/income/transfer on asset and liability accounts;
 4. edit/delete across reconciliation boundaries, reconciliation-adjustment/no-balance-effect behavior and refusal rather than guessing;
-5. recurring duplicate prevention after retry and after schedule mutation;
+5. recurring duplicate prevention after retry, schedule mutation, automatic catch-up and process interruption;
 6. client operation-id idempotency for double-tap/binding/process retries;
 7. arithmetic expressions and split/tax/tip helpers across English/French numeric forms, including exact results, rejected invalid input and explicit fractional-cent rounding confirmation;
 8. effective-dated allocation history plus atomic budget-limit transfer idempotency, same-currency validation and rollback;
@@ -342,7 +350,7 @@ The slice is not complete merely because code compiles. Evidence must cover:
 10. backup wrong-passphrase, non-ASCII passphrase compatibility, truncation, tamper, oversize, unsupported-version and vault-identity-mismatch refusals;
 11. backup/restore round-trip equality for supported records, including minimal tombstone lineage and fresh/same-vault/different-vault identity behavior;
 12. restore rollback on injected failure;
-13. import idempotency, no historical-balance replay, unsupported/malformed-row counting, owner-warning confirmation, exact category-repair outcomes, stale-preview protection, atomic accepted-batch behavior and explicit currency attribution;
+13. import idempotency, no historical-balance replay, unsupported/malformed-row counting, owner-warning confirmation, exact category-repair outcomes, atomic direct-apply revalidation, atomic accepted-batch behavior and explicit currency attribution;
 14. vault isolation from other product namespaces;
 15. member-facing erasure removes vault/key/browser artifacts through the platform lifecycle rather than merely hiding or deleting rows inside an open vault;
 16. English/French copy parity, both themes, narrow/wide layouts and reduced-motion behavior;
@@ -362,7 +370,7 @@ These batches should be sequential and separately reviewable. They are not autho
 - add the `economie` feature and schema migration;
 - implement exact-money parsing/storage/domain types;
 - complete the AES-GCM/PBKDF2 compatibility and native-backup cryptography crate review before backup implementation;
-- implement accounts, categories, transactions, recurring-rule operations, active mood validation, budget-limit transfer and exact amount-expression/helper evaluation;
+- implement composable schema/store infrastructure, accounts, categories, transactions, recurring-rule automation, active mood validation, budget-limit transfer and exact amount-expression/helper evaluation;
 - add exhaustive unit tests and injected-failure rollback tests;
 - no UI and no generated public release claims.
 
@@ -401,7 +409,7 @@ Because the founder promoted all seven optional features, land them as a separat
 ### Batch 5 — KindBudget import
 
 - implement the KindBudget supported-subset importer on top of the already validated native backup/restore path;
-- implement import preview/admission/receipts and post-import reconciliation guidance;
+- implement automatic valid-row admission, optional dry-run preview, import/review receipts and post-import reconciliation guidance;
 - publish machine-readable vectors and validation evidence;
 - no automatic sync or network dependency.
 
@@ -434,13 +442,13 @@ Expected files/areas, not an exhaustive diff prescription:
 | Layer | Slice-one consequence | Dependency or risk controlled |
 |---|---|---|
 | Core/domain | New `economie` feature owns exact-money rules; no product rule may move into Flutter. | Prevents another Kotlin/UI reimplementation and creates the reusable migration pattern. |
-| Storage | Uses existing SQLCipher store and migration chain; no live database-file sync. | Keeps encrypted local structured storage canonical; schema growth must remain product-scoped. |
+| Storage | Reuses SQLCipher hardening through composable product-scoped schema/store composition; no live database-file sync. | Keeps encrypted local structured storage canonical without further global schema coupling. |
 | Identity/privacy | Accountless local owner; no hosted identity, telemetry identifier or cross-product vault. | Avoids premature identity-provider selection and preserves product isolation. |
 | Backend/sync | No backend capability is activated; exact-operation sync is deferred. | Avoids building a wrong sync clone before the Library/protocol work settles. |
 | AI/autonomy | No assistant surface and no model authority. | AI remains central, but ADR-0047 authority design is not rushed by this slice. |
 | Client/platform | New thin Flutter app uses shared design/l10n/vault packages. | Creates browser/native parity path, but browser claims remain evidence-gated. |
 | Operations/cost | No new backend service, database, provider credential or recurring infrastructure cost. | Best solo-developer operational posture; validation cost is local automation. |
-| Documentation/evidence | Plan stays a draft until approved; current truth and validation update only after implementation. | Prevents aspirational architecture from being mistaken for implementation truth. |
+| Documentation/evidence | Plan is accepted active execution documentation; current truth and validation update only after implementation. | Prevents aspirational architecture from being mistaken for implementation truth. |
 | Deployment | No production deployment or public release decision. | Avoids coupling this migration slice to the unresolved hosting topology. |
 
 ## 11. Alternatives considered
@@ -466,12 +474,29 @@ The implementation inventory contains the detailed subchoices. Founder review ha
 
 1. **Identity and platform surface:** approved as written: use `economie` for code identifiers and `Dutiva Économie` for display; Flutter/frb is required; defer native UniFFI unless a real companion surface is in scope; implement browser support without durability/security claims until browser evidence exists.
 2. **Money and account boundaries:** approved with amendment: use a multi-currency-safe schema/API but admit only CAD in slice-one behavior; preserve ordinary-entry and transfer/card-payment ceiling distinctions; make account type/currency immutable after creation; reject new future-dated ordinary entries unless a real pending-entry model is later designed. Cross-currency transfer/conversion, exponent registries and non-CAD activation remain later explicit design work.
-3. **Calendar and reconciliation:** approved as written: store member-intended civil transaction dates alongside optional real/legacy instants without fabricating time for date-only entries, store recurring due occurrences as civil dates, use manual one-at-a-time occurrence review, store reconciliation civil dates alongside cutoff instants, and surface/refuse ambiguous same-day date-only ordering rather than silently trusting synthetic noon instants.
+3. **Calendar and reconciliation:** approved as written: store member-intended civil transaction dates alongside optional real/legacy instants without fabricating time for date-only entries, store recurring due occurrences as civil dates, store reconciliation civil dates alongside cutoff instants and surface/refuse ambiguous same-day date-only ordering rather than silently trusting synthetic noon instants; Batch 1 later amended recurring occurrence behavior toward guarded automation.
 4. **Feature scope:** approved with amendment: active mood UX, arithmetic-expression entry, split/tax/tip helpers, budget-limit transfers, default-account selection, app-lock/passkey hardening and human-readable export are all promoted into slice one. Use archive rather than destructive account/category deletion and refuse archive while active recurring rules still depend on the item. The promoted split helper is input assistance only; multi-party/multi-category split transactions remain out of scope.
 5. **Budget presentation:** approved with amendment: keep exact signed net arithmetic internally; make refund-heavy net credit, overspend, positive-room aggregation and the omitted whole-month-plan cap explicit in copy rather than hiding them through clamping. Budget limits use effective-dated allocations rather than KindBudget’s mutable scalar or month-specific allocation copies, so later changes do not silently rewrite historical budget interpretation.
 6. **Backup and recovery:** approved with amendment: use a compatibility-oriented passphrase envelope for KindBudget import but a distinct logical versioned Économie format for native backup; treat encrypted backup/restore as the slice-one recovery mechanism; choose native size/row limits only after measurement; include minimal deletion tombstones from the first schema; and use random product-local vault-instance identity so restore cannot silently merge different ledgers.
-7. **KindBudget import breadth and repair policy:** approved balanced policy: support both legacy backup formats where feasible; preserve debt linkage only as inert provenance; warn/require confirmation when owner identifiers differ without persisting raw identities; exact category ids win, blank expense/refund rows use counted uncategorized repair, unique-name unresolved repairs are previewed explicitly, and duplicates/no matches are quarantined rather than silently inferred.
+7. **KindBudget import breadth and repair policy:** approved balanced policy: support both legacy backup formats where feasible; preserve debt linkage only as inert provenance; warn/require confirmation when owner identifiers differ without persisting raw identities; exact category ids win, blank expense/refund rows use counted uncategorized repair, exact unique-name repairs apply automatically, and duplicates/no matches become counted uncategorized repairs with original labels preserved rather than blocking import.
 8. **Reconciliation and adjustment UX:** approved explicit reviewed adjustment flow: reconcile exact balance/cutoff first, explain the signed difference, then let the member enter missing backdated transactions or an explicit no-account-effect reconciliation adjustment with chosen type/category. Do not recreate KindBudget's automatic unlinked adjustment transaction or infer direction.
+
+### 13.1 Batch 1 implementation-shaping decisions
+
+Batch 1 founder design review subsequently approved these amendments:
+
+- exact ledger amounts use integer minor units internally; exact decimal/rational arithmetic is boundary/helper machinery only;
+- Économie introduces composable product-scoped schema/store composition now, but existing products remain on the legacy linear migration chain until separately migrated;
+- schema versions use a namespaced SQL migration-ledger table rather than the single global `user_version` in the new composition;
+- the balance model is a pragmatic exact ledger: stored member-maintained balances, exact signed deltas, atomic writes and immutable correction/reversal audit rows; full event sourcing was rejected as overcomplex and poorly matched to lossy KindBudget migration evidence;
+- `economie_operations` idempotency/receipts and `economie_balance_effects` financial audit rows are separate tables committed atomically with mutations;
+- imported rows use deterministic logical legacy-row ids derived from collection plus logical source row id, with fixture evidence still required for cross-format identity stability;
+- exact recurring due and catch-up occurrences auto-commit chronologically when valid and unambiguous; ambiguous occurrences become review items without blocking unrelated valid occurrences;
+- legacy recurring `autoLogEnabled` values are provenance only; because false was the source default rather than reliable opt-out evidence, exact imported rules default automation-on with visible pause control;
+- transfers use the strict type-based two-account matrix and store both exact resulting deltas as audit evidence;
+- reconciliation uses a dedicated append-only history table with prior/actual balances, signed difference, cutoff instant, civil date and operation identity;
+- platform bindings pass explicit IANA timezone context into calendar-sensitive core operations;
+- deterministic automation is permissive where exact/reversible, while different-owner imports retain one narrow warning/confirmation and reconciliation still requires the member-supplied actual balance. Ambiguous import categories become counted uncategorized repairs with original labels preserved rather than blocking migration; malformed or financially inconsistent rows remain quarantined.
 
 Implementation invariants that are already required by the target architecture — exact money, deterministic ids, mutation idempotency, serialized writes, category-id authority, no sync/server/assistant surface and evidence-gated browser claims — are not optional founder decisions.
 
@@ -494,7 +519,7 @@ Slice one is successful when a person can, in a validated build:
 
 1. open Économie without an account;
 2. create accounts/categories and record exact-money transactions offline;
-3. manage recurring rules without duplicate logging;
+3. manage recurring rules with exact automatic catch-up and no duplicate logging;
 4. use active mood tags, exact amount-entry helpers, budget-limit transfers, a default-account preference and explicit reconciliation corrections without hidden financial effects;
 5. export an encrypted backup, restore it correctly and produce exact human-readable CSV exports;
 6. import the supported KindBudget subset with exact counts and no source mutation;

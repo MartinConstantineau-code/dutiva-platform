@@ -11,9 +11,7 @@
 - [Separate accounts privacy notice](privacy-separate-accounts.md) — draft notice text awaiting legal/privacy review.
 - [Shared model files privacy notice](privacy-shared-models.md) — draft notice text awaiting legal/privacy review.
 - [Store-first landing concept](store-first-marketing-review.md) — founder-directed marketing design review, not approved launch architecture.
-- [Économie slice one](economie-slice-one.md) — draft local exact-money ledger migration plan; not implementation authorization.
 - [Transitional apps audit](transitional-apps-audit.md) — static KindBudget/Nova/GenAI architecture audit informing the first migration slice; not product approval.
-- [Économie slice-one inventory](economie-slice-one-inventory.md) — exact source/platform implementation inventory for the draft migration slice; not implementation authorization.
 
 ## Rules
 
