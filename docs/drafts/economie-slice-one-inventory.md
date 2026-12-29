@@ -86,7 +86,7 @@ Mapping recommendations:
 6. Provide a built-in or first-run `General` spending category for blank/uncategorized expense/refund transactions. If source rows reference a missing spending category, map only after explicit import policy records the fallback; never invent transaction amounts.
 7. New KindBudget category writes require positive monthly limits up to 100,000,000 cents and names up to 40 characters, while backup validation admits nonnegative limits up to 1,000,000,000 cents. Import must preserve valid legacy rows without silently tightening them; new target writes need an explicit stricter bound.
 8. KindBudget has an atomic “transfer budget between buckets” operation that moves monthly limit from one category to another while leaving at least one cent in the source. This is a budget-allocation adjustment, not an account/money transfer. Slice one must either implement it in the core or explicitly defer it; it must not reappear as UI-local arithmetic.
-9. KindBudget destructively deletes categories even when history references them. The target archive behavior is an intentional improvement, not source parity. Recommended dependency rule: refuse to archive a category while active expense/refund recurring rules still reference it; historical transactions remain valid either way.
+9. KindBudget destructively deletes categories even when history references them. The target archive behavior is an intentional improvement, not source parity. Recommended dependency rule: refuse to archive a category while active expense/refund recurring rules still reference it; historical transactions remain valid either way. Archive semantics still need exact presentation rules: archived categories/accounts should be unavailable for new entries by default, while historical rows and backups must remain intact; whether current-month/account summaries include or separately disclose archived balances is a deliberate product decision, not an implementation detail.
 
 ### 2.5 Transactions
 
@@ -576,6 +576,7 @@ These still need Batch 1 design review:
 - whether debt-linked transactions are inert-provenance imports or unsupported rows;
 - whether reconciliation can create a member-reviewed adjustment entry in slice one or only updates the balance/cutoff;
 - whether default-account selection is core-owned vault settings, device-local presentation preference or out of slice one;
+- exact treatment of archived accounts/categories in current summaries, historical month views, pickers and backup/export;
 - exact ordinary-entry versus transfer/card-payment amount ceilings, including valid legacy rows above the ordinary-entry ceiling;
 - exact storage/derivation model for destination transfer deltas in general transfers and legacy card payments;
 - exact edit constraints for imported legacy one-sided transfers;
