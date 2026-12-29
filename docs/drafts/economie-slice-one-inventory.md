@@ -142,7 +142,7 @@ Mapping recommendations:
 
 1. Implement manual due review/logging only in slice one. Do not implement recurring transfers in slice one: KindBudget’s current UI exposes income/expense schedules, the signed-in backup validator permits expense/refund/income but excludes transfer, and a correct recurring two-sided transfer needs transfer-target modeling that is not yet designed.
 2. Import `autoLogEnabled` as disabled in behavior. Preserve the original flag only in import evidence or inert provenance. An imported schedule must not appear to support automation that slice one does not have.
-3. Preserve `active`, `lastLoggedPeriodKey` and `anchorDayOfMonth` exactly where valid; they prevent duplicate logging. A missing/zero monthly anchor means “derive from the next due civil date”, matching KindBudget's fallback, rather than malformed data; nonmonthly anchor values are inert compatibility metadata rather than behavior.
+3. Preserve `active` and `lastLoggedPeriodKey` exactly where valid; they prevent duplicate logging. A concrete monthly `anchorDayOfMonth` must be preserved because it prevents short-month drift. A missing/zero monthly anchor is compatibility input, not malformed data: resolve it once from the initial next-due civil date, count/show that inference, and store a concrete 1–31 anchor so a February clamp does not permanently drift later months. Nonmonthly anchor values remain inert compatibility metadata and may stay zero.
 4. KindBudget recurring income uses sentinel `categoryId = "income"`/`categoryName = "Income"` rather than a budget-category reference. Normalize that sentinel the same way as transaction income rows: no category reference, label preserved as provenance, repair counted. Blank legacy account linkage cannot become a fabricated account, but it is not automatically malformed: KindBudget explicitly allows a schedule with no selected account, meaning occurrences log without an account effect. Preserve blank linkage as null. A nonblank account reference that does not resolve is broken linkage and should make the schedule ineligible or require explicit member repair; blank category linkage may use the explicit uncategorized fallback only when that repair is counted.
 5. Port cadence advancement rules as calendar-date rules, not epoch arithmetic:
    - weekly: plus 7 days;
@@ -524,6 +524,7 @@ CREATE TABLE economie_recurring_rules (
   CHECK ((legacy_source IS NULL) = (legacy_source_id IS NULL)),
   CHECK (legacy_source_id IS NULL OR length(legacy_source_id) BETWEEN 1 AND 128),
   CHECK (entry_type NOT IN ('expense','refund') OR category_id IS NOT NULL),
+  CHECK (cadence <> 'monthly' OR anchor_day_of_month BETWEEN 1 AND 31),
   CHECK (archived_at_ms IS NULL OR archived_at_ms >= created_at_ms)
 ) STRICT;
 ```
