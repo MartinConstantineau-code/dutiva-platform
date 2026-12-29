@@ -1,7 +1,7 @@
 {
   "classificationRule": "legacy = documented invest_*/health_*/pr_* residue inventory or legacy scheduling markers; infrastructure = non-public platform schemas; everything else hr",
-  "hrObjectCount": 341,
-  "legacyObjectCount": 55,
+  "hrObjectCount": 340,
+  "legacyObjectCount": 56,
   "legacyObjectsBeyondKnownInventory": [
     "public._health_grant_dutiva_staff",
     "public._invest_grant_owner_access",
@@ -173,6 +173,11 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.workspace_preferences"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.workspace_preferences.Admins manage their own workspace preference"
         }
       ],
       "verdict": "hr-native"
@@ -191,6 +196,26 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.employees"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.employees.Org members can view employees"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.employees.Org admins can insert employees"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.employees.Org admins can update employees"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.employees.Org admins can delete employees"
         }
       ],
       "verdict": "hr-native"
@@ -209,6 +234,26 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.hr_cases"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_cases.Org members can view cases"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_cases.Org admins can insert cases"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_cases.Org admins can update cases"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_cases.Org admins can delete cases"
         }
       ],
       "verdict": "hr-native"
@@ -227,6 +272,26 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.hr_policies"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_policies.Org members can view policies"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_policies.Org admins can insert policies"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_policies.Org admins can update policies"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_policies.Org admins can delete policies"
         }
       ],
       "verdict": "hr-native"
@@ -245,6 +310,21 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.hr_case_notes"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_case_notes.Org members can view case notes"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_case_notes.Org admins can insert case notes"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_case_notes.Org admins can delete case notes"
         }
       ],
       "verdict": "hr-native"
@@ -263,6 +343,21 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.hr_employee_notes"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_employee_notes.Org members can view employee notes"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_employee_notes.Org admins can insert employee notes"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_employee_notes.Org admins can delete employee notes"
         }
       ],
       "verdict": "hr-native"
@@ -329,6 +424,11 @@
           "class": "hr",
           "kind": "drop-trigger",
           "object": "public.profiles.profiles_set_updated_at"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.profiles.Users can view their own billing profile"
         }
       ],
       "verdict": "hr-native"
@@ -432,6 +532,61 @@
           "class": "hr",
           "kind": "drop-trigger",
           "object": "public.support_tickets.support_tickets_touch_updated_at"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.support_tickets.Requester or workspace member can read own tickets"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.support_messages.Read messages on a visible, non-internal ticket"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.support_messages.Requester can reply to own ticket"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.support_attachments.Read attachments on a visible ticket"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.support_ticket_events.Admins read ticket events"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.support_ticket_assignments.Admins read ticket assignments"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.support_ticket_feedback.Requester leaves feedback on own ticket"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.support_ticket_feedback.Requester or admin reads feedback"
+        },
+        {
+          "class": "infrastructure",
+          "kind": "create-policy",
+          "object": "storage.objects.Users upload own support attachments"
+        },
+        {
+          "class": "infrastructure",
+          "kind": "create-policy",
+          "object": "storage.objects.Users read own support attachments"
+        },
+        {
+          "class": "infrastructure",
+          "kind": "create-policy",
+          "object": "storage.objects.Users remove own support attachments before submit"
         }
       ],
       "verdict": "hr-native"
@@ -450,6 +605,11 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.support_notifications"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.support_notifications.Admins read support notifications"
         }
       ],
       "verdict": "hr-native"
@@ -468,6 +628,11 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.support_public_intake"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.support_public_intake.Admins read public intake log"
         }
       ],
       "verdict": "hr-native"
@@ -491,6 +656,11 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.service_status"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.service_status.Anyone can read service status"
         }
       ],
       "verdict": "hr-native"
@@ -552,6 +722,16 @@
           "class": "hr",
           "kind": "cron-unschedule",
           "object": "purge-client-error-data"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.client_error_reports.Admins read client error reports"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.client_error_rate_limit.Admins read client error rate limit"
         }
       ],
       "verdict": "hr-native"
@@ -959,6 +1139,26 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.hr_compensation_records"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_compensation_records.Org admins can view compensation records"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_compensation_records.Org admins can insert compensation records"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_compensation_records.Org admins can update compensation records"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_compensation_records.Org admins can delete compensation records"
         }
       ],
       "verdict": "hr-native"
@@ -977,6 +1177,26 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.hr_communications"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_communications.Org members can view communications"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_communications.Org admins can insert communications"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_communications.Org admins can update communications"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_communications.Org admins can delete communications"
         }
       ],
       "verdict": "hr-native"
@@ -995,6 +1215,26 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.hr_wellbeing_initiatives"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_wellbeing_initiatives.Org members can view wellbeing initiatives"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_wellbeing_initiatives.Org admins can insert wellbeing initiatives"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_wellbeing_initiatives.Org admins can update wellbeing initiatives"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_wellbeing_initiatives.Org admins can delete wellbeing initiatives"
         }
       ],
       "verdict": "hr-native"
@@ -1100,6 +1340,11 @@
           "class": "hr",
           "kind": "drop-trigger",
           "object": "public.support_scheduled_calls.support_scheduled_calls_touch_updated_at"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.support_scheduled_calls.Requester or workspace member can read own scheduled call"
         }
       ],
       "verdict": "hr-native"
@@ -1148,6 +1393,11 @@
           "class": "hr",
           "kind": "cron-unschedule",
           "object": "law-update-digest-weekly"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.law_update_notifications.Admins read law update notifications"
         }
       ],
       "verdict": "hr-native"
@@ -1201,6 +1451,11 @@
           "class": "hr",
           "kind": "cron-unschedule",
           "object": "support-analytics-rollup"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.support_analytics_daily.Admins read support analytics daily"
         }
       ],
       "verdict": "hr-native"
@@ -1272,6 +1527,11 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.support_analytics_rate_limit"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.support_analytics_rate_limit.Admins read support analytics rate limit"
         }
       ],
       "verdict": "hr-native"
@@ -1358,6 +1618,21 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.beta_signup_intake"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.beta_signups.Admins read beta signups"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.beta_signups.Admins update beta signups"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.beta_signup_intake.Admins read beta intake log"
         }
       ],
       "verdict": "hr-native"
@@ -1468,6 +1743,26 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.compliance_score_snapshots"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.compliance_score_snapshots.Org members can view score snapshots"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.compliance_score_snapshots.Org admins can insert score snapshots"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.compliance_score_snapshots.Org admins can update score snapshots"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.compliance_score_snapshots.Org admins can delete score snapshots"
         }
       ],
       "verdict": "hr-native"
@@ -1499,6 +1794,26 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.hr_expiry_records"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_expiry_records.Org members can view expiry records"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_expiry_records.Org admins can insert expiry records"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_expiry_records.Org admins can update expiry records"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_expiry_records.Org admins can delete expiry records"
         }
       ],
       "verdict": "hr-native"
@@ -1517,6 +1832,26 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.hr_leaves"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_leaves.Org members can view leaves"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_leaves.Org admins can insert leaves"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_leaves.Org admins can update leaves"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_leaves.Org admins can delete leaves"
         }
       ],
       "verdict": "hr-native"
@@ -1614,6 +1949,26 @@
           "class": "hr",
           "kind": "cron-unschedule",
           "object": "record-score-snapshots-month-close"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_obligations.Org members can view obligations"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_obligations.Org admins can insert obligations"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_obligations.Org admins can update obligations"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_obligations.Org admins can delete obligations"
         }
       ],
       "verdict": "hr-native"
@@ -1783,6 +2138,46 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.hr_document_audit_events"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_generated_documents.Org members can view generated documents"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_generated_documents.Org admins can insert generated documents"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_generated_documents.Org admins can update generated documents"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_generated_documents.Org admins can delete generated documents"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_document_versions.Org members can view document versions"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_document_versions.Org admins can insert document versions"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_document_audit_events.Org members can view document audit events"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_document_audit_events.Org admins can insert document audit events"
         }
       ],
       "verdict": "hr-native"
@@ -1826,6 +2221,36 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.hr_document_recipients"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_document_signatures.Org members can view document signatures"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_document_signatures.Org admins can insert document signatures"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_document_signatures.Org admins can update document signatures"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_document_recipients.Org members can view document recipients"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_document_recipients.Org admins can insert document recipients"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_document_recipients.Org admins can update document recipients"
         }
       ],
       "verdict": "hr-native"
@@ -1889,6 +2314,26 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.hr_document_recipients"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_document_recipients.Org admins can update document recipients"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_document_recipients.Org members can update their recipient signature row"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_document_signatures.Org admins can update document signatures"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_document_signatures.Org members can update active document signatures"
         }
       ],
       "verdict": "hr-native"
@@ -1917,6 +2362,16 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.hr_document_exports"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_document_exports.Org members can view document exports"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_document_exports.Org admins can insert document exports"
         }
       ],
       "verdict": "hr-native"
@@ -1983,6 +2438,21 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.hr_document_exports"
+        },
+        {
+          "class": "infrastructure",
+          "kind": "create-policy",
+          "object": "storage.objects.Org members read document export files"
+        },
+        {
+          "class": "infrastructure",
+          "kind": "create-policy",
+          "object": "storage.objects.Org admins upload document export files"
+        },
+        {
+          "class": "infrastructure",
+          "kind": "create-policy",
+          "object": "storage.objects.Org admins update document export files"
         }
       ],
       "verdict": "hr-native"
@@ -2185,6 +2655,16 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.hr_workspace_notifications"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_workspace_notifications.Users read own workspace notifications"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_workspace_notifications.Users update own workspace notifications"
         }
       ],
       "verdict": "hr-native"
@@ -2213,6 +2693,36 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.hr_advisor_memory_audit"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_advisor_memory_facts.Org members can view memory facts"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_advisor_memory_facts.Org admins can insert memory facts"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_advisor_memory_facts.Org admins can update memory facts"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_advisor_memory_facts.Org admins can delete memory facts"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_advisor_memory_audit.Org members can view memory audit"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_advisor_memory_audit.Org admins can insert memory audit"
         }
       ],
       "verdict": "hr-native"
@@ -2241,6 +2751,41 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.hr_advisor_case_timeline_events"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_advisor_case_narratives.Org members can view case narratives"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_advisor_case_narratives.Org admins can insert case narratives"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_advisor_case_narratives.Org admins can update case narratives"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_advisor_case_narratives.Org admins can delete case narratives"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_advisor_case_timeline_events.Org members can view case timeline"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_advisor_case_timeline_events.Org admins can insert case timeline"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_advisor_case_timeline_events.Org admins can delete case timeline"
         }
       ],
       "verdict": "hr-native"
@@ -2471,8 +3016,34 @@
       "dataMutations": [],
       "migration": "0100_advisor_multiple_permissive_policies.sql",
       "number": 100,
-      "operations": [],
-      "verdict": "no-extracted-objects"
+      "operations": [
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_document_recipients.Org can update document recipients"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_document_signatures.Org can update document signatures"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.admin_users.Admins can insert admin_users"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.admin_users.Admins can update admin_users"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.admin_users.Admins can delete admin_users"
+        }
+      ],
+      "verdict": "hr-native"
     },
     {
       "dataMutations": [],
@@ -2485,15 +3056,472 @@
       "dataMutations": [],
       "migration": "0102_advisor_phase3_fk_initplan_permissive.sql",
       "number": 102,
-      "operations": [],
-      "verdict": "no-extracted-objects"
+      "operations": [
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.organization_admission_waitlist.Users and admins can read waitlist"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.agent_runs.Admins can insert agent runs"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.agent_runs.Admins can update agent runs"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.agent_runs.Admins can delete agent runs"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.ai_agents.Admins can insert AI agents"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.ai_agents.Admins can update AI agents"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.ai_agents.Admins can delete AI agents"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.ai_model_routes.Admins can insert model routes"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.ai_model_routes.Admins can update model routes"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.ai_model_routes.Admins can delete model routes"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.ai_telemetry_events.Admins can insert AI telemetry"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.ai_telemetry_events.Admins can update AI telemetry"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.ai_telemetry_events.Admins can delete AI telemetry"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.benchmark_snapshots.Admins can insert benchmarks"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.benchmark_snapshots.Admins can update benchmarks"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.benchmark_snapshots.Admins can delete benchmarks"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.billing_events.Admins can insert billing events"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.billing_events.Admins can update billing events"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.billing_events.Admins can delete billing events"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.execution_traces.Admins can insert execution traces"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.execution_traces.Admins can update execution traces"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.execution_traces.Admins can delete execution traces"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.job_attempts.Admins can insert job attempts"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.job_attempts.Admins can update job attempts"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.job_attempts.Admins can delete job attempts"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.job_queue.Admins can insert jobs"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.job_queue.Admins can update jobs"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.job_queue.Admins can delete jobs"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.multi_agent_plans.Admins can insert multi-agent plans"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.multi_agent_plans.Admins can update multi-agent plans"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.multi_agent_plans.Admins can delete multi-agent plans"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.notification_deliveries.Admins can insert notification deliveries"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.notification_deliveries.Admins can update notification deliveries"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.notification_deliveries.Admins can delete notification deliveries"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.organization_maturity_scores.Admins can insert maturity scores"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.organization_maturity_scores.Admins can update maturity scores"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.organization_maturity_scores.Admins can delete maturity scores"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.organization_risk_snapshots.Admins can insert org risk snapshots"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.organization_risk_snapshots.Admins can update org risk snapshots"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.organization_risk_snapshots.Admins can delete org risk snapshots"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.predictive_risk_forecasts.Admins can insert forecasts"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.predictive_risk_forecasts.Admins can update forecasts"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.predictive_risk_forecasts.Admins can delete forecasts"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.scheduled_operations.Admins can insert scheduled operations"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.scheduled_operations.Admins can update scheduled operations"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.scheduled_operations.Admins can delete scheduled operations"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.webhook_events.Admins can insert webhook events"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.webhook_events.Admins can update webhook events"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.webhook_events.Admins can delete webhook events"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.workflow_metrics_daily.Admins can insert workflow metrics"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.workflow_metrics_daily.Admins can update workflow metrics"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.workflow_metrics_daily.Admins can delete workflow metrics"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.usage_events.Admins can insert usage events"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.usage_events.Admins can update usage events"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.usage_events.Admins can delete usage events"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.user_roles.Admins can insert roles"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.user_roles.Admins can update roles"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.user_roles.Admins can delete roles"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.frontend_feature_flags.Admins can insert feature flags"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.frontend_feature_flags.Admins can update feature flags"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.frontend_feature_flags.Admins can delete feature flags"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.guidance_chunks.Admins can insert guidance chunks"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.guidance_chunks.Admins can update guidance chunks"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.guidance_chunks.Admins can delete guidance chunks"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.guidance_sources.Admins can insert guidance sources"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.guidance_sources.Admins can update guidance sources"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.guidance_sources.Admins can delete guidance sources"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.jurisdiction_comparisons.Admins can insert jurisdiction comparisons"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.jurisdiction_comparisons.Admins can update jurisdiction comparisons"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.jurisdiction_comparisons.Admins can delete jurisdiction comparisons"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.legal_ingestion_sources.Admins can insert legal ingestion sources"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.legal_ingestion_sources.Admins can update legal ingestion sources"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.legal_ingestion_sources.Admins can delete legal ingestion sources"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.workflow_playbooks.Admins can insert playbooks"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.workflow_playbooks.Admins can update playbooks"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.workflow_playbooks.Admins can delete playbooks"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.template_content_variants.Admins can insert content variants"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.template_content_variants.Admins can update content variants"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.template_content_variants.Admins can delete content variants"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.template_fields.Admins can insert template fields"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.template_fields.Admins can update template fields"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.template_fields.Admins can delete template fields"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.template_versions.Admins can insert template versions"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.template_versions.Admins can update template versions"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.template_versions.Admins can delete template versions"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.templates.Admins can insert templates"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.templates.Admins can update templates"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.templates.Admins can delete templates"
+        }
+      ],
+      "verdict": "hr-native"
     },
     {
       "dataMutations": [],
       "migration": "0104_advisor_phase4_permissive_initplan.sql",
       "number": 104,
-      "operations": [],
-      "verdict": "no-extracted-objects"
+      "operations": [
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.organization_members.Org admins can insert organization members"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.organization_members.Org admins can update organization members"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.organization_members.Org admins can delete organization members"
+        }
+      ],
+      "verdict": "hr-native"
     },
     {
       "dataMutations": [],
@@ -2506,8 +3534,64 @@
       "dataMutations": [],
       "migration": "0106_advisor_phase6_service_role_policies_fk_indexes.sql",
       "number": 106,
-      "operations": [],
-      "verdict": "no-extracted-objects"
+      "operations": [
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.advisor_guidance_chunks.Deny client API access"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.ai_advisor_credits.Deny client API access"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.ai_advisor_overage_months.Deny client API access"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.cron_locks.Deny client API access"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.export_events.Deny client API access"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_documents.Deny client API access"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_signing_rpc_rate_limit.Deny client API access"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.platform_capacity_config.Deny client API access"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.stripe_webhook_events.Deny client API access"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.support_analytics_events.Deny client API access"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.template_audit_log.Deny client API access"
+        }
+      ],
+      "verdict": "hr-native"
     },
     {
       "dataMutations": [
@@ -2608,6 +3692,11 @@
           "class": "hr",
           "kind": "drop-trigger",
           "object": "public.organizations.organizations_pin_billing_columns"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.organization_billing_events.Deny client API access"
         }
       ],
       "verdict": "hr-native"
@@ -2789,6 +3878,26 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.ai_advisor_month_state"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.ai_advisor_rollover_credits.Deny client API access"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.ai_advisor_org_credits.Deny client API access"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.ai_advisor_org_overage_months.Deny client API access"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.ai_advisor_month_state.Deny client API access"
         }
       ],
       "verdict": "hr-native"
@@ -2852,6 +3961,11 @@
           "class": "hr",
           "kind": "drop-trigger",
           "object": "public.hr_document_signatures.hr_document_signatures_claim_send"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.organization_usage_events.Deny client API access"
         }
       ],
       "verdict": "hr-native"
@@ -3126,6 +4240,76 @@
           "class": "hr",
           "kind": "drop-trigger",
           "object": "public.hr_job_postings.update_hr_job_postings_updated_at"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_candidates.Org members can read candidates"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_candidates.Org admins can insert candidates"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_candidates.Org admins can update candidates"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_candidates.Org admins can delete candidates"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_evidence_screening.Org members can read evidence screening"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_evidence_screening.Org admins can manage evidence screening"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_work_samples.Org members can read work samples"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_work_samples.Org admins can manage work samples"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_defense_interviews.Org members can read interviews"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_defense_interviews.Org admins can manage interviews"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_authenticity_scores.Org members can read authenticity scores"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_authenticity_scores.Org admins can manage authenticity scores"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_job_postings.Org members can read job postings"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_job_postings.Org admins can manage job postings"
         }
       ],
       "verdict": "hr-native"
@@ -3299,6 +4483,26 @@
           "class": "hr",
           "kind": "create-table",
           "object": "public.finance_receipts"
+        },
+        {
+          "class": "infrastructure",
+          "kind": "create-policy",
+          "object": "storage.objects.Org members read finance evidence"
+        },
+        {
+          "class": "infrastructure",
+          "kind": "create-policy",
+          "object": "storage.objects.Org admins upload finance evidence"
+        },
+        {
+          "class": "infrastructure",
+          "kind": "create-policy",
+          "object": "storage.objects.Org admins update finance evidence"
+        },
+        {
+          "class": "infrastructure",
+          "kind": "create-policy",
+          "object": "storage.objects.Org admins delete finance evidence"
         }
       ],
       "verdict": "hr-native"
@@ -3347,6 +4551,46 @@
           "class": "hr",
           "kind": "create-trigger",
           "object": "public.finance_import_sessions.finance_import_sessions_updated_at"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.finance_category_rules.Org members can read finance_category_rules"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.finance_category_rules.Org admins can insert finance_category_rules"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.finance_category_rules.Org admins can update finance_category_rules"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.finance_category_rules.Org admins can delete finance_category_rules"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.finance_import_sessions.Org members can read finance_import_sessions"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.finance_import_sessions.Org admins can insert finance_import_sessions"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.finance_import_sessions.Org admins can update finance_import_sessions"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.finance_import_sessions.Org admins can delete finance_import_sessions"
         }
       ],
       "verdict": "hr-native"
@@ -3436,6 +4680,46 @@
           "class": "hr",
           "kind": "drop-trigger",
           "object": "public.finance_workspace_settings.finance_workspace_settings_set_updated_at"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.finance_categorization_feedback.Org members can read finance_categorization_feedback"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.finance_categorization_feedback.Org admins can insert finance_categorization_feedback"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.finance_categorization_feedback.Org admins can update finance_categorization_feedback"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.finance_categorization_feedback.Org admins can delete finance_categorization_feedback"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.finance_workspace_settings.Org members can read finance_workspace_settings"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.finance_workspace_settings.Org admins can insert finance_workspace_settings"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.finance_workspace_settings.Org admins can update finance_workspace_settings"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.finance_workspace_settings.Org admins can delete finance_workspace_settings"
         }
       ],
       "verdict": "hr-native"
@@ -3885,6 +5169,26 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.hr_performance_reviews"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_performance_reviews.Org members can view performance reviews"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_performance_reviews.Org admins can insert performance reviews"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_performance_reviews.Org admins can update performance reviews"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_performance_reviews.Org admins can delete performance reviews"
         }
       ],
       "verdict": "hr-native"
@@ -3903,6 +5207,16 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.hr_onboarding_tasks"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_onboarding_tasks.Org members can view onboarding tasks"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_onboarding_tasks.Org admins can manage onboarding tasks"
         }
       ],
       "verdict": "hr-native"
@@ -3931,6 +5245,26 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.comms_contacts"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.comms_organizations.Org members can view comms organizations"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.comms_organizations.Org admins can manage comms organizations"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.comms_contacts.Org members can view comms contacts"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.comms_contacts.Org admins can manage comms contacts"
         }
       ],
       "verdict": "hr-native"
@@ -3949,6 +5283,16 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.comms_coverage_items"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.comms_coverage_items.Org members can view coverage items"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.comms_coverage_items.Org admins can manage coverage items"
         }
       ],
       "verdict": "hr-native"
@@ -3967,6 +5311,16 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.comms_initiatives"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.comms_initiatives.Org members can view initiatives"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.comms_initiatives.Org admins can manage initiatives"
         }
       ],
       "verdict": "hr-native"
@@ -3985,6 +5339,16 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.comms_content_items"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.comms_content_items.Org members can view content items"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.comms_content_items.Org admins can manage content items"
         }
       ],
       "verdict": "hr-native"
@@ -4003,6 +5367,16 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.comms_interactions"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.comms_interactions.Org members can view interactions"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.comms_interactions.Org admins can manage interactions"
         }
       ],
       "verdict": "hr-native"
@@ -4021,6 +5395,16 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.comms_objectives"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.comms_objectives.Org members can view objectives"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.comms_objectives.Org admins can manage objectives"
         }
       ],
       "verdict": "hr-native"
@@ -4039,6 +5423,16 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.comms_metrics"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.comms_metrics.Org members can view metrics"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.comms_metrics.Org admins can manage metrics"
         }
       ],
       "verdict": "hr-native"
@@ -4057,6 +5451,16 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.comms_submissions"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.comms_submissions.Org members can view submissions"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.comms_submissions.Org admins can manage submissions"
         }
       ],
       "verdict": "hr-native"
@@ -4075,6 +5479,16 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.comms_feeds"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.comms_feeds.Org members can view feeds"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.comms_feeds.Org admins can manage feeds"
         }
       ],
       "verdict": "hr-native"
@@ -4093,6 +5507,16 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.comms_policy_files"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.comms_policy_files.Org members can view policy files"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.comms_policy_files.Org admins can manage policy files"
         }
       ],
       "verdict": "hr-native"
@@ -4111,6 +5535,16 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.comms_issues"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.comms_issues.Org members can view issues"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.comms_issues.Org admins can manage issues"
         }
       ],
       "verdict": "hr-native"
@@ -4129,6 +5563,16 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.comms_approvals"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.comms_approvals.Org members can view approvals"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.comms_approvals.Org admins can manage approvals"
         }
       ],
       "verdict": "hr-native"
@@ -4147,6 +5591,16 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.comms_integrations"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.comms_integrations.Org members can view integrations"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.comms_integrations.Org admins can manage integrations"
         }
       ],
       "verdict": "hr-native"
@@ -4165,6 +5619,16 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.comms_brand_claims"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.comms_brand_claims.Org members can view brand claims"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.comms_brand_claims.Org admins can manage brand claims"
         }
       ],
       "verdict": "hr-native"
@@ -4183,6 +5647,16 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.comms_usage_controls"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.comms_usage_controls.Org members can view usage controls"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.comms_usage_controls.Org admins can manage usage controls"
         }
       ],
       "verdict": "hr-native"
@@ -4201,6 +5675,16 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.comms_execution_events"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.comms_execution_events.Org members can view execution events"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.comms_execution_events.Org admins can manage execution events"
         }
       ],
       "verdict": "hr-native"
@@ -4219,6 +5703,16 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.comms_sources"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.comms_sources.Org members can view sources"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.comms_sources.Org admins can manage sources"
         }
       ],
       "verdict": "hr-native"
@@ -4383,6 +5877,26 @@
           "class": "hr",
           "kind": "drop-trigger",
           "object": "public.comms_contact_segment_memberships.comms_contact_segment_memberships_set_updated_at"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.comms_contact_segments.Org members can view contact segments"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.comms_contact_segments.Org admins can manage contact segments"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.comms_contact_segment_memberships.Org members can view contact segment memberships"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.comms_contact_segment_memberships.Org admins can manage contact segment memberships"
         }
       ],
       "verdict": "hr-native"
@@ -4456,6 +5970,76 @@
           "class": "hr",
           "kind": "drop-trigger",
           "object": "public.candidate_applications.update_candidate_applications_updated_at"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_job_postings.Public can read active job postings"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.candidate_profiles.Users can read own candidate profile"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.candidate_profiles.Users can insert own candidate profile"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.candidate_profiles.Users can update own candidate profile"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.candidate_profiles.Users can delete own candidate profile"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.candidate_resumes.Users can read own candidate resumes"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.candidate_resumes.Users can insert own candidate resumes"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.candidate_resumes.Users can update own candidate resumes"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.candidate_resumes.Users can delete own candidate resumes"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.candidate_applications.Users can read own candidate applications"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.candidate_applications.Users can insert own candidate applications"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.candidate_applications.Users can update own candidate applications"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.candidate_applications.Users can delete own candidate applications"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.candidate_applications.Org members can read applications to their postings"
         }
       ],
       "verdict": "hr-native"
@@ -4744,6 +6328,26 @@
           "class": "hr",
           "kind": "drop-trigger",
           "object": "public.workspace_integrations.workspace_integrations_set_updated_at"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.workspace_integrations.Org members can read workspace_integrations"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.workspace_integrations.Org admins can insert workspace_integrations"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.workspace_integrations.Org admins can update workspace_integrations"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.workspace_integrations.Org admins can delete workspace_integrations"
         }
       ],
       "verdict": "hr-native"
@@ -4762,6 +6366,16 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.integration_events"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.integration_events.Org members can read integration_events"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.integration_events.Org admins can delete integration_events"
         }
       ],
       "verdict": "hr-native"
@@ -4828,6 +6442,16 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.hr_workspace_notifications"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.inbound_emails.Org members can read inbound_emails"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.inbound_emails.Org admins can delete inbound_emails"
         }
       ],
       "verdict": "hr-native"
@@ -4871,6 +6495,16 @@
           "class": "hr",
           "kind": "drop-trigger",
           "object": "public.candidate_applications.guard_candidate_application_update"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.candidate_applications.Org members can update application status"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.candidate_profiles.Org members can read applicant profiles"
         }
       ],
       "verdict": "hr-native"
@@ -4884,6 +6518,11 @@
           "class": "hr",
           "kind": "create-function",
           "object": "public.profile_applied_to_member_org"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.candidate_profiles.Org members can read applicant profiles"
         }
       ],
       "verdict": "hr-native"
@@ -4892,8 +6531,14 @@
       "dataMutations": [],
       "migration": "0167_public_postings_anon_columns.sql",
       "number": 167,
-      "operations": [],
-      "verdict": "no-extracted-objects"
+      "operations": [
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_job_postings.Anon can read active job posting columns"
+        }
+      ],
+      "verdict": "hr-native"
     },
     {
       "dataMutations": [],
@@ -4919,6 +6564,26 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.organization_invitations"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.organization_invitations.Org admins can view invitations"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.organization_invitations.Org admins can create invitations"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.organization_invitations.Org admins can update invitations"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.organization_invitations.Org admins can delete invitations"
         }
       ],
       "verdict": "hr-native"
@@ -5226,6 +6891,31 @@
           "class": "hr",
           "kind": "cron-unschedule",
           "object": "candidate-job-agent-daily"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.candidate_agent_settings.Candidates manage their own agent settings"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.candidate_discovered_jobs.Candidates read their own discovered jobs"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.candidate_discovered_jobs.Candidates update their own discovered jobs"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.candidate_external_applications.Candidates read their own external applications"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.candidate_external_applications.Candidates update their own external applications"
         }
       ],
       "verdict": "hr-native"
@@ -5299,6 +6989,11 @@
           "class": "legacy",
           "kind": "cron-unschedule",
           "object": "invest-bot-daily"
+        },
+        {
+          "class": "legacy",
+          "kind": "create-policy",
+          "object": "public.invest_access.Users read their own invest access"
         }
       ],
       "verdict": "residue-origin"
@@ -5541,8 +7236,49 @@
       "dataMutations": [],
       "migration": "0189_fix_hiring_admin_policies.sql",
       "number": 189,
-      "operations": [],
-      "verdict": "no-extracted-objects"
+      "operations": [
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_candidates.Org admins can insert candidates"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_candidates.Org admins can update candidates"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_candidates.Org admins can delete candidates"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_job_postings.Org admins can manage job postings"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_evidence_screening.Org admins can manage evidence screening"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_work_samples.Org admins can manage work samples"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_defense_interviews.Org admins can manage interviews"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_authenticity_scores.Org admins can manage authenticity scores"
+        }
+      ],
+      "verdict": "hr-native"
     },
     {
       "dataMutations": [],
@@ -5591,6 +7327,11 @@
           "class": "legacy",
           "kind": "alter-table",
           "object": "public.health_access"
+        },
+        {
+          "class": "legacy",
+          "kind": "create-policy",
+          "object": "public.health_access.Users read their own health access"
         }
       ],
       "verdict": "residue-origin"
@@ -5634,6 +7375,11 @@
           "class": "legacy",
           "kind": "alter-table",
           "object": "public.pr_access"
+        },
+        {
+          "class": "legacy",
+          "kind": "create-policy",
+          "object": "public.pr_access.Users read their own pr access"
         }
       ],
       "verdict": "residue-origin"
@@ -5705,6 +7451,11 @@
           "class": "infrastructure",
           "kind": "drop-trigger",
           "object": "auth.users.pr_access_dutiva_staff"
+        },
+        {
+          "class": "legacy",
+          "kind": "create-policy",
+          "object": "public.pr_geo_prompts.Users manage their own pr_geo_prompts"
         }
       ],
       "verdict": "residue-origin"
@@ -5826,6 +7577,26 @@
           "class": "legacy",
           "kind": "cron-unschedule",
           "object": "pr-geo-check"
+        },
+        {
+          "class": "legacy",
+          "kind": "create-policy",
+          "object": "public.pr_feeds.Users manage their own pr_feeds"
+        },
+        {
+          "class": "legacy",
+          "kind": "create-policy",
+          "object": "public.pr_connections.Users manage their own pr_connections"
+        },
+        {
+          "class": "legacy",
+          "kind": "create-policy",
+          "object": "public.health_habits.Users manage their own health_habits"
+        },
+        {
+          "class": "legacy",
+          "kind": "create-policy",
+          "object": "public.health_habit_logs.Users manage their own health_habit_logs"
         }
       ],
       "verdict": "residue-origin"
@@ -5841,7 +7612,7 @@
           "object": "public.portal_notification_prefs"
         },
         {
-          "class": "hr",
+          "class": "legacy",
           "kind": "create-table",
           "object": "public.notification_log"
         },
@@ -5856,7 +7627,7 @@
           "object": "public.portal_notification_prefs"
         },
         {
-          "class": "hr",
+          "class": "legacy",
           "kind": "alter-table",
           "object": "public.notification_log"
         },
@@ -5874,9 +7645,19 @@
           "class": "legacy",
           "kind": "cron-unschedule",
           "object": "health-streak-notify"
+        },
+        {
+          "class": "legacy",
+          "kind": "create-policy",
+          "object": "public.portal_notification_prefs.Users manage their own portal_notification_prefs"
+        },
+        {
+          "class": "legacy",
+          "kind": "create-policy",
+          "object": "public.notification_log.Users read their own notification_log"
         }
       ],
-      "verdict": "mixed"
+      "verdict": "residue-origin"
     },
     {
       "dataMutations": [],
@@ -5907,17 +7688,27 @@
           "object": "public.agent_suggestions"
         },
         {
-          "class": "hr",
+          "class": "legacy",
+          "kind": "alter-table",
+          "object": "public.notification_log"
+        },
+        {
+          "class": "legacy",
           "kind": "alter-table",
           "object": "public.notification_log"
         },
         {
           "class": "hr",
-          "kind": "alter-table",
-          "object": "public.notification_log"
+          "kind": "create-policy",
+          "object": "public.agent_suggestions.Users read their own agent_suggestions"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.agent_suggestions.Users resolve their own agent_suggestions"
         }
       ],
-      "verdict": "hr-native"
+      "verdict": "mixed"
     },
     {
       "dataMutations": [
@@ -5986,6 +7777,11 @@
           "class": "legacy",
           "kind": "alter-table",
           "object": "public.health_chat_messages"
+        },
+        {
+          "class": "legacy",
+          "kind": "create-policy",
+          "object": "public.health_chat_messages.Users manage their own health_chat_messages"
         }
       ],
       "verdict": "residue-origin"
@@ -6004,6 +7800,11 @@
           "class": "legacy",
           "kind": "alter-table",
           "object": "public.pr_chat_messages"
+        },
+        {
+          "class": "legacy",
+          "kind": "create-policy",
+          "object": "public.pr_chat_messages.Users manage their own pr_chat_messages"
         }
       ],
       "verdict": "residue-origin"
@@ -6022,6 +7823,11 @@
           "class": "legacy",
           "kind": "alter-table",
           "object": "public.invest_chat_messages"
+        },
+        {
+          "class": "legacy",
+          "kind": "create-policy",
+          "object": "public.invest_chat_messages.Users manage their own invest_chat_messages"
         }
       ],
       "verdict": "residue-origin"
@@ -6084,6 +7890,11 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.advisor_turn_feedback"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.advisor_turn_feedback.Users can manage their own advisor turn feedback"
         }
       ],
       "verdict": "hr-native"
@@ -6102,6 +7913,11 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.candidate_chat_messages"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.candidate_chat_messages.Users manage their own candidate_chat_messages"
         }
       ],
       "verdict": "hr-native"
@@ -6170,6 +7986,26 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.candidate_chat_messages"
+        },
+        {
+          "class": "legacy",
+          "kind": "create-policy",
+          "object": "public.invest_chat_threads.Users manage their own invest_chat_threads"
+        },
+        {
+          "class": "legacy",
+          "kind": "create-policy",
+          "object": "public.health_chat_threads.Users manage their own health_chat_threads"
+        },
+        {
+          "class": "legacy",
+          "kind": "create-policy",
+          "object": "public.pr_chat_threads.Users manage their own pr_chat_threads"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.candidate_chat_threads.Users manage their own candidate_chat_threads"
         }
       ],
       "verdict": "mixed"
@@ -6270,6 +8106,11 @@
           "class": "legacy",
           "kind": "alter-table",
           "object": "public.invest_notification_prefs"
+        },
+        {
+          "class": "legacy",
+          "kind": "create-policy",
+          "object": "public.invest_notification_prefs.Users manage their own invest_notification_prefs"
         }
       ],
       "verdict": "residue-origin"
@@ -6293,6 +8134,11 @@
           "class": "legacy",
           "kind": "alter-table",
           "object": "public.invest_user_profile"
+        },
+        {
+          "class": "legacy",
+          "kind": "create-policy",
+          "object": "public.invest_user_profile.Users manage their own invest_user_profile"
         }
       ],
       "verdict": "residue-origin"
@@ -6438,6 +8284,11 @@
           "class": "legacy",
           "kind": "alter-table",
           "object": "public.invest_memories"
+        },
+        {
+          "class": "legacy",
+          "kind": "create-policy",
+          "object": "public.invest_memories.Users manage their own invest_memories"
         }
       ],
       "verdict": "residue-origin"
@@ -6567,6 +8418,11 @@
           "class": "legacy",
           "kind": "alter-table",
           "object": "public.health_memories"
+        },
+        {
+          "class": "legacy",
+          "kind": "create-policy",
+          "object": "public.health_memories.Users manage their own health_memories"
         }
       ],
       "verdict": "residue-origin"
@@ -6585,6 +8441,26 @@
           "class": "legacy",
           "kind": "alter-table",
           "object": "public.health_journal_entries"
+        },
+        {
+          "class": "infrastructure",
+          "kind": "create-policy",
+          "object": "storage.objects.Users upload own journal images"
+        },
+        {
+          "class": "infrastructure",
+          "kind": "create-policy",
+          "object": "storage.objects.Users read own journal images"
+        },
+        {
+          "class": "infrastructure",
+          "kind": "create-policy",
+          "object": "storage.objects.Users delete own journal images"
+        },
+        {
+          "class": "infrastructure",
+          "kind": "create-policy",
+          "object": "storage.objects.Users replace own journal images"
         }
       ],
       "verdict": "legacy-maintenance"
@@ -6600,14 +8476,19 @@
           "object": "public.portal_notification_prefs"
         },
         {
-          "class": "hr",
+          "class": "legacy",
+          "kind": "alter-table",
+          "object": "public.notification_log"
+        },
+        {
+          "class": "legacy",
           "kind": "alter-table",
           "object": "public.notification_log"
         },
         {
           "class": "hr",
-          "kind": "alter-table",
-          "object": "public.notification_log"
+          "kind": "create-policy",
+          "object": "public.agent_suggestions.Users delete their own agent_suggestions"
         }
       ],
       "verdict": "mixed"
@@ -7137,6 +9018,11 @@
           "class": "hr",
           "kind": "drop-trigger",
           "object": "public.organizations.organizations_pin_deletion_columns"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.organizations.Closing organizations are hidden"
         }
       ],
       "verdict": "hr-native"
@@ -7239,8 +9125,14 @@
       "dataMutations": [],
       "migration": "0255_public_job_postings_security_invoker.sql",
       "number": 255,
-      "operations": [],
-      "verdict": "no-extracted-objects"
+      "operations": [
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.organizations.Anon can read organizations with active job postings"
+        }
+      ],
+      "verdict": "hr-native"
     },
     {
       "dataMutations": [],
@@ -7479,6 +9371,11 @@
           "class": "hr",
           "kind": "drop-trigger",
           "object": "public.organization_members.organization_members_withdraw_advisor_delete"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.advisor_agent_proposals.Members read advisor action proposals"
         }
       ],
       "verdict": "hr-native"
@@ -7743,6 +9640,141 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.hr_job_postings"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_candidates.Org members can read candidates"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_candidates.Org admins can insert candidates"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_candidates.Org admins can update candidates"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_candidates.Org admins can delete candidates"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_evidence_screening.Org members can read evidence screening"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_evidence_screening.Org admins can insert evidence screening"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_evidence_screening.Org admins can update evidence screening"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_evidence_screening.Org admins can delete evidence screening"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_work_samples.Org members can read work samples"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_work_samples.Org admins can insert work samples"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_work_samples.Org admins can update work samples"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_work_samples.Org admins can delete work samples"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_defense_interviews.Org members can read interviews"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_defense_interviews.Org admins can insert interviews"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_defense_interviews.Org admins can update interviews"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_defense_interviews.Org admins can delete interviews"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_authenticity_scores.Org members can read authenticity scores"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_authenticity_scores.Org admins can insert authenticity scores"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_authenticity_scores.Org admins can update authenticity scores"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_authenticity_scores.Org admins can delete authenticity scores"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_job_postings.Org members can read job postings"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_job_postings.Org admins can insert job postings"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_job_postings.Org admins can update job postings"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.hr_job_postings.Org admins can delete job postings"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.candidate_applications.Org members can read applications to their postings"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.candidate_applications.Org members can update application status"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.candidate_profiles.Org members can read applicant profiles"
         }
       ],
       "verdict": "hr-native"
@@ -7781,8 +9813,19 @@
       "dataMutations": [],
       "migration": "0271_candidate_server_write_truth.sql",
       "number": 271,
-      "operations": [],
-      "verdict": "no-extracted-objects"
+      "operations": [
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.candidate_chat_messages.Users read their own candidate_chat_messages"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.candidate_chat_threads.Users read their own candidate_chat_threads"
+        }
+      ],
+      "verdict": "hr-native"
     },
     {
       "dataMutations": [],
@@ -7888,6 +9931,46 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.compliance_tasks"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.compliance_findings.Members can read compliance findings"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.compliance_findings.Workspace members can insert compliance findings"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.compliance_findings.Workspace members can update compliance findings"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.compliance_findings.Workspace members can delete compliance findings"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.compliance_tasks.Org members can read compliance tasks"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.compliance_tasks.Workspace members can insert compliance tasks"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.compliance_tasks.Workspace members can update compliance tasks"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.compliance_tasks.Workspace members can delete compliance tasks"
         }
       ],
       "verdict": "hr-native"
@@ -8014,8 +10097,14 @@
       "dataMutations": [],
       "migration": "0284_hiring_application_admin_writes.sql",
       "number": 284,
-      "operations": [],
-      "verdict": "no-extracted-objects"
+      "operations": [
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.candidate_applications.Org admins can update application status"
+        }
+      ],
+      "verdict": "hr-native"
     },
     {
       "dataMutations": [],
@@ -8115,6 +10204,11 @@
           "class": "hr",
           "kind": "alter-table",
           "object": "public.candidate_row_sync_operations"
+        },
+        {
+          "class": "hr",
+          "kind": "create-policy",
+          "object": "public.candidate_agent_settings.Candidates read their own agent settings"
         }
       ],
       "verdict": "hr-native"
@@ -8412,13 +10506,13 @@
   "schema": 1,
   "theoreticalPathOnly": true,
   "totals": {
-    "hr-native": 206,
+    "hr-native": 214,
     "infrastructure": 0,
     "legacy-maintenance": 22,
     "migrations": 299,
     "mixed": 5,
-    "no-extracted-objects": 37,
-    "residue-origin": 27,
+    "no-extracted-objects": 28,
+    "residue-origin": 28,
     "residue-removal": 2,
     "residue-removal-mixed": 0
   }

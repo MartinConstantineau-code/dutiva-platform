@@ -3,7 +3,10 @@
 
 The invest_*, health_* and pr_* tables below are the known legacy residue
 inventoried after migration 0263, plus the unprefixed notification-preference
-table whose surface constraint serves only those retired portals. No new table
+table and notification log whose constraints serve only those retired portals
+(pr_coverage, pr_coverage_alert, health_streak_risk and
+health_checkin_reminder are the only notification kinds ever permitted -
+0196/0198/0227 - and no HR edge function or client references either table). No new table
 with those product prefixes may be added to the HR schema: new product data
 belongs in that product's own Supabase project. The retired portals also stay
 unscheduled: no post-0263 migration may reintroduce their cron jobs, trigger
@@ -15,7 +18,7 @@ from pathlib import Path
 import re
 import sys
 
-KNOWN = set("""health_chat_messages\ninvest_theses\npr_feeds\npr_connections\nhealth_habits\nhealth_habit_logs\ninvest_benchmark_marks\npr_chat_messages\npr_geo_prompts\ninvest_memories\ninvest_goals\ninvest_scan_items\ninvest_order_fills\ninvest_stress_scenarios\ninvest_recurring_contributions\ninvest_chat_threads\nhealth_chat_threads\npr_chat_threads\ninvest_chat_messages\ninvest_watchlist\ninvest_market_news\ninvest_book_snapshots\ninvest_cash_events\ninvest_access\ninvest_accounts\ninvest_positions\ninvest_market_snapshots\ninvest_strategies\ninvest_signals\ninvest_orders\ninvest_bot_runs\ninvest_user_profile\nhealth_memories\npr_access\npr_campaigns\npr_content_items\npr_media_contacts\npr_keywords\npr_mentions\nhealth_access\nhealth_checkins\nhealth_journal_entries\ninvest_notification_prefs\ninvest_news_source_mutes\nportal_notification_prefs""".splitlines())
+KNOWN = set("""health_chat_messages\ninvest_theses\npr_feeds\npr_connections\nhealth_habits\nhealth_habit_logs\ninvest_benchmark_marks\npr_chat_messages\npr_geo_prompts\ninvest_memories\ninvest_goals\ninvest_scan_items\ninvest_order_fills\ninvest_stress_scenarios\ninvest_recurring_contributions\ninvest_chat_threads\nhealth_chat_threads\npr_chat_threads\ninvest_chat_messages\ninvest_watchlist\ninvest_market_news\ninvest_book_snapshots\ninvest_cash_events\ninvest_access\ninvest_accounts\ninvest_positions\ninvest_market_snapshots\ninvest_strategies\ninvest_signals\ninvest_orders\ninvest_bot_runs\ninvest_user_profile\nhealth_memories\npr_access\npr_campaigns\npr_content_items\npr_media_contacts\npr_keywords\npr_mentions\nhealth_access\nhealth_checkins\nhealth_journal_entries\ninvest_notification_prefs\ninvest_news_source_mutes\nportal_notification_prefs\nnotification_log""".splitlines())
 
 ROOT = Path(__file__).resolve().parents[1]
 PATTERN = re.compile(
