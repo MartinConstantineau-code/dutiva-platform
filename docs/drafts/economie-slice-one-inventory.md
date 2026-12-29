@@ -208,6 +208,8 @@ The signed-in `FinanceBackup` format differs from the local document format in w
 - tombstones, sync lineage and payload canonical hashes are absent;
 - unsupported slices still exist (`SAVINGS`, `DEBTS`, `REMINDERS`, registered finance and forecast events) and must be counted rather than imported partially;
 - validation itself uses finite/integral numeric checks through floating-point conversion in Kotlin. Économie must implement stricter exact integer/decimal parsing rather than copying that weakness.
+- the original signed-in restore planner treats linked account/debt/transaction/schedule records as connected snapshot groups and refuses mixed partial restoration. Économie import is different because it never replays balances, but quarantining rows can still make imported history incomplete; preview/copy must say that plainly and must not call a partial import a complete migration.
+- signed-in backup collection is not one database transaction snapshot. KindBudget reduces that risk by collecting every collection twice and refusing export when rows change between passes; this is useful evidence that backup snapshots need consistency discipline even though the immutable exported file itself is stable.
 
 Recommended implementation shape: decrypt and validate each format separately, then normalize only the supported rows into one explicitly versioned intermediate import representation. Do not treat the flattened signed-in format as if it were the local canonical payload format.
 
