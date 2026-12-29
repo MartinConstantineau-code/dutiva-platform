@@ -108,7 +108,7 @@ The first slice includes only these member-visible capabilities:
    - unsupported collections and ineligible malformed rows are counted/previewed and reported, never silently dropped or partially guessed;
    - accepted rows commit as one atomic import batch after explicit confirmation;
    - the source app/backup remains unchanged, so rollback is simply not cutting over;
-   - there is no automatic direct database migration: the member must first export a current encrypted backup from KindBudget because its local database is app-private;
+   - there is no automatic direct database migration: the member must first export a current encrypted backup from KindBudget because its local database is app-private; KindBudget's own 5,000-record backup cap means unusually large datasets may not have any complete supported migration artifact in slice one;
    - import preview must show the backup snapshot time and post-import reconciliation guidance because balances are current only when that backup was exported;
 
 ### 3.2 Excluded from slice one
