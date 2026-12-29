@@ -157,7 +157,7 @@ Money rules must be stricter than “use decimal somewhere in the UI”:
 
 - public core input accepts member-entered decimal text through one shared parsing path;
 - canonical arithmetic uses exact minor units or exact fixed-precision decimal without binary floating point;
-- calendar behavior is explicit-timezone behavior: month boundaries, due dates, period keys and recurrence advancement use one member/device timezone rule supplied across the binding rather than hidden ambient timezone state or KindBudget's mixed local-monthly/UTC-weekly keys;
+- calendar behavior is explicit-timezone behavior: month boundaries and “today” use the member/device timezone supplied across the binding; recurring due dates are civil local dates rather than UTC instants, and period keys use one consistent civil-date rule rather than hidden ambient state or KindBudget's mixed local-monthly/UTC-weekly keys;
 - stored amounts are exact integer minor units or exact decimal text, with one documented conversion boundary;
 - no `f32`, `f64`, JavaScript `number` arithmetic or model-produced numeric type participates in money calculation;
 - every currency is explicit at the account/transaction boundary;
@@ -173,7 +173,7 @@ Initial schema tables, subject to migration naming at implementation time:
 - `economie_accounts`: stable id, name, type, currency, signed balance minor units, credit limit minor units, default flag, reconciliation timestamp, created/updated/archive state;
 - `economie_categories`: stable id, name, icon/color keys, monthly limit minor units, created/updated/archive state;
 - `economie_transactions`: stable id, title, positive amount minor units, currency, category reference plus preserved category label, mood tag, note, occurred-at, entry type, account reference, exact account delta, transfer target, tax/import provenance fields only where supported, created/updated state;
-- `economie_recurring_rules`: stable id, title, amount, currency, entry type, category/account references, cadence, next due, active state, last logged period, anchor day, created/updated state;
+- `economie_recurring_rules`: stable id, title, amount, currency, entry type, category/account references, cadence, civil next-due date, active state, last logged period, anchor day, created/updated state;
 - `economie_backup_receipts` or equivalent local evidence rows for export/restore/import outcomes.
 
 Schema must use the existing migration chain. At the time of writing, migration `0082_shelf_backup.sql` is the latest, so the first Économie migration is expected to be `0083_*`, subject to rebase if another migration lands first.
@@ -426,7 +426,7 @@ These should be resolved before or during Batch 1, not silently chosen by implem
 8. **App lock/passkey hardening:** recommend explicitly deferring from slice one unless the founder wants it in the first usable build; at-rest encryption and backup recovery do not depend on it.
 9. **Readable data export:** recommend treating encrypted backup/restore as recovery evidence for slice one and deciding separately whether release requires a human-readable export format; do not silently claim full data portability.
 10. **Arithmetic amount entry:** recommend deferring expression parsing and split/tax/tip helpers unless the founder explicitly wants that feature in the first slice; if promoted, fractional-cent expression results need an explicit member-visible rounding/refusal policy rather than silent exactness claims.
-11. **Recurring occurrence semantics:** recommend using the schedule due date as the transaction occurrence and explicit one-at-a-time manual catch-up, rather than copying auto-log runtime timestamps or silent bulk catch-up.
+11. **Recurring occurrence semantics:** recommend storing due occurrences as civil dates, using the schedule due date as the transaction occurrence and explicit one-at-a-time manual catch-up, rather than copying epoch/noon workarounds, auto-log runtime timestamps or silent bulk catch-up.
 12. **Refund-heavy budget display:** recommend exact signed net arithmetic internally, with presentation flooring/net-credit copy decided explicitly rather than hidden clamping.
 13. **Debt-linked legacy transactions:** recommend preserving linkage only as inert provenance when rows are otherwise supported, or counting them unsupported if implementation review cannot make that boundary exact.
 14. **Reconciliation adjustments:** recommend slice one reconcile the exact balance/cutoff only at first, with any budget-affecting adjustment entered explicitly by the member, unless a safer reviewed adjustment flow is designed.

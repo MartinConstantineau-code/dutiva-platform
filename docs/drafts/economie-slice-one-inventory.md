@@ -136,13 +136,13 @@ Mapping recommendations:
 2. Import `autoLogEnabled` as disabled in behavior. Preserve the original flag only in import evidence or inert provenance. An imported schedule must not appear to support automation that slice one does not have.
 3. Preserve `active`, `lastLoggedPeriodKey` and `anchorDayOfMonth` exactly where valid; they prevent duplicate logging.
 4. Blank legacy account linkage cannot become a fabricated account. Represent it as no account or refuse the row according to the import policy; blank category linkage may use the explicit `General` fallback only when that repair is counted.
-5. Port cadence advancement rules:
+5. Port cadence advancement rules as calendar-date rules, not epoch arithmetic:
    - weekly: plus 7 days;
    - biweekly: plus 14 days;
    - semi-monthly: 1st/15th logic;
-   - monthly: preserve anchor day across short months;
-   - use local-noon or calendar-date logic to avoid DST drift.
-   - KindBudget duplicate period keys are not consistently zoned: monthly keys use local calendar year/month while weekly keys use the UTC week-based-year/week. Économie must choose one explicit member-timezone rule for every cadence rather than copying that hidden UTC/weekly inconsistency.
+   - monthly: preserve anchor day across short months.
+   Recommended target improvement: store the next due occurrence as a civil local date (`YYYY-MM-DD`) rather than a UTC epoch instant. KindBudget's local-noon timestamp is a workaround for date-only recurrence and remains vulnerable to member timezone changes; date arithmetic avoids DST drift entirely. Imported epoch values must be converted once using the explicit import/member timezone, with any non-noon/timezone-sensitive conversion counted in preview evidence.
+   - KindBudget duplicate period keys are also inconsistently zoned: monthly keys use local calendar year/month while weekly keys use the UTC week-based-year/week. Économie must derive every cadence's period key from the same civil-date rule rather than copying that hidden UTC/weekly inconsistency.
 6. Preserve compare-check behavior: logging an occurrence requires the expected current schedule state and exact period key; a changed schedule or already-logged period fails atomically. The source compares active state, expected next-due instant, title, amount, entry type, category id/name and account linkage before writing. If Économie derives the next occurrence in the core, it must not copy the fallback that silently uses “now” when a next-due value is absent.
 7. Validate account/category references or report the repair path explicitly.
 8. Editing a recurring rule changes future occurrences only. It must never retroactively rewrite already logged transactions; the compare-check exists precisely so a stale review cannot log under changed terms.
@@ -381,7 +381,7 @@ impl EconomieCore {
 Design constraints:
 
 - member-entered amounts arrive as text, never as binary floating-point numbers;
-- calendar-sensitive inputs explicitly carry an IANA timezone or equivalent client-supplied timezone descriptor. Stored timestamps remain UTC epoch milliseconds, but month boundaries, due dates, period keys and recurrence advancement must not depend on hidden ambient test/runtime timezone state;
+- calendar-sensitive inputs explicitly carry an IANA timezone or equivalent client-supplied timezone descriptor. Transactions can remain UTC epoch milliseconds, but recurring due dates should be civil local dates rather than instants; month boundaries, “today”, period keys and recurrence advancement must not depend on hidden ambient test/runtime timezone state;
 - all list/query APIs need bounded paging before large histories exist;
 - mutating methods use SQLite transactions internally and return stable ids/reports;
 - no sign-in, sync, server verdict or assistant methods appear on this facade;
@@ -464,7 +464,7 @@ CREATE TABLE economie_recurring_rules (
   category_name TEXT NOT NULL CHECK (length(category_name) BETWEEN 1 AND 40),
   account_id TEXT REFERENCES economie_accounts(id),
   cadence TEXT NOT NULL CHECK (cadence IN ('weekly','biweekly','semimonthly','monthly')),
-  next_due_at_ms INTEGER NOT NULL CHECK (next_due_at_ms > 0),
+  next_due_on TEXT NOT NULL CHECK (next_due_on GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
   active INTEGER NOT NULL CHECK (active IN (0,1)),
   last_logged_period_key TEXT NOT NULL,
   anchor_day_of_month INTEGER NOT NULL CHECK (anchor_day_of_month BETWEEN 0 AND 31),
@@ -533,7 +533,8 @@ Recurring vectors:
 - semi-monthly from day 1 to 15 and day 15 to next month day 1;
 - monthly anchor day 31 across February and short months;
 - identical UTC instants produce correct different local period keys/month totals across at least Toronto, UTC-positive, UTC-negative, Kiritimati/Pago_Pago date-line and DST-transition zones, extending existing `member_zone.rs` test patterns;
-- weekly recurring period keys use the chosen member timezone consistently when local and UTC week labels disagree;
+- weekly recurring period keys derive from the same civil-date rule as other cadences when local and UTC week labels disagree;
+- recurrence due dates remain stable civil dates across member timezone changes while “today” is evaluated in the current explicit timezone;
 - repeated logging of the same period fails;
 - logging after the rule changed fails;
 - missed occurrences do not silently create duplicates;
@@ -579,6 +580,7 @@ These still need Batch 1 design review:
 - whether both KindBudget backup formats are in slice one or the signed-in/Firestore format is an explicitly deferred compatibility slice;
 - whether new future-dated ordinary transactions are rejected, imported only as legacy history, or deliberately affect balances immediately as KindBudget does;
 - exact recurring catch-up/occurrence-date UX for missed manual occurrences;
+- final validation of the recommended civil-date recurrence representation and exact import-time epoch conversion;
 - whether recurring refund/income/expense support is enough for slice one and recurring transfer remains explicitly deferred;
 - whether budget-limit transfer between categories is included as a small core operation or explicitly deferred;
 - whether slice one is CAD-only or includes a deliberately bounded multi-currency exponent design;
