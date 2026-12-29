@@ -431,6 +431,7 @@ These should be resolved before or during Batch 1, not silently chosen by implem
 13. **Debt-linked legacy transactions:** recommend preserving linkage only as inert provenance when rows are otherwise supported, or counting them unsupported if implementation review cannot make that boundary exact.
 14. **Reconciliation adjustments:** recommend slice one reconcile the exact balance/cutoff only at first, with any budget-affecting adjustment entered explicitly by the member, unless a safer reviewed adjustment flow is designed.
 15. **Budget-limit transfers:** recommend deferring the bucket-to-bucket limit transfer unless it can be implemented as one small atomic core operation with tests; it is useful but not essential to proving the ledger foundation.
+16. **Native backup limits:** recommend choosing explicit size/row limits only after measuring representative export plaintext; do not silently inherit KindBudget's compatibility caps as the long-term product limit.
 
 ## 14. Explicit non-decisions
 
