@@ -104,7 +104,8 @@ The first slice includes only these member-visible capabilities:
    - supported collections: cash accounts, budget categories, transactions and recurring rules;
    - unsupported collections and ineligible malformed rows are counted/previewed and reported, never silently dropped or partially guessed;
    - accepted rows commit as one atomic import batch after explicit confirmation;
-   - the source app/backup remains unchanged, so rollback is simply not cutting over.
+   - the source app/backup remains unchanged, so rollback is simply not cutting over;
+   - there is no automatic direct database migration: the member must first export a current encrypted backup from KindBudget because its local database is app-private;
 
 ### 3.2 Excluded from slice one
 
