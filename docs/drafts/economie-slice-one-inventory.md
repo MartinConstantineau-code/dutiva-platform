@@ -50,7 +50,7 @@ Mapping recommendations:
 1. Preserve the account type exactly. Do not copy KindBudget's fallback-to-chequing parse behavior during import; unknown types are malformed input.
 2. Add explicit currency in Économie. Recommended slice-one constraint is CAD-only storage (`currency = 'CAD'`) because KindBudget does not carry currency and currency-exponent handling is not yet designed. Ask the member to confirm that imported legacy amounts are CAD; never silently assume it. Multi-currency support is a later explicit decision.
 3. Preserve signed balance exactly. Credit-card positive balance means amount owed; negative balance means issuer credit.
-4. Preserve reconciliation timestamp exactly because edit/delete correctness depends on it. In both KindBudget implementations, creating an account sets that timestamp to creation time because the entered opening balance is already member-confirmed; target account creation should do the same rather than treating the opening balance as unreconciled.
+4. Preserve reconciliation timestamp exactly because edit/delete correctness depends on it. In both KindBudget implementations, creating an account sets that timestamp to creation time because the entered opening balance is already member-confirmed; target account creation should do the same rather than treating the opening balance as unreconciled. The comparison is strict: only entries occurring after the cutoff have balance effects; an entry exactly at the cutoff is treated as already reconciled.
 5. Validate balance and credit-limit bounds before and after any write. KindBudget validates input balances but does not clearly enforce the account bound after applying every transaction delta; Économie must use checked arithmetic and fail the whole SQLite transaction if either side of a transaction/transfer would leave an account outside explicit bounds.
 6. Treat imported `defaultAccount` only as a weak hint, not authoritative member preference. In KindBudget the durable default used by the UI is an Android-local preference absent from backups; the account field is written at creation but is not maintained when the preference changes. Do not repair multiple flags as if they were exact financial facts.
 
@@ -516,6 +516,7 @@ Reconciliation vectors:
 
 - the chosen future-dated transaction policy is applied consistently to account effects and budget totals;
 - new post-cutoff transaction changes balance;
+- an entry exactly at the reconciliation cutoff does not;
 - backdated pre-cutoff transaction does not;
 - editing a post-cutoff transaction reverses the exact prior effect then applies the new effect;
 - deleting a post-cutoff transaction reverses the exact prior effect;
