@@ -4,6 +4,8 @@
 Library pilot milestone (2026-12-27); no production deployment or interactive
 multi-device sync authorization.
 
+**Decision frame:** [ADR-0055](../adr/0055-library.md) and [ADR-0045](../adr/0045-local-first-storage-backend.md) are the current decision records. References to archived ADR-0028 are format provenance, not independent current decision truth.
+
 Current implementation state: `core/dutiva-core/src/shelf_backup.rs` is exposed
 through `LibraryCore` for begin, exact resumable publication, read-back
 validation, cancellation, expired incomplete-prefix sweeping, backup

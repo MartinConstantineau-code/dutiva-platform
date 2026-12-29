@@ -8,7 +8,7 @@ superseded the morning's store-first tagline.
 This document records the editorial audit, the material wording changes
 and their rationale, and the items that remain founder decisions. It is
 the reading companion for the merge request; the binding decisions are
-amended into [ADR-0025](../adr/0025-one-marketing-site.md).
+amended into [ADR-0025](../archive/adr/0025-one-marketing-site.md).
 
 ## Addendum — December 24, 2026: the suite, the rows and the French-first names
 

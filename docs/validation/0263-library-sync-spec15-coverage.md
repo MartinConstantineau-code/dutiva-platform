@@ -12,7 +12,7 @@ Status: passed — the conformance corpus now covers every protocol section 15
 bullet that is black-box testable, with the two environment-dependent bullets
 honestly assigned to their evidence rows. **a conformance pass is a gate for
 client integration, not production authorization**
-(docs/backend/library-sync-conformance.md section 8); the report's
+(docs/architecture/backend/library-sync-conformance.md section 8); the report's
 `conformanceComplete` remains permanently false by design.
 
 ## Scope

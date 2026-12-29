@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Library sync adversarial doubles harness.
 
-Design: docs/backend/library-sync-conformance.md section 5. The conformance
+Design: docs/architecture/backend/library-sync-conformance.md section 5. The conformance
 corpus proves what correct endpoints do; this harness proves the corpus and
 the client-visible invariants DETECT incorrect behavior, and that the
 protocol's exact-retry semantics recover from transport loss.

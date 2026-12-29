@@ -9,4 +9,4 @@ SQLCIPHER_NO_PKG_CONFIG = "1"
 # reach every Android build — including the Wear app's release build, whose
 # Cortex-A53 watches lack ARMv8.2 dotprod/fp16. The pins are applied per
 # build by cargokit's android_environment.dart, only when the build carries
-# `--features local-voice`. See docs/adr/0004-voice-sources.md.
+# `--features local-voice`. See docs/adr/0047-ai-speech-autonomy.md.

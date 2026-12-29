@@ -1,6 +1,6 @@
 # Historical decision and implementation record: ADR-0018
 
-Preserved from the merged [baseline ADR](https://gitlab.com/martin.constantineau/dutiva-platform/-/blob/8a748e80f9498782a2a2fd7df6dd33d7efb47212/docs/adr/0018-one-ai-pattern.md). The current [ADR-0018](../adr/0018-one-ai-pattern.md) governs; this historical record is not a competing source of current requirements. Relative ADR links were adjusted for the new directory.
+Preserved from the merged [baseline ADR](https://gitlab.com/martin.constantineau/dutiva-platform/-/blob/8a748e80f9498782a2a2fd7df6dd33d7efb47212/docs/adr/0018-one-ai-pattern.md). The current [ADR-0018](../archive/adr/0018-one-ai-pattern.md) governs; this historical record is not a competing source of current requirements. Relative ADR links were adjusted for the new directory.
 
 # ADR-0018: One AI pattern across the Dutiva apps
 
@@ -13,14 +13,14 @@ phone or an iPhone.
 **Deciders:** Martin Constantineau (founder)
 **Applies to:** every Dutiva assistant: Wellness's Mira, Invest's
 Tally, and any product added later.
-**Builds on:** [ADR-0002](../adr/0002-identity-and-cross-domain-memory.md)
+**Builds on:** [ADR-0002](../archive/adr/0002-identity-and-cross-domain-memory.md)
 (nothing crosses between products),
-[ADR-0005](../adr/0005-local-first.md) (engines are platform plugins, never in
-the core), [ADR-0012](../adr/0012-wellness-own-model-own-storage.md),
-[ADR-0014](../adr/0014-wellness-own-voice.md),
-[ADR-0015](../adr/0015-invest-tally-own-and-device-models.md),
-[ADR-0016](../adr/0016-wellness-mind-on-the-phone.md),
-[ADR-0017](../adr/0017-one-shared-look.md) (one shared look).
+[ADR-0005](../archive/adr/0005-local-first.md) (engines are platform plugins, never in
+the core), [ADR-0012](../archive/adr/0012-wellness-own-model-own-storage.md),
+[ADR-0014](../archive/adr/0014-wellness-own-voice.md),
+[ADR-0015](../archive/adr/0015-invest-tally-own-and-device-models.md),
+[ADR-0016](../archive/adr/0016-wellness-mind-on-the-phone.md),
+[ADR-0017](../archive/adr/0017-one-shared-look.md) (one shared look).
 
 ## Current reading
 

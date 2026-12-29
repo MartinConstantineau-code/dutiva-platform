@@ -6,7 +6,7 @@
 
 ## The assistant's autonomy
 
-[ADR-0034](../adr/0034-assistant-autonomy.md); `agent.rs`, feature
+[ADR-0047](../adr/0047-ai-speech-autonomy.md); `agent.rs`, feature
 `agent`. The person chooses, per app (each product has its own vault),
 how much its assistant may do. The core enforces it; no screen can run an
 action the core would not.
@@ -48,7 +48,7 @@ being the one with the most of these, then the oldest; three or more items
 by one author (case and spacing aside) with no collection of that name get
 one.
 
-HR's proposals (Ellis's, ADR-0034 step 4, amended: on the device)
+HR's proposals (Ellis's, ADR-0047)
 are all `record`, a task or a due date the whole team sees, so none ever
 runs alone. They come from the active organization's records on the
 device, and only for a member who may write tasks: a certification or
@@ -138,7 +138,7 @@ watch opens the app's form) or run through `hr_run_action`; declined
 here, it is dismissed there. A conversation's proposal no longer open is
 withdrawn.
 
-**The organization's ceiling** (HR, ADR-0034 amended): an admin lowers a
+**The organization's ceiling** (HR, ADR-0047): an admin lowers a
 kind for every member, `organizations.agent_ceiling` on the server
 (`{"record": "off"}`; HR migration 0253), synced with the organization's
 settings. The lowest of the person's level, the kind's own ceiling and

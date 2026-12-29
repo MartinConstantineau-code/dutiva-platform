@@ -1,4 +1,4 @@
-// Tally (phase 4 of docs/plans/invest-native.md): conversations with her,
+// Tally (phase 4 of docs/archive/plans/invest-native.md): conversations with her,
 // the review inbox where everything she or the daily check proposes waits
 // for a yes, and the memories she may read. Every message goes through
 // the core's crisis check before it leaves the device: a crisis turn is

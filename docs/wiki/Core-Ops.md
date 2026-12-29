@@ -6,7 +6,7 @@
 
 ## Ops
 
-Dutiva Ops ([ADR-0023](../adr/0023-ops-native.md)), `ops_workspace`.
+Dutiva Ops ([ADR-0053](../adr/0053-ops.md)), `ops_workspace`.
 The backend source is `backends/ops`; its migrations, RPCs and refusals
 are the contract. Without the project's build settings, Ops is tested
 over an in-memory fake, as Press is. Internally, Ops's crate-private

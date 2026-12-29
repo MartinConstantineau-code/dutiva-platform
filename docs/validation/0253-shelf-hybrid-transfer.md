@@ -7,7 +7,7 @@ sealed in the shelf — to a classical-only X25519 key agreement. The codes
 are designed to be copied through untrusted channels; a recorded invitation
 and reply could be opened later by a quantum adversary (harvest now,
 decrypt later). The founder directed post-quantum encryption on 2026-12-24;
-[ADR-0039](../adr/0039-post-quantum-cryptography.md) records the
+[ADR-0039](../archive/adr/0039-post-quantum-cryptography.md) records the
 platform-wide posture this implements for key agreement.
 
 ## Root cause and correction

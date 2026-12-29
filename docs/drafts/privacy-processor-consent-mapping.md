@@ -8,6 +8,7 @@ the consent artifact that governs it, where enforcement lives, and the
 validation evidence behind each claim. Nothing here is activated or
 authorized by this document; the staged cloud providers stay disabled until
 the review is done and the founder flips them on.
+**Next review:** before external cloud inference/processing is activated or presented as approved.
 
 Sources: ADR-0001 (open questions), ADR-0005 (proposed rungs), ADR-0006,
 ADR-0011, ADR-0012, ADR-0014, ADR-0018, the wellness provider-chain

@@ -6,7 +6,7 @@
 
 ## Careers
 
-Dutiva Careers (ADR-0026) is the candidate's side of Dutiva Web: HR's
+Dutiva Careers (ADR-0051) is the candidate's side of Dutiva Web: HR's
 project and HR's accounts, in a vault and a sign-in of its own
 (`CareersCore::open`), apart from the HR app's even on one device. Its
 records are the person's own, never an organization's. Internally,

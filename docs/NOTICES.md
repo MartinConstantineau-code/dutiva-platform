@@ -36,7 +36,7 @@ KleidiAI code. If it is ever enabled, add KleidiAI here.
 
 ## Library's storage engine
 
-`shelf@2` (ADR-0029, decision 10): the engine is Dutiva's; these
+`shelf@2` (archived ADR-0029, decision 10; current successor ADR-0055): the engine is Dutiva's; these
 libraries under it ship in Library's builds.
 
 | Piece | Licence | Used for |

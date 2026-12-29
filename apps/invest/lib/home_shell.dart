@@ -1,5 +1,5 @@
 // The signed-in app: five destinations (Today, Portfolio, Check-ups, Tally,
-// Your plan; docs/plans/invest-native.md), the way a native app navigates. A bottom bar on phones (Material 3's NavigationBar, or the
+// Your plan; docs/archive/plans/invest-native.md), the way a native app navigates. A bottom bar on phones (Material 3's NavigationBar, or the
 // Cupertino tab bar on iOS), a navigation rail on wide windows. Each tab
 // keeps its own stack, so the bar stays while the holder drills in, and
 // back pops within the tab first.

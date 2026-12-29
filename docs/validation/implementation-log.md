@@ -89,7 +89,7 @@ current remaining work belongs in the roadmap.
 
 ## 2026-12-06
 
-- HR's assistant Hart is renamed **Ellis** ([ADR-0021](../adr/0021-hr-advisor-ai.md), amended):
+- HR's assistant Hart is renamed **Ellis** ([ADR-0021](../archive/adr/0021-hr-advisor-ai.md), amended):
   user-facing HR strings, prompts, portraits and the marketing/help/legal pages now say Ellis;
   canonical app addresses move to `/ellis`, with `/hart` and `/advisor` accepted as legacy routes; the
   site's Hart help-page addresses redirect to Ellis; internal `advisor`/`hr_advisor_*` contracts
@@ -119,103 +119,103 @@ current remaining work belongs in the roadmap.
   implementation rules run through narrow borrowing product contexts (the shared-assistant persona
   seam closed). Quick gates pass on the merged tree.
 
-- Invest reaches Kotlin and Swift as a product object ([ADR-0031](../adr/0031-per-product-cores.md),
+- Invest reaches Kotlin and Swift as a product object ([ADR-0031](../archive/adr/0031-per-product-cores.md),
   step 7): UniFFI exposes `InvestCore` while the monolithic compatibility object remains.
 
-- Invest gets its generated Flutter product surface ([ADR-0031](../adr/0031-per-product-cores.md),
+- Invest gets its generated Flutter product surface ([ADR-0031](../archive/adr/0031-per-product-cores.md),
   step 6): the app uses `RustLibInvest`/`InvestCore`, including memory and the shared local-assistant
   surface, while shared record identity still comes from the monolithic adapter during migration.
 
-- Invest gets its owned core facade ([ADR-0031](../adr/0031-per-product-cores.md), step 5):
+- Invest gets its owned core facade ([ADR-0031](../archive/adr/0031-per-product-cores.md), step 5):
   `dutiva_core::InvestCore` narrows the product object to account, sync, vault, ledger, portfolio,
   checkups, trades, Charter, news, shared assistant and Tally methods. It still delegates internally
   and no adapter calls it yet.
 
-- Ops leaves the monolithic compatibility surface ([ADR-0031](../adr/0031-per-product-cores.md), step
+- Ops leaves the monolithic compatibility surface ([ADR-0031](../archive/adr/0031-per-product-cores.md), step
   5): core constructor/product methods become crate-private, Flutter and UniFFI monoliths lose those
   methods, and Ops records generate as product-owned Dart types. Ops’s WebAssembly runtime is
   4,944,883 bytes (gzip 1,749,865), 1,651,188 bytes below the typed-stub build.
 
-- Kotlin and Swift expose Ops’s product core ([ADR-0031](../adr/0031-per-product-cores.md), step 5):
+- Kotlin and Swift expose Ops’s product core ([ADR-0031](../archive/adr/0031-per-product-cores.md), step 5):
   UniFFI `OpsCore` carries account, sync, shared assistant, organization, records, relationships,
   work, finance, governance and Helm methods while the monolithic compatibility surface remains.
 
-- Ops moves to its generated Flutter product surface ([ADR-0031](../adr/0031-per-product-cores.md),
+- Ops moves to its generated Flutter product surface ([ADR-0031](../archive/adr/0031-per-product-cores.md),
   step 5): the app opens `RustLibOps`/`OpsCore`, with shared account, sync, vault and assistant
   methods product-local. Ops’s WebAssembly runtime is 4,918,825 bytes (gzip 1,750,752), 1,677,246
   bytes below the typed-stub build.
 
-- Ops gets its owned core facade ([ADR-0031](../adr/0031-per-product-cores.md), step 5):
+- Ops gets its owned core facade ([ADR-0031](../archive/adr/0031-per-product-cores.md), step 5):
   `dutiva_core::OpsCore` narrows the product object to account, sync, vault, shared assistant,
   organization, records, relationships, work, finance, governance and Helm methods. It still delegates
   internally and no adapter calls it yet.
 
-- Sentinel leaves the monolithic compatibility surface ([ADR-0031](../adr/0031-per-product-cores.md),
+- Sentinel leaves the monolithic compatibility surface ([ADR-0031](../archive/adr/0031-per-product-cores.md),
   step 5): core constructor/product methods become crate-private, Flutter and UniFFI monoliths lose
   those methods, and Sentinel records generate as product-owned Dart types. Sentinel’s WebAssembly
   runtime is 4,107,918 bytes (gzip 1,529,090), 1,814,983 bytes below the typed-stub build.
 
-- Kotlin and Swift expose Sentinel’s product core ([ADR-0031](../adr/0031-per-product-cores.md), step
+- Kotlin and Swift expose Sentinel’s product core ([ADR-0031](../archive/adr/0031-per-product-cores.md), step
   5): UniFFI `SentinelCore` carries account, sync, shared assistant, estate, verification, findings,
   controls, review/sweep, team and Vigil methods while the monolithic compatibility surface remains.
 
 - Sentinel moves to its generated Flutter product surface
-  ([ADR-0031](../adr/0031-per-product-cores.md), step 5): the app opens
+  ([ADR-0031](../archive/adr/0031-per-product-cores.md), step 5): the app opens
   `RustLibSentinel`/`SentinelCore`, with shared account, sync, vault and assistant methods
   product-local. Sentinel’s WebAssembly runtime is 4,099,017 bytes (gzip 1,527,237), 1,823,884 bytes
   below the typed-stub build.
 
-- Sentinel gets its owned core facade ([ADR-0031](../adr/0031-per-product-cores.md), step 5):
+- Sentinel gets its owned core facade ([ADR-0031](../archive/adr/0031-per-product-cores.md), step 5):
   `dutiva_core::SentinelCore` narrows the product object to account, sync, vault, shared assistant,
   estate, verification, findings, controls, review/sweep, team and Vigil methods. It still delegates
   internally and no adapter calls it yet, so there is no expected WASM or public binding change.
 
-- Press leaves the monolithic compatibility surface ([ADR-0031](../adr/0031-per-product-cores.md),
+- Press leaves the monolithic compatibility surface ([ADR-0031](../archive/adr/0031-per-product-cores.md),
   step 5): core constructor/product methods become crate-private, Flutter and UniFFI monoliths lose
   those methods, and Press records generate as product-owned Dart types. Press’s WebAssembly runtime
   is 4,164,928 bytes (gzip 1,530,601), 1,801,484 bytes below the typed-stub build.
 
-- Kotlin and Swift expose Press’s product core ([ADR-0031](../adr/0031-per-product-cores.md), step 5):
+- Kotlin and Swift expose Press’s product core ([ADR-0031](../archive/adr/0031-per-product-cores.md), step 5):
   UniFFI `PressCore` carries account, sync, shared assistant, desk, newsroom, review/sweep and Paige
   methods while the monolithic compatibility surface remains during the migration.
 
-- Press moves to its generated Flutter product surface ([ADR-0031](../adr/0031-per-product-cores.md),
+- Press moves to its generated Flutter product surface ([ADR-0031](../archive/adr/0031-per-product-cores.md),
   step 5): the app opens `RustLibPress`/`PressCore`, while shared account, sync, vault and assistant
   methods remain product-local. Press’s WebAssembly runtime is 4,150,678 bytes (gzip 1,530,643),
   1,815,734 bytes below the typed-stub build. The monolithic compatibility surface and UniFFI split
   remain ahead.
 
-- Press gets its owned core facade ([ADR-0031](../adr/0031-per-product-cores.md), step 5):
+- Press gets its owned core facade ([ADR-0031](../archive/adr/0031-per-product-cores.md), step 5):
   `dutiva_core::PressCore` narrows the product object to account, sync, vault, shared assistant, desk,
   newsroom, review/sweep and Paige methods. It still delegates internally to the monolithic core and
   no adapter calls it yet, so there is no expected WASM or public binding change.
 
-- Careers leaves the monolithic compatibility surface ([ADR-0031](../adr/0031-per-product-cores.md),
+- Careers leaves the monolithic compatibility surface ([ADR-0031](../archive/adr/0031-per-product-cores.md),
   step 5): its public constructor and product methods are only on `CareersCore` in the core, Flutter
   and UniFFI; Careers data types become product-owned Dart types while shared assistant/account/sync
   types keep monolithic identity. Careers WebAssembly is essentially unchanged at 4,806,779 bytes
   (1,888,926 gzip). The core still delegates internally and UniFFI still depends on all products.
 
-- Careers gets its UniFFI product object ([ADR-0031](../adr/0031-per-product-cores.md), step 5):
+- Careers gets its UniFFI product object ([ADR-0031](../archive/adr/0031-per-product-cores.md), step 5):
   Kotlin and Swift expose `CareersCore` over the owned facade, while stateless résumé helpers stay
   free functions and browser vault calls remain Flutter-only. `agent_set_act` joins Careers'
   shared-assistant product surface; Careers WebAssembly is 4,805,923 bytes (1,888,556 gzip).
   Monolithic compatibility methods and UniFFI's all-products dependency remain ahead.
 
-- Careers gets its generated Flutter product surface ([ADR-0031](../adr/0031-per-product-cores.md),
+- Careers gets its generated Flutter product surface ([ADR-0031](../archive/adr/0031-per-product-cores.md),
   step 5): the app uses `RustLibCareers`/`CareersCore` on device, web vault and background look;
   still-overlapping types keep monolithic Dart identity during migration. Careers WebAssembly is
   4,799,396 bytes (1,885,176 gzip), 1,951,920 below the typed-stub measurement. Monolithic
   compatibility methods and UniFFI remain ahead.
 
-- Careers gets its owned core facade ([ADR-0031](../adr/0031-per-product-cores.md), step 5):
+- Careers gets its owned core facade ([ADR-0031](../archive/adr/0031-per-product-cores.md), step 5):
   `dutiva_core::CareersCore` narrows the product object to account, sync, vault, shared assistant,
   résumé, board, application, job-search-agent, Claire and export/delete methods. It still delegates
   internally to the monolithic core and no adapter calls it yet, so there is no expected WASM or
   public binding change.
 
 - Invest’s Charter compiled lines and the shared memory input move into `dutiva-types`
-  ([ADR-0031](../adr/0031-per-product-cores.md), step 4): `CompiledLine` and `NewMemory` are
+  ([ADR-0031](../archive/adr/0031-per-product-cores.md), step 4): `CompiledLine` and `NewMemory` are
   re-exported by the core, mirrored compile-checked in Flutter and remote-mirrored in UniFFI, and
   passed straight through both adapters. Invest WebAssembly is 7,179,606 bytes (2,269,620 gzip),
   124,409 below the typed-stub measurement; Wellness is 7,158,524 bytes (2,274,419 gzip), 120,246
@@ -223,45 +223,45 @@ current remaining work belongs in the roadmap.
   intentionally.
 
 - HR’s document, signing, workflow, knowledge, schema-driven record and memory-fact records move into
-  `dutiva-types` ([ADR-0031](../adr/0031-per-product-cores.md), step 4). HR WebAssembly is 8,912,187
+  `dutiva-types` ([ADR-0031](../archive/adr/0031-per-product-cores.md), step 4). HR WebAssembly is 8,912,187
   bytes (2,889,463 gzip), 142,476 below the typed-stub measurement.
 
 - HR’s candidate-assessment records move into `dutiva-types`
-  ([ADR-0031](../adr/0031-per-product-cores.md), step 4). HR WebAssembly is 8,930,249 bytes (2,898,561
+  ([ADR-0031](../archive/adr/0031-per-product-cores.md), step 4). HR WebAssembly is 8,930,249 bytes (2,898,561
   gzip), 124,414 below the typed-stub measurement.
 
 - HR’s smaller support, attachment, organization-close and calendar records move into `dutiva-types`
-  ([ADR-0031](../adr/0031-per-product-cores.md), step 4). HR WebAssembly is 8,937,286 bytes (2,900,223
+  ([ADR-0031](../archive/adr/0031-per-product-cores.md), step 4). HR WebAssembly is 8,937,286 bytes (2,900,223
   gzip), 117,377 below the typed-stub measurement.
 
-- HR’s Advisor records move into `dutiva-types` ([ADR-0031](../adr/0031-per-product-cores.md), step
+- HR’s Advisor records move into `dutiva-types` ([ADR-0031](../archive/adr/0031-per-product-cores.md), step
   4): own-model settings, conversation threads/messages, chat lines and device-model turns are
   re-exported by the core, mirrored compile-checked in Flutter and remote-mirrored in UniFFI. HR
   WebAssembly is 8,938,326 bytes (2,900,498 gzip), 116,337 below the typed-stub measurement.
 
-- HR’s settings records move into `dutiva-types` ([ADR-0031](../adr/0031-per-product-cores.md), step
+- HR’s settings records move into `dutiva-types` ([ADR-0031](../archive/adr/0031-per-product-cores.md), step
   4): organization, team-member and invitation records are re-exported by the core, mirrored
   compile-checked in Flutter and remote-mirrored in UniFFI. HR WebAssembly is 8,939,294 bytes
   (2,901,027 gzip), 115,369 below the typed-stub measurement.
 
 - HR’s model-provider/route records move into `dutiva-types`
-  ([ADR-0031](../adr/0031-per-product-cores.md), step 4): the core re-exports the same records,
+  ([ADR-0031](../archive/adr/0031-per-product-cores.md), step 4): the core re-exports the same records,
   Flutter uses compile-checked mirrors and UniFFI remote mirrors. HR WebAssembly is 8,940,620 bytes
   (2,901,684 gzip), 114,043 below the typed-stub measurement.
 
-- HR’s action records move into `dutiva-types` ([ADR-0031](../adr/0031-per-product-cores.md), step 4):
+- HR’s action records move into `dutiva-types` ([ADR-0031](../archive/adr/0031-per-product-cores.md), step 4):
   proposed actions, items and outcomes are re-exported by the core, mirrored compile-checked in
   Flutter and remote-mirrored in UniFFI. HR WebAssembly is 8,941,128 bytes (2,901,466 gzip), 113,535
   below the typed-stub measurement.
 
 - HR’s compliance-score records move into `dutiva-types`
-  ([ADR-0031](../adr/0031-per-product-cores.md), step 4): snapshots, components/results and workspace
+  ([ADR-0031](../archive/adr/0031-per-product-cores.md), step 4): snapshots, components/results and workspace
   notifications are re-exported by the core, mirrored compile-checked in Flutter and remote-mirrored
   in UniFFI. HR WebAssembly is 8,941,758 bytes (2,901,695 gzip), 112,905 below the typed-stub
   measurement.
 
 - HR’s first exact-shape facade records move into `dutiva-types`
-  ([ADR-0031](../adr/0031-per-product-cores.md), step 4): analytics month points, counts,
+  ([ADR-0031](../archive/adr/0031-per-product-cores.md), step 4): analytics month points, counts,
   expiries/buckets and current-leave rows are re-exported by the core; Flutter uses compile-checked
   mirrors, UniFFI uses remote records, and both adapters pass them through the remaining narrowing
   analytics conversion. HR WebAssembly is 8,942,118 bytes (2,901,754 gzip), 112,545 below the
@@ -269,7 +269,7 @@ current remaining work belongs in the roadmap.
   ahead.
 
 - Wellness’s journey/record exact-shape facade records move into `dutiva-types`
-  ([ADR-0031](../adr/0031-per-product-cores.md), step 4): glance/day cards, journal entries, record
+  ([ADR-0031](../archive/adr/0031-per-product-cores.md), step 4): glance/day cards, journal entries, record
   items/lines, milestones, private topics, gentle checks and link candidates are re-exported by the
   core; Flutter uses compile-checked mirrors, UniFFI uses remote records, and both adapters drop the
   matching conversion glue. Wellness WebAssembly is 7,159,269 bytes (2,274,370 gzip), 119,501 below
@@ -277,7 +277,7 @@ current remaining work belongs in the roadmap.
   shared data crate.
 
 - More Wellness exact-shape facade records move into `dutiva-types`
-  ([ADR-0031](../adr/0031-per-product-cores.md), step 4): community standing/topics, notes
+  ([ADR-0031](../archive/adr/0031-per-product-cores.md), step 4): community standing/topics, notes
   inbox/thread records, the Sunday letter and habits are re-exported by the core; Flutter uses
   compile-checked mirrors, UniFFI uses remote records, and both adapters drop the matching conversion
   glue. Wellness WebAssembly is 7,160,947 bytes (2,276,949 gzip), 117,823 below the typed-stub
@@ -285,7 +285,7 @@ current remaining work belongs in the roadmap.
   intentionally.
 
 - Wellness’s assistant/guidance exact-shape facade records move into `dutiva-types`
-  ([ADR-0031](../adr/0031-per-product-cores.md), step 4): Mira
+  ([ADR-0031](../archive/adr/0031-per-product-cores.md), step 4): Mira
   proposal/message/source/page/unsent/thread, own-provider, guide line/version, exercise-answer and
   path-enrollment records are re-exported by the core; Flutter uses compile-checked mirrors, UniFFI
   uses remote records, and both adapters drop the matching conversion glue. Wellness WebAssembly is
@@ -293,21 +293,21 @@ current remaining work belongs in the roadmap.
   and behavior-bearing voice types still convert intentionally.
 
 - Invest’s exact-shape facade records move into `dutiva-types`
-  ([ADR-0031](../adr/0031-per-product-cores.md), step 4): trend/overnight, stress/trade, recurring,
+  ([ADR-0031](../archive/adr/0031-per-product-cores.md), step 4): trend/overnight, stress/trade, recurring,
   check-up reason/held-state, goal/topic/rule, thesis-input and Tally-send records are re-exported by
   the core; Flutter uses compile-checked mirrors, UniFFI uses remote records, and both adapters drop
   the matching conversion glue. Invest WebAssembly is 7,180,559 bytes (2,269,792 gzip), 123,456 below
   the typed-stub measurement; sync/view-reshaped records still convert intentionally.
 
 - Ops’ exact-shape facade records move into `dutiva-types`
-  ([ADR-0031](../adr/0031-per-product-cores.md), step 4): balance/audit/export/recent-item,
+  ([ADR-0031](../archive/adr/0031-per-product-cores.md), step 4): balance/audit/export/recent-item,
   team/invitation, record-reference/workflow-run, attachment and Helm records are re-exported by the
   core; Flutter uses compile-checked mirrors, UniFFI uses remote records, and both adapters drop the
   matching conversion glue. Ops WebAssembly is 6,471,167 bytes (1,948,904 gzip), 124,904 below the
   typed-stub measurement; sync-reshaped records still convert intentionally.
 
 - Sentinel’s exact-shape facade records move into `dutiva-types`
-  ([ADR-0031](../adr/0031-per-product-cores.md), step 4):
+  ([ADR-0031](../archive/adr/0031-per-product-cores.md), step 4):
   verification/proof/scope/check/gate/import/intel/posture/run, team/invite/watch-summary, attachment
   and Vigil records are re-exported by the core; Flutter uses compile-checked mirrors, UniFFI uses
   remote records, and both adapters drop the matching conversion glue. Sentinel WebAssembly is
@@ -315,7 +315,7 @@ current remaining work belongs in the roadmap.
   still convert intentionally.
 
 - Press’ exact-shape facade records move into `dutiva-types`
-  ([ADR-0031](../adr/0031-per-product-cores.md), step 4): attachment, calendar/desk-count, Paige,
+  ([ADR-0031](../archive/adr/0031-per-product-cores.md), step 4): attachment, calendar/desk-count, Paige,
   draft/link, review, sweep and report records are re-exported by the core; Flutter uses
   compile-checked mirrors, UniFFI uses remote records, and both adapters drop the matching conversion
   glue. Press WebAssembly is 5,854,319 bytes (1,744,579 gzip), 112,093 below the typed-stub
@@ -323,7 +323,7 @@ current remaining work belongs in the roadmap.
 
 ## 2026-12-04
 
-- Library’s compatibility surface is removed ([ADR-0031](../adr/0031-per-product-cores.md), step 4):
+- Library’s compatibility surface is removed ([ADR-0031](../archive/adr/0031-per-product-cores.md), step 4):
   `LibraryCore::open` is the only public core constructor for the shelf, the monolithic core and both
   adapters no longer carry shelf/own methods, Kotlin and Swift checks use `LibraryCore`, and Library’s
   generated Dart keeps shared assistant types canonical while shelf records become product types. The
@@ -331,26 +331,26 @@ current remaining work belongs in the roadmap.
   and the other products remain ahead.
 
 - Careers’ exact-shape facade records move into `dutiva-types`
-  ([ADR-0031](../adr/0031-per-product-cores.md), step 4): board, résumé, agent-scan/tool and Claire
+  ([ADR-0031](../archive/adr/0031-per-product-cores.md), step 4): board, résumé, agent-scan/tool and Claire
   records are re-exported by the core, Flutter uses compile-checked mirrors, UniFFI uses remote
   records, and both adapters drop the matching conversion glue. Careers WebAssembly is 6,642,923 bytes
   (2,123,040 gzip), 108,393 below the typed-stub measurement; sync-reshaped records still convert
   intentionally. UniFFI’s all-products dependency, the remaining borrowing seam and other-product
   facades remain ahead.
 
-- HR’s assistant sweep moves into `hr_agent.rs` ([ADR-0031](../adr/0031-per-product-cores.md), step
+- HR’s assistant sweep moves into `hr_agent.rs` ([ADR-0031](../archive/adr/0031-per-product-cores.md), step
   4): candidates, apply and undo now live with HR’s workspace rules, `agent.rs` keeps the shared
   scheme plus compatibility re-exports, and the task lookup used by Advisor undo moves beside HR’s
   tasks so `hr_workspace` composes without `agent`. The borrowing seam, UniFFI’s all-products
   dependency and other-product facades remain ahead.
 
-- Library’s assistant rules move into `shelf.rs` ([ADR-0031](../adr/0031-per-product-cores.md), step
+- Library’s assistant rules move into `shelf.rs` ([ADR-0031](../archive/adr/0031-per-product-cores.md), step
   4): proposal, apply and undo logic now lives with Library’s product module behind its narrow
   implementation context, while `agent.rs` keeps only the shared scheme and compatibility re-exports.
   HR’s shared-agent block, the remaining borrowing seam, UniFFI’s all-products dependency and
   other-product facades remain ahead.
 
-- Local/own-assistant records move into `dutiva-types` ([ADR-0031](../adr/0031-per-product-cores.md),
+- Local/own-assistant records move into `dutiva-types` ([ADR-0031](../archive/adr/0031-per-product-cores.md),
   step 4): `OwnModel`, `ChatLine`, `AssistantTurn`, `AssistantReply` and `LocalProposal` are shared
   data records re-exported by the core; Flutter uses compile-checked mirrors, UniFFI uses remote
   records, and both adapters drop their field-by-field conversion glue. `AssistantEvent` remains a
@@ -358,13 +358,13 @@ current remaining work belongs in the roadmap.
   Wellness 7,174,472, each about 104 KB below the typed-stub measurements. UniFFI’s all-products
   dependency, the remaining borrowing seam and other-product facades remain ahead.
 
-- Library’s internal borrowing seam is narrowed ([ADR-0031](../adr/0031-per-product-cores.md), step
+- Library’s internal borrowing seam is narrowed ([ADR-0031](../archive/adr/0031-per-product-cores.md), step
   4): the crate-private implementation context no longer dereferences to the whole monolithic core,
   shelf proposal/action/undo rules sit on that context, and only the shared store, backend fact and
   shelf state are exposed. The borrowing context itself, shared agent orchestration through `Core`,
   UniFFI’s all-products dependency and other-product facades remain ahead.
 
-- Shared assistant records move into `dutiva-types` ([ADR-0031](../adr/0031-per-product-cores.md),
+- Shared assistant records move into `dutiva-types` ([ADR-0031](../archive/adr/0031-per-product-cores.md),
   step 4): the core re-exports `AgentSettings`, `AgentCap`, `AgentProposal`, `AgentStep` and
   `AgentRun`; Flutter’s monolith and Library surface use compile-checked mirrors, UniFFI uses remote
   mirrors, and both adapters drop their agent conversion glue. The monolith remains the canonical Dart
@@ -372,7 +372,7 @@ current remaining work belongs in the roadmap.
   other-product facades remain ahead.
 
 - Library’s facade records move into the data-only `dutiva-types` crate
-  ([ADR-0031](../adr/0031-per-product-cores.md), step 4): the core re-exports the same public types,
+  ([ADR-0031](../archive/adr/0031-per-product-cores.md), step 4): the core re-exports the same public types,
   Flutter mirrors compile-check them through the facade, and UniFFI remote-record mirrors pass them
   straight through with adapter-local shelf/own DTOs and conversion helpers deleted. Generated native
   integer types now follow the facade’s unsigned widths; Kotlin/Swift checks are updated. The UniFFI
@@ -380,14 +380,14 @@ current remaining work belongs in the roadmap.
   ahead.
 
 - Library’s Flutter product adapter uses generated mirrors of the facade records
-  ([ADR-0031](../adr/0031-per-product-cores.md), step 4): shelf/own methods pass and return
+  ([ADR-0031](../archive/adr/0031-per-product-cores.md), step 4): shelf/own methods pass and return
   `dutiva-core`’s own records, the duplicate adapter DTOs and conversion helpers leave the monolith,
   Dart shelf sizes/offsets become plain `int` under `--type-64bit-int`, and the temporary
   `library_types.dart` split is gone. Library WebAssembly is 6,033,496 bytes (9,958 below the
   compatibility removal). Shared assistant types remain canonical with the monolith; UniFFI conversion
   glue, its all-products dependency, the internal borrowing seam and the other products remain ahead.
 
-- Library’s core facade becomes owned and public ([ADR-0031](../adr/0031-per-product-cores.md), step
+- Library’s core facade becomes owned and public ([ADR-0031](../archive/adr/0031-per-product-cores.md), step
   4): `dutiva_core::LibraryCore` exposes the shelf, own storage/sync, browser vault and agent surface;
   Flutter’s product object converts it directly with regenerated Dart, and UniFFI gains a matching
   `LibraryCore` object except for the browser-only snapshot calls. Compatibility delegations, the
@@ -395,13 +395,13 @@ current remaining work belongs in the roadmap.
   types remain ahead.
 
 - Library’s shelf and own-storage rules begin moving behind the core facade
-  ([ADR-0031](../adr/0031-per-product-cores.md), step 4 internal tranche): their implementations now
+  ([ADR-0031](../archive/adr/0031-per-product-cores.md), step 4 internal tranche): their implementations now
   live on a crate-private borrowing `LibraryCore`, while the monolithic core keeps the same public
   methods as compatibility delegations. All 723 core tests pass with no public API, adapter or
   behavior change; the owned public facade, generated adapters and delegation removal remain ahead.
 
 - Library becomes the first generated per-product Flutter surface
-  ([ADR-0031](../adr/0031-per-product-cores.md), step 4 first tranche): `LibraryCore` covers the
+  ([ADR-0031](../archive/adr/0031-per-product-cores.md), step 4 first tranche): `LibraryCore` covers the
   shelf, own storage, browser vault and agent calls; product-only Rust glue replaces the monolithic
   glue in Library builds; and shared web-vault/background-look helpers accept product callbacks.
   Library WebAssembly falls to 6,044,052 bytes (24.6% beyond the typed-stub build, 66.3% under the
@@ -410,14 +410,14 @@ current remaining work belongs in the roadmap.
   shared Dart types remain ahead.
 
 - Ops, Press and Sentinel retire serverless testing builds
-  ([ADR-0031](../adr/0031-per-product-cores.md), amended): their backends are live and required,
+  ([ADR-0031](../archive/adr/0031-per-product-cores.md), amended): their backends are live and required,
   production `local_core.dart` stand-ins and testing notices are removed, and the remaining in-memory
   doubles are test-only under `test/`. Widget suites pass: Ops 92, Press 58, Sentinel 43.
 
 ## 2026-12-03
 
 - The transitional `core-everything` bridge feature is removed
-  ([ADR-0031](../adr/0031-per-product-cores.md)): conversion helpers and product-level free functions
+  ([ADR-0031](../archive/adr/0031-per-product-cores.md)): conversion helpers and product-level free functions
   are grouped behind the same product features, so web and native builds compile only the product they
   ship. Measured against the 17,937,673-byte monolithic WebAssembly (5,950,040 gzip): Library
   8,020,249 bytes (55.3% smaller), Invest 7,304,015 (59.3%), Wellness 7,278,770 (59.4%), HR 9,054,663
@@ -426,14 +426,14 @@ current remaining work belongs in the roadmap.
   typed-stub signatures.
 
 - Native mobile and Linux desktop join the typed-stub product builds
-  ([ADR-0031](../adr/0031-per-product-cores.md)): each app's shared `cargokit.properties` names its
+  ([ADR-0031](../archive/adr/0031-per-product-cores.md)): each app's shared `cargokit.properties` names its
   per-build cargo flags, read by Android's Gradle plugin, iOS's pod build and Linux's CMake
   integration, so native release builds compile only the app's real product methods too. Shell
   extraction and the CMake parsing logic checked statically; no Android SDK, macOS/Xcode or CMake
   desktop build on this Linux VM.
 
 - Every app's web and Android bridge is a typed-stub product build
-  ([ADR-0031](../adr/0031-per-product-cores.md)): the generated surface is still monolithic, but other
+  ([ADR-0031](../archive/adr/0031-per-product-cores.md)): the generated surface is still monolithic, but other
   products' methods compile as same-signature stubs; Invest and Wellness keep `preview` in debug only.
   The static `check_product_surface.py` guard keeps an app's release bridge calls inside its product,
   and the shared device-assistant/account-export methods are correctly available to both personal
@@ -451,7 +451,7 @@ current remaining work belongs in the roadmap.
 ## 2026-12-01
 
 - Every web app offers to install itself and behaves like an installed app
-  ([ADR-0008](../adr/0008-web-apps.md)): the install card Wellness and Invest had (the browser's
+  ([ADR-0008](../archive/adr/0008-web-apps.md)): the install card Wellness and Invest had (the browser's
   prompt, or on iPhone how to add it from Share) is now shared (`InstallCard` in `dutiva_web`, its
   words `InstallText`) and at the top of Settings in HR, Careers, Press, Ops, Sentinel and Library
   too, which held the browser's prompt back and never showed it. On Android with no prompt it says how
@@ -472,7 +472,7 @@ current remaining work belongs in the roadmap.
   device are unchanged.
 
 - Invest's check-ups carry their structure, goals, topics and history in the app
-  ([plan](../plans/invest-native.md), phase 10; [Invest app](../wiki/Invest-App-Screens.md#check-ups),
+  ([plan](../archive/plans/invest-native.md), phase 10; [Invest app](../wiki/Invest-App-Screens.md#check-ups),
   [Core](../wiki/Core-Invest.md#check-ups)): each card says the **kind of bet**, the **normal drop**, the
   **next review** (the market's guess marked) and what it isn't betting on, lists **what must go
   right**, what's left **to finish** and what's **worth fixing** (the web's lint, ported to the core
@@ -485,7 +485,7 @@ current remaining work belongs in the roadmap.
   regenerated (Dart, Kotlin, Swift); Rust and widget tests. Nothing of Check-ups is left on the old
   web app.
 
-- Invest writes check-ups, alert rules and accounts in the app ([plan](../plans/invest-native.md),
+- Invest writes check-ups, alert rules and accounts in the app ([plan](../archive/plans/invest-native.md),
   phase 9; [Invest app](../wiki/Invest-App-Screens.md#check-ups), [Core](../wiki/Core-Invest.md#check-ups)): **Write
   a check-up** for a holding (its reason and role; one per holding; an off-track one asks why it
   changes, kept in its history) with **Edit** and delete; alert rules made, changed, switched on or
@@ -503,7 +503,7 @@ current remaining work belongs in the roadmap.
   French; neutral French instead of the point médian; "l’application", "compétence", "entrevue",
   "facultatif"; done-lines with a subject; plural empty lists and "leave blank for…" hints; lines that
   promised the cloud AI or "the web app" made true. Wellness's check-in asks "How are you feeling
-  today?" and Listeners is Messages ([ADR-0010](../adr/0010-wellness-home-grove.md), amended); Vigil
+  today?" and Listeners is Messages ([ADR-0010](../archive/adr/0010-wellness-home-grove.md), amended); Vigil
   is "he"; HR shows a refusal's reason, never its code, and Ellis's starters say "au Québec", "sous le
   régime fédéral"; the background notification carries the app's name in the person's language; each
   Android launcher name follows the language; Press hides "Show in the newsroom" for a logo or photo
@@ -512,7 +512,7 @@ current remaining work belongs in the roadmap.
 
 ## 2026-11-30
 
-- HR's assistant is **Hart** ([ADR-0021](../adr/0021-hr-advisor-ai.md), amended), and every assistant
+- HR's assistant is **Hart** ([ADR-0021](../archive/adr/0021-hr-advisor-ai.md), amended), and every assistant
   converses the same way (the Advisor audit): shared pieces in `dutiva_assistant` (`SendOnEnter`,
   `ConversationFollow`, `AnswerWidth`, `CopyReply`, `CutShortNotice`, `ReplyTools`) drawn by Hart,
   Claire, Tally, Mira, Paige, Helm and Vigil, checked by `tool/check_assistant.dart`; Enter sends on a
@@ -527,12 +527,12 @@ current remaining work belongs in the roadmap.
 
 ## 2026-11-28
 
-- A model on the device, ready ([ADR-0018](../adr/0018-one-ai-pattern.md), amended): one shared setup
+- A model on the device, ready ([ADR-0018](../archive/adr/0018-one-ai-pattern.md), amended): one shared setup
   card (`DeviceSetupGate`) in all seven assistants while no model here can answer, a warm-up on
   opening and on coming back (AICore `warmup`, Apple `prewarm`, Chrome and Gemma in the browser), and
   AICore's busy, background and quota refusals each answered. Not yet run on a phone.
 
-- Cloud AI off, and one brain for every assistant ([ADR-0018](../adr/0018-one-ai-pattern.md),
+- Cloud AI off, and one brain for every assistant ([ADR-0018](../archive/adr/0018-one-ai-pattern.md),
   amended): the cloud providers are switched off on `dutiva` and `INVEST`, and `brain.rs` holds where
   all six assistants think (Mira, Tally, Ellis, Claire, Paige, Helm, Vigil), their own models and the
   `CLOUD_AI` switch; with it off, the default is `device`.
@@ -551,7 +551,7 @@ current remaining work belongs in the roadmap.
 
 
 - The organization ceiling reaches Ops, Press and Sentinel
-  ([ADR-0034](../adr/0034-assistant-autonomy.md), amended;
+  ([ADR-0034](../archive/adr/0034-assistant-autonomy.md), amended;
   [Core](../wiki/Core-Assistant-Autonomy.md#the-assistants-autonomy)): migration 0007 in each backend repository adds the
   checked `agent_ceiling` object (committed only, never applied by the client); the core reads it with
   the organization record, exposes `*_agent_ceiling` and `*_set_agent_ceiling` in both regenerated
@@ -577,7 +577,7 @@ current remaining work belongs in the roadmap.
   browser cores build, and `cargo clippy` for `wasm32-unknown-unknown` passes.
 
 
-- How much each assistant may do ([ADR-0034](../adr/0034-assistant-autonomy.md)), amended: one answer
+- How much each assistant may do ([ADR-0034](../archive/adr/0034-assistant-autonomy.md)), amended: one answer
   of Ellis (HR) with two or more allowed writes is one grouped `hr.advisor_plan` (`AgentStep` steps in
   order through `hr_run_action`); a run stops at the first refusal, its undo record keeps what ran,
   and Undo cancels a created task still open or returns a completed task to its earlier status. HR
@@ -591,7 +591,7 @@ current remaining work belongs in the roadmap.
   does not exist).
 
 - iOS projects for HR, Ops, Press, Sentinel, Careers and Library, and the look while closed through
-  BGTaskScheduler in all eight apps ([ADR-0034](../adr/0034-assistant-autonomy.md)): the same two
+  BGTaskScheduler in all eight apps ([ADR-0034](../archive/adr/0034-assistant-autonomy.md)): the same two
   switches as Android, each app's existing task identifier in `BGTaskSchedulerPermittedIdentifiers`,
   launch handlers re-registered under the UIScene lifecycle, and the quiet word as a passive
   notification with no sound, badge or content. The Rust bridge's Apple static library now carries
@@ -620,14 +620,14 @@ current remaining work belongs in the roadmap.
   look for Ops, Press or Sentinel (no backend project).
 
 - Ops, Press and Sentinel's testing builds tell the truth about the look while closed
-  ([ADR-0034](../adr/0034-assistant-autonomy.md)): with no server, the switch is disabled with the
+  ([ADR-0034](../archive/adr/0034-assistant-autonomy.md)): with no server, the switch is disabled with the
   build's notice, the quiet-word switch is hidden, and opening the app cancels a stale schedule and
   clears those testing choices. All three release testing builds were checked on an Android 17
   emulator (no job remained). One widget test per app; `dutiva_notice` and all three apps analyze
   clean. Not yet: server-backed background looks (Ops, Press and Sentinel have no backend project).
 
 - Library's Android look while closed and quiet word checked on an Android 17 emulator
-  ([ADR-0034](../adr/0034-assistant-autonomy.md); [Library
+  ([ADR-0034](../archive/adr/0034-assistant-autonomy.md); [Library
   app](../wiki/Library-App.md#android-and-ios)): with the app closed, WorkManager ran the look against
   the same encrypted library, the low-importance private notification said only that a suggestion
   waited, and tapping it opened the waiting suggestions. `dutiva_notice` fixes what the device check
@@ -636,13 +636,13 @@ current remaining work belongs in the roadmap.
   with telling off. 4 shared tests; Library's 47 app tests. Not yet: the new apps' icons, signing and
   iOS.
 
-- The assistant as one product ([ADR-0034](../adr/0034-assistant-autonomy.md), amended): one shared
+- The assistant as one product ([ADR-0034](../archive/adr/0034-assistant-autonomy.md), amended): one shared
   line in every app's settings, Invest and Wellness on the shared look while closed, and
   `tool/check_assistant.dart` in the gates and CI (8 apps, 31 actions). "Fewer like this"
   (`agent_mute`, `agent_unmute`) and a weekly look on a chosen day (`agent_set_weekly`; origin
   `weekly`). Both bindings regenerated. 2 Rust tests; widget tests: shared 1, Ops 1.
 
-- How much each assistant may do ([ADR-0034](../adr/0034-assistant-autonomy.md)), amended: "Why this?"
+- How much each assistant may do ([ADR-0034](../archive/adr/0034-assistant-autonomy.md)), amended: "Why this?"
   and "Later" on every suggestion (store migration 34: a proposal's origin and the day it comes back;
   `agent_later`), and grouped suggestions (`AgentStep`): HR's new person's first weeks as one, Press's
   follow-ups of one campaign as one. Paige may keep the review queue's memories without asking (not
@@ -654,7 +654,7 @@ current remaining work belongs in the roadmap.
   default); the Android Rust build is shared in `~/.dutiva/cargo-android`. Not yet: the new apps'
   icons, signing and iOS.
 
-- How much each assistant may do ([ADR-0034](../adr/0034-assistant-autonomy.md)), amended again. The
+- How much each assistant may do ([ADR-0034](../archive/adr/0034-assistant-autonomy.md)), amended again. The
   organization's ceiling on HR: an admin lowers a kind for every member (HR project migration 0253,
   `organizations.agent_ceiling`, applied), the lowest of the person's, the kind's and the
   organization's holding (`hr_agent_ceiling`, `hr_set_agent_ceiling`, `AgentSettings.org_caps`; both
@@ -665,7 +665,7 @@ current remaining work belongs in the roadmap.
   says, if asked, that something waits. 4 Rust tests; widget tests: Ops 3, Press 3, HR 1, Invest 1,
   shared 1. Not yet: Ops, Press and Sentinel's ceiling (no backend).
 
-- How much each assistant may do ([ADR-0034](../adr/0034-assistant-autonomy.md)), amended: Careers'
+- How much each assistant may do ([ADR-0034](../archive/adr/0034-assistant-autonomy.md)), amended: Careers'
   auto-apply is kept, on the candidate's recorded consent (HR project migration
   `candidate_auto_submit_consent`: when, which wording, the daily limit; the server's check refuses it
   otherwise; `careers_consent_auto_submit`, `careers_withdraw_auto_submit`; both bindings
@@ -676,7 +676,7 @@ current remaining work belongs in the roadmap.
   widget tests. Not yet: the organization ceiling; the HR web portal's own auto-apply option asking
   for consent.
 
-- How much each assistant may do ([ADR-0034](../adr/0034-assistant-autonomy.md)), step 5 for Careers,
+- How much each assistant may do ([ADR-0034](../archive/adr/0034-assistant-autonomy.md)), step 5 for Careers,
   Invest and Sentinel, on the shared screens of `dutiva_assistant`. Careers: each package the
   job-search agent prepared is a `send` suggestion, sent or skipped by the candidate; `auto_submit` is
   retired (refused, set back to review on sync, noted in the log). Invest: reminders for check-up
@@ -687,7 +687,7 @@ current remaining work belongs in the roadmap.
   Careers, 4 Invest and 3 Sentinel widget tests. Not yet: Wellness (its own review first), the
   organization ceiling, `auto_submit` closed on the server.
 
-- How much each assistant may do ([ADR-0034](../adr/0034-assistant-autonomy.md)), steps 3 and 4 for
+- How much each assistant may do ([ADR-0034](../archive/adr/0034-assistant-autonomy.md)), steps 3 and 4 for
   HR: the shared screens move to a package, `dutiva_assistant` (the first-use question, the
   suggestions, the settings section and the log; an app gives its workspace and its words), Library's
   now drawn by it; Ellis (HR) prepares four kinds of task from the organization's records on the
@@ -699,7 +699,7 @@ current remaining work belongs in the roadmap.
 
 ## 2026-11-26
 
-- How much each assistant may do ([ADR-0034](../adr/0034-assistant-autonomy.md);
+- How much each assistant may do ([ADR-0034](../archive/adr/0034-assistant-autonomy.md);
   [Core](../wiki/Core-Assistant-Autonomy.md#the-assistants-autonomy); [Library
   app](../wiki/Library-App.md#help-with-tidying)), build steps 1 and 2: the core's `agent.rs` (feature
   `agent`, store migration 33) with the level, the kinds and their ceilings, proposals, approval,
@@ -711,7 +711,7 @@ current remaining work belongs in the roadmap.
   against it.
 
 - A visual audit of dutiva.ca and the web apps, and its fixes
-  ([ADR-0027](../adr/0027-one-project-app-subdomains.md), Amended). Contact, service status, the
+  ([ADR-0027](../archive/adr/0027-one-project-app-subdomains.md), Amended). Contact, service status, the
   jurisdiction tool and the job board's front page leave HR's React build: the site builds them
   (`site/lib/pages/support.dart`) with no form, cookie banner or third-party script; `/careers`
   becomes Dutiva Careers' page; `/pr` redirects to Press's app; the tool links Ontario's ESA at its
@@ -729,7 +729,7 @@ current remaining work belongs in the roadmap.
 ## 2026-11-25
 
 - One copy of each model per device, shared by every Dutiva app
-  ([ADR-0030](../adr/0030-shared-model-store.md); [Memory and
+  ([ADR-0030](../archive/adr/0030-shared-model-store.md); [Memory and
   AI](../wiki/Memory-and-AI.md#on-the-device)). `dutiva_device_ai`'s `model_store.dart` holds the
   rules — content-addressed under SHA-256, a manifest of the apps that list each file, the pinned list
   as the only way in, a hash check before every load — with 14 tests (unpinned refused, corrupted
@@ -744,7 +744,7 @@ current remaining work belongs in the roadmap.
   sharing switch, "also used by" and "still used by" lines on "Where [assistant] thinks", EN and FR,
   widget-tested at phone and laptop in light and dark. Not yet seen: two apps sharing Gemma on one
   emulator (host memory), the web Gemma path end to end, iOS and macOS (no Mac runner; the App Group
-  is a founder action). | ([ADR-0028](../adr/0028-library-native-app.md) steps 2 and 3; [Library
+  is a founder action). | ([ADR-0028](../archive/adr/0028-library-native-app.md) steps 2 and 3; [Library
   app](../wiki/Library-App.md); [Core](../wiki/Core-Library.md#library)). The founder chose to finish the web
   app before the Android half of the playback spike. Core `shelf.rs` (feature `shelf`, now in the
   default list; migration 28): `open_library` with no backend (`offline.rs`, moved out of
@@ -762,7 +762,7 @@ current remaining work belongs in the roadmap.
 ## 2026-11-24
 
 - Every app live on its own subdomain from one Vercel project
-  ([ADR-0027](../adr/0027-one-project-app-subdomains.md); [Build and
+  ([ADR-0027](../archive/adr/0027-one-project-app-subdomains.md); [Build and
   toolchain](../wiki/Build-and-Toolchain.md)): `hr.`, `careers.`, `invest.`, `wellness.`, `press.`,
   `ops.` and `sentinel.dutiva.ca/app`, with `dutiva.ca/app` and `/careers/portal` redirecting with
   their paths. dutiva.ca now serves the site from `site/` (moved from `dutiva-canada/website`) with
@@ -776,7 +776,7 @@ current remaining work belongs in the roadmap.
 
 ## 2026-11-22
 
-- One AI pattern for every assistant, built ([ADR-0018](../adr/0018-one-ai-pattern.md) as amended;
+- One AI pattern for every assistant, built ([ADR-0018](../archive/adr/0018-one-ai-pattern.md) as amended;
   [Memory and AI](../wiki/Memory-and-AI.md#on-the-device);
   [Core](../wiki/Core-Invest.md#one-assistant-on-the-device)): one core module, `assistant.rs`, replaces
   `local.rs` and `tally_local.rs` (where the assistant thinks: `dutiva`, `device`, `own`; the person's
@@ -796,7 +796,7 @@ current remaining work belongs in the roadmap.
   feature only). "Go over it on the web app" and "Write it on the web app" are gone. 2 Rust tests, 3
   widget tests, Kotlin and Swift checks.
 
-- The native Invest app's redesign, phase 8: writing the Charter ([plan](../plans/invest-native.md);
+- The native Invest app's redesign, phase 8: writing the Charter ([plan](../archive/plans/invest-native.md);
   [Invest app](../wiki/Invest-App-Screens.md#the-charter-and-drop-mode);
   [Core](../wiki/Core-Invest.md#writing-the-charter)). No holder could write a Charter once sign-in moved to
   `/app` (the live database had none). Core `charter_draft.rs` ports the web's body, math, lint (CH1
@@ -807,7 +807,7 @@ current remaining work belongs in the roadmap.
   phones and side by side on wide windows, the figures under each field, what is left, and Ask Tally.
   Both bindings regenerated; 8 Rust tests, 7 widget tests, Kotlin and Swift checks.
 
-- The native Invest app's redesign, phase 7: headlines ([plan](../plans/invest-native.md); [Invest
+- The native Invest app's redesign, phase 7: headlines ([plan](../archive/plans/invest-native.md); [Invest
   app](../wiki/Invest-App-Screens.md#today-and-steadying); [Core](../wiki/Core-Invest.md#headlines)). Core `news.rs`
   (feature `news`, migration 21) reads the shared `invest_market_news` for what is held and watched
   plus the general market, and the holder's muted sources, on every sync; the web's `newsDedupe` rules
@@ -819,7 +819,7 @@ current remaining work belongs in the roadmap.
   headlines come to this app next" is gone. Left on the web: the Topics news context and the "may bear
   on" note; Tally's news digest stays off (D26).
 
-- Dutiva HR's first native slice ([ADR-0019](../adr/0019-hr-press-ops-sentinel-native.md); [HR
+- Dutiva HR's first native slice ([ADR-0019](../archive/adr/0019-hr-press-ops-sentinel-native.md); [HR
   app](../wiki/HR-App.md)): core `hr.rs` (now feature `hr_rules`), Ontario's s. 57 notice bands,
   termination pay in lieu and s. 22 overtime in decimal, Québec and Federal never figured; both
   adapters expose it as free functions, Dart regenerated. `apps/hr`: five destinations (bar, Cupertino
@@ -828,7 +828,7 @@ current remaining work belongs in the roadmap.
   no share target. `HrCommon` and `HrEstimates`, on the French review list. 5 Rust tests, 12 widget
   tests. Not yet: Kotlin and Swift regenerated (Linux), a device or the web build seen.
 
-- The web app has what the phone has ([ADR-0016](../adr/0016-wellness-mind-on-the-phone.md) and
+- The web app has what the phone has ([ADR-0016](../archive/adr/0016-wellness-mind-on-the-phone.md) and
   ADR-0004, amended): Mira thinks in the browser with Gemma 4 E2B's web build (2.0 GB, LiteRT-LM on
   WebGPU in a worker; the service worker answers the core at the phone's own address, so the core is
   unchanged; on the founder's laptop a warm turn takes 1.2 s), and June speaks in the browser
@@ -839,7 +839,7 @@ current remaining work belongs in the roadmap.
 
 ## 2026-11-21
 
-- Mira's mind on the member's phone ([ADR-0016](../adr/0016-wellness-mind-on-the-phone.md), [Memory
+- Mira's mind on the member's phone ([ADR-0016](../archive/adr/0016-wellness-mind-on-the-phone.md), [Memory
   and AI](../wiki/Memory-and-AI.md#on-the-device)): `packages/dutiva_mind` downloads Gemma 4 E2B (2.6
   GB, pinned, SHA-256 checked, Wi-Fi first), runs it with LiteRT-LM on the phone and answers the
   core's local-model calls on `127.0.0.1` behind a token; the core is unchanged. "Mira & your data" →
@@ -869,7 +869,7 @@ current remaining work belongs in the roadmap.
   could be "Microsoft Richard").
 
 - The native Invest app's redesign, phase 6: your data, the web and the watch
-  ([plan](../plans/invest-native.md); [Invest app](../wiki/Invest-App-Screens.md#your-data); [Wear
+  ([plan](../archive/plans/invest-native.md); [Invest app](../wiki/Invest-App-Screens.md#your-data); [Wear
   OS](../wiki/Wear-OS.md#today-on-the-watch)). The core's export and erasing now serve Invest (every
   table the web's export reads plus check-up answers, a check-up's history and chat attachments'
   records; `delete-account` through `invest-bot`); Your data on Your plan hands the copy to the share
@@ -878,14 +878,14 @@ current remaining work belongs in the roadmap.
   not in its place, since some writing is still the web app's. 1 Rust test, 2 widget tests.
 
 - The native Invest app's redesign, phase 5: the Charter and drop mode
-  ([plan](../plans/invest-native.md); [Invest app](../wiki/Invest-App-Screens.md#the-charter-and-drop-mode);
+  ([plan](../archive/plans/invest-native.md); [Invest app](../wiki/Invest-App-Screens.md#the-charter-and-drop-mode);
   [Core](../wiki/Core-Invest.md#the-charter)). Core `charter.rs` (feature `charter`, migration 19) reads
   every version with the server's read and the decision log; drop mode is the server's `stress`
   verdict, and Today then opens with the holder's own words for that drop. Signing a draft, confirming
   or withdrawing a waiting risk edit, answering decisions. Both bindings regenerated; the preview has
   a Charter. 3 Rust tests, 4 widget tests.
 
-- The native Invest app's redesign, phase 4: Tally ([plan](../plans/invest-native.md); [Invest
+- The native Invest app's redesign, phase 4: Tally ([plan](../archive/plans/invest-native.md); [Invest
   app](../wiki/Invest-App-Screens.md#tally); [Core](../wiki/Core-Invest.md#tally)). Core `tally.rs` (feature `tally`,
   migration 18) reads conversations, messages and the review inbox on each sync; a message goes
   through `crisis_signal` first and a crisis turn is never sent (fixed words, the 9-8-8 and 911
@@ -894,7 +894,7 @@ current remaining work belongs in the roadmap.
   regenerated; the preview has a conversation and a proposal. Tally tab, conversations, crisis card
   and review inbox, strings ported (`InvestTally`). 3 Rust tests, 4 widget tests.
 
-- The native Invest app's redesign, phase 3: trades ([plan](../plans/invest-native.md); [Invest
+- The native Invest app's redesign, phase 3: trades ([plan](../archive/plans/invest-native.md); [Invest
   app](../wiki/Invest-App-Screens.md#trades); [Core](../wiki/Core-Invest.md#trades)). Core `trades.rs` (feature
   `trades`, migration 17) reads orders, fills, the watchlist, recurring contributions and scenarios on
   each sync; drafts, approves and cancels; records a trade through `execute-order` with the Charter's
@@ -908,7 +908,7 @@ current remaining work belongs in the roadmap.
   and its confirm, a refusal inside the sheet, the watchlist, a contribution, "what if" at -10 %); not
   seen on a device or signed in.
 
-- Invest is a web app too ([ADR-0008](../adr/0008-web-apps.md); [Invest
+- Invest is a web app too ([ADR-0008](../archive/adr/0008-web-apps.md); [Invest
   app](../wiki/Invest-App.md#on-the-web)): `apps/invest/web` with Invest's manifest, icons, offline
   shell, vault store, install offer and passkey lock; the book kept in the browser. The browser-only
   parts move from Wellness into the shared `packages/dutiva_web` (`openWebVault`, `paintBrowserBar`,
@@ -917,7 +917,7 @@ current remaining work belongs in the roadmap.
   Seen in the desktop app's browser pane on the real core in Wasm; the offline shell in control and
   installing not yet seen. Not served: it replaces the Invest repo's web app at parity (phase 6).
 
-- The native Invest app's redesign, phase 2: check-ups ([plan](../plans/invest-native.md); [Invest
+- The native Invest app's redesign, phase 2: check-ups ([plan](../archive/plans/invest-native.md); [Invest
   app](../wiki/Invest-App-Screens.md#check-ups); [Core](../wiki/Core-Invest.md#check-ups)). Core `checkups.rs`
   (feature `checkups`, migration 16) reads every check-up, its answers, goals, topics, alerts and
   alert rules with their runs on each sync; ports the web's scheduling of each business check and
@@ -927,7 +927,7 @@ current remaining work belongs in the roadmap.
   screen and Today's holdings by state, strings ported with the web's French (`InvestCheckups`). 8
   Rust tests, 6 widget tests (57 in all). Not seen on a device.
 
-- Mira's voice on the member's own provider ([ADR-0014](../adr/0014-wellness-own-voice.md);
+- Mira's voice on the member's own provider ([ADR-0014](../archive/adr/0014-wellness-own-voice.md);
   [Core](../wiki/Core-Wellness.md#miras-voice); [Wellness](../wiki/Wellness-App.md)): `own_voice.rs` (any
   `OpenAI` audio API: `https` with the member's own key, or `http` at a private address; the key in
   the vault, never read back; two switches; `own@1` as the call's voice, each sentence's lip track
@@ -935,7 +935,7 @@ current remaining work belongs in the roadmap.
   regenerated; "Her voice" on Mira & your data and its setup page with OpenRouter, OpenAI and "On my
   computer" presets. 8 Rust tests, 3 app tests. Not heard against a real provider.
 
-- The native Invest app's redesign, phase 1: reading the portfolio ([plan](../plans/invest-native.md);
+- The native Invest app's redesign, phase 1: reading the portfolio ([plan](../archive/plans/invest-native.md);
   [Invest app](../wiki/Invest-App-Screens.md#the-portfolio); [Core](../wiki/Core-Invest.md#the-portfolio)). In the
   core, `portfolio.rs` (feature `portfolio`, migration 15): each Invest sync reads holdings, their
   prices, exchange rates, the whole book's daily values, the XEQT.TO closes and the overnight
@@ -949,7 +949,7 @@ current remaining work belongs in the roadmap.
   `formatPct` and `formatDay` match the web's. 7 new app tests, 52 in all. Holdings by check-up state
   move to phase 2. Not seen on a device: the emulator image crashes at boot and C: is short of space.
 
-- Mira's voice in the browser ([ADR-0008](../adr/0008-web-apps.md); [Voice](../wiki/Voice.md)):
+- Mira's voice in the browser ([ADR-0008](../archive/adr/0008-web-apps.md); [Voice](../wiki/Voice.md)):
   `dutiva_voice` had no browser side, so on `wellness.dutiva.ca/app` every call was captions only and
   the server's voice was never asked for (seen on a phone: "No voice on this device"). Now
   `src/browser_speech_web.dart` answers in a browser: the browser's on-device voice
@@ -961,8 +961,8 @@ current remaining work belongs in the roadmap.
 
 ## 2026-11-20
 
-- The native Invest app's redesign, phase 0 ([plan](../plans/invest-native.md);
-  [ADR-0013](../adr/0013-invest-steadying.md); [Invest app](../wiki/Invest-App.md)): five tabs (Today,
+- The native Invest app's redesign, phase 0 ([plan](../archive/plans/invest-native.md);
+  [ADR-0013](../archive/adr/0013-invest-steadying.md); [Invest app](../wiki/Invest-App.md)): five tabs (Today,
   Portfolio, Check-ups, Tally, Your plan); Today opens on "How do you feel about money today?" and
   hides amounts on an anxious day, with "Show amounts anyway"; Your plan holds the steadying settings
   and "Delete my check-ins". In the core, `steady.rs` (feature `steady`, migration 14; on this device
@@ -974,7 +974,7 @@ current remaining work belongs in the roadmap.
 ## 2026-11-19
 
 - Home's welcome to the founder's hero spec, and the prototype's mood words
-  ([ADR-0010](../adr/0010-wellness-home-grove.md), decision 4; [Wellness](../wiki/Wellness-App.md)):
+  ([ADR-0010](../archive/adr/0010-wellness-home-grove.md), decision 4; [Wellness](../wiki/Wellness-App.md)):
   the welcome is `hero_banner.dart`, the hills filling the card with the date, a gold rule and
   "Welcome back, {name}." on a dark fade at its foot, a gold frame inside the edge, no sub-line on a
   phone, quieter (not hidden) under low stimulation; hero tokens and radii replace the palette-drawn
@@ -984,7 +984,7 @@ current remaining work belongs in the roadmap.
   self-authored] (108); 447 Wellness app tests. The paintings' provenance and licence are still
   unrecorded.
 
-- The prototype's look, from its source ([ADR-0010](../adr/0010-wellness-home-grove.md), decision 4;
+- The prototype's look, from its source ([ADR-0010](../archive/adr/0010-wellness-home-grove.md), decision 4;
   [Design system](../wiki/Design-System.md#wellness)): the founder sent the prototype's HTML and three
   paintings. Light is now the prototype's palette, reproduced (cream page, paper cards, navy ink,
   forest green, gold; four values a shade darker to hold the contrast floor; no ambient glow); dark
@@ -996,7 +996,7 @@ current remaining work belongs in the roadmap.
   bench. Low stimulation leaves them out. Seen in a local preview build
   (`integration_test/four_places_preview.dart`, web): Home, light.
 
-- Mira's corner, and Circles and Listeners named ([ADR-0010](../adr/0010-wellness-home-grove.md);
+- Mira's corner, and Circles and Listeners named ([ADR-0010](../archive/adr/0010-wellness-home-grove.md);
   [Wellness](../wiki/Wellness-App.md)): Mira's place opens on her corner (`mira_corner.dart`): the
   shared header, who she is and is not, the way into her conversation with four lines to start from
   (each waits in her composer), and the ways on: today's check-in, the journey, people, and the
@@ -1006,7 +1006,7 @@ current remaining work belongs in the roadmap.
   members' counts. There are no listeners yet (ADR-0007, decision 4), and counts are decision 2's row.
 
 - Journey as the concept draws it, and reading offered one way everywhere
-  ([ADR-0010](../adr/0010-wellness-home-grove.md); [Wellness](../wiki/Wellness-App.md)): Journey opens
+  ([ADR-0010](../archive/adr/0010-wellness-home-grove.md); [Wellness](../wiki/Wellness-App.md)): Journey opens
   with the shared header (`brand_header.dart`, also Home's) and "Your story, held in one place", then
   the shelves, who can see the journey, the week, the twelve weeks, "Patterns, noticed with Mira" (the
   patterns the member kept, each to talk over), the milestones with "Mark a milestone" (it opens Your
@@ -1016,7 +1016,7 @@ current remaining work belongs in the roadmap.
   9 more native strings [FR self-authored]. Not built from the concept: named seasons, the four
   counts, and "Ask Mira to look again" (the core has none of them).
 
-- Five places, and Home as the concept draws it ([ADR-0010](../adr/0010-wellness-home-grove.md),
+- Five places, and Home as the concept draws it ([ADR-0010](../archive/adr/0010-wellness-home-grove.md),
   decision 3; [Wellness](../wiki/Wellness-App.md)): the bar and the rail hold Home, Journey (Story),
   Mira (her conversation, her own place), Listeners (Talk's inbox under a line saying listeners are
   not here yet) and Circles (the rooms); You opens from Home's header; Ctrl+1 to Ctrl+5. Home gains a
@@ -1034,7 +1034,7 @@ current remaining work belongs in the roadmap.
   run clay, neutral, sage so neighbours stay apart; and the welcome card is a little shorter. No new
   strings or tests.
 
-- Proposed: Home redrawn around the grove ([ADR-0010](../adr/0010-wellness-home-grove.md);
+- Proposed: Home redrawn around the grove ([ADR-0010](../archive/adr/0010-wellness-home-grove.md);
   [Wellness](../wiki/Wellness-App.md)), on the `wellness-home-grove` branch: the welcome as a card
   with the date and palette-drawn hills (left out under low stimulation), Mira's corner on the warm
   panel, a dot beside each mood word, the stream titled "Your grove" with one line saying what it is,
@@ -1099,7 +1099,7 @@ current remaining work belongs in the roadmap.
   colours follow the November 18 page colours.
 
 - Proposed: Wellness looks and feels like a social network
-  ([ADR-0009](../adr/0009-wellness-feels-social.md); [the social feed
+  ([ADR-0009](../archive/adr/0009-wellness-feels-social.md); [the social feed
   spec](../specs/wellness-social-feed.md), awaiting sign-off). The founder chose: support counts for
   the author only; Following and For you tabs, For you ranked on the device from the member's private
   topics, never by engagement; the private journey woven into the member's own feed, marked "Only
@@ -1114,7 +1114,7 @@ current remaining work belongs in the roadmap.
   once more on the page's thread.
 
 - Wellness's member app is the native web app, live at `wellness.dutiva.ca/app`
-  ([ADR-0008](../adr/0008-web-apps.md); [Wellness](../wiki/Wellness-App-Running.md#running-it)); the landing
+  ([ADR-0008](../archive/adr/0008-web-apps.md); [Wellness](../wiki/Wellness-App-Running.md#running-it)); the landing
   pages, the privacy policy and the staff console stay on the Wellness repo's site. Two faults the
   local checks missed, found live and fixed: the strict policy forbade the eval flutter_rust_bridge's
   loader needs (rolled back within minutes, then allowed on `/app` only), and the core sent request
@@ -1141,7 +1141,7 @@ current remaining work belongs in the roadmap.
   nothing moves while the member reads below. 6 strings [FR self-authored], 3 tests. "Held" still
   waits on the server.
 
-- Reminders in the Wellness app, delivered by Web Push ([ADR-0008](../adr/0008-web-apps.md), decision
+- Reminders in the Wellness app, delivered by Web Push ([ADR-0008](../archive/adr/0008-web-apps.md), decision
   3; [Wellness](../wiki/Wellness-App-Running.md#running-it)): `RemindersCard` on You in the web's words (the
   switches, the time, the days, a quiet week; blocked, unsupported and failed saves each said), the
   browser subscribed on the first switch and forgotten when both are off (`web/push.js`,
@@ -1155,7 +1155,7 @@ current remaining work belongs in the roadmap.
   Swift and Dart regenerated; the web's 16 reminder strings ported (`WellnessReminders`). The screen
   and the browser's subscription come next.
 
-- The app lock and carrying in the browser ([ADR-0008](../adr/0008-web-apps.md), decision 3;
+- The app lock and carrying in the browser ([ADR-0008](../archive/adr/0008-web-apps.md), decision 3;
   [Wellness](../wiki/Wellness-App-Running.md#running-it)): the lock is a passkey on the device's own
   authenticator (`web/passkey_lock.js`; `web_lock*.dart` and `app_lock.dart` kept identical in
   Invest), offered only where the browser has one; `CarryInbox` receives through the manifest's share
@@ -1163,7 +1163,7 @@ current remaining work belongs in the roadmap.
   browser's share sheet. Seen in Chrome: a shared text shown in full to keep. The passkey prompt
   itself not triggered in checks.
 
-- The installable Wellness web app ([ADR-0008](../adr/0008-web-apps.md), decision 2;
+- The installable Wellness web app ([ADR-0008](../archive/adr/0008-web-apps.md), decision 2;
   [Wellness](../wiki/Wellness-App-Running.md#running-it)): an offline shell (`web/sw.js`: pages network-first
   with the cached app as fallback, the app's files cache-first, other origins never touched) stamped
   by `tool/web_shell.dart` after each build with a hashed version and a precache list; the renderer
@@ -1172,7 +1172,7 @@ current remaining work belongs in the roadmap.
   5.4 MB (1.9 MB gzipped). Seen in Chrome: opened with the server stopped. The install prompt itself
   not seen (the embedded browser offers none).
 
-- The web vault kept between visits ([ADR-0008](../adr/0008-web-apps.md), decision 5, its open
+- The web vault kept between visits ([ADR-0008](../archive/adr/0008-web-apps.md), decision 5, its open
   question 1 settled; [Core](../wiki/Core.md), [Wellness](../wiki/Wellness-App.md)): `snapshot.rs` in
   the core (`vault_snapshot`, `vault_changes`, `restore_vault_snapshot`; 4 tests), in the Flutter
   bridge only. The web app opens the real core with the saved bytes restored, keeps them in OPFS when
@@ -1182,7 +1182,7 @@ current remaining work belongs in the roadmap.
 
 ## 2026-11-17
 
-- The real core in the browser ([ADR-0008](../adr/0008-web-apps.md); [Build and
+- The real core in the browser ([ADR-0008](../archive/adr/0008-web-apps.md); [Build and
   toolchain](../wiki/Build-and-Toolchain.md)): `tool/build_web_core.sh` builds the bridge and
   `dutiva-core` for the web on nightly with shared memory (frb's worker pool), SQLCipher's C included;
   `sqlite-wasm-rs` takes the page's clock and randomness (`wasm-bindgen` feature). The Wellness app,
@@ -1199,7 +1199,7 @@ current remaining work belongs in the roadmap.
   notes ran the full width before. Seen in a browser at 1600; 4 new tests at desktop sizes up to 2560
   (255 Wellness app tests).
 
-- [ADR-0008](../adr/0008-web-apps.md), accepted: each app is also a web app (a PWA), the same Flutter
+- [ADR-0008](../archive/adr/0008-web-apps.md), accepted: each app is also a web app (a PWA), the same Flutter
   app and core built for the web, with parity as the rule; it settles ADR-0001's open question about
   the web. The spike: the whole core and the bridge crate compile for `wasm32-unknown-unknown` with
   clippy clean. The store keeps its code (rusqlite on `sqlite-wasm-rs`'s SQLCipher, the same v4
@@ -1208,7 +1208,7 @@ current remaining work belongs in the roadmap.
   `heartbeat`, `read`). Nothing changed on a device: 256 core tests. The Flutter web build, the PWA
   shell and the browser equivalents (passkey lock, Web Push, Web Share) are not built.
 
-- The four places in the Wellness app ([ADR-0007](../adr/0007-wellness-social-first.md),
+- The four places in the Wellness app ([ADR-0007](../archive/adr/0007-wellness-social-first.md),
   [spec](../specs/wellness-four-places.md), signed off with its open questions at their defaults;
   [Wellness](../wiki/Wellness-App.md)): Home (today, then the member's rooms and the square in posting
   order, a clear "You're caught up" end with the pauses and a read), Talk (Mira pinned above the notes
@@ -1220,13 +1220,13 @@ current remaining work belongs in the roadmap.
   across phone and laptop, EN and FR, light and dark. Still to come from the spec: "held", Talk's two
   columns, Story's Add, the stream's "New posts" line.
 
-- The crisis check in every composer ([ADR-0007](../adr/0007-wellness-social-first.md), decision 5;
+- The crisis check in every composer ([ADR-0007](../archive/adr/0007-wellness-social-first.md), decision 5;
   [Wellness](../wiki/Wellness-App-Experience.md#the-community)): posts, replies, edits, private notes, note
   requests and check-in shares ask the core's `crisis_signal` on the device before sending, and the
   support card shows at once, offline included; a failed send keeps the words; the edit sheet now
   meets a server crisis hold with the card too (it ignored it). 6 new Wellness app tests (237 in all).
 
-- [ADR-0007](../adr/0007-wellness-social-first.md), accepted: Wellness is one therapeutic social
+- [ADR-0007](../archive/adr/0007-wellness-social-first.md), accepted: Wellness is one therapeutic social
   product. One person with a private face and a handle that never join on the server; four places
   (Home, Talk, Story, You), the same on phone, laptop and web, replacing the web's single scroll and
   the native app's four tabs; social mechanics that serve feeling better (posting order, "held"
@@ -1237,7 +1237,7 @@ current remaining work belongs in the roadmap.
   every state designed, checked on a device). The Wellness repo's fact sheet, `AGENTS.md` and specs
   updated to match. Nothing built yet.
 
-- An unsent crisis turn survives a restart ([ADR-0005](../adr/0005-local-first.md), decision 3;
+- An unsent crisis turn survives a restart ([ADR-0005](../archive/adr/0005-local-first.md), decision 3;
   [Core](../wiki/Core-Wellness.md#mira), [Wellness](../wiki/Wellness-App.md)): the vault holds one per thread
   (`mira_unsent`, `mira_unsent_photos`, migration 9) with the words, language, photos as blobs and
   flags, written before the send is tried and local only; `mira_hold_unsent` / `mira_unsent` /
@@ -1254,7 +1254,7 @@ current remaining work belongs in the roadmap.
 
 ## 2026-11-16
 
-- Wellness's `detectCrisis` on the core's export ([ADR-0005](../adr/0005-local-first.md), decision 3):
+- Wellness's `detectCrisis` on the core's export ([ADR-0005](../archive/adr/0005-local-first.md), decision 3):
   `_shared/crisis.export.json` is `export/crisis.json` byte for byte (10d7803, sha256 d3b27264…),
   re-vendored by `scripts/sync-crisis.mjs` with the platform commit + hash beside it; `check:crisis`
   in `npm run check` fails on drift or an unknown `v`; `_shared/crisis.ts` builds the matcher, the
@@ -1263,7 +1263,7 @@ current remaining work belongs in the roadmap.
 
 ## 2026-11-15
 
-- A crisis turn never waits on the network ([ADR-0005](../adr/0005-local-first.md), decision 3;
+- A crisis turn never waits on the network ([ADR-0005](../archive/adr/0005-local-first.md), decision 3;
   [Core](../wiki/Core-Wellness.md#mira), [Mira's voice](../wiki/Voice.md#safety-replies-the-servers-mark)):
   `safety.rs`, the server's `detectCrisis` ported as a pure rule over `src/data/crisis.json` (EN and
   FR, the obfuscations and the benign cases alike, case for case), `crisis_signal`, `thread_crisis`
@@ -1277,7 +1277,7 @@ current remaining work belongs in the roadmap.
 
 ## 2026-11-13
 
-- C2's review fixed ([ADR-0004](../adr/0004-voice-sources.md), amended; [Mira's
+- C2's review fixed ([ADR-0004](../archive/adr/0004-voice-sources.md), amended; [Mira's
   voice](../wiki/Voice.md)): a safety reply is known by the server's mark (`"safety": true` on
   `mira-chat`'s `delta` and `replace`), which the core parses and the call carries onto every later
   sentence of the reply, so `line_source` keeps it from June (recording, else the platform voice, else
@@ -1300,7 +1300,7 @@ current remaining work belongs in the roadmap.
   call. 191 core tests, 119 Wellness app tests, 188 `dutiva_mira` tests. Not yet committed or watched
   on a device.
 
-- Mira's voice in Wellness, both releases ([ADR-0003](../adr/0003-voice-processing.md), [Mira's
+- Mira's voice in Wellness, both releases ([ADR-0003](../archive/adr/0003-voice-processing.md), [Mira's
   voice](../wiki/Voice.md)): the core's routes, spoken text, sentences and `portal-voice`
   (`voice.rs`), the voice call machine (`call.rs`) in both bindings as `VoiceCall`,
   `packages/dutiva_voice` (Android's on-device recognizer and local voices, the microphone with a
@@ -1310,7 +1310,7 @@ current remaining work belongs in the roadmap.
   waits for a Mac.
 
 
-- C2's app half ([ADR-0004](../adr/0004-voice-sources.md), [Mira's voice](../wiki/Voice.md)): the PCM
+- C2's app half ([ADR-0004](../archive/adr/0004-voice-sources.md), [Mira's voice](../wiki/Voice.md)): the PCM
   player in `dutiva_voice` (`DevicePlayer`, Android's `AudioTrack` in streaming mode, heard time from
   its timestamps), Wellness on `speak_plan` and `line_source` (recorded lines and June through the
   player with exact lips, the platform voice, captions; a line that fails finishes in captions; safety
@@ -1319,7 +1319,7 @@ current remaining work belongs in the roadmap.
   `dutiva_voice`. No app asks `speak_route` now. The server's speak action and the recordings are not
   built.
 
-- C2's core half, June's exact speech path ([ADR-0004](../adr/0004-voice-sources.md), proposed;
+- C2's core half, June's exact speech path ([ADR-0004](../archive/adr/0004-voice-sources.md), proposed;
   [Mira's voice](../wiki/Voice.md)): `SpeakSource`, `speak_plan` and `line_source` with the safety
   rule; voices as data (`june@1`, recipes, `voices_match`); `SpeechPart`, a WAV reader and
   `SpeechStream`, the pull stream of `portal-voice`'s NDJSON wire format (defined in `speech.rs`, held
@@ -1454,7 +1454,7 @@ current remaining work belongs in the roadmap.
   changes, and the Supabase calls written against the Invest draft. 23 new Rust tests, two devices on
   one fake server included.
 
-- Item 8: [ADR-0002](../adr/0002-identity-and-cross-domain-memory.md), accepted. One account per
+- Item 8: [ADR-0002](../archive/adr/0002-identity-and-cross-domain-memory.md), accepted. One account per
   product, no server-side link between products, and memory crosses only as a member-carried copy
   through the share sheet; Wellness is never joined with Dutiva Web. Its binding rules are in this
   repo's `AGENTS.md`.

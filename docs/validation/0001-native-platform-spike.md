@@ -1,7 +1,7 @@
 # Validation: ADR-0001 native-platform spike and implementation evidence
 
 **Status:** Living validation record. Implementation evidence is separated
-from architectural decisions in [ADR-0001](../adr/0001-native-platform.md).
+from architectural decisions in [ADR-0001](../archive/adr/0001-native-platform.md).
 **Started:** 2026-11-09
 **Scope:** technical validation for the shared Rust core, Flutter clients,
 native bindings, encrypted store, synchronization, device builds and
@@ -210,7 +210,7 @@ Completed work, with its original dates and evidence references:
    remain disabled; live activation, budget values and alerting remain
    rollout verification).
 7. [x] Write ADR-0002 (shared identity and cross-domain memory):
-   [ADR-0002](../adr/0002-identity-and-cross-domain-memory.md), accepted
+   [ADR-0002](../archive/adr/0002-identity-and-cross-domain-memory.md), accepted
    2026-11-10.
 
 ## Outstanding validation requirements

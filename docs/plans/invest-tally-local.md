@@ -5,12 +5,12 @@ mixed (2026-12-26). Phases 1–3 are recorded as built; browser WebGPU evidence
 is recorded below, while Android-phone, Apple and Chrome built-in model
 runtime verification remains open.
 
-The plan for [ADR-0015](../adr/0015-invest-tally-own-and-device-models.md).
+The plan for [ADR-0047](../adr/0047-ai-speech-autonomy.md).
 Each phase lands whole: core, both bindings, the app, tests, the wiki.
 
 ## Phase 1: the holder's own model (done, 2026-11-21)
 
-- The core: `tally_local.rs` (since 2026-11-22 folded into `assistant.rs`, ADR-0018) (where Tally thinks, the holder's own model
+- The core: `tally_local.rs` (since 2026-11-22 folded into `assistant.rs`, ADR-0047) (where Tally thinks, the holder's own model
   and key, the turn for a device model and its reply filed, conversations
   in the vault, migration 20) and `model_api.rs` (the address rules and
   stream reading, shared with Mira and the own voice).

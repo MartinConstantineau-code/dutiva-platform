@@ -1,7 +1,6 @@
-//! Talking to a model of the member's own, shared by Wellness's Mira
-//! ([ADR-0012](../../../docs/adr/0012-wellness-own-model-own-storage.md)),
-//! Invest's Tally ([ADR-0015](../../../docs/adr/0015-invest-tally-own-and-device-models.md))
-//! and a member's own voice ([ADR-0014](../../../docs/adr/0014-wellness-own-voice.md)):
+//! Talking to a model of the member's own, shared by Wellness's Mira,
+//! Invest's Tally and a member's own voice
+//! ([ADR-0047](../../../docs/adr/0047-ai-speech-autonomy.md)):
 //! which addresses are allowed, the crisis check of a turn, and reading an
 //! `OpenAI`-style answer (its listing, its stream, a reasoning model's
 //! working dropped).

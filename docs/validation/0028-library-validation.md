@@ -1,6 +1,6 @@
 # Library implementation and playback validation
 
-Source: [ADR-0028](../adr/0028-library-native-app.md). Dated evidence and implementation history preserved from the ADR; not a new decision. Where the record contains a founder-approved condition it remains applicable as referenced by the ADR.
+Source: [ADR-0028](../archive/adr/0028-library-native-app.md). Dated evidence and implementation history preserved from the ADR; not a new decision. Where the record contains a founder-approved condition it remains applicable as referenced by the ADR.
 
 
 Build order step 1 (the spike) started: the `shelf@1` format is in the

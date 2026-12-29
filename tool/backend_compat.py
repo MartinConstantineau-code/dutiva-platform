@@ -30,7 +30,7 @@ from backend_compat_render import (
     rendered_readme,
 )
 
-MATRIX_PATH = Path(__file__).resolve().parents[1] / "docs" / "backend" / "supabase-decommission-matrix.json"
+MATRIX_PATH = Path(__file__).resolve().parents[1] / "docs" / "operations" / "supabase-decommission-matrix.json"
 
 SCRIPT_NAMES = [
     "migrate.sh", "configure_runtime.sh", "realtime-entrypoint.sh", "smoke.py",
@@ -159,7 +159,7 @@ def validate_matrix(inv: dict) -> list[dict]:
         return [{"severity": "warning", "product": None, "id": "matrix_missing", "detail": "run tool/backend_compat.py matrix --write"}]
     actual = MATRIX_PATH.read_text(encoding="utf-8")
     if actual != canonical_matrix_text(inv):
-        return [{"severity": "error", "product": None, "id": "stale_matrix", "detail": "docs/backend/supabase-decommission-matrix.json no longer matches the inventory; re-run matrix --write and review the diff"}]
+        return [{"severity": "error", "product": None, "id": "stale_matrix", "detail": "docs/operations/supabase-decommission-matrix.json no longer matches the inventory; re-run matrix --write and review the diff"}]
     return []
 
 
@@ -230,7 +230,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--output")
     p.set_defaults(func=command_inventory)
     p = sub.add_parser("matrix", help="emit or write the machine-checkable decommission matrix")
-    p.add_argument("--write", action="store_true", help="write docs/backend/supabase-decommission-matrix.json")
+    p.add_argument("--write", action="store_true", help="write docs/operations/supabase-decommission-matrix.json")
     p.add_argument("--output")
     p.set_defaults(func=command_matrix)
     p = sub.add_parser("render", help="render one or all non-HR compatibility runtimes")

@@ -1,6 +1,6 @@
 # Historical decision and validation record: ADR-0004
 
-Preserved from [the round 3 baseline](https://gitlab.com/martin.constantineau/dutiva-platform/-/blob/4e1712f3100c9c5b3196462fc0167bf7f845920d/docs/adr/0004-voice-sources.md). [ADR-0004](../adr/0004-voice-sources.md) distinguishes the proposed architecture from individually approved amendments. This record retains the exact original decision history, research, build details and gates, with relative ADR links adjusted for this directory.
+Preserved from [the round 3 baseline](https://gitlab.com/martin.constantineau/dutiva-platform/-/blob/4e1712f3100c9c5b3196462fc0167bf7f845920d/docs/adr/0004-voice-sources.md). [ADR-0004](../archive/adr/0004-voice-sources.md) distinguishes the proposed architecture from individually approved amendments. This record retains the exact original decision history, research, build details and gates, with relative ADR links adjusted for this directory.
 
 # ADR-0004: Where Mira's voice comes from: one contract for every source
 
@@ -9,9 +9,9 @@ Preserved from [the round 3 baseline](https://gitlab.com/martin.constantineau/du
 **Deciders:** Martin Constantineau (founder)
 **Applies to:** every Dutiva app that speaks; first Dutiva Wellness
 (Mira's face and voice, releases C1 and C2).
-**Amends:** [ADR-0003](../adr/0003-voice-processing.md), decision 2 (the
+**Amends:** [ADR-0003](../archive/adr/0003-voice-processing.md), decision 2 (the
 speaking order) and its rule "No audio is written to disk"
-([its amendment](../adr/0003-voice-processing.md#amendment-2026-11-12-voice-packs-on-the-device)).
+([its amendment](../archive/adr/0003-voice-processing.md#amendment-2026-11-12-voice-packs-on-the-device)).
 **Plan:** [Mira's face, and a video call](../plans/mira-avatar.md),
 [Ready for June on the device](../plans/mira-avatar.md#ready-for-june-on-the-device).
 
@@ -33,7 +33,7 @@ the pack's voice is reported only with an approved recipe for it; and
 
 ## Current reading
 
-This ADR remains Proposed except for individually approved amendments. Preserve one voice per call, safe recorded/platform/caption sources for crisis replies and model integrity. Android store-delivered assets remain per app; downloaded public speech models follow [ADR-0030](../adr/0030-shared-model-store.md). The browser voice amendment supersedes the earlier browser exclusion. [ADR-0014](../adr/0014-wellness-own-voice.md) governs member-owned speech. Server safety marks must not remove the local crisis path; release evidence and licensing gates remain open where recorded.
+This ADR remains Proposed except for individually approved amendments. Preserve one voice per call, safe recorded/platform/caption sources for crisis replies and model integrity. Android store-delivered assets remain per app; downloaded public speech models follow [ADR-0030](../archive/adr/0030-shared-model-store.md). The browser voice amendment supersedes the earlier browser exclusion. [ADR-0014](../archive/adr/0014-wellness-own-voice.md) governs member-owned speech. Server safety marks must not remove the local crisis path; release evidence and licensing gates remain open where recorded.
 
 The dated text below preserves the original rationale and decision history; explicitly superseded statements are not independent requirements.
 

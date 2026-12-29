@@ -2,7 +2,9 @@
 """Compare the 36-ADR acceptance snapshot to its independent anchor indexes.
 
 This detects omitted/substituted rows even if summary counts are edited to
-match. It cannot establish normative completeness or executed compliance.
+match. Logical baseline docs/adr paths are preserved in the frozen matrix and
+indexes; full source validation resolves those paths to the physical ADR archive.
+It cannot establish normative completeness or executed compliance.
 """
 import argparse
 import json

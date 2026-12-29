@@ -1,0 +1,24 @@
+# Active plans
+
+**Status:** active planning index
+**Authority:** executable or research plans for work not yet complete. Plans are not decision truth, current implementation truth or validation evidence.
+
+## Current plans
+
+- [Économie slice one](economie-slice-one.md) — accepted active local exact-money ledger migration plan; implementation not yet started.
+- [Économie slice-one inventory](economie-slice-one-inventory.md) — exact source/platform implementation inventory companion for the active migration slice.
+- [Invest calls](invest-calls.md) — active implementation plan; phases 1–4 recorded built, web-view phase pending.
+- [Invest expectation-gap research](invest-expectations.md) — canonical platform port plan for the first expectation research slice.
+- [Deep Invest expectation engine](invest-expectations-deep.md) — active canonical research plan; shadow-model and calibration work remains internal research only.
+- [Tally on the device and on the holder's own model](invest-tally-local.md) — implemented in part; remaining runtime/device verification is explicit.
+- [Library pilot](library-pilot.md) — accepted pilot direction with endpoint/provider decisions open.
+- [Mira avatar/video call](mira-avatar.md) — implemented in part; device/runtime verification and open questions remain explicit.
+- [Mira voice](mira-voice.md) — implemented in part; device, service-voice and iOS gaps remain explicit.
+- [Supabase migration](supabase-migration.md) — adapter-first migration plan; not production migration authorization.
+
+## Lifecycle rules
+
+- A plan must state whether it is active, draft, implemented in part, superseded or historical.
+- Completed implementation narrative does not prove current behavior; evidence belongs in `../validation/` and current behavior in `../wiki/`.
+- When only history remains, move the plan to `../archive/plans/` instead of leaving it active.
+- Unapproved design inputs belong in `../drafts/`, not here.

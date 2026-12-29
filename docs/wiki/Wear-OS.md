@@ -3,7 +3,7 @@
 Back to [Home](Home.md). Dutiva Invest for Wear OS (`apps/invest-wear`):
 a native Kotlin client with Compose for Wear OS over the Rust core
 through UniFFI. It is the proof that the core works beyond Flutter
-(ADR-0001, section 6, action item 2a).
+(ADR-0043).
 
 ## Status
 

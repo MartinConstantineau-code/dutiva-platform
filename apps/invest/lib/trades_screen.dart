@@ -1,5 +1,5 @@
 // Trades: every trade from draft to done (phase 3 of
-// docs/plans/invest-native.md), the watchlist, recurring contributions,
+// docs/archive/plans/invest-native.md), the watchlist, recurring contributions,
 // "what if prices moved?" and this year's gains on sales. Only the holder
 // makes a trade, at their broker; the app records it, and the server
 // settles the book. A trade the Charter flags waits for the holder's

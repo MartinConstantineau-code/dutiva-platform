@@ -1,5 +1,5 @@
 /**
- * Tally's crisis turn (dutiva-platform docs/plans/invest-native.md,
+ * Tally's crisis turn (dutiva-platform docs/archive/plans/invest-native.md,
  * phase 4): when a holder's message carries a crisis signal, Tally
  * answers with these fixed words and the 9-8-8 / 911 route, in both
  * languages, and the turn never reaches a model or a provider. Tally is

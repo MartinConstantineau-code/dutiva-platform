@@ -34,7 +34,7 @@ The Supabase settings are Wellness's own project, never Invest's or
 Dutiva Web's. The launch activity is
 `ca.dutiva.wellness/ca.dutiva.dutiva_wellness.MainActivity`.
 
-**On the web ([ADR-0008](../adr/0008-web-apps.md)):** `web/` holds the
+**On the web ([ADR-0043](../adr/0043-platform-public-surface.md)):** `web/` holds the
 page, the manifest ("Dutiva Wellness", standalone, the theme's
 background in both themes) and the icons `tool/brand_icons.py` draws.
 The app builds for Wasm with the real core: `tool/build_web_core.sh`
@@ -121,7 +121,7 @@ authenticator. Like the lock on a phone it covers the app; the vault's key
 is kept apart and does not wait for it, so it keeps out someone who picks
 up the open device, not someone with the browser's developer tools.
 Binding the vault's key to the passkey (WebAuthn PRF) is planned in
-[ADR-0032](../adr/0032-web-vault-key-on-the-passkey.md).
+[ADR-0046](../adr/0046-identity-privacy-security.md).
 
 **Reminders** (`reminders_card.dart`, on You; `web/push.js`;
 `device_push.dart` and `native_push.dart` on Android/iOS; `reminders.rs`
@@ -145,7 +145,7 @@ APNs/FCM server secrets, Android's Firebase dart-defines, iOS signing and
 a live hardware wake. A refusal from the browser's push service reads as the
 failed save. 9 widget tests plus 6 native-registration tests.
 
-**Carrying a memory** (ADR-0002) in the browser: sending uses the
+**Carrying a memory** (ADR-0046) in the browser: sending uses the
 browser's share sheet (`navigator.share`, through `share_plus`);
 receiving uses the manifest's share target, which posts the text to the
 offline shell (a `POST` to `./?share-target`, so the words never sit in
@@ -179,7 +179,7 @@ its server stopped. The install prompt itself wasn't seen: the embedded
 browser used for checks doesn't offer one.
 
 Serve `build/web` with `Cross-Origin-Opener-Policy: same-origin` and
-`Cross-Origin-Embedder-Policy: require-corp` (ADR-0008, decision 6).
+`Cross-Origin-Embedder-Policy: require-corp` (ADR-0043).
 Outside the preview, the browser opens the real core with its vault
 kept between visits (`web_core.dart` over `dutiva_web`'s
 `openWebVault`, shared with Invest; `web/vault_store.js`): the
@@ -223,7 +223,7 @@ repo, applied on the Wellness host by `deploy/vercel.dart`):
 cross-origin isolation, and a policy with scripts only from the site,
 never inline, Wasm compiled and eval allowed (flutter_rust_bridge's
 loader evaluates one line at start). The policy may frame
-`https://models.dutiva.ca` for the shared model store (ADR-0030). The
+`https://models.dutiva.ca` for the shared model store (ADR-0047). The
 first deploy forbade eval and failed to open;
 it was rolled back within minutes. Seen live in Chrome: the app opens
 (first frame 608 ms, vault ready 946 ms, cold), and a code request for

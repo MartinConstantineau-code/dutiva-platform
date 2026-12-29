@@ -2,10 +2,9 @@
 
 Back to [Home](Home.md). Dutiva Careers' Flutter app (`apps/careers`,
 package `dutiva_careers`), the candidate's side of Dutiva Web
-([ADR-0026](../adr/0026-careers-native-app.md)): phone first, a rail on
+([ADR-0051](../adr/0051-hr-careers.md)): phone first, a rail on
 wide windows, and the same app installed from the browser at
-`careers.dutiva.ca/app` ([ADR-0008](../adr/0008-web-apps.md),
-[ADR-0027](../adr/0027-one-project-app-subdomains.md)). Self-serve: a
+`careers.dutiva.ca/app` ([ADR-0043](../adr/0043-platform-public-surface.md)). Self-serve: a
 candidate signs up with an emailed code, makes a profile, applies, and can
 download or delete their data without talking to anyone.
 
@@ -46,7 +45,7 @@ and the pill button ("Send code", then "Verify code" and "Use a different
 email").
 
 The palette, body type, controls, fields and shapes are the shared base
-(ADR-0017). The theme is `careersTheme` (`app.dart`): HR's theme (Lora
+(ADR-0044). The theme is `careersTheme` (`app.dart`): HR's theme (Lora
 titles) with Wellness's feature tokens alongside for the banner's colours
 (`WellnessTokens.hero*`).
 
@@ -128,7 +127,7 @@ titles) with Wellness's feature tokens alongside for the banner's colours
 
 ## Claire's suggestions
 
-[ADR-0034](../adr/0034-assistant-autonomy.md); the core's `agent.rs` and
+[ADR-0047](../adr/0047-ai-speech-autonomy.md); the core's `agent.rs` and
 `careers_more.rs` (see [Core](Core-Assistant-Autonomy.md#the-assistants-autonomy)). Once the
 candidate has a profile, the board asks once how much Claire should do.
 At "Do the legwork for me" each package the job-search agent prepared
@@ -156,7 +155,7 @@ Look now and "What Claire did". The `CorePort` calls are named
 | `lib/profile.dart` | `ProfileScreen`, `ProfileForm` (the résumé read from a file); a profile sync conflict offers explicit server-copy or device-copy resolution. |
 | `lib/claire.dart`, `lib/claire_settings.dart`, `lib/device_model.dart` | Claire, Where Claire thinks, the device's model. |
 | `lib/tools.dart` | `ToolsScreen`: the four tools. |
-| `lib/agent.dart` | `AgentScreen`: the agent's settings and log; applying in the candidate's name only after their consent, in its words, with their daily limit (ADR-0034), and stopped in one tap; compare-write conflicts offer explicit server-copy or device-copy resolution. |
+| `lib/agent.dart` | `AgentScreen`: the agent's settings and log; applying in the candidate's name only after their consent, in its words, with their daily limit (ADR-0047), and stopped in one tap; compare-write conflicts offer explicit server-copy or device-copy resolution. |
 | `lib/assistant.dart` | Claire's suggestions in Careers' words (`careersLook`) for the shared screens of `dutiva_assistant`: the question and the packages waiting on the board, the settings in Settings. |
 | `lib/settings.dart` | `SettingsScreen`: preferences, the export, deleting the profile, deleting the account, help, signing out. |
 | `lib/ui.dart` | The shared widgets, `failureWords`, `confirm`, haptics; `SyncLine` draws conflict resolution only when the row supplies both resolution callbacks. |
@@ -167,7 +166,7 @@ Look now and "What Claire did". The `CorePort` calls are named
 `tool/deploy_web.sh --build careers` rebuilds the browser core, builds
 the app with `--base-href /app/` and serves it at
 `careers.dutiva.ca/app` from the one Vercel project
-([ADR-0027](../adr/0027-one-project-app-subdomains.md)), with the app
+([ADR-0043](../adr/0043-platform-public-surface.md)), with the app
 headers
 (its own permissions policy, `noindex`, the page itself uncached).
 `dutiva.ca/careers/portal/...` redirects there with its path, so a
@@ -192,7 +191,7 @@ read both when it cold-starts the app (`app_links`' initial link) and when it
 arrives while the app is already running. Under the assistant's settings, "Sync while the
 app is closed" schedules the look about once an hour on Android and through BGTaskScheduler on iOS, which chooses when it runs (synced first), and "Tell me
 when a suggestion waits" a quiet notification, never what it is
-(`lib/background_look.dart`, `dutiva_notice`; [ADR-0034](../adr/0034-assistant-autonomy.md)).
+(`lib/background_look.dart`, `dutiva_notice`; [ADR-0047](../adr/0047-ai-speech-autonomy.md)).
 Off by default. Checked on an Android 17 emulator with a synthetic candidate:
 the closed worker completed live server reads. No quiet word has been posted
 there because the account had no awaiting application package.

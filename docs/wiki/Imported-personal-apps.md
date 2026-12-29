@@ -16,26 +16,38 @@ repository as exact tracked-file snapshots of their `main` branches:
 | `apps/nova/` | [`MartinConstantineau-code/genai-assistant`](https://github.com/MartinConstantineau-code/genai-assistant) | `4a2d4c499b96bb37d34572c22422fe9b37def7a1` | Transitional Nova web/PWA and Android assistant implementation |
 | `apps/genai/` | [`MartinConstantineau-code/GenAI`](https://github.com/MartinConstantineau-code/GenAI) | `44e882ceefb9ca2e01b367babee45884ef9609a4` | Standalone GenAI reference/prototype for the merged Dutiva Intelligence product, not a separate user-facing product |
 
-The transfer is a snapshot, not a Git-history import. Source branch/tag
-history and unmerged draft pull-request branches remain in the source
+The initial transfer was a snapshot, not a Git-history import. Source
+branch/tag history and draft pull-request branches remain in the source
 repositories. The manifest records the exact source commits, file counts,
-byte counts and the unmerged draft pull-request heads known at transfer
-time.
+byte counts and the draft pull-request heads known at transfer time.
+
+Current content is one step newer for two inputs: `apps/kindbudget/` now
+includes the consolidated KindBudget sync stack through source head
+`2ee879292647e9e00dad3500eb54d614493f9ddb`, and `apps/genai/` now includes
+the consolidated SQLCipher/backup stack through source head
+`2e5e2ced00ad412c595944d32eaaada1ede49867`. Those are preservation ports in
+this repository. The original source-repository pull requests were merged on
+2026-12-29 (KindBudget #21 through #29 and GenAI #3 through #4), but the
+ported snapshots are still not revalidated production behavior. Nova had no
+open unmerged draft pull-request heads at transfer time.
 
 ## Operating boundary
 
 These directories are consolidation and migration inputs. They are **not**
 core-native Dutiva product apps: they do not use `dutiva-core`, the shared
 Flutter shell, the shared design/l10n packages, or the platform's per-product
-backend layout. Their presence does not amend ADR-0001, ADR-0002, ADR-0031
-or ADR-0040, and it does not authorize expanding Firebase, Supabase or other
-managed-database dependence.
+backend layout. Their presence does not amend the consolidated platform, isolation or
+per-product-core records ([ADR-0043](../adr/0043-platform-public-surface.md),
+[ADR-0046](../adr/0046-identity-privacy-security.md)) or the product
+consolidation record ([ADR-0056](../adr/0056-product-consolidation.md)), and it
+does not authorize expanding Firebase, Supabase or other managed-database
+dependence.
 
 New consolidation work should happen here rather than in the source GitHub
 repositories after this import lands. The source repositories remain
-non-deleted preservation and draft-pull-request evidence; do not make the
+non-deleted preservation and pull-request history; do not make the
 same product change in both places. Do not archive or delete them until the
-remaining draft branches and preservation decision are explicitly resolved.
+remaining merged source branches and preservation decision are explicitly resolved.
 
 Nova is the implementation path for the merged user-facing assistant product,
 Dutiva Intelligence. Standalone GenAI is not a separate shipping product; it
@@ -47,11 +59,11 @@ removing the photo-understanding cloud-only restriction while leaving web
 search as the capability that still requires cloud inference. Image files
 passed to the LiteRT-LM runtime are temporary cache inputs deleted after local
 inference, including cancellation; they are not a plaintext personal-data
-store. [ADR-0042](../adr/0042-economie-intelligence.md)
+store. [ADR-0056](../adr/0056-product-consolidation.md)
 records the founder's product-level consolidation decision.
 
 KindBudget is the transitional implementation input for Dutiva Économie. Both
-new personal products remain in development and must follow ADR-0041's
+new personal products remain in development and must follow ADR-0045's
 encrypted-local-storage and backup/sync boundaries as consolidation continues.
 
 ## Import-specific cautions
@@ -64,7 +76,7 @@ encrypted-local-storage and backup/sync boundaries as consolidation continues.
   are tracked source inputs in the original repositories. Their presence is
   preservation, not a decision that the same binary distribution method is
   correct for the platform.
-- KindBudget's open draft sync stack and standalone GenAI's open draft
-  encryption/backup pull requests were not merged by this transfer. The
-  manifest records their heads so the work can be ported or consciously
-  abandoned later.
+- KindBudget's sync stack and standalone GenAI's encryption/backup
+  stack have been ported here as consolidated preservation snapshots.
+  Their original source-repository pull requests are merged, but the ported
+  snapshots must still not be treated as revalidated production behavior.

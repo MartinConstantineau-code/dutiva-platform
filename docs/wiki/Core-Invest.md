@@ -14,7 +14,7 @@
 
 ## Steadying
 
-`steady.rs` is Invest's side of [ADR-0013](../adr/0013-invest-steadying.md):
+`steady.rs` is Invest's side of [ADR-0050](../adr/0050-invest.md):
 how the holder feels about money today, and what that changes on
 Today. It changes only how a screen looks, never a rule, an alert, an
 order or a verdict.
@@ -35,7 +35,7 @@ order or a verdict.
 ## The portfolio
 
 `portfolio.rs` is phase 1 of the native Invest plan
-([plan](../plans/invest-native.md)). Each Invest sync, after the
+([plan](../archive/plans/invest-native.md)). Each Invest sync, after the
 ledger, reads the portfolio whole through `Remote::fetch_portfolio` and
 replaces the device's copy in one transaction (migration 15). A failed
 read, or a number that is not a number, fails the sync and keeps the
@@ -86,7 +86,7 @@ zero to two decimals, as the web does.
 ## Check-ups
 
 `checkups.rs` is phase 2 of the native Invest plan
-([plan](../plans/invest-native.md)). Each Invest sync, after the
+([plan](../archive/plans/invest-native.md)). Each Invest sync, after the
 portfolio, reads the check-ups whole through `Remote::fetch_checkups`
 and replaces the device's copy in one transaction (migration 16): every
 check-up (`invest_theses`, with its structure since migration 36), up
@@ -208,7 +208,7 @@ and the row the server kept is what lands on the device:
 ## The Charter
 
 `charter.rs` is phase 5 of the native Invest plan
-([plan](../plans/invest-native.md)). Each Invest sync reads every
+([plan](../archive/plans/invest-native.md)). Each Invest sync reads every
 Charter version and up to 200 decisions whole through
 `Remote::fetch_charters` (migration 19). Charter versions are read in
 complete ascending `(created_at, id)` keyset pages because one response
@@ -232,7 +232,7 @@ a Charter is in force), `confirm-charter`, `withdraw-charter`,
 ## Writing the Charter
 
 `charter_draft.rs` is phase 8 of the native Invest plan
-([plan](../plans/invest-native.md)). It ports the Invest repo's
+([plan](../archive/plans/invest-native.md)). It ports the Invest repo's
 `charterTypes.ts` (the body), `charterRules.ts` (the blank body with
 the spec's defaults, `normalizeBody`, the clause compiler),
 `charterMath.ts` (runway, savings rate, required return by bisection,
@@ -342,7 +342,7 @@ logs it.
 ## Headlines
 
 `news.rs` is phase 7 of the native Invest plan
-([plan](../plans/invest-native.md)). Each Invest sync, after the trades
+([plan](../archive/plans/invest-native.md)). Each Invest sync, after the trades
 (the watchlist says what to ask for), reads the shared `invest_market_news`
 through `Remote::fetch_news`.
 The core posts the held/watched symbol scope to the server-side `invest_market_news_latest` read (migration 0071) and keeps up to 100 headlines for those symbols plus the general rows (`symbol = ''`), newest first with the id breaking equal-time ties.
@@ -371,7 +371,7 @@ handed to a screen.
 Today shows five at most and never grows: stories filed under what the
 holder owns, or the general market's when there are none. A holding's
 list shows five, twelve once expanded, its price stories apart and its
-own ticker left off. Steadying ([ADR-0013](../adr/0013-invest-steadying.md))
+own ticker left off. Steadying ([ADR-0050](../adr/0050-invest.md))
 is the core's call too: on a day the holder answered `anxious`, or
 while the Charter is in `stress`, Today's `news` is `hidden` and
 carries no row; "Show amounts anyway" brings back amounts only. Hard-
@@ -387,7 +387,7 @@ switched off on the web too.
 ## Tally
 
 `tally.rs` is phase 4 of the native Invest plan
-([plan](../plans/invest-native.md)). Each Invest sync reads Tally
+([plan](../archive/plans/invest-native.md)). Each Invest sync reads Tally
 whole through `Remote::fetch_tally` and replaces the device's copy
 (migration 18): the 50 most recent conversations, up to 600 of their
 messages and up to 100 pending proposals. Sign-out wipes it.
@@ -415,8 +415,8 @@ from the web app for now; what they propose shows in the inbox here.
 
 ### One assistant on the device
 
-`assistant.rs` ([ADR-0018](../adr/0018-one-ai-pattern.md), amended
-2026-11-22; ADR-0012 and ADR-0015 for the two products) is one module
+`assistant.rs` ([ADR-0047](../adr/0047-ai-speech-autonomy.md); shared implementation work began
+2026-11-22; ADR-0047 and ADR-0050 for the shared pattern and Invest product scope) is one module
 for every product's assistant. The person chooses where it thinks, on
 this device only (vault meta `assistant_brain`): the product's server, a
 model on this device, or their own model.
@@ -433,7 +433,7 @@ model on this device, or their own model.
   forgets it. The core calls the model itself (`call_own`), streamed off
   the browser, with a three-minute client.
 - **A model on this device** is the app's: the engines are
-  `dutiva_device_ai`'s platform code (ADR-0005), never a server. The core
+  `dutiva_device_ai`'s platform code (ADR-0045), never a server. The core
   builds the turn (`assistant_turn`) and files the reply
   (`assistant_answer`); `tally_send` and `mira_send` refuse with
   `device_brain` so a turn never goes elsewhere by mistake (a crisis
@@ -472,7 +472,7 @@ model on this device, or their own model.
 ## Trades
 
 `trades.rs` is phase 3 of the native Invest plan
-([plan](../plans/invest-native.md)). Each Invest sync, after the
+([plan](../archive/plans/invest-native.md)). Each Invest sync, after the
 check-ups, reads the trades whole through `Remote::fetch_trades` and
 replaces the device's copy in one transaction (migration 17): up to
 500 orders and 2,000 fills, newest first, plus every watchlist,
