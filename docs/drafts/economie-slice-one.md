@@ -440,6 +440,7 @@ These should be resolved before or during Batch 1, not silently chosen by implem
 19. **Category labels:** recommend treating category id as authority when it resolves; denormalized legacy labels are fallback/provenance, not a second source of truth, and rename behavior must be explicit for history and recurring review.
 20. **Multiple backup owners:** recommend warning on every import that the vault is one member's ledger and requiring explicit confirmation when owner mismatch can be detected locally; do not persist raw legacy owner identifiers or treat them as authorization.
 21. **Transaction dates:** recommend storing member-intended civil dates alongside exact instants so travel/timezone changes do not rewrite budget-month membership; legacy epoch-to-date conversion remains best-effort because KindBudget backups lack original timezone metadata.
+22. **Date-only reconciliation ordering:** recommend surfacing or refusing ambiguous same-day date-only entries around reconciliation rather than silently trusting a synthetic noon instant; the exact UX needs approval.
 
 ## 14. Explicit non-decisions
 
