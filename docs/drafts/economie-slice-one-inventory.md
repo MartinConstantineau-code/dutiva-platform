@@ -580,7 +580,7 @@ Backup/import vectors:
 - wrong passphrase;
 - truncated file;
 - authentication-tag tampering;
-- non-ASCII passphrase compatibility and Unicode/length semantics against vectors generated from the Android/Kotlin implementation before Rust compatibility is claimed;
+- non-ASCII passphrase compatibility and Unicode/length semantics against vectors generated from the Android/Kotlin implementation before Rust compatibility is claimed; a desktop OpenJDK 17 probe was consistent with UTF-8 password encoding for accented/space/emoji examples, but that is not Android/Conscrypt evidence and is not a substitute for device vectors;
 - leading/trailing-space and visually similar non-normalized passphrases remain distinct;
 - unsupported version/magic;
 - fractional legacy cents;
