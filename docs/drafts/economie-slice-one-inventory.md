@@ -49,9 +49,9 @@ Mapping recommendations:
 1. Preserve the account type exactly. Do not copy KindBudget's fallback-to-chequing parse behavior during import; unknown types are malformed input.
 2. Add explicit currency in Économie. Recommended slice-one constraint is CAD-only storage (`currency = 'CAD'`) because KindBudget does not carry currency and currency-exponent handling is not yet designed. Ask the member to confirm that imported legacy amounts are CAD; never silently assume it. Multi-currency support is a later explicit decision.
 3. Preserve signed balance exactly. Credit-card positive balance means amount owed; negative balance means issuer credit.
-4. Preserve reconciliation timestamp exactly because edit/delete correctness depends on it.
+4. Preserve reconciliation timestamp exactly because edit/delete correctness depends on it. In both KindBudget implementations, creating an account sets that timestamp to creation time because the entered opening balance is already member-confirmed; target account creation should do the same rather than treating the opening balance as unreconciled.
 5. Validate balance and credit-limit bounds before any write.
-6. If multiple imported accounts claim `defaultAccount`, keep at most one default using deterministic order and report the repair.
+6. Treat imported `defaultAccount` only as a weak hint, not authoritative member preference. In KindBudget the durable default used by the UI is an Android-local preference absent from backups; the account field is written at creation but is not maintained when the preference changes. Do not repair multiple flags as if they were exact financial facts.
 
 ### 2.3 Reconciliation adjustment semantics
 
@@ -450,6 +450,7 @@ Important schema-review caveats:
 - The exact transaction ceiling is still an open product decision; the schema example preserves the stricter source-entry ceiling.
 - `legacy_*` fields are inert provenance, never active debt/tax/automation behavior.
 - `transfer_to_account_id` is nullable because legacy unlinked transfers exist. Domain creation rules can still require a destination for new target transfers while permitting immutable imported one-sided transfer history.
+- `default_account` is provisional because default-account selection is convenience state, not exact financial truth. Implementation review may move it to product settings or device-local preference rather than the account table; imported legacy flags must not be treated as authoritative either way.
 - `last_reconciled_at_ms = 0` means never reconciled in the source model; requiring a positive timestamp would reject ordinary never-reconciled legacy accounts.
 - Recurring `account_id` must tolerate absent legacy linkage; blank source linkage must not become a fabricated account.
 - Transaction and recurring `category_id` are nullable because income/transfer labels are not spending-bucket references. Domain validation still requires a real category for new expense/refund entries; imported blank expense/refund rows need the counted `General` fallback or refusal.
@@ -525,6 +526,7 @@ These still need Batch 1 design review:
 - exact product copy for unsupported-import collections in English and French;
 - whether debt-linked transactions are inert-provenance imports or unsupported rows;
 - whether reconciliation can create a member-reviewed adjustment entry in slice one or only updates the balance/cutoff;
+- whether default-account selection is core-owned vault settings, device-local presentation preference or out of slice one;
 - exact edit constraints for imported legacy one-sided transfers;
 - whether both KindBudget backup formats are in slice one or the signed-in/Firestore format is an explicitly deferred compatibility slice;
 - exact recurring catch-up/occurrence-date UX for missed manual occurrences;
