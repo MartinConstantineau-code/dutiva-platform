@@ -142,6 +142,7 @@ Mapping recommendations:
    - semi-monthly: 1st/15th logic;
    - monthly: preserve anchor day across short months;
    - use local-noon or calendar-date logic to avoid DST drift.
+   - KindBudget duplicate period keys are not consistently zoned: monthly keys use local calendar year/month while weekly keys use the UTC week-based-year/week. Économie must choose one explicit member-timezone rule for every cadence rather than copying that hidden UTC/weekly inconsistency.
 6. Preserve compare-check behavior: logging an occurrence requires the expected current schedule state and exact period key; a changed schedule or already-logged period fails atomically. The source compares active state, expected next-due instant, title, amount, entry type, category id/name and account linkage before writing. If Économie derives the next occurrence in the core, it must not copy the fallback that silently uses “now” when a next-due value is absent.
 7. Validate account/category references or report the repair path explicitly.
 8. Editing a recurring rule changes future occurrences only. It must never retroactively rewrite already logged transactions; the compare-check exists precisely so a stale review cannot log under changed terms.
@@ -532,6 +533,7 @@ Recurring vectors:
 - semi-monthly from day 1 to 15 and day 15 to next month day 1;
 - monthly anchor day 31 across February and short months;
 - identical UTC instants produce correct different local period keys/month totals across at least Toronto, UTC-positive, UTC-negative, Kiritimati/Pago_Pago date-line and DST-transition zones, extending existing `member_zone.rs` test patterns;
+- weekly recurring period keys use the chosen member timezone consistently when local and UTC week labels disagree;
 - repeated logging of the same period fails;
 - logging after the rule changed fails;
 - missed occurrences do not silently create duplicates;
