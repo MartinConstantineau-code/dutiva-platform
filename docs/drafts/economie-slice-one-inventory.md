@@ -227,8 +227,8 @@ Recommended implementation shape: decrypt and validate each format separately, t
 Import admission needs a different failure policy from native restore:
 
 - envelope, passphrase, authentication, size, version and top-level JSON failures refuse the whole file;
-- per-record canonical-shape, unknown-key, malformed-value, duplicate-key or unsupported-linkage failures make those records ineligible rather than silently repaired; Conflicting keys are per-record import conflicts: they make those legacy rows ineligible for overwrite-free import and must be previewed separately, rather than blocking unrelated eligible rows forever;
-- preview must show exact importable/repairable/quarantined/unsupported counts before commit; Do not copy the legacy restore pattern of throwing on the first conflict during preview: Économie preview must aggregate stable per-record outcomes so counts are useful, while apply still revalidates atomically;
+- per-record canonical-shape, unknown-key, malformed-value, duplicate-key or unsupported-linkage failures make those records ineligible rather than silently repaired; conflicting keys are per-record import conflicts: they make those legacy rows ineligible for overwrite-free import and must be previewed separately, rather than blocking unrelated eligible rows forever;
+- preview must show exact importable/repairable/quarantined/unsupported counts before commit; do not copy the legacy restore pattern of throwing on the first conflict during preview: Économie preview must aggregate stable per-record outcomes so counts are useful, while apply still revalidates atomically;
 - if the member proceeds after preview, accepted rows commit as one atomic import batch or not at all; quarantined rows remain outside Économie and the original backup remains their recovery artifact;
 - native Économie restore can remain stricter because its purpose is exact recovery, not migration triage.
 
