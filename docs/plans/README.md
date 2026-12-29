@@ -9,7 +9,7 @@ Start with the main plan for the product or capability. Each plan owns its statu
 
 | Subject | Main plan and supporting detail |
 |---|---|
-| Dutiva Économie | [First ledger migration](economie-slice-one.md). |
+| Dutiva Économie | [Restoration programme](economie-restoration-plan.md) for active product scope; [first ledger migration](economie-slice-one.md) for the implemented Batch 1/2 foundation and still-valid ledger constraints. |
 | Dutiva Investissement — calls and research | [Calls](invest-calls.md) (conditional web-view follow-up); [deeper research engine](invest-expectations-deep.md). |
 | Dutiva Investissement — Tally | [Device and member-owned models](invest-tally-local.md). |
 | Dutiva Santé — Mira | [Avatar and video call](mira-avatar.md); current speech limits and verification in [Voice](../wiki/Voice.md). |
@@ -22,12 +22,13 @@ and [the platform roadmap](../wiki/Roadmap.md). For binding decisions, use
 
 ## Supporting references and earlier delivery notes
 
-These four documents are retained with their existing URLs. Read them when implementing or reviewing the related main plan; do not treat them as four independent execution tracks. Remaining verification and implementation obligations still apply.
+These documents are retained with their existing URLs. Read them when implementing or reviewing the related main plan; do not treat them as independent execution tracks. Remaining verification and implementation obligations still apply.
 
 | Reference | Role and where to continue |
 |---|---|
-| [Économie implementation inventory](economie-slice-one-inventory.md) | Exact source mappings and test cases for the [ledger plan](economie-slice-one.md). |
-| [Économie backup cryptography review](economie-backup-cryptography-review.md) | Completed selection work; Batch 2 implementation and verification are still governed by the [ledger plan](economie-slice-one.md). |
+| [KindBudget restoration inventory](economie-restoration-inventory.md) | Feature-family evidence and architecture conflicts for the [restoration programme](economie-restoration-plan.md). |
+| [Économie implementation inventory](economie-slice-one-inventory.md) | Exact source mappings and test cases for the [ledger foundation plan](economie-slice-one.md). |
+| [Économie backup cryptography review](economie-backup-cryptography-review.md) | Completed selection work; implementation and verification are governed by the [ledger foundation plan](economie-slice-one.md) and current validation evidence. |
 | [Investissement expectation research port](invest-expectations.md) | First-pass contract and port sequence; the [deeper research plan](invest-expectations-deep.md) owns follow-up research. Do not infer completion of every port phase. |
 | [Santé voice port](mira-voice.md) | November delivery notes and remaining device checks, subject to [current Voice](../wiki/Voice.md) and [ADR-0047](../adr/0047-ai-speech-autonomy.md). |
 

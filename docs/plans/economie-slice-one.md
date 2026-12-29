@@ -1,13 +1,13 @@
 # Économie slice one: local exact-money ledger foundation
 
-**Status:** accepted active plan, amended through Batch 1 founder design review, 2026-12-29
+**Status:** implemented_in_part; superseded as the forward-looking product-scope plan by [Économie restoration programme](economie-restoration-plan.md), 2026-12-29
 **Next review:** before production migration/cutover, provider selection or public product claim
 **Decision records:** [ADR-0043](../adr/0043-platform-public-surface.md), [ADR-0044](../adr/0044-experience-accessibility.md), [ADR-0045](../adr/0045-local-first-storage-backend.md), [ADR-0046](../adr/0046-identity-privacy-security.md), [ADR-0047](../adr/0047-ai-speech-autonomy.md), [ADR-0056](../adr/0056-product-consolidation.md)
 **Audit input:** [transitional-app audit](../drafts/transitional-apps-audit.md), [implementation inventory](economie-slice-one-inventory.md) and [Imported personal apps](../wiki/Imported-personal-apps.md)
 **Review path:** read sections 1, 3, 6, 8 and 13 first; treat the inventory as the detailed evidence appendix
 **Implementation status:** Batch 1 core-domain foundation and Batch 2 local facade, backup/restore, exact CSV export, paging/archive contract and Flutter Rust Bridge surface are implemented; no UI, UniFFI surface, KindBudget importer, browser-persistence evidence, sync or assistant surface exists yet
 
-This plan defines the first implementation migration slice for Dutiva Économie. It is deliberately narrower than a KindBudget product rewrite. Its purpose is to prove the canonical local-first migration pattern on the lowest-risk durable financial data before AI, sync, provider integrations or broad product behavior are migrated.
+This plan defined the first implementation migration slice for Dutiva Économie. Batch 1/2 implemented its exact ledger, facade, backup/export and bridge foundation. Its remaining forward-looking scope is superseded by the broader founder-approved restoration programme; this document remains important as the detailed record of the still-valid ledger, backup and migration constraints that do not conflict with that programme.
 
 ## How to read this plan
 
