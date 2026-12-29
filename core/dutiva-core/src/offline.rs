@@ -7,6 +7,7 @@ use crate::remote::{Remote, Session};
 
 /// A backend with no network, for one product: every call is
 /// [`CoreError::Offline`].
+#[allow(dead_code)] // only feature-dependent product surfaces construct this offline backend
 pub(crate) struct Offline(pub(crate) &'static str);
 
 impl Remote for Offline {

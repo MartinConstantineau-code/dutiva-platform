@@ -110,7 +110,8 @@ screen-level detail.
 - Core product rules: [Wellness](Core-Wellness.md),
   [Invest](Core-Invest.md), [HR](Core-HR.md), [Press](Core-Press.md),
   [Ops](Core-Ops.md), [Sentinel](Core-Sentinel.md),
-  [Careers](Core-Careers.md), [Library](Core-Library.md), and
+  [Careers](Core-Careers.md), [Library](Core-Library.md),
+  [Économie](Core-Economie.md), and
   [assistant autonomy](Core-Assistant-Autonomy.md).
 - Backend product detail: [Library](Backend-Library.md),
   [Press](Backend-Press.md), [Ops](Backend-Ops.md),

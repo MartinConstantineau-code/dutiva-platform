@@ -5,7 +5,7 @@
 **Decision records:** [ADR-0043](../adr/0043-platform-public-surface.md), [ADR-0044](../adr/0044-experience-accessibility.md), [ADR-0045](../adr/0045-local-first-storage-backend.md), [ADR-0046](../adr/0046-identity-privacy-security.md), [ADR-0047](../adr/0047-ai-speech-autonomy.md), [ADR-0056](../adr/0056-product-consolidation.md)
 **Audit input:** [transitional-app audit](../drafts/transitional-apps-audit.md), [implementation inventory](economie-slice-one-inventory.md) and [Imported personal apps](../wiki/Imported-personal-apps.md)
 **Review path:** read sections 1, 3, 6, 8 and 13 first; treat the inventory as the detailed evidence appendix
-**Implementation status:** no Économie implementation exists yet
+**Implementation status:** Batch 1 core-domain foundation is implemented; no facade, binding, UI, backup implementation or importer exists yet
 
 This plan defines the first implementation migration slice for Dutiva Économie. It is deliberately narrower than a KindBudget product rewrite. Its purpose is to prove the canonical local-first migration pattern on the lowest-risk durable financial data before AI, sync, provider integrations or broad product behavior are migrated.
 

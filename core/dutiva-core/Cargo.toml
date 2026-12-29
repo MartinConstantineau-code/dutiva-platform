@@ -145,6 +145,9 @@ press = ["press_workspace", "agent"]
 ops = ["ops_workspace", "agent"]
 sentinel = ["sentinel_workspace", "agent"]
 library = ["shelf", "shelf_own", "agent"]
+# Dutiva Économie: the accountless exact-money ledger. Batch 1 is local
+# domain/store infrastructure only; no sync, server or assistant surface.
+economie = ["store", "dep:jiff", "dep:sha2"]
 # Encrypted on-device database (SQLCipher).
 store = ["dep:rusqlite", "dep:libsqlite3-sys", "dep:dutiva-sqlcipher", "dep:sqlite-wasm-rs"]
 # Supabase auth + offline-first sync over HTTPS.

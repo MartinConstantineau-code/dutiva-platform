@@ -15,6 +15,8 @@ use std::path::Path;
 use std::sync::RwLock;
 
 use rusqlite::{Connection, OptionalExtension, params};
+#[cfg(feature = "economie")]
+use sha2::Digest;
 
 use crate::error::{CoreError, Result};
 
@@ -255,7 +257,40 @@ const MIGRATIONS: &[&str] = &[
 pub struct Store {
     pub(crate) conn: Connection,
     key: RwLock<[u8; 32]>,
+    #[allow(dead_code)] // only product-scoped compositions branch on this today
+    schema_mode: SchemaMode,
+    #[cfg(feature = "economie")]
+    schema_namespace: Option<String>,
 }
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum SchemaMode {
+    Legacy,
+    #[cfg(feature = "economie")]
+    Scoped,
+}
+
+/// One append-only migration in a composable product schema.
+#[cfg(feature = "economie")]
+pub(crate) struct ScopedMigration {
+    /// One-based contiguous schema version.
+    pub(crate) version: u32,
+    /// Stable migration name for diagnostics.
+    pub(crate) name: &'static str,
+    /// SQL applied atomically with its migration-ledger row.
+    pub(crate) sql: &'static str,
+}
+
+#[cfg(feature = "economie")]
+const SCOPED_MIGRATION_TABLE: &str = "
+CREATE TABLE IF NOT EXISTS dutiva_schema_migrations (
+  namespace TEXT NOT NULL CHECK (length(namespace) BETWEEN 1 AND 40),
+  version INTEGER NOT NULL CHECK (version > 0),
+  checksum TEXT NOT NULL CHECK (length(checksum) BETWEEN 16 AND 128),
+  applied_at_ms INTEGER NOT NULL CHECK (applied_at_ms > 0),
+  PRIMARY KEY (namespace, version)
+) STRICT;
+";
 
 const WIPE_BATCH: &str =
     "DELETE FROM accounts; DELETE FROM cash_events; DELETE FROM outbox; DELETE FROM meta;
@@ -370,9 +405,132 @@ impl Store {
         let mut store = Self {
             conn,
             key: RwLock::new(*key),
+            schema_mode: SchemaMode::Legacy,
+            #[cfg(feature = "economie")]
+            schema_namespace: None,
         };
         store.migrate()?;
         Ok(store)
+    }
+
+    /// Opens a composable product-scoped database, for products with no
+    /// deployed legacy linear migration chain.
+    #[cfg(feature = "economie")]
+    pub(crate) fn open_scoped(
+        path: &Path,
+        key: &[u8; 32],
+        namespace: &str,
+        migrations: &[ScopedMigration],
+    ) -> Result<Self> {
+        #[cfg(all(unix, not(target_arch = "wasm32")))]
+        prepare_private_vault(path)?;
+        Self::init_scoped(Connection::open(path)?, key, namespace, migrations)
+    }
+
+    /// An encrypted in-memory product-scoped database, for tests.
+    #[cfg(feature = "economie")]
+    pub(crate) fn open_scoped_in_memory(
+        key: &[u8; 32],
+        namespace: &str,
+        migrations: &[ScopedMigration],
+    ) -> Result<Self> {
+        Self::init_scoped(Connection::open_in_memory()?, key, namespace, migrations)
+    }
+
+    #[cfg(feature = "economie")]
+    fn init_scoped(
+        conn: Connection,
+        key: &[u8; 32],
+        namespace: &str,
+        migrations: &[ScopedMigration],
+    ) -> Result<Self> {
+        conn.execute_batch(&format!("PRAGMA key = \"x'{}'\";", hex(key)))?;
+        conn.query_row("SELECT count(*) FROM sqlite_master", [], |r| {
+            r.get::<_, i64>(0)
+        })
+        .map_err(|_| CoreError::StoreLocked)?;
+        conn.execute_batch(
+            "PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA secure_delete = ON;",
+        )?;
+        let mut store = Self {
+            conn,
+            key: RwLock::new(*key),
+            schema_mode: SchemaMode::Scoped,
+            schema_namespace: Some(namespace.to_owned()),
+        };
+        store.migrate_scoped(namespace, migrations)?;
+        Ok(store)
+    }
+
+    #[cfg(feature = "economie")]
+    fn migration_checksum(namespace: &str, migration: &ScopedMigration) -> String {
+        let mut digest = sha2::Sha256::new();
+        digest.update(namespace.as_bytes());
+        digest.update([0]);
+        digest.update(migration.version.to_be_bytes());
+        digest.update(migration.name.as_bytes());
+        digest.update([0]);
+        digest.update(migration.sql.as_bytes());
+        hex(&digest.finalize())
+    }
+
+    #[cfg(feature = "economie")]
+    fn migrate_scoped(&mut self, namespace: &str, migrations: &[ScopedMigration]) -> Result<()> {
+        let valid_namespace = !namespace.is_empty()
+            && namespace.len() <= 40
+            && namespace.bytes().enumerate().all(|(index, byte)| {
+                byte.is_ascii_lowercase() || byte == b'_' || (index > 0 && byte.is_ascii_digit())
+            });
+        if !valid_namespace || migrations.is_empty() {
+            return Err(CoreError::Store("invalid_scoped_schema".into()));
+        }
+        for (index, migration) in migrations.iter().enumerate() {
+            if migration.version != u32::try_from(index + 1).unwrap_or(u32::MAX) {
+                return Err(CoreError::Store("noncontiguous_scoped_schema".into()));
+            }
+        }
+
+        self.conn.execute_batch(SCOPED_MIGRATION_TABLE)?;
+        let applied: Vec<(i64, String)> = {
+            let mut statement = self.conn.prepare(
+                "SELECT version, checksum FROM dutiva_schema_migrations
+                 WHERE namespace = ?1 ORDER BY version",
+            )?;
+            statement
+                .query_map([namespace], |row| Ok((row.get(0)?, row.get(1)?)))
+                .and_then(|rows| rows.collect::<std::result::Result<Vec<_>, _>>())?
+        };
+        if applied.len() > migrations.len() {
+            return Err(CoreError::Store("schema_newer_than_app".into()));
+        }
+        for (index, (version, checksum)) in applied.iter().enumerate() {
+            let migration = &migrations[index];
+            if *version != i64::from(migration.version) {
+                return Err(CoreError::Store("schema_inconsistent".into()));
+            }
+            if checksum != &Self::migration_checksum(namespace, migration) {
+                return Err(CoreError::Store("schema_checksum_mismatch".into()));
+            }
+        }
+
+        let now_ms = time::OffsetDateTime::now_utc().unix_timestamp() * 1000;
+        let tx = self.conn.transaction()?;
+        for migration in migrations.iter().skip(applied.len()) {
+            tx.execute_batch(migration.sql)?;
+            tx.execute(
+                "INSERT INTO dutiva_schema_migrations
+                   (namespace, version, checksum, applied_at_ms)
+                 VALUES (?1, ?2, ?3, ?4)",
+                params![
+                    namespace,
+                    migration.version,
+                    Self::migration_checksum(namespace, migration),
+                    now_ms.max(1)
+                ],
+            )?;
+        }
+        tx.commit()?;
+        Ok(())
     }
 
     fn migrate(&mut self) -> Result<()> {
@@ -422,7 +580,10 @@ impl Store {
         Ok(())
     }
 
-    #[cfg(any(not(target_arch = "wasm32"), feature = "shelf_own"))]
+    #[cfg(any(
+        all(not(target_arch = "wasm32"), feature = "sync"),
+        feature = "shelf_own"
+    ))]
     pub(crate) fn key_copy(&self) -> [u8; 32] {
         *self
             .key
@@ -465,7 +626,55 @@ impl Store {
     /// # Errors
     /// Any SQLite failure.
     pub fn wipe(&self) -> Result<()> {
+        #[cfg(feature = "economie")]
+        if self.schema_mode == SchemaMode::Scoped {
+            return self.wipe_scoped();
+        }
         self.conn.execute_batch(WIPE_BATCH)?;
+        Ok(())
+    }
+
+    /// Removes this product namespace's member rows without forgetting which
+    /// scoped schema version created the vault or touching another product's
+    /// tables. Table names come from SQLite's own schema, never member input;
+    /// migration-ledger rows are schema state, not member data.
+    #[cfg(feature = "economie")]
+    fn wipe_scoped(&self) -> Result<()> {
+        let namespace = self
+            .schema_namespace
+            .as_deref()
+            .ok_or_else(|| CoreError::Store("missing_scoped_schema_namespace".into()))?;
+        let tables = {
+            let mut statement = self.conn.prepare(
+                "SELECT name FROM sqlite_master
+                 WHERE type = 'table'
+                   AND name NOT LIKE 'sqlite_%'
+                   AND name <> 'dutiva_schema_migrations'
+                   AND name LIKE ?1 || '\\_%' ESCAPE '\\'",
+            )?;
+            statement
+                .query_map([namespace], |row| row.get::<_, String>(0))
+                .and_then(|rows| rows.collect::<std::result::Result<Vec<_>, _>>())?
+        };
+        let tx = self.conn.unchecked_transaction()?;
+        tx.execute_batch("PRAGMA defer_foreign_keys = ON")?;
+        let identity_table = format!("{namespace}_vault_identity");
+        let has_identity_table = tables.iter().any(|table| table == &identity_table);
+        for table in tables {
+            tx.execute_batch(&format!("DELETE FROM \"{}\"", table.replace('"', "\"\"")))?;
+        }
+        if has_identity_table {
+            let now_ms = time::OffsetDateTime::now_utc().unix_timestamp().max(1) * 1000;
+            tx.execute(
+                &format!(
+                    "INSERT INTO \"{}\" (singleton, vault_id, created_at_ms) VALUES (1, ?1, ?2)",
+                    identity_table.replace('"', "\"\"")
+                ),
+                params![uuid::Uuid::new_v4().to_string(), now_ms],
+            )?;
+        }
+        tx.commit()?;
+
         Ok(())
     }
 }
@@ -496,6 +705,9 @@ mod tests {
         let mut s = Store {
             conn,
             key: RwLock::new([0; 32]),
+            schema_mode: SchemaMode::Legacy,
+            #[cfg(feature = "economie")]
+            schema_namespace: None,
         };
         s.migrate().unwrap();
         s
