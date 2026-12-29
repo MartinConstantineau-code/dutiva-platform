@@ -54,6 +54,7 @@ The first slice includes only these member-visible capabilities:
 
 1. **Accountless local use**
    - first open creates a product-local owner namespace;
+   - one member per local vault; no multi-profile or multi-owner merge behavior;
    - no email, Google sign-in, Dutiva account or network dependency;
    - the vault is encrypted and isolated as Économie's own product vault.
 
@@ -436,6 +437,8 @@ These should be resolved before or during Batch 1, not silently chosen by implem
 16. **Native backup limits:** recommend choosing explicit size/row limits only after measuring representative export plaintext; do not silently inherit KindBudget's compatibility caps as the long-term product limit.
 17. **Future-dated entries:** recommend rejecting new future-dated ordinary transactions in slice one unless a pending/planned-entry model is designed; do not accidentally copy KindBudget's immediate-balance-effect divergence.
 18. **Mood tags:** recommend preserving exact expense-scoped mood data but deferring active mood UX unless it can remain a small optional input; do not copy silent type-dependent normalization.
+19. **Category labels:** recommend treating category id as authority when it resolves; denormalized legacy labels are fallback/provenance, not a second source of truth, and rename behavior must be explicit for history and recurring review.
+20. **Multiple backup owners:** recommend warning and requiring explicit confirmation before importing rows whose source owner differs from previously imported provenance; do not treat owner as authorization, but do not silently merge what may be two people's finances.
 
 ## 14. Explicit non-decisions
 
