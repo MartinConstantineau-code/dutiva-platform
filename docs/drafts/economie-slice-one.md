@@ -443,6 +443,7 @@ These should be resolved before or during Batch 1, not silently chosen by implem
 20. **Multiple backup owners:** recommend warning on every import that the vault is one member's ledger and requiring explicit confirmation when owner mismatch can be detected locally; do not persist raw legacy owner identifiers or treat them as authorization.
 21. **Transaction dates:** recommend storing member-intended civil dates alongside exact instants so travel/timezone changes do not rewrite budget-month membership; legacy epoch-to-date conversion remains best-effort because KindBudget backups lack original timezone metadata.
 22. **Date-only reconciliation ordering:** recommend surfacing or refusing ambiguous same-day date-only entries around reconciliation rather than silently trusting a synthetic noon instant; the exact UX needs approval.
+23. **Ambiguous legacy categories:** recommend mapping missing/unresolved categories only through preview-counted repair to a clearly labeled uncategorized/General bucket while preserving the original label; never infer one side of a duplicate-name ambiguity silently.
 
 ## 14. Explicit non-decisions
 
