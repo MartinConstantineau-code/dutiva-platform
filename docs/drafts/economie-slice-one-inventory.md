@@ -508,6 +508,10 @@ CREATE TABLE economie_transactions (
   CHECK ((recurring_rule_id IS NULL) = (recurring_period_key IS NULL))
 ) STRICT;
 
+CREATE UNIQUE INDEX economie_transactions_recurring_period_unique
+  ON economie_transactions (recurring_rule_id, recurring_period_key)
+  WHERE recurring_rule_id IS NOT NULL;
+
 CREATE TABLE economie_recurring_rules (
   id TEXT PRIMARY KEY,
   title TEXT NOT NULL CHECK (length(title) BETWEEN 1 AND 80),
