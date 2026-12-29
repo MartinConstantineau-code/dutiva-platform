@@ -18,7 +18,7 @@ Slice one supports only these KindBudget collections across the backup formats i
 | `transactions` | `SpendTransaction`, `encodeTransaction`/`decodeTransaction` | Import and implement, with unsupported linkage preserved only as inert provenance where safe |
 | `recurringRules` | `RecurringRule`, `encodeRecurringRule`/`decodeRecurringRule` | Import and implement manual schedules; do not activate auto-logging |
 
-Every other collection is unsupported in slice one, including `profile`, `savingsGoals`, `debts`, `impulseItems`, `reminders`, `coachMessages`, `paydayPlans`, `plannedEvents` and `registeredFinance`. Unsupported collections must be counted and surfaced. They must not be silently dropped, guessed or partially converted.
+Every other collection is unsupported in slice one, including `profile`, `savingsGoals`, `debts`, `impulseItems`, `reminders`, `coachMessages`, `paydayPlans`, `plannedEvents` and `registeredFinance`. Unsupported collections must be counted and surfaced. They must not be silently dropped, guessed or partially converted. Local-document backups additionally declare external attachments excluded; receipt/media bytes are therefore not part of either migration artifact and must never be implied as migrated.
 
 ## 2. Field-mapping decisions
 
