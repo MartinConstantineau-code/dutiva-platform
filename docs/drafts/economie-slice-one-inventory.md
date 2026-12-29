@@ -661,7 +661,7 @@ These still need Batch 1 design review:
 
 - exact Rust representation of minor units and the precise Économie wrapper around existing `money.rs` decimal-boundary primitives;
 - exact backup cryptography crate choice and zeroization expectations;
-- final passphrase representation across Rust/UniFFI/Flutter, including whether arbitrary UTF-16 code-unit sequences must be supported or explicitly documented as outside compatibility evidence;
+- final passphrase representation across Rust/UniFFI/Flutter, including whether arbitrary UTF-16 code-unit sequences must be supported or explicitly documented as outside compatibility evidence; User-visible string length bounds need the same explicit unit contract across Dart UTF-16, Rust Unicode scalar/text and SQLite `length()` semantics rather than three accidental limits;
 - whether native UniFFI scaffolding is required now or explicitly deferred;
 - whether browser persistence is part of the first executable milestone or a follow-on validation milestone;
 - whether optional app-lock/passkey hardening is in slice one or explicitly deferred;
