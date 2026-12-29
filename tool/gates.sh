@@ -87,8 +87,10 @@ if $dart; then
   run python3 tool/gen_validation_index.py --check
   # The acceptance snapshot is historical; check its independent index identities
   # without requiring current ADR lines to remain frozen.
-  run python3 tool/check_acceptance_index.py --matrix-only
+  run python3 tool/check_acceptance_index.py
   run python3 tool/test_acceptance_index.py
+  run python3 tool/check_doc_translations.py
+  run python3 -m unittest tool/test_doc_translations.py
   run python3 tool/backend_edge_config_test.py
   run python3 tool/sentinel_config_test.py
   run python3 tool/press_ops_migration_contract_test.py

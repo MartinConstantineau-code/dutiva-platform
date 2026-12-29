@@ -2,7 +2,9 @@
 // repo) into this site as JSON, once, so the Dart generator can render them
 // without anyone retyping hundreds of strings (ADR-0025, ADR-0027).
 //
-//   node tool/import_hr/import_hr.mjs ../../dutiva-hr     (run from site/)
+// Historical provenance utility only. Not a current build or maintenance step.
+// If a reviewed preservation snapshot must be inspected, pass its local path
+// explicitly; never fetch a retired repository. This tool overwrites carried JSON.
 //
 // It loads the HR repo's own TypeScript modules (its page registry, message
 // catalogue, articles, policies, help, changelog, comparisons, plans and
@@ -20,7 +22,11 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
-const HR = path.resolve(process.argv[2] ?? '../../dutiva-hr')
+if (process.argv.length !== 4 || process.argv[2] !== '--historical-import') {
+  console.error('Historical import only: pass --historical-import <reviewed local snapshot>; maintain content/hr in this repository.')
+  process.exit(64)
+}
+const HR = path.resolve(process.argv[3])
 const OUT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../content/hr')
 const LANGS = ['en', 'fr']
 

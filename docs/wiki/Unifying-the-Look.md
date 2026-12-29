@@ -1,5 +1,9 @@
 # Unifying the look
 
+Dutiva’s apps should feel like a family while keeping the character of each product. This is the redesign brief, not a claim that every app has completed the redesign. See [Design system](Design-System.md).
+
+## More technical details
+
 Back to [Home](Home.md). The brief for anyone, person or agent,
 redesigning a Dutiva app or site so the ecosystem has one look. The
 direction is [ADR-0044](../adr/0044-experience-accessibility.md),
@@ -22,10 +26,7 @@ HR, Press, Ops and Sentinel join as native apps
   `invest.json`, `wellness.json`, `hr.json` and `mira.json`).
   `tool/gen_tokens.dart` writes the Flutter, Kotlin and Swift constants
   from them. **Edit the JSON, never a generated file.**
-- Each product's claims, in its own fact sheet: Invest's
-  `docs/FACTS.md`; Wellness's `docs/CANONICAL_FACTS.md`; the site itself
-  is `site/` in this repo and generates `assets/tokens.css` directly
-  from the shared base.
+- Product claims are owned by the [current product guides](../README.md#our-products), decisions, code and evidence in this repository. The static site is `site/` and generates `assets/tokens.css` directly from the shared base.
 
 ## Decided: do not reopen
 
@@ -102,7 +103,7 @@ A shared look is not shared infrastructure
 ([ADR-0046](../adr/0046-identity-privacy-security.md)): no
 shared account, sign-in, storage, keychain or app group, analytics
 identifier or service between products. Each keeps its own name, mark,
-fact sheet and claims (Invest is informational tooling, not advice).
+current product claims (Invest is informational tooling, not advice).
 What stays distinct on purpose: Mira's art and her rooms, Wellness's
 hero banner and mood dots, the watch's dark-only theme.
 

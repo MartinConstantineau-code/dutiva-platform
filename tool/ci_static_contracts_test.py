@@ -26,7 +26,7 @@ BACKEND_CONTRACTS = (
 )
 
 ACCEPTANCE_CONTRACTS = (
-    'python3 tool/check_acceptance_index.py --matrix-only',
+    'python3 tool/check_acceptance_index.py',
     'python3 tool/test_acceptance_index.py',
 )
 
@@ -181,7 +181,8 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn('format=sha256', checkout)
         self.assertIn('--object-format="$format"', checkout)
         self.assertIn('cat-file -t "$sha")" != commit', checkout)
-        self.assertEqual(ci.count('bash tool/checkout_pinned_source.sh'), 3)
+        self.assertNotIn('bash tool/checkout_pinned_source.sh', ci)
+        self.assertIn('when: never', ci.split('deploy-web-production:', 1)[1])
         wiki = wiki_text('Build-and-Toolchain.md')
         self.assertIn('exact full 40- or 64-character commit object IDs', wiki)
         self.assertNotIn('exact 40-character revisions', wiki)

@@ -1,5 +1,18 @@
 # Core assistant autonomy
 
+You choose how much an assistant can do in each app. This is separate from [permission to read your information](Memory-and-AI.md). The underlying rules, not the AI model, enforce the choice and any organization limits.
+
+| Choice | What it means |
+|---|---|
+| Off | No proactive assistant actions. |
+| Suggest | The assistant can offer ideas. |
+| Prepare | It can prepare eligible work for you to approve. |
+| Act | Selected low-risk kinds can run automatically, within the permitted limits. |
+
+In the core implementation, reading, organizing, reminders and drafting can be eligible for automatic action. Record changes, sending and money actions have a preparation ceiling; verdicts have a suggestion ceiling. These are maximum permissions, not a list of features available in every app. The separate Careers server auto-submit mechanism needs its own consent and evidence; it does not raise the shared core ceiling. Pausing stops unrequested runs, and an uncertain action outcome must not be hidden or automatically repeated. See the product-specific details below.
+
+## More technical details
+
 ## Contents
 
 - [The assistant's autonomy](#the-assistants-autonomy)

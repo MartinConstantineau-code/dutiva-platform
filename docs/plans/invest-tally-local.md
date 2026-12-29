@@ -4,9 +4,16 @@
 mixed (2026-12-26). Phases 1–3 are recorded as built; browser WebGPU evidence
 is recorded below, while Android-phone, Apple and Chrome built-in model
 runtime verification remains open.
+**Next review:** Before claiming Android-phone, Apple or Chrome built-in model runtime support or changing model execution authority.
 
 The plan for [ADR-0047](../adr/0047-ai-speech-autonomy.md).
 Each phase lands whole: core, both bindings, the app, tests, the wiki.
+
+## How to read this plan
+
+This plan lets a holder choose where Tally thinks, including compatible device models and the holder’s own model. A model’s proposal is not permission to carry out a consequential action. Read [the AI decision](../adr/0047-ai-speech-autonomy.md) and [current app reference](../wiki/Invest-App.md) before interpreting dated phase notes.
+
+## More technical details
 
 ## Phase 1: the holder's own model (done, 2026-11-21)
 

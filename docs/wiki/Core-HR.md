@@ -1,5 +1,9 @@
 # Core product rules: HR
 
+Personnel handles organization-owned records and member access. A local copy can help people work, but it does not grant organization permissions. See [Personnel](HR-App.md).
+
+## More technical details
+
 ## Contents
 
 - [HR](#hr)

@@ -5,6 +5,12 @@
 **Consolidates:** ADR-0017, ADR-0038, and relevant interface portions of ADR-0001.
 **Implementation status:** decision truth only; see wiki and validation for current state
 
+## In plain language
+
+The apps should feel related, work on different devices, offer light and dark themes, and be accessible in Canadian English and French with the same meaning. These are requirements, not proof that every screen meets them today.
+
+The binding decision follows. See the [product and platform guides](../README.md) for current behavior and limitations.
+
 ## Decision
 
 ### 1. One token-driven design system

@@ -17,6 +17,12 @@ additions in section 8.
 It uses the tokens of `packages/dutiva_design/tokens/wellness.json` by
 name and no literal colour or size, like the four-places spec.
 
+## In plain language
+
+This proposed design describes a familiar social feed without ranking or counting people. It is a design proposal; see [Santé’s current implementation](../wiki/Wellness-App.md) for what is actually built.
+
+## More technical details
+
 ## 1. What the member should feel
 
 - **Like the apps they know.** They open on a feed, see faces at the

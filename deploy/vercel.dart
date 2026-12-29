@@ -3,16 +3,13 @@
 //
 //   dart run deploy/vercel.dart --site <dir> --out <file>
 //       [--apps hr,careers,press,ops,sentinel,library,wellness,invest]
-//       [--react <HR React repo>]
 //       [--test-hosts]
 //
 // What each host gets:
 //
 // - dutiva.ca (and every *.vercel.app address): the static site
-//   (`<site>/vercel.json`'s strict headers, no scripts at all), HR's React
-//   build for the routes it keeps (with the React site's own policy, read
-//   from `<HR React repo>/vercel.json` so its script hashes follow its
-//   build), the site's redirects (`<site>/redirects.json`, if any), and the
+//   (`<site>/vercel.json`'s strict headers), with no external React build.
+//   The site's redirects (`<site>/redirects.json`, if any), and the
 //   moves: `/app` to hr.dutiva.ca/app, `/careers/portal` to
 //   careers.dutiva.ca/app, each keeping the rest of the path.
 // - <app>.dutiva.ca: `/app` and `/app/<anything without an extension>` are
@@ -22,9 +19,8 @@
 //   files (the middleware serves those before routing).
 // - invest. and wellness.dutiva.ca: every path from this deployment
 //   (ADR-0027, amended 2026-11-28): `/app` from the app's build, the rest
-//   from the product's React site, routed by `middleware.js` (it runs
-//   before the filesystem, so none of the site's files can answer on
-//   those hosts), with the headers each host had on its own project
+//   is limited to known public redirects in `middleware.js`; absent legacy
+//   routes fail closed. Existing app headers remain those each host had
 //   (`deploy/hosted/<app>.json`). Invest's daily sweep is this project's
 //   cron (`/api/cron/invest-sweep`). The middleware also redirects www,
 //   and answers 404 for the private prefixes and directory indexes.
@@ -337,6 +333,9 @@ void main(List<String> args) {
   final site = opt('site') ?? fail('--site <dir> is required');
   final out = opt('out') ?? fail('--out <file> is required');
   final react = opt('react');
+  if (args.contains('--react')) {
+    fail('retired React repository input; use the platform-only preview');
+  }
   final asked = (opt('apps') ?? '').split(',').where((a) => a.isNotEmpty).toList();
   for (final a in asked) {
     if (!apps.containsKey(a) && !hosted.contains(a)) {

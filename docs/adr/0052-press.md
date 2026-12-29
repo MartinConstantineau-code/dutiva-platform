@@ -5,6 +5,12 @@
 **Consolidates:** Press portions of ADR-0019 and ADR-0022.
 **Implementation status:** decision truth only; see wiki and validation for current state
 
+## In plain language
+
+Communication helps organizations manage editorial and communications work. Drafting, approval and publication are separate, and an assistant cannot publish outside approved authority.
+
+The binding decision follows. See the [product and platform guides](../README.md) for current behavior and limitations.
+
 ## Decision
 
 ### 1. Press is a self-serve organization product

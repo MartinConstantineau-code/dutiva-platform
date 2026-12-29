@@ -1,7 +1,11 @@
 # Architecture
 
-**Status:** permanent living architecture home
+**Status:** active architecture index
 **Authority:** explanatory target and adoption material. It is neither current implementation truth nor independent decision truth.
+
+Start with [Understanding Dutiva](../README.md) for the plain-language product
+and platform overview. This index is for approved direction and adoption, not
+a second guide to the apps.
 
 ## Reading order
 

@@ -9,6 +9,12 @@
 
 This plan defines the first implementation migration slice for Dutiva Économie. It is deliberately narrower than a KindBudget product rewrite. Its purpose is to prove the canonical local-first migration pattern on the lowest-risk durable financial data before AI, sync, provider integrations or broad product behavior are migrated.
 
+## How to read this plan
+
+This first step is a private budgeting ledger on the device, not a complete KindBudget replacement. Start with [scope](#3-slice-one-scope), [execution batches](#8-execution-batches) and [success criteria](#15-success-criteria). For the built foundation, see [the core reference](../wiki/Core-Economie.md).
+
+## More technical details
+
 ## 1. Recommendation
 
 Build **Économie slice one** as a new core-native product slice:

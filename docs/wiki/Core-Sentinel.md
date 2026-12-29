@@ -1,5 +1,9 @@
 # Core product rules: Sentinel
 
+Contrôle handles assets, findings, risk decisions and controlled security changes. Recorded approval or service acceptance does not by itself prove a device change or successful protection. See [Contrôle](Sentinel-App.md).
+
+## More technical details
+
 ## Contents
 
 - [Sentinel](#sentinel)

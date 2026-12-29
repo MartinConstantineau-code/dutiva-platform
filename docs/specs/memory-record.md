@@ -39,6 +39,12 @@ ordering. Its continued scope and consent replay semantics remain open for
 explicit reconciliation; this clarification does not change either
 implementation.
 
+## In plain language
+
+This contract defines what a saved memory contains and how changes travel between devices. Consent and field-level changes need their own precise rules. Rollout differs by product, as the status above explains. See [Memory and AI](../wiki/Memory-and-AI.md).
+
+## More technical details
+
 ## 1. What the pre-vault tables looked like
 
 | | Invest `invest_memories` | Wellness `portal_mira_memories` | Wellness device store |

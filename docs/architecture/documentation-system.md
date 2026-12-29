@@ -25,7 +25,7 @@ This document explains the target. For the layout that exists now, follow [the d
 | Brand/design | What identity/experience constraints apply? | `docs/brand/`, `docs/design/` | `docs/brand/`, `docs/design/` |
 | Privacy/security/compliance | What obligations and controls apply? | currently distributed across ADRs, drafts, architecture and evidence | `docs/privacy/`, `docs/security/`, `docs/compliance/` when substantive content justifies them |
 | Research/audits | What exploratory findings or reviews inform decisions? | currently distributed across drafts, review and evidence | `docs/research/`, `docs/audits/` |
-| Engineering/agent workflow | How contributors and coding agents work? | root `AGENTS.md`, `docs/devin/` | root `AGENTS.md`, `docs/engineering/` |
+| Engineering/agent workflow | How contributors and coding agents work? | root `AGENTS.md`, `backends/README.md`; `docs/devin/` compatibility links | root `AGENTS.md`, `docs/engineering/` |
 | Archive | What is retained only for provenance? | `docs/archive/` | `docs/archive/` |
 
 The directional target uses the preferred root names `products`, `specifications`, `engineering`, `security`, `privacy`, `compliance`, `quality`, `planning`, `audits` and `research`. It does not require all of them to exist immediately. Empty or nearly empty taxonomy folders make navigation worse, so creation waits for real content.
@@ -44,6 +44,10 @@ Each concept has one owner:
 - Product, privacy, security, compliance, brand and design documents own their subject constraints when separate documents exist.
 
 Other pages link to the owner. If duplication is unavoidable for readability, one copy must be marked generated or derivative and checked mechanically where practical.
+
+## Reading experience
+
+The reader-facing entry point is [Understanding Dutiva](../README.md). It groups the existing authority owners by subject without changing their authority or physical paths. Product and shared-concept pages explain behavior and limitations first; their technical detail follows in the same page or in linked authoritative references. This is one documentation system, not a second audience-specific wiki. See [ADR-0057](../adr/0057-documentation-architecture.md#8-one-documentation-system-written-for-people-first) for the binding decision and [the writing guide](../README.md#writing-and-maintaining-pages) for its practical application.
 
 ## Lifecycle model
 
@@ -76,7 +80,7 @@ docs/engineering/
 
 The exact files are illustrative, not a command to create empty structure. Provider files may contain provider-specific invocation details only. Product rules, architectural rules, validation gates and operational permissions remain in canonical provider-independent documents.
 
-`docs/devin/` is the transitional source for this migration. Its archive remains historical input and must not be pasted into new sessions without checking current truth.
+Reusable session orientation now lives in [AGENTS.md](../../AGENTS.md#session-orientation-and-finish-report), and Supabase-specific compatibility conventions live in [the backend reference](../../backends/README.md#supabase-compatibility-backend-conventions). `docs/devin/` retains compatibility links and historical briefs; its archive must not be pasted into new sessions without checking current truth. This content consolidation does not execute the directional physical taxonomy.
 
 ## Migration principles
 

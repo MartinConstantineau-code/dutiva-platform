@@ -1,5 +1,9 @@
 # Core product rules: Press
 
+Communication applies shared rules for communications work and organization records. This is the implementation reference, not permission to publish or send material. See [Communication](Press-App.md).
+
+## More technical details
+
 ## Contents
 
 - [Press](#press)

@@ -1,6 +1,7 @@
 # Économie backup cryptography review
 
-**Status:** active cryptography review; selection complete, native implementation evidence started, benchmark and legacy-import vectors pending
+**Status:** active supporting cryptography reference; selection complete, native implementation evidence started, browser benchmark and legacy-import vectors pending
+**Next review:** Before claiming backup support; verify native/browser interoperability, benchmark results, legacy import and failure paths.
 **Date:** 2026-12-29  
 **Applies to:** Dutiva Économie native backup and KindBudget backup compatibility  
 **Evidence:** KindBudget source inspection; crates.io metadata checked locally on 2026-12-29; Java PBKDF2 encoding probe recorded below; native Rust golden vectors added with Batch 2 implementation
@@ -8,6 +9,12 @@
 This is the Batch 1 cryptography crate review required before backup
 implementation. It selects algorithms and crates only; it does not implement
 backup export, restore or KindBudget import.
+
+## How to read this plan
+
+This review selects how password-protected backup files will be encrypted and how existing KindBudget backups can be read. The selection is not a working backup feature. The [main plan](economie-slice-one.md) owns the migration sequence.
+
+## More technical details
 
 ## Compatibility requirements
 

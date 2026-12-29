@@ -11,6 +11,8 @@ original open question 4 in [archived ADR-0004](../archive/adr/0004-voice-source
 and its [store delivery amendment](../archive/adr/0004-voice-sources.md#amendment-2026-11-14-how-junes-files-reach-a-phone).
 **Next review:** before any publication, launch copy or reliance on the draft as legal/privacy approval.
 
+**Reconciliation before publication (2026-12-29):** the November review below is dated evidence and working analysis, not a new legal assessment. [ADR-0047](../adr/0047-ai-speech-autonomy.md) and [the current voice reference](../wiki/Voice.md) distinguish the approved local June direction from the reserved server speech interface. Donor withdrawal, applicable terms, acceptable-use policy, counsel review, actual distribution and release evidence still need confirmation. The current repository review did not re-check Kyutai's documents or the founder's correspondence.
+
 ## 1. What June is
 
 June's voice comes from one real person: an anonymous donor to

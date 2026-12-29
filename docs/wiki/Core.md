@@ -1,5 +1,9 @@
 # Core: `dutiva-core`
 
+The core is the shared foundation that applies product rules consistently across devices. It handles such things as storage, calculations, synchronization and assistant permissions. Products use separate boundaries within that foundation. This is the detailed code reference; start with [how Dutiva works](Architecture.md).
+
+## More technical details
+
 ## Contents
 
 - [Modules](#modules)

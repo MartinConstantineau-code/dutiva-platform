@@ -1,5 +1,9 @@
 # Build and toolchain
 
+This is the engineering guide for setting up a development machine, building apps and checking changes. You do not need these tools to understand the products. See [Understanding Dutiva](../README.md) for the product guides.
+
+## More technical details
+
 ## Contents
 
 - [Machines and what runs where](#machines-and-what-runs-where)
@@ -154,108 +158,31 @@ the full release/shared-change sweep.
   `--dev` builds only; release builds leave it out. Android reads the same
   flags through cargokit's Gradle plugin; iOS's pod build and Linux's CMake
   integration read the same per-app `cargokit.properties`.
-  Every web surface is served from one Vercel project, `dutiva-website`
-  ([ADR-0043](../adr/0043-platform-public-surface.md)): the site
-  (`site/`) on dutiva.ca, HR's React build for the shell routes still
-  interactive there (`/sign`, the demo, the job board's postings at
-  `/careers/<…>`, `/workspace/auth/confirm`; contact, status, the
-  jurisdiction tool and the job board's front page are the site's own
-  since 2026-11-26), and each
-  Flutter app on its own subdomain at `/app` (`hr.`, `careers.`,
-  `press.`, `ops.`, `sentinel.dutiva.ca`, and `library.dutiva.ca`; `invest.` and `wellness.dutiva.ca` whole since
-  2026-11-28: their app at `/app`, their React sites (`--sites
-  wellness,invest`, from their repos) everywhere else, Invest's daily
-  sweep as the project's cron). `tool/deploy_web.sh [--build
-  hr,careers,…|all] [--prod]` builds what it is asked with base `/app/`
-  (HR and Careers with `HR_SUPABASE_URL` and `HR_SUPABASE_ANON_KEY`;
-  Press, Ops and Sentinel with their own `PRESS_`, `OPS_` or
-  `SENTINEL_SUPABASE_URL` and `…_SUPABASE_ANON_KEY`, each project's
-  public address and publishable key; Library with no backend but its
-  core, a testing build that keeps files on the device), assembles everything in `build/deploy`
-  (each app under a private prefix such as `/_hr/`) and deploys; without
-  `--prod` it is a preview, and `--test-hosts` makes a preview's host
-  rules answer an `x-dutiva-host` header. Before each Flutter build the
-  script rebuilds that app's browser core itself, so a stale git-ignored
-  `web/pkg` cannot be paired with a new application build. Wellness's
-  ear, Mira's web runtime and June's engine, and Invest's Tally web
-  runtime, are refreshed the same way from their pinned inputs. Each
-  hardened build writes `apps/<app>/build/web-deploy.env` (ignored by
-  git) with the checked-out revision and a hash of the required browser
-  files; assembly refuses an app whose marker is absent, whose revision
-  or files no longer match, or whose required runtime files are missing.
-  Production also refuses a build made from a dirty worktree. Every
-  source input is checked as one immutable committed revision: the
-  platform repository, HR's React repository and each product site
-  repository must be clean git worktrees, and the script records their
-  exact full 40- or 64-character commit object IDs in
-  `build/deploy/source-revisions.env`
-  after assembly. React and product-site builds carry source markers in
-  the ignored `build/deploy-inputs/` tree: assembly refuses a missing
-  marker, a dirty-source production build, a revision mismatch, or files
-  changed after the build. If an input moves or becomes dirty during the
-  build, production stops rather than deploying unverifiable source.
-  `--allow-incomplete-web` is a preview-only escape hatch and can never
-  be used with `--prod`. `--vault-passkey-preview` is preview-only too:
-  it builds Invest with ADR-0046's passkey-wrapped vault flag, requires
-  Invest to be rebuilt in the same run, records that in the marker, and
-  assembly refuses to reuse the build without the same flag.
-  When Invest's site ships, assembly also reads its two
-  `.well-known` verification files. Until the native release signing
-  fingerprint and Apple Team ID exist, the paired `REPLACE_WITH_…`
-  placeholders are an explicit deferred state: assembly warns and
-  continues. Production still refuses a missing or malformed JSON file,
-  a wrong app target, a partial migration (only one placeholder
-  replaced), a placeholder left beside a real release identifier, a
-  malformed Android SHA-256 signing fingerprint or a missing Apple Team
-  ID. HTTP 200 is not evidence that sign-in handoff verification is
-  ready.
-  `deploy/vercel.dart` writes the
-  routing and headers: the site's strict policy, the React CSP read from
-  the HR repo's `vercel.json`, and for each app cross-origin isolation, a
-  security policy that allows the Wasm build's code evaluation and the
-  app's own Supabase host, a permissions policy that allows the core's
-  synchronous requests and the lock's passkey, noindex and an uncached
-  page. HR, Careers and Library
-  may also read `blob:` addresses (a picked file is read through one);
-  Library may play media and frame a PDF from them (ADR-0055). Every app
-  page's policy names `frame-src https://models.dutiva.ca` for the shared
-  model store (ADR-0047); the store's frame answers with same-site CORP
-  and its own `require-corp` isolation. Deployment generation refuses an
-  app or store policy that omits those embedding requirements, and the
-  live smoke checks them.
-  `deploy/middleware.js` proxies the invest and wellness hosts, sends
-  www to the apex and hides the private prefixes; `deploy/sw.js`
-  retires the old service workers at `/sw.js`, `/app/sw.js` and
-  `/careers/portal/sw.js`.
-
-  The GitLab `deploy-web-production` job runs the same script on the
-  `dutiva-local` runner and is manual on `main`: merging prepares the
-  cutover, while the operator chooses when production moves. GitLab's
-  `production-web` resource group serializes manual runs so an older
-  assembly cannot finish after a newer one. It is
-  inert until protected CI/CD variables set `DUTIVA_WEB_DEPLOY=1`,
-  `DUTIVA_DEPLOY_GIT_TOKEN` (read access to the HR, Wellness and Invest
-  React repositories), `VERCEL_TOKEN`, and every product's public
-  `SUPABASE_URL` / `SUPABASE_ANON_KEY` pair (`HR_`, `PRESS_`, `OPS_`,
-  `SENTINEL_`, `WELLNESS_` and `INVEST_`; `INVEST_SITE_ANON_KEY` may
-  override Invest's site form). The job clones those three sibling
-  repositories shallowly, builds all eight browser apps and both React
-  sites, assembles one revision-marked deployment and deploys it through
-  `tool/vercel_deploy.py`: a standard-library-only implementation of
-  Vercel's documented REST API that uploads every staged file under its
-  SHA-1, creates the deployment from those exact file references, and waits
-  for a terminal state. No unpinned Vercel CLI or interactive CLI login is
-  deployment input. Do not connect the monorepo directly to Vercel:
-  its default build would bypass this assembly, routing and provenance
-  validation. A production deploy finishes with `tool/live_smoke.py`, the
-  anonymous canonical-host smoke: exact HR/Careers CORS origins, every
-  app's security/HSTS headers, the public legal page's tracker-free CSP,
-  and Invest app-link metadata — real identifiers once they exist, or
-  the explicitly deferred pre-release placeholder pair until then. The
-  same script is the manual GitLab
-  `live-production-smoke` job on `main`. It proves only anonymous browser
-  behavior; authenticated journeys, push delivery, physical voice/model
-  behavior and rollback rehearsal remain separate runtime evidence.
+  **Web assembly.** `dutiva-platform` is the only maintained source. Run
+  `tool/deploy_web.sh --build hr,careers,…|all --no-deploy` to assemble a
+  preview from the committed static site (`site/`), product Flutter web
+  builds, API functions and model store. Each app has its own origin and
+  `/app/` base path. `--test-hosts` permits preview host-header testing;
+  `--allow-incomplete-web` and `--vault-passkey-preview` remain preview-only.
+  The platform's core bridge and pinned runtime inputs are prepared before
+  Flutter builds. Existing build markers tie browser assets to the checkout
+  revision and required file hashes; absent, stale or changed assets fail
+  assembly. Source identifiers support exact full 40- or 64-character commit object IDs.
+  Product configuration uses the product's own public SUPABASE_URL/ANON_KEY
+  pair (HR/Careers share `HR_`; others use their own prefix); Library can
+  use its local vault. Never embed service credentials.
+  `deploy/vercel.dart` generates routing, CSP and origin-specific headers;
+  `deploy/middleware.js` handles isolated hosted apps and known public landing
+  redirects. The preview does not provide missing legacy public routes.
+  **Production is blocked** in the entry point and the CI production job.
+  The [roadmap](Roadmap.md#known-gaps) owns the replacement and verification
+  checklist, including public signing, staff moderation and app links.
+  Re-enable the immutable committed-source, clean-build and rollback checks
+  before any production deployment; retain one serialized production resource
+  group. The Vercel uploader and anonymous `tool/live_smoke.py` remain available
+  for the separately authorized release workflow. Anonymous smoke is not
+  authenticated, device or rollback evidence. Do not connect the monorepo
+  directly to Vercel or bypass the production guard.
   Dependency and secret review are ordinary merge checks: `osv-scan`
   scans the committed Cargo, Pub, npm and Deno locks through OSV (known
   vulnerabilities fail; unmaintained-package advisories print as
@@ -500,13 +427,4 @@ as the change that needs it:
 | `core/dutiva-core/export/pronunciation.json` (read by Wellness's `portal-voice`) | `core/dutiva-core/src/data/pronunciation.json` | `dart run tool/gen_pronunciation.dart` (`--check` verifies; [Mira's voice](Voice.md#how-she-says-words)) |
 | `packages/dutiva_l10n/native/android/invest/`, `native/apple/invest/Localizable.xcstrings` | `packages/dutiva_l10n/lib` (the entries named in `tool/gen_strings.dart`) | `dart run tool/gen_strings.dart` ([Internationalization](Internationalization.md#native-clients)) |
 
-The manual production deployment also requires `DUTIVA_LOCAL_RUNNER=1`
-so the Rust and Dart gates run before deployment. Set protected
-`DUTIVA_DEPLOY_HR_SHA`, `DUTIVA_DEPLOY_WELLNESS_SHA` and
-`DUTIVA_DEPLOY_INVEST_SHA` to reviewed full commit object IDs for the
-release; the current sibling repositories use Git's SHA-256 object format,
-so those pins are 64 lowercase hex characters, while a SHA-1 input remains
-40. `tool/checkout_pinned_source.sh` initializes the matching object format,
-fetches exactly that commit, and refuses a missing, malformed, mismatched or
-reused input. No moving sibling branch is used. Confirm the runner and
-merge-success project setting separately.
+Production release is currently blocked; do not set or use legacy sibling-repository pins or fetch tokens. See [the cutover gaps](Roadmap.md#known-gaps).

@@ -5,6 +5,16 @@
 **Machine-readable manifest:** [`apps/imported-personal-sources.json`](../../apps/imported-personal-sources.json)
 **Evidence:** [Personal app source import validation](../validation/personal-app-source-import.md)
 
+[Lire le survol en français (à réviser)](../fr/Imported-personal-apps.md)
+
+## Overview
+
+[Dutiva Économie and Dutiva Intelligence](../adr/0056-product-consolidation.md) are the approved product directions. KindBudget, Nova and GenAI are existing app implementations brought into this repository for consolidation. They are not three additional integrated Dutiva products. KindBudget is a standalone Android app input; Nova is the user-facing assistant input; standalone GenAI is a reference and extraction input, not a separate future assistant product. The details below distinguish transferred source from completed integration.
+
+[Understanding Dutiva](../README.md)
+
+## More technical details
+
 ## What is here
 
 Three GitHub-hosted personal app repositories were transferred into this
@@ -17,8 +27,7 @@ repository as exact tracked-file snapshots of their `main` branches:
 | `apps/genai/` | [`MartinConstantineau-code/GenAI`](https://github.com/MartinConstantineau-code/GenAI) | `44e882ceefb9ca2e01b367babee45884ef9609a4` | Standalone GenAI reference/prototype for the merged Dutiva Intelligence product, not a separate user-facing product |
 
 The initial transfer was a snapshot, not a Git-history import. Source
-branch/tag history and draft pull-request branches remain in the source
-repositories. The manifest records the exact source commits, file counts,
+branch/tag history and draft pull-request branches were not imported; do not rely on their availability. The manifest records the exact source commits, file counts,
 byte counts and the draft pull-request heads known at transfer time.
 
 Current content is one step newer for two inputs: `apps/kindbudget/` now
@@ -43,11 +52,7 @@ consolidation record ([ADR-0056](../adr/0056-product-consolidation.md)), and it
 does not authorize expanding Firebase, Supabase or other managed-database
 dependence.
 
-New consolidation work should happen here rather than in the source GitHub
-repositories after this import lands. The source repositories remain
-non-deleted preservation and pull-request history; do not make the
-same product change in both places. Do not archive or delete them until the
-remaining merged source branches and preservation decision are explicitly resolved.
+New consolidation work belongs only in `dutiva-platform`. The imported commits record provenance; the old repositories are retired and must not be required for new work or builds.
 
 Nova is the implementation path for the merged user-facing assistant product,
 Dutiva Intelligence. Standalone GenAI is not a separate shipping product; it

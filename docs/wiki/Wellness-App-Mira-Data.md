@@ -1,5 +1,9 @@
 # Wellness app: Mira and member data
 
+Santé offers choices about Mira and processing of your information. The details below describe the settings and provider behavior; they do not authorize new processing. See [Memory and AI](Memory-and-AI.md).
+
+## More technical details
+
 ## Contents
 
 - [Mira & your data](#mira--your-data)

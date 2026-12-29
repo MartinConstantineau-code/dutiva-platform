@@ -16,7 +16,7 @@ lib/pages/             One file per page: home and privacy, sides (For you, For
                        Sentinel: in development); parts.dart, the shared cards
 lib/hr_pages.dart      Renders HR's carried pages from content/hr/*.json
 lib/build.dart         Builds every page, the hashed assets, 404, sitemap, robots
-content/hr/            HR's pages as JSON, from tool/import_hr (never edit)
+content/hr/            Carried HR page JSON, maintained and reviewed in this repository
 assets/site.css        The look, over the generated tokens
 assets/tokens.css      Generated from packages/dutiva_design/tokens/dutiva.json
 public/                The built site, committed; Vercel serves it as it is
@@ -71,7 +71,7 @@ dart run tool/build.dart                # after any change: rebuilds public/
 dart run tool/build.dart --preview      # every price shown, into build/preview/ (not public/)
 dart run tool/serve.dart                # http://localhost:4321, with clean URLs
 dart run tool/gen_tokens.dart           # after the platform's dutiva.json changes
-node tool/import_hr/import_hr.mjs ../../dutiva-hr   # re-carry HR's pages (needs its node_modules)
+# Historical import tooling is not a current build prerequisite.
 ```
 
 ## Before committing
@@ -92,9 +92,4 @@ script allowed, the site's own theme switch). The site sets no cookies and
 loads nothing from another origin; the theme choice stays in the visitor's
 browser.
 
-One Vercel project serves this site with every app (ADR-0043); the
-hosting config in `deploy/` reads this folder's `vercel.json` headers and
-`redirects.json`. HR's old interactive pages (contact, status, the
-jurisdiction tool, the job board) are built here now, in `lib/pages/support.dart`
-(now consolidated in ADR-0043); its React build keeps only its shell routes
-(signing, the demo, the job board's postings, the workspace confirmation).
+The platform-only preview uses this static site and the isolated product apps. The former deployment combined legacy public routes; production cutover is blocked until the [remaining route and release checks](../docs/wiki/Roadmap.md#known-gaps) are satisfied. HR's old interactive public pages (contact, status, jurisdiction tool, job board front page) have implementations here; other routes need explicit replacement or retirement.

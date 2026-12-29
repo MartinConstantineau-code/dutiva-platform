@@ -1,5 +1,23 @@
 # Careers app
 
+[Lire le survol en français (à réviser)](../fr/Careers-App.md)
+
+## Overview
+
+**Dutiva Carrières** is the [current product name](../brand/product-names.md). The implementation reference below retains the earlier name, Careers, used by the code and existing app strings.
+
+**Purpose.** Carrières is the job candidate’s app. Employers make hiring decisions.
+
+**What you can do.** Sign up with an emailed code, create a profile, apply for jobs and request a copy or deletion of your information. See [what it shows](#what-it-shows).
+
+**Your information and choices.** Careers uses HR’s account service but keeps its own app vault and sign-in. Claire can prepare applications; automatic sending is a separate job-search setting that needs explicit consent and a daily limit. An unconfirmed delivery is not automatically sent again. See [Claire’s suggestions](#claires-suggestions).
+
+**Availability and limits.** The public job board and signed-in app have different roles. The app needs configured server settings, and native app-link credentials still require release setup. See [the web app](#the-web-app), [native clients](#android-and-ios) and [build and test modes](Testing.md#build-and-test-modes).
+
+For shared information boundaries, see [Privacy and security](../README.md#privacy-and-security). For other shared topics, return to [Understanding Dutiva](../README.md). For deeper product rules, see [the detailed product reference](Core-Careers.md).
+
+## More technical details
+
 Back to [Home](Home.md). Dutiva Careers' Flutter app (`apps/careers`,
 package `dutiva_careers`), the candidate's side of Dutiva Web
 ([ADR-0051](../adr/0051-hr-careers.md)): phone first, a rail on
@@ -136,7 +154,7 @@ it. Applying in the candidate's name is theirs to agree to on the agent's
 page: choosing it shows the consent in its own words with their daily
 limit, and nothing changes until "I agree"; the page then says when they
 agreed and up to how many a day, with "Stop applying for me". A higher
-limit asks again. The server's check holds the same rule. Settings hold the level, pause,
+limit asks again. The server's check holds the same rule. An unconfirmed package is not automatically retried: the [agent screen](../../apps/careers/lib/agent.dart) offers closure, not another send. The [app tests](../../apps/careers/test/app_test.dart) cover that state in English and French. Settings hold the level, pause,
 Look now and "What Claire did". The `CorePort` calls are named
 `assistant…`, since `agent…` is the job-search agent's.
 
@@ -180,18 +198,11 @@ signing fingerprint and Apple team ID are known.
 
 ## Android and iOS
 
-`android/` (store ID `ca.dutiva.careers`, permanent once published; the
-build file follows Invest's: the NDK the Rust core is built with, Android
-8.0 and up, the upload key from `android/key.properties` or
-`DUTIVA_UPLOAD_*`, nothing backed up). The launcher and adaptive
-icons are the briefcase (`tool/brand_icons.py careers`), with a themed monochrome
-variant; the launch screen is the shared light or dark page with the app's
-mark. iOS carries the same mark and launch screen. A native Careers link is
+Android store ID: `ca.dutiva.careers`. Product mark: briefcase
+(`tool/brand_icons.py careers`). See [shared native packaging](Architecture.md#shared-native-packaging)
+for the common build, signing, backup, icon and launch-screen rules. A native Careers link is
 read both when it cold-starts the app (`app_links`' initial link) and when it
-arrives while the app is already running. Under the assistant's settings, "Sync while the
-app is closed" schedules the look about once an hour on Android and through BGTaskScheduler on iOS, which chooses when it runs (synced first), and "Tell me
-when a suggestion waits" a quiet notification, never what it is
-(`lib/background_look.dart`, `dutiva_notice`; [ADR-0047](../adr/0047-ai-speech-autonomy.md)).
-Off by default. Checked on an Android 17 emulator with a synthetic candidate:
+arrives while the app is already running. See [shared background sync and suggestions](Sync.md#background-sync-and-suggestions)
+for the settings and privacy rules. Product-specific evidence follows. Checked on an Android 17 emulator with a synthetic candidate:
 the closed worker completed live server reads. No quiet word has been posted
 there because the account had no awaiting application package.

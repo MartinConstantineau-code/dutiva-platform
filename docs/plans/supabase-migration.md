@@ -1,12 +1,19 @@
 # Supabase migration plan
 
 **Status:** active staged implementation plan under accepted ADR-0045 (reconciled 2026-12-29)
+**Next review:** Before any provider change, production migration or decommission action; follow the operational gates and product-specific evidence.
 **Authority:** execution sequencing, not new decision, implementation or production authorization.
 **Package:** [Backend architecture index](../architecture/backend/README.md)
 **Decision record:** [ADR-0045](../adr/0045-local-first-storage-backend.md) (successor to archived ADR-0040)
 **Target architecture:** [backend target architecture](../architecture/backend/architecture.md)
 **Historical context:** [Supabase migration documentation audit](../architecture/backend/supabase-migration-audit.md)
 **Operational deletion gates:** [decommission runbook](../operations/supabase-decommission-runbook.md)
+
+## How to read this plan
+
+This plan sequences a gradual move away from depending on Supabase. Existing hosted products stay in place until each replacement is ready and verified. The [backend target](../architecture/backend/architecture.md) explains the direction; the [decommission runbook](../operations/supabase-decommission-runbook.md) owns the operational gates.
+
+## More technical details
 
 ## Contents
 

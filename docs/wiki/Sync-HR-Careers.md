@@ -1,5 +1,9 @@
 # Sync: HR and Careers
 
+Personnel and Carrières distinguish personal candidate records from shared organization records. The service checks competing edits before accepting changes. This reference explains the exact behavior; see [keeping information in sync](Sync.md).
+
+## More technical details
+
 ## Contents
 
 - [Careers candidate-owned rows](#careers-candidate-owned-rows)

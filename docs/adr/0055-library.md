@@ -5,6 +5,12 @@
 **Consolidates:** ADR-0028, ADR-0029.
 **Implementation status:** decision truth only; see wiki and validation for current state
 
+## In plain language
+
+Archive is a separate encrypted personal file vault. Sharing is deliberate. Losing devices and recovery material may mean losing files; the service must not gain hidden access to readable file contents.
+
+The binding decision follows. See the [product and platform guides](../README.md) for current behavior and limitations.
+
 ## Decision
 
 ### 1. Library is a separate personal encrypted file vault

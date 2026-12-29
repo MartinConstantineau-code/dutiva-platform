@@ -1,5 +1,9 @@
 # Sync: Press
 
+Communication checks that a shared record is still at the version a person edited before accepting the edit. It does not silently overwrite a newer shared record. See [keeping information in sync](Sync.md).
+
+## More technical details
+
 ## Contents
 
 - [Press mutable desk rows](#press-mutable-desk-rows)

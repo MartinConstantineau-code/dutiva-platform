@@ -6,6 +6,10 @@
 **Migration:** [Supabase migration plan](../../plans/supabase-migration.md)
 **Related:** [Integrated platform target](../target.md) · [Library pilot](../../plans/library-pilot.md) · [Historical migration audit](supabase-migration-audit.md)
 
+This is the direction for services outside the device. Dutiva aims to use small, product-specific services for real shared needs rather than depend on one provider. See [the current services](../../wiki/Backend.md) for implementation status.
+
+## More technical details
+
 ## Contents
 
 - [1. Architecture in one paragraph](#1-architecture-in-one-paragraph)

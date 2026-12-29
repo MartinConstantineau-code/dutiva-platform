@@ -12,13 +12,20 @@ voice sources now consolidated in [ADR-0047](../adr/0047-ai-speech-autonomy.md),
 the PCM player, the app on the plan, and the recorded pack's place; its
 server and recordings are not (see [Ready for June on the
 device](#ready-for-june-on-the-device)). The listening test is underway
-(2026-11-12) and June's model is not chosen. Questions remain (below).
+(2026-11-12), when June's model was not yet chosen. Later selection and release gates are explained below.
+**Next review:** Before device release, activation of any speech service, or relying on donor/recording approvals; use the current AI decision and Voice page.
 **Source:** the Mira handoff bundle (`mira-handoff.zip`, built
 2026-11-12): its brief (`CLAUDE.md`), `docs/avatar-guide.md`,
 `docs/voice-guide.md`, `avatar/` (the figure), `voice/engine/`
 (`voice-engine.js`, the runtime), `voice/studio/` (the speech studio and
 server, Python), `voice/packs/` and `voice/shared/VOICE-SOURCES.md`. Its
 engine checks pass here (`node voice/tests/engine_unit.js`, 46 of 46).
+
+## How to read this plan
+
+This is the dated delivery history and remaining work for Mira’s illustrated face and video call. Earlier host and model proposals below are not current approvals: the November 21 decision selected local June (Pocket TTS), not a June voice server. Use [current voice behavior](../wiki/Voice.md), [the binding AI decision](../adr/0047-ai-speech-autonomy.md) and [the preserved decision history](../validation/0004-voice-history.md) before acting on the old questions. Donor review, recordings, release eligibility and real-device evidence remain separate.
+
+## More technical details
 
 ## What the bundle is
 
@@ -137,8 +144,8 @@ browser tests move there as TypeScript (permission given 2026-11-12).
 Added 2026-11-12, after the founder asked that the architecture be
 ready for the future: June may one day run on the member's own device
 (Android phones and tablets, arm64-v8a and x86_64; iOS; Chromebooks and
-Linux laptops; not Wear OS). Nothing here is built. This section says
-what C2 must do so that a June on the device later plugs in, instead of
+Linux laptops; not Wear OS). At the time of this note, nothing here was built. This dated section says
+what C2 was intended to do so that a June on the device later plugs in, instead of
 forcing a rewrite. The decisions are
 [ADR-0047](../adr/0047-ai-speech-autonomy.md).
 
@@ -368,6 +375,10 @@ If it is accepted, it replaces the order below.
 | Two binding surfaces: every new type lands in both, with the Kotlin and Swift checks | Keep the C2 surface to what the list above needs; nothing for the device until the crate exists |
 
 ## Questions for you
+
+These are the questions as recorded during the November design work. Do not
+reopen answered questions or treat the former host proposal as authority.
+See the reading note above for the later decision and remaining gates.
 
 1. **French.** Bilingual is a non-negotiable, and June's donor is
    anonymous and cannot be asked for French. Options: (a) June speaks

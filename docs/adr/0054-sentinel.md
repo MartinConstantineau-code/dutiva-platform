@@ -5,6 +5,12 @@
 **Consolidates:** Sentinel portions of ADR-0019, ADR-0024, ADR-0037.
 **Implementation status:** decision truth only; see wiki and validation for current state
 
+## In plain language
+
+Contrôle supports security assessment and evidence, with controlled managed protection as a conditional direction. No assessment guarantees safety, and assistant output does not authorize device changes.
+
+The binding decision follows. See the [product and platform guides](../README.md) for current behavior and limitations.
+
 ## Decision
 
 ### 1. Sentinel is a self-serve organization security product

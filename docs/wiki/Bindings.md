@@ -1,5 +1,9 @@
 # Bindings
 
+Dutiva uses adapters so apps written for different devices can call the same underlying product rules. The adapters translate requests and results rather than making separate business decisions. See [the shared core](Core.md).
+
+## More technical details
+
 ## Contents
 
 - [The parity rule](#the-parity-rule)
