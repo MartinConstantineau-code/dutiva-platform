@@ -88,7 +88,7 @@ Mapping recommendations:
 
 1. Treat these as Économie budget categories.
 2. Preserve monthly limit exactly.
-3. Preserve icon/color keys as presentation metadata where the new design system has equivalents; otherwise map to a neutral token and count the repair.
+3. Preserve icon/color keys verbatim as presentation metadata. The target design system should render unknown legacy keys through a neutral token fallback without rewriting the stored value; replacing them during import would lose source evidence. New target writes must use valid design-system keys.
 4. Use archive semantics in the target rather than destructive deletion when transaction history exists.
 5. Treat budget categories as spending buckets, not as required labels for every transaction type. Income and transfer rows may carry a source label, but they do not need a spending-bucket reference.
 6. Provide a built-in uncategorized/`General` spending category for blank/uncategorized expense/refund transactions. It must be a stable semantic built-in whose display name comes from bilingual catalogue strings, not an English word hardcoded as localization truth; user-created category names remain member-entered free text. Legacy `general`/`General` is usually this virtual fallback rather than proof that a user-created category row exists. If source rows reference a missing spending category, map only after explicit import policy records the fallback; never invent transaction amounts.
