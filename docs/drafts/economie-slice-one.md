@@ -269,7 +269,7 @@ They become inputs to later explicitly scoped slices.
 Slice one creates a new product vault and never writes back to KindBudget. Therefore:
 
 - KindBudget remains the authoritative source for any existing transitional data during slice one;
-- import is copy-only, merge-only and repeatable only through explicit idempotent behavior: identical rows skip, conflicting keys refuse, and absent/tombstoned source rows never delete target rows;
+- import is copy-only, merge-only and repeatable only through explicit idempotent behavior: identical rows skip, conflicting legacy rows are previewed/refused rather than overwritten, and absent/tombstoned source rows never delete target rows; native restore remains stricter and refuses the whole restore on conflict;
 - import inserts historical rows without replaying account effects because source account balances are already current;
 - rollback means deleting or ignoring the new Économie vault, not reversing shared production state;
 - no transitional user is cut over by this slice;
