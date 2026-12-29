@@ -351,7 +351,7 @@ impl EconomieCore {
     pub fn accounts(&self) -> Result<Vec<EconomieAccount>>;
     pub fn add_account(&self, input: NewEconomieAccount) -> Result<String>;
     pub fn update_account(&self, id: &str, input: EconomieAccountPatch) -> Result<()>;
-    pub fn reconcile_account(&self, id: &str, actual_balance_minor: i64, at_ms: i64) -> Result<i64>;
+    pub fn reconcile_account(&self, id: &str, input: EconomieReconciliation) -> Result<i64>;
     pub fn archive_account(&self, id: &str) -> Result<()>;
     pub fn account_summary(&self, at_ms: i64) -> Result<EconomieAccountSummary>;
 
@@ -395,7 +395,7 @@ impl EconomieCore {
 Design constraints:
 
 - member-entered amounts arrive as text, never as binary floating-point numbers;
-- calendar-sensitive inputs explicitly carry an IANA timezone or equivalent client-supplied timezone descriptor. Transactions should carry a member-intended civil date plus an optional occurred-at instant: the civil date is authoritative for display/month totals, while a real instant remains useful for ordering and reconciliation-cutoff comparisons. Date-only entries must not gain a fake exact time; legacy instants are compatibility evidence and may be synthetic local noon rather than real event time. Recurring due dates should be civil local dates rather than instants; “today”, period keys and recurrence advancement must not depend on hidden ambient test/runtime timezone state;
+- calendar-sensitive inputs explicitly carry an IANA timezone or equivalent client-supplied timezone descriptor. Reconciliation input carries both the exact cutoff instant and the member-intended reconciliation civil date rather than deriving one ambiguously later; Transactions should carry a member-intended civil date plus an optional occurred-at instant: the civil date is authoritative for display/month totals, while a real instant remains useful for ordering and reconciliation-cutoff comparisons. Date-only entries must not gain a fake exact time; legacy instants are compatibility evidence and may be synthetic local noon rather than real event time. Recurring due dates should be civil local dates rather than instants; “today”, period keys and recurrence advancement must not depend on hidden ambient test/runtime timezone state;
 - all list/query APIs need bounded paging before large histories exist;
 - mutating methods use SQLite transactions internally and return stable ids/reports;
 - import/restore apply must not blindly trust a stale preview. Either the apply call revalidates under the write transaction and refuses when the outcome differs from the member-confirmed preview, or preview returns a compare token that apply checks; silent stale-count application is not acceptable;
