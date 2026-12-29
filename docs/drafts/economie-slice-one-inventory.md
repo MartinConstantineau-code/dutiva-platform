@@ -191,7 +191,7 @@ KindBudget has **two user-facing encrypted backup formats**, chosen by account m
 | Local-account document backup | `KINDBUDGET-LOCAL-BACKUP-1` | owner plus `documents[]`; each document has collection, id, canonical payload, timestamps, revision and tombstone flag | 16 MiB | support as the primary import format |
 | Signed-in/Firestore record backup | `KINDBUDGET-BACKUP-1` | owner plus `records[]`; each record has collection enum, id and flattened `fields` | 8 MiB | support in the same importer if possible, because a member may not know which format their backup screen produced |
 
-Both use the same passphrase envelope machinery: PBKDF2-HMAC-SHA256 (600,000 iterations) and AES-256-GCM, a 16-byte salt, 12-byte IV, 16-byte authentication tag, passphrase length 12–256 UTF-16 code units in the Kotlin implementation, and bounded file size. The encrypted payload is versioned JSON.
+Both use the same passphrase envelope machinery: PBKDF2-HMAC-SHA256 (600,000 iterations) and AES-256-GCM, a 16-byte salt, 12-byte IV, 16-byte authentication tag, passphrase length 12–256 UTF-16 code units in the Kotlin implementation, and bounded file size. The encrypted payload is versioned JSON. Passphrases are exact character sequences: the backup UI does not trim or Unicode-normalize them, so leading/trailing spaces and visually distinct Unicode forms are different secrets. Économie must preserve that behavior for compatibility and make it clear in copy.
 
 ### 5.1 Signed-in record-backup mapping differences
 
@@ -539,6 +539,7 @@ Backup/import vectors:
 - truncated file;
 - authentication-tag tampering;
 - non-ASCII passphrase compatibility and Unicode/length semantics against vectors generated from the Android/Kotlin implementation before Rust compatibility is claimed;
+- leading/trailing-space and visually similar non-normalized passphrases remain distinct;
 - unsupported version/magic;
 - fractional legacy cents;
 - conflicting legacy exact/inexact money fields;
