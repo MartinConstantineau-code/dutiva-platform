@@ -65,7 +65,7 @@ The first slice includes only these member-visible capabilities:
    - copy must consistently say these are member-maintained ledger balances, not live bank/issuer balances;
    - credit-limit and liability semantics;
    - reconciliation timestamp behavior needed for edit/delete correctness;
-   - account archiving rather than destructive deletion when history exists, with dependent active recurring rules blocking archive until paused/reassigned;
+   - account archiving rather than destructive deletion when history exists, with dependent active recurring rules blocking archive until paused/reassigned and archived dependencies blocking later rule reactivation;
    - core-owned exact account summaries where shown, never UI-local financial arithmetic;
 
 3. **Budget categories**
