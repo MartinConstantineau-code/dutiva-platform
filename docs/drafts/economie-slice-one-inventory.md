@@ -428,6 +428,9 @@ CREATE TABLE economie_accounts (
   archived_at_ms INTEGER,
   created_at_ms INTEGER NOT NULL CHECK (created_at_ms > 0),
   updated_at_ms INTEGER NOT NULL CHECK (updated_at_ms >= created_at_ms),
+  CHECK (legacy_source IS NULL OR legacy_source IN ('kindbudget-local-backup-1','kindbudget-backup-1')),
+  CHECK ((legacy_source IS NULL) = (legacy_source_id IS NULL)),
+  CHECK (legacy_source_id IS NULL OR length(legacy_source_id) BETWEEN 1 AND 128),
   CHECK ((account_type = 'credit_card') OR credit_limit_minor = 0),
   CHECK ((last_reconciled_at_ms = 0) = (last_reconciled_on IS NULL)),
   CHECK (archived_at_ms IS NULL OR archived_at_ms >= created_at_ms)
@@ -445,6 +448,9 @@ CREATE TABLE economie_categories (
   archived_at_ms INTEGER,
   created_at_ms INTEGER NOT NULL CHECK (created_at_ms > 0),
   updated_at_ms INTEGER NOT NULL CHECK (updated_at_ms >= created_at_ms),
+  CHECK (legacy_source IS NULL OR legacy_source IN ('kindbudget-local-backup-1','kindbudget-backup-1')),
+  CHECK ((legacy_source IS NULL) = (legacy_source_id IS NULL)),
+  CHECK (legacy_source_id IS NULL OR length(legacy_source_id) BETWEEN 1 AND 128),
   CHECK ((semantic_key IS NULL AND name IS NOT NULL) OR (semantic_key IS NOT NULL AND name IS NULL)),
   CHECK (semantic_key IS NOT NULL OR monthly_limit_minor IS NOT NULL),
   CHECK (archived_at_ms IS NULL OR archived_at_ms >= created_at_ms)
@@ -477,6 +483,9 @@ CREATE TABLE economie_transactions (
   legacy_debt_balance_reduction_minor INTEGER,
   created_at_ms INTEGER NOT NULL CHECK (created_at_ms > 0),
   updated_at_ms INTEGER NOT NULL CHECK (updated_at_ms >= created_at_ms),
+  CHECK (legacy_source IS NULL OR legacy_source IN ('kindbudget-local-backup-1','kindbudget-backup-1')),
+  CHECK ((legacy_source IS NULL) = (legacy_source_id IS NULL)),
+  CHECK (legacy_source_id IS NULL OR length(legacy_source_id) BETWEEN 1 AND 128),
   CHECK (entry_type = 'transfer' OR amount_minor <= 100000000),
   CHECK (entry_type NOT IN ('expense','refund') OR category_id IS NOT NULL),
   CHECK (is_pre_tax_income = 0 OR entry_type = 'income'),
@@ -511,6 +520,9 @@ CREATE TABLE economie_recurring_rules (
   archived_at_ms INTEGER,
   created_at_ms INTEGER NOT NULL CHECK (created_at_ms > 0),
   updated_at_ms INTEGER NOT NULL CHECK (updated_at_ms >= created_at_ms),
+  CHECK (legacy_source IS NULL OR legacy_source IN ('kindbudget-local-backup-1','kindbudget-backup-1')),
+  CHECK ((legacy_source IS NULL) = (legacy_source_id IS NULL)),
+  CHECK (legacy_source_id IS NULL OR length(legacy_source_id) BETWEEN 1 AND 128),
   CHECK (entry_type NOT IN ('expense','refund') OR category_id IS NOT NULL),
   CHECK (archived_at_ms IS NULL OR archived_at_ms >= created_at_ms)
 ) STRICT;
