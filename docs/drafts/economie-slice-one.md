@@ -76,7 +76,7 @@ The first slice includes only these member-visible capabilities:
 
 4. **Transactions**
    - expense, refund, income and transfer entries;
-   - exact positive amount, currency, category where applicable, optional account, optional note, and member-intended civil date plus exact occurred-at instant; mood input is excluded unless separately promoted from import-provenance preservation;
+   - exact positive amount, currency, category where applicable, optional account, optional note, member-intended civil date and optional occurred-at instant only when real/legacy evidence exists; mood input is excluded unless separately promoted from import-provenance preservation;
    - transfer linkage without duplicate independent rows;
    - edit and delete behavior that reverses only known exact account effects;
    - no inferred legacy account effect except through an explicit reviewed import rule.
@@ -161,7 +161,7 @@ Money rules must be stricter than “use decimal somewhere in the UI”:
 
 - public core input accepts member-entered decimal text through one shared parsing path;
 - canonical arithmetic uses exact minor units or exact fixed-precision decimal without binary floating point;
-- calendar behavior is explicit-timezone behavior: month boundaries and “today” use the member/device timezone supplied across the binding; native transactions store the member-intended civil date for display/month totals alongside the exact occurred-at instant for ordering/reconciliation; recurring due dates are civil local dates rather than UTC instants, and period keys use the stored due civil date rather than hidden ambient timezone state;
+- calendar behavior is explicit-timezone behavior: month boundaries and “today” use the member/device timezone supplied across the binding; native transactions store the member-intended civil date for display/month totals and store an occurred-at instant only when actually known, never a fabricated exact time for date-only input; recurring due dates are civil local dates rather than UTC instants, and period keys use the stored due civil date rather than hidden ambient timezone state;
 - stored amounts are exact integer minor units or exact decimal text, with one documented conversion boundary;
 - no `f32`, `f64`, JavaScript `number` arithmetic or model-produced numeric type participates in money calculation;
 - every currency is explicit at the account/transaction boundary;
@@ -176,7 +176,7 @@ Initial schema tables, subject to migration naming at implementation time:
 
 - `economie_accounts`: stable id, name, type, currency, signed balance minor units, credit limit minor units, inert legacy default-account provenance, reconciliation timestamp, created/updated/archive state;
 - `economie_categories`: stable id, user-entered name or built-in semantic key, icon/color keys, monthly limit minor units, created/updated/archive state;
-- `economie_transactions`: stable id, title, positive amount minor units, currency, category reference plus preserved category label, optional expense-scoped mood tag, note, civil occurred date plus exact occurred-at instant, entry type, account reference, exact account delta, transfer target, native recurring-occurrence provenance, tax/import provenance fields only where supported, created/updated state;
+- `economie_transactions`: stable id, title, positive amount minor units, currency, category reference plus preserved category label, optional expense-scoped mood tag, note, civil occurred date plus optional occurred-at instant, entry type, account reference, exact account delta, transfer target, native recurring-occurrence provenance, tax/import provenance fields only where supported, created/updated state;
 - `economie_recurring_rules`: stable id, title, amount, currency, entry type, category/account references, cadence, civil next-due date, active state, last logged period, anchor day, created/updated state;
 - `economie_backup_receipts` or equivalent local evidence rows for export/restore/import outcomes.
 
@@ -430,7 +430,7 @@ The implementation inventory contains the detailed subchoices. To avoid turning 
 
 1. **Identity and platform surface:** use `economie` for code identifiers and `Dutiva Économie` for display; Flutter/frb is required; defer native UniFFI unless a real companion surface is in scope; implement browser support without durability/security claims until browser evidence exists.
 2. **Money and account boundaries:** use explicit currency with CAD-only slice-one storage unless a bounded exponent design is approved; preserve ordinary-entry and transfer/card-payment ceiling distinctions; make account type/currency immutable after creation; reject new future-dated ordinary entries unless a real pending-entry model is later designed.
-3. **Calendar and reconciliation:** store member-intended civil transaction dates alongside exact instants, store recurring due occurrences as civil dates, use manual one-at-a-time occurrence review, and surface/refuse ambiguous same-day date-only ordering around reconciliation rather than silently trusting synthetic noon instants.
+3. **Calendar and reconciliation:** store member-intended civil transaction dates alongside optional real/legacy instants without fabricating time for date-only entries, store recurring due occurrences as civil dates, use manual one-at-a-time occurrence review, and surface/refuse ambiguous same-day date-only ordering around reconciliation rather than silently trusting synthetic noon instants.
 4. **Feature scope:** keep slice one narrow by deferring active mood UX, arithmetic-expression entry, split/tax/tip helpers, budget-limit transfers, default-account selection, app-lock/passkey hardening and human-readable export unless one is explicitly promoted; use archive rather than destructive account/category deletion and refuse archive while active recurring rules still depend on the item.
 5. **Budget presentation:** keep exact signed net arithmetic internally; make refund-heavy net credit, overspend and positive-room aggregation explicit in copy rather than hiding them through clamping.
 6. **Backup and recovery:** use a compatibility-oriented passphrase envelope for KindBudget import but a distinct logical versioned Économie format for native backup; treat encrypted backup/restore as the slice-one recovery mechanism; choose native size/row limits only after measurement.
