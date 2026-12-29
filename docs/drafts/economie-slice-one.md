@@ -320,6 +320,7 @@ The slice is not complete merely because code compiles. Evidence must cover:
 13. erase-all-local-data removes vault/key/browser artifacts rather than merely hiding rows;
 14. English/French copy parity, both themes, narrow/wide layouts and reduced-motion behavior;
 15. browser persistence/degraded-state evidence before any browser durability claim.
+16. measured backup/export/import time and memory at representative data sizes, including passphrase KDF cost and large-history paging behavior.
 
 Evidence belongs in `docs/validation/economie-slice-one.md` once implementation exists, with machine-checkable vectors where practical.
 
