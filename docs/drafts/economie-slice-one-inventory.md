@@ -440,7 +440,7 @@ CREATE TABLE economie_transactions (
   amount_minor INTEGER NOT NULL CHECK (amount_minor BETWEEN 1 AND 1000000000),
   currency TEXT NOT NULL CHECK (currency = 'CAD'),
   category_id TEXT REFERENCES economie_categories(id),
-  category_name TEXT NOT NULL CHECK (length(category_name) BETWEEN 1 AND 40),
+  category_name TEXT CHECK (category_name IS NULL OR length(category_name) BETWEEN 1 AND 40),
   mood_tag TEXT CHECK (mood_tag IS NULL OR mood_tag IN ('planned','essential','treat','impulse')),
   note TEXT CHECK (note IS NULL OR length(note) <= 200),
   occurred_on TEXT NOT NULL CHECK (occurred_on GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
@@ -463,10 +463,14 @@ CREATE TABLE economie_transactions (
   updated_at_ms INTEGER NOT NULL CHECK (updated_at_ms >= created_at_ms),
   CHECK (entry_type = 'transfer' OR amount_minor <= 100000000),
   CHECK (entry_type NOT IN ('expense','refund') OR category_id IS NOT NULL),
+  CHECK (entry_type NOT IN ('expense','refund') OR category_name IS NOT NULL),
   CHECK (is_pre_tax_income = 0 OR entry_type = 'income'),
   CHECK (is_tax_deductible = 0 OR entry_type = 'expense'),
   CHECK (mood_tag IS NULL OR entry_type = 'expense'),
   CHECK (tax_category IS NULL OR is_tax_deductible = 1),
+  CHECK (account_delta_minor IS NULL OR abs(account_delta_minor) <= 1000000000),
+  CHECK (transfer_to_account_delta_minor IS NULL OR abs(transfer_to_account_delta_minor) <= 1000000000),
+  CHECK (legacy_debt_balance_reduction_minor IS NULL OR legacy_debt_balance_reduction_minor BETWEEN 0 AND 1000000000),
   CHECK (transfer_to_account_id IS NULL OR account_id IS NOT NULL),
   CHECK (transfer_to_account_id IS NULL OR transfer_to_account_id <> account_id),
   CHECK ((recurring_rule_id IS NULL) = (recurring_period_key IS NULL))
@@ -479,7 +483,7 @@ CREATE TABLE economie_recurring_rules (
   currency TEXT NOT NULL CHECK (currency = 'CAD'),
   entry_type TEXT NOT NULL CHECK (entry_type IN ('expense','refund','income')),
   category_id TEXT REFERENCES economie_categories(id),
-  category_name TEXT NOT NULL CHECK (length(category_name) BETWEEN 1 AND 40),
+  category_name TEXT CHECK (category_name IS NULL OR length(category_name) BETWEEN 1 AND 40),
   account_id TEXT REFERENCES economie_accounts(id),
   cadence TEXT NOT NULL CHECK (cadence IN ('weekly','biweekly','semimonthly','monthly')),
   next_due_on TEXT NOT NULL CHECK (next_due_on GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
@@ -492,7 +496,8 @@ CREATE TABLE economie_recurring_rules (
   archived_at_ms INTEGER,
   created_at_ms INTEGER NOT NULL CHECK (created_at_ms > 0),
   updated_at_ms INTEGER NOT NULL CHECK (updated_at_ms >= created_at_ms),
-  CHECK (entry_type NOT IN ('expense','refund') OR category_id IS NOT NULL)
+  CHECK (entry_type NOT IN ('expense','refund') OR category_id IS NOT NULL),
+  CHECK (entry_type NOT IN ('expense','refund') OR category_name IS NOT NULL)
 ) STRICT;
 ```
 
@@ -512,7 +517,7 @@ Important schema-review caveats:
 - `legacy_default_account` is inert provenance because default-account selection is convenience state, not exact financial truth. Slice one defers active default-account behavior; any later feature needs explicit target-owned settings rather than treating imported flags as authoritative.
 - `last_reconciled_at_ms = 0` means never reconciled in the source model; requiring a positive timestamp would reject ordinary never-reconciled legacy accounts.
 - Recurring `account_id` must tolerate absent legacy linkage; blank source linkage must not become a fabricated account.
-- Transaction and recurring `category_id` are nullable because income/transfer labels are not spending-bucket references. Domain validation still requires a real category for new expense/refund entries; imported blank expense/refund rows need the counted `General` fallback or refusal.
+- Transaction and recurring `category_id`/`category_name` are nullable because income/transfer labels are not spending-bucket references. Domain validation still requires a real category for new expense/refund entries; imported blank expense/refund rows need the counted `General` fallback or refusal. Non-expense legacy `PLANNED` mood values must be explicitly normalized away before insertion because the schema correctly makes mood expense-only; that normalization belongs in preview repair counts.
 - Category schema bounds are import/admission bounds, not necessarily new-write product bounds: legacy backups may admit zero or larger monthly limits than the ordinary new-category path. Domain validation must make that distinction explicit.
 - If multi-currency is approved instead of CAD-only slice one, every `currency = 'CAD'` check and amount-exponent assumption must be redesigned before implementation.
 
