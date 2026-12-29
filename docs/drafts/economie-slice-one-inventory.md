@@ -110,6 +110,7 @@ Mapping recommendations:
 11. Preserve debt linkage only as inert provenance if the row is otherwise supported. It must not affect balances or imply debt functionality exists. If this proves too ambiguous in implementation review, the safer alternative is to count debt-linked transactions as unsupported rather than partially importing them.
 12. Validate type-dependent flags: pre-tax is meaningful only for income; tax-deductible/category is meaningful only for expenses. Malformed combinations should be quarantined or reported, not silently normalized.
 13. Keep currency explicit and consistent with the linked account. Slice one should not implement exchange-rate conversion; if CAD-only storage is approved, non-CAD legacy data is outside the importer rather than coerced.
+14. Preserve type-dependent amount ceilings exactly or make an explicit stricter refusal policy: ordinary transaction entry is bounded to 100,000,000 cents, while the dedicated card-payment path accepts up to 1,000,000,000 cents. Do not discover this distinction only after a valid legacy transfer fails import.
 
 ### 2.6 Recurring rules
 
@@ -447,7 +448,7 @@ Important schema-review caveats:
 
 - SQLite `CHECK` constraints help but do not replace Rust domain validation.
 - The existing store enables SQLite foreign keys; the migration should preserve and verify that behavior.
-- The exact transaction ceiling is still an open product decision; the schema example preserves the stricter source-entry ceiling.
+- The exact transaction ceiling is still an open product decision. The schema example preserves the stricter ordinary-entry ceiling, but KindBudget's dedicated card-payment path allows up to 1,000,000,000 cents while ordinary transaction/recurring entry allows 100,000,000 cents. Import design must not accidentally reject a valid legacy card payment through an oversimplified uniform ceiling.
 - `legacy_*` fields are inert provenance, never active debt/tax/automation behavior.
 - `transfer_to_account_id` is nullable because legacy unlinked transfers exist. Domain creation rules can still require a destination for new target transfers while permitting immutable imported one-sided transfer history.
 - `default_account` is provisional because default-account selection is convenience state, not exact financial truth. Implementation review may move it to product settings or device-local preference rather than the account table; imported legacy flags must not be treated as authoritative either way.
@@ -527,6 +528,7 @@ These still need Batch 1 design review:
 - whether debt-linked transactions are inert-provenance imports or unsupported rows;
 - whether reconciliation can create a member-reviewed adjustment entry in slice one or only updates the balance/cutoff;
 - whether default-account selection is core-owned vault settings, device-local presentation preference or out of slice one;
+- exact ordinary-entry versus transfer/card-payment amount ceilings, including valid legacy rows above the ordinary-entry ceiling;
 - exact edit constraints for imported legacy one-sided transfers;
 - whether both KindBudget backup formats are in slice one or the signed-in/Firestore format is an explicitly deferred compatibility slice;
 - exact recurring catch-up/occurrence-date UX for missed manual occurrences;

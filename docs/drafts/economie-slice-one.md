@@ -409,7 +409,7 @@ These should be resolved before or during Batch 1, not silently chosen by implem
 
 1. **Internal code name:** recommend `economie` everywhere code identifiers are needed, with displayed product name `Dutiva Économie`.
 2. **Currency model:** recommend explicit currency per account/transaction with CAD-only slice-one storage unless a bounded currency-exponent design is approved; legacy imports require member-confirmed CAD attribution.
-3. **Amount ceiling:** recommend preserving KindBudget's conservative transaction-entry ceiling unless a product reason exists to raise it; account-balance bounds may differ but must be explicit.
+3. **Amount ceiling:** recommend preserving KindBudget's conservative ordinary transaction-entry ceiling unless a product reason exists to raise it, while explicitly deciding whether transfer/card-payment rows keep their higher source ceiling; account-balance bounds may differ but must be explicit.
 4. **Category deletion:** recommend archive semantics instead of destructive deletion when transaction history exists.
 5. **Backup cryptography/import breadth:** recommend compatibility-oriented passphrase envelope plus distinct Économie format, and recommend supporting both KindBudget backup formats unless implementation evidence shows the signed-in record format must be deferred behind an exact unsupported-format message.
 6. **Native UniFFI surface:** recommend deferring unless a watch/native companion is actually in slice one; Flutter/frb is required.
