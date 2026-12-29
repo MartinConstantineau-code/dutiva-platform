@@ -162,7 +162,7 @@ Money rules must be stricter than “use decimal somewhere in the UI”:
 - totals never mix currencies;
 - legacy KindBudget backup rows receive a currency only after the member explicitly confirms the import attribution; CAD may be the presented default, but it is never silently assumed.
 
-Recommended implementation representation: signed integer minor units inside the Économie domain after one exact parse, with decimal text only at input/output and backup boundaries. This preserves the fixed-precision decimal contract without introducing repeated decimal normalization bugs. The implementation review must prove this remains one conversion path.
+Recommended implementation representation: signed integer minor units inside the Économie domain after one exact parse, with decimal text only at input/output and backup boundaries. Build on the existing core `money.rs` English/French exact decimal parsing primitives rather than creating a second parser, while applying Économie-specific bounds. This preserves the fixed-precision decimal contract without introducing repeated decimal normalization bugs. The implementation review must prove this remains one conversion path.
 
 ### 4.4 Data model
 

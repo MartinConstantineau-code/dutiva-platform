@@ -298,7 +298,8 @@ Existing key infrastructure is already compatible with an accountless product in
 - Recurrence is calendar behavior, not fixed-duration arithmetic. `jiff` is already the repository's IANA-calendar dependency and is optional; `economie` will likely need `dep:jiff` rather than introducing another date/time ecosystem. The binding must pass the member/device timezone explicitly enough for deterministic tests; hidden local-time behavior is especially risky in browser/Wasm and edge cases.
 - KindBudget-compatible backup decryption requires PBKDF2-HMAC-SHA256 and AES-256-GCM. The current core already has optional `sha2` and `chacha20poly1305`, but not an approved Économie AES-GCM/PBKDF2 composition. Exact crate selection is a Batch 1 cryptography review item and must pass the repository's dependency-security gate.
 - Random IDs can use the existing `uuid` dependency, including deterministic UUIDv5 for import ids.
-- Decimal-input exactness can use existing `rust_decimal` or a stricter integer-minor-unit parser, but only one conversion path may exist.
+- Decimal-input exactness should build on the existing core `money.rs` primitives: shared English/French member-number normalization, strict decimal-text parsing and exact wire formatting already exist with tests. Do not write a second parser in the Économie adapter or Flutter UI. `parse_cash_amount` itself is not automatically the right entry point because its existing positivity/scale/ceiling contract serves current cash-entry callers and does not encode KindBudget's type-dependent minor-unit ceilings; reuse the shared normalization/exact-decimal conversion path while applying Économie's own checked minor-unit bounds.
+- `rust_decimal` already exists in the core, but it is a representation/library choice rather than permission for repeated conversion. If Économie stores integer minor units, decimal-to-minor-unit conversion must happen once through checked scale/exponent logic.
 
 ## 7. Implementation questions this inventory answers
 
@@ -308,6 +309,7 @@ Existing key infrastructure is already compatible with an accountless product in
 4. **Should debt-linked transactions be imported?** Only if linkage is preserved as inert provenance and does not affect behavior; otherwise count them unsupported. This remains a review decision.
 5. **Should Invest's existing cash ledger be reused?** No. It encodes Invest/server authority semantics rather than Économie's local budgeting ledger semantics.
 6. **Can slice one avoid registering product guards?** Not permanently. A core-native product must eventually satisfy the same product isolation/feature-surface guards as other products.
+7. **Does Économie need a new localized amount parser?** No. It should extend/use `core/dutiva-core/src/money.rs` as the single conversion path, adding only Économie-specific bounds/minor-unit conversion tests.
 
 ## 8. Proposed core API shape
 
@@ -482,7 +484,7 @@ Important schema-review caveats:
 
 Batch 1 should start with explicit vectors rather than implementation-first guessing.
 
-Money/input vectors:
+Money/input vectors should extend the existing `money.rs` corpus rather than fork it:
 
 - `1`, `1.00`, `1,00`, `1 234,56`, `1,234.56`, `$1,234.56` where accepted by the shared member-number rules;
 - reject `0`, negative amounts for transaction magnitude, fractional cents such as `1.001`, multiple decimal marks, malformed grouping and overflow;
@@ -543,7 +545,7 @@ Backup/import vectors:
 
 These still need Batch 1 design review:
 
-- exact Rust representation of minor units and decimal-boundary API;
+- exact Rust representation of minor units and the precise Économie wrapper around existing `money.rs` decimal-boundary primitives;
 - exact backup cryptography crate choice and zeroization expectations;
 - whether native UniFFI scaffolding is required now or explicitly deferred;
 - whether browser persistence is part of the first executable milestone or a follow-on validation milestone;
