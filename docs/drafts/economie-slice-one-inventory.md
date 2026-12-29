@@ -210,6 +210,24 @@ These names are recommendations for review, not final brand/deployment decisions
 - Money display must use shared formatting, not a bare currency symbol or ad hoc concatenation.
 - KindBudget progress percentages sometimes use floating-point ratios for presentation. Slice one should prefer integer percent/per-mille calculations or clearly presentation-only ratios; money amounts themselves must never be floating point.
 
+### 5.6 Vault-key and recovery consequences
+
+Existing key infrastructure is already compatible with an accountless product in one important way: neither the native key helper nor the browser vault helper requires sign-in to create or use the SQLCipher key.
+
+- Native apps use `nativeVaultKey`: 32 random bytes are generated once per install and kept in the platform secure store. No account or server is needed.
+- Browser apps use `web/vault_store.js`: 32 random bytes are generated once per browser vault and wrapped by a non-extractable WebCrypto key in IndexedDB. No account or server is needed.
+- The current product boot flows are account-oriented because they open server-backed product facades and handle emailed sign-in links. Économie must not copy those flows blindly; it needs a boot path with no sign-in link, Supabase configuration, server session or sync requirement.
+- Existing copy around key loss often assumes server sync can restore the data. That assumption is false for accountless Économie. Loss of the native secure-store key, browser profile/site data or device itself means the local vault is unrecoverable unless the member has a passphrase-protected backup.
+- Therefore backup/restore is not a nice-to-have feature in this slice; it is the primary recovery mechanism. The first-run and settings UX must explain backup importance without dark patterns or fear-driven copy.
+- Optional app-lock/passkey hardening should remain a separate decision. It is not required for at-rest encryption, and KindBudget did not appear to carry a comparable app-lock behavior worth porting.
+
+### 5.7 Rust dependency consequences
+
+- Recurrence is calendar behavior, not fixed-duration arithmetic. `jiff` is already the repository's IANA-calendar dependency and is optional; `economie` will likely need `dep:jiff` rather than introducing another date/time ecosystem.
+- KindBudget-compatible backup decryption requires PBKDF2-HMAC-SHA256 and AES-256-GCM. The current core already has optional `sha2` and `chacha20poly1305`, but not an approved Économie AES-GCM/PBKDF2 composition. Exact crate selection is a Batch 1 cryptography review item and must pass the repository's dependency-security gate.
+- Random IDs can use the existing `uuid` dependency, including deterministic UUIDv5 for import ids.
+- Decimal-input exactness can use existing `rust_decimal` or a stricter integer-minor-unit parser, but only one conversion path may exist.
+
 ## 6. Implementation questions this inventory answers
 
 1. **Should imports reuse source document ids?** No; use deterministic derived ids so repeat imports are idempotent without confusing source identity with native identity.
@@ -423,6 +441,7 @@ These still need Batch 1 design review:
 - exact backup cryptography crate choice and zeroization expectations;
 - whether native UniFFI scaffolding is required now or explicitly deferred;
 - whether browser persistence is part of the first executable milestone or a follow-on validation milestone;
+- whether optional app-lock/passkey hardening is in slice one or explicitly deferred;
 - exact product copy for unsupported-import collections in English and French;
 - whether debt-linked transactions are inert-provenance imports or unsupported rows;
 - whether slice one is CAD-only or includes a deliberately bounded multi-currency exponent design.

@@ -198,6 +198,8 @@ Use a versioned encrypted backup envelope. Recommended first implementation:
 - reject wrong passphrase, truncation, unsupported version, oversized files, noncanonical financial values and tampering before any restore write;
 - restore inside a transaction with a preflight backup/copy or complete rollback evidence.
 
+Because the product is accountless, the passphrase backup is the primary recovery artifact: loss of the platform secure-store key, browser site data or device otherwise makes the local vault unrecoverable. First-run/settings UX must make that boundary understandable without fear-driven copy.
+
 Exact crate/provider choices must follow existing repository cryptography conventions and dependency review. Do not invent a second long-term backup cryptography design if an existing platform primitive already fits.
 
 ### 4.7 Browser and platform behavior
@@ -407,6 +409,7 @@ These should be resolved before or during Batch 1, not silently chosen by implem
 5. **Backup cryptography:** recommend compatibility-oriented passphrase envelope plus distinct Économie format, unless a platform cryptography review chooses an existing stronger shared primitive.
 6. **Native UniFFI surface:** recommend deferring unless a watch/native companion is actually in slice one; Flutter/frb is required.
 7. **Browser persistence claims:** recommend implementing same-code browser support but making no durability/security claim until automated browser evidence exists.
+8. **App lock/passkey hardening:** recommend explicitly deferring from slice one unless the founder wants it in the first usable build; at-rest encryption and backup recovery do not depend on it.
 
 ## 14. Explicit non-decisions
 
