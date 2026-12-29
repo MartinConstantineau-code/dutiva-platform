@@ -83,7 +83,7 @@ Mapping recommendations:
 3. Preserve icon/color keys as presentation metadata where the new design system has equivalents; otherwise map to a neutral token and count the repair.
 4. Use archive semantics in the target rather than destructive deletion when transaction history exists.
 5. Treat budget categories as spending buckets, not as required labels for every transaction type. Income and transfer rows may carry a source label, but they do not need a spending-bucket reference.
-6. Provide a built-in uncategorized/`General` spending category for blank/uncategorized expense/refund transactions. It must be a stable semantic built-in whose display name comes from bilingual catalogue strings, not an English word hardcoded as localization truth; user-created category names remain member-entered free text. If source rows reference a missing spending category, map only after explicit import policy records the fallback; never invent transaction amounts.
+6. Provide a built-in uncategorized/`General` spending category for blank/uncategorized expense/refund transactions. It must be a stable semantic built-in whose display name comes from bilingual catalogue strings, not an English word hardcoded as localization truth; user-created category names remain member-entered free text. Legacy `general`/`General` is usually this virtual fallback rather than proof that a user-created category row exists. If source rows reference a missing spending category, map only after explicit import policy records the fallback; never invent transaction amounts.
 7. New KindBudget category writes require positive monthly limits up to 100,000,000 cents and names up to 40 characters, while backup validation admits nonnegative limits up to 1,000,000,000 cents. Import must preserve valid legacy rows without silently tightening them; new target writes need an explicit stricter bound.
 8. KindBudget has an atomic “transfer budget between buckets” operation that moves monthly limit from one category to another while leaving at least one cent in the source. This is a budget-allocation adjustment, not an account/money transfer. Slice one must either implement it in the core or explicitly defer it; it must not reappear as UI-local arithmetic.
 9. KindBudget destructively deletes categories even when history references them. The target archive behavior is an intentional improvement, not source parity. Recommended dependency rule: refuse to archive a category while active expense/refund recurring rules still reference it; historical transactions remain valid either way. Archive semantics still need exact presentation rules: archived categories/accounts should be unavailable for new entries by default, while historical rows and backups must remain intact; whether current-month/account summaries include or separately disclose archived balances is a deliberate product decision, not an implementation detail.
@@ -424,7 +424,8 @@ CREATE TABLE economie_accounts (
 
 CREATE TABLE economie_categories (
   id TEXT PRIMARY KEY,
-  name TEXT NOT NULL CHECK (length(name) BETWEEN 1 AND 40),
+  name TEXT CHECK (name IS NULL OR length(name) BETWEEN 1 AND 40),
+  semantic_key TEXT UNIQUE CHECK (semantic_key IS NULL OR length(semantic_key) BETWEEN 1 AND 40),
   icon_key TEXT NOT NULL CHECK (length(icon_key) BETWEEN 1 AND 30),
   color_key TEXT NOT NULL CHECK (length(color_key) BETWEEN 1 AND 20),
   monthly_limit_minor INTEGER NOT NULL CHECK (monthly_limit_minor BETWEEN 0 AND 1000000000),
@@ -432,7 +433,8 @@ CREATE TABLE economie_categories (
   legacy_source_id TEXT,
   archived_at_ms INTEGER,
   created_at_ms INTEGER NOT NULL CHECK (created_at_ms > 0),
-  updated_at_ms INTEGER NOT NULL CHECK (updated_at_ms >= created_at_ms)
+  updated_at_ms INTEGER NOT NULL CHECK (updated_at_ms >= created_at_ms),
+  CHECK ((semantic_key IS NULL AND name IS NOT NULL) OR (semantic_key IS NOT NULL AND name IS NULL))
 ) STRICT;
 
 CREATE TABLE economie_transactions (
@@ -518,6 +520,7 @@ Important schema-review caveats:
 - `legacy_default_account` is inert provenance because default-account selection is convenience state, not exact financial truth. Slice one defers active default-account behavior; any later feature needs explicit target-owned settings rather than treating imported flags as authoritative.
 - `last_reconciled_at_ms = 0` means never reconciled in the source model; requiring a positive timestamp would reject ordinary never-reconciled legacy accounts.
 - Recurring `account_id` must tolerate absent legacy linkage; blank source linkage must not become a fabricated account.
+- Built-in categories are represented by `semantic_key` with no member-entered `name`; user-created categories are the inverse. Migration seeds the uncategorized semantic row, domain rules prevent renaming/archiving it, and display comes from the EN/FR catalogue. This avoids hardcoding English `General` as localization truth.
 - Transaction and recurring `category_id`/`category_name` are nullable because income/transfer labels are not spending-bucket references. Domain validation still requires a real category for new expense/refund entries; imported blank expense/refund rows need the counted `General` fallback or refusal. Non-expense legacy `PLANNED` mood values must be explicitly normalized away before insertion because the schema correctly makes mood expense-only; that normalization belongs in preview repair counts.
 - Category schema bounds are import/admission bounds, not necessarily new-write product bounds: legacy backups may admit zero or larger monthly limits than the ordinary new-category path. Domain validation must make that distinction explicit.
 - If multi-currency is approved instead of CAD-only slice one, every `currency = 'CAD'` check and amount-exponent assumption must be redesigned before implementation.
@@ -588,6 +591,7 @@ Backup/import vectors:
 - conflicting legacy exact/inexact money fields;
 - preview exposes backup snapshot time/staleness before commit;
 - legacy income/card-payment sentinel categories are not inserted as spending-category references;
+- legacy `general` fallback maps to the built-in uncategorized semantic category rather than a user-created English row;
 - apply refuses or re-previews when vault contents changed between preview and confirmation;
 - repeated import idempotency;
 - same source key with changed content refuses rather than overwriting;

@@ -175,7 +175,7 @@ Recommended implementation representation: signed integer minor units inside the
 Initial schema tables, subject to migration naming at implementation time:
 
 - `economie_accounts`: stable id, name, type, currency, signed balance minor units, credit limit minor units, inert legacy default-account provenance, reconciliation timestamp, created/updated/archive state;
-- `economie_categories`: stable id, name, icon/color keys, monthly limit minor units, created/updated/archive state;
+- `economie_categories`: stable id, user-entered name or built-in semantic key, icon/color keys, monthly limit minor units, created/updated/archive state;
 - `economie_transactions`: stable id, title, positive amount minor units, currency, category reference plus preserved category label, optional expense-scoped mood tag, note, civil occurred date plus exact occurred-at instant, entry type, account reference, exact account delta, transfer target, native recurring-occurrence provenance, tax/import provenance fields only where supported, created/updated state;
 - `economie_recurring_rules`: stable id, title, amount, currency, entry type, category/account references, cadence, civil next-due date, active state, last logged period, anchor day, created/updated state;
 - `economie_backup_receipts` or equivalent local evidence rows for export/restore/import outcomes.
@@ -359,7 +359,7 @@ These batches should be sequential and separately reviewable. They are not autho
 - create the complete product scaffolding required by the repository guards rather than registering a partial app that static isolation checks cannot prove;
 - add `packages/dutiva_l10n/lib/economie.dart` catalogue entries with EN/FR parity;
 - use shared design/accessibility/vault packages;
-- represent built-in categories/states by stable semantic keys localized through the EN/FR catalogue rather than hardcoded English database copy;
+- represent built-in categories/states by stable semantic keys localized through the EN/FR catalogue rather than hardcoded English database copy; seed the uncategorized semantic category without treating `General` as user-entered truth;
 - keep all rules behind the core facade and test screens against a fake core.
 
 ### Batch 4 — KindBudget import
