@@ -1,0 +1,432 @@
+# Économie slice one: local exact-money ledger foundation
+
+**Status:** draft for founder review, 2026-12-28; not implementation authorization  
+**Next review:** before any Économie implementation, provider selection, migration/cutover or public product claim  
+**Decision records:** [ADR-0043](../adr/0043-platform-public-surface.md), [ADR-0044](../adr/0044-experience-accessibility.md), [ADR-0045](../adr/0045-local-first-storage-backend.md), [ADR-0046](../adr/0046-identity-privacy-security.md), [ADR-0047](../adr/0047-ai-speech-autonomy.md), [ADR-0056](../adr/0056-product-consolidation.md)  
+**Audit input:** [transitional-app audit](transitional-apps-audit.md) and [Imported personal apps](../wiki/Imported-personal-apps.md)  
+**Implementation status:** no Économie implementation exists yet
+
+This plan defines the first implementation migration slice for Dutiva Économie. It is deliberately narrower than a KindBudget product rewrite. Its purpose is to prove the canonical local-first migration pattern on the lowest-risk durable financial data before AI, sync, provider integrations or broad product behavior are migrated.
+
+## 1. Recommendation
+
+Build **Économie slice one** as a new core-native product slice:
+
+- a new `economie` umbrella feature in `core/dutiva-core`;
+- a product-owned `EconomieCore` facade;
+- a product-only Flutter binding surface;
+- a new thin Flutter app under `apps/economie/`;
+- encrypted local structured storage with no account requirement;
+- exact-money cash accounts, budget categories, transactions and recurring rules;
+- encrypted export/backup and restore before any interactive sync exists;
+- a copy-only KindBudget local-backup import path for the supported subset;
+- bilingual, calm, adaptive interface behavior from the first screen.
+
+Do **not** copy KindBudget's Kotlin app forward mechanically. Port its proven invariants, canonical payloads, edge cases and test expectations into the Rust core, then let the Flutter client remain thin.
+
+Do **not** implement cross-device sync, Firebase, Google sign-in, AI coach, Smart Drop, bank/provider integration or a super-app boundary in this slice.
+
+## 2. Why this is the first slice
+
+The audit's ordering stands:
+
+1. KindBudget has the strongest exact-money/local-first invariants of the transitional apps.
+2. Its durable financial rules are narrower and less risky than Intelligence's assistant authority, memory and server problems.
+3. Économie can prove the migration pattern without needing a backend, hosted AI or cross-device protocol on day one.
+4. AI remains central across the ecosystem, but ADR-0047 makes assistant authority a high-risk shared platform concern; it should not be the first migration problem merely because AI is strategically important.
+
+This slice is not the public launch of Économie. It is the foundation slice on which later budgeting, assistant and synchronization slices build.
+
+Fit assessment:
+
+- **Maintainability:** high relative to the alternatives because durable rules move into one Rust core and the transitional Kotlin remains reference material.
+- **Privacy/security:** strong default posture because the slice is accountless, encrypted-local and network-free; backup cryptography still requires implementation evidence.
+- **Portability:** strong because the core remains platform-neutral and the same Flutter client can target native, desktop and browser form factors without a product rewrite.
+- **Scalability/performance:** appropriate for a personal ledger because local exact operations are bounded and no server coordination cost exists; large-history paging/export behavior must still be measured.
+- **Infrastructure cost:** zero new required backend cost in slice one; no new managed service or provider credential is introduced.
+- **Solo-developer suitability:** best available first step because it is narrow, testable locally, reversible and does not require operating a new backend.
+
+## 3. Slice-one scope
+
+### 3.1 Included product behavior
+
+The first slice includes only these member-visible capabilities:
+
+1. **Accountless local use**
+   - first open creates a product-local owner/profile context;
+   - no email, Google sign-in, Dutiva account or network dependency;
+   - the vault is encrypted and isolated as Économie's own product vault.
+
+2. **Cash accounts**
+   - chequing, savings, cash and credit-card accounts;
+   - exact signed balances in minor units;
+   - credit-limit and liability semantics;
+   - reconciliation timestamp behavior needed for edit/delete correctness;
+   - account archiving rather than destructive deletion when history exists.
+
+3. **Budget categories**
+   - category creation, rename, monthly exact limit, archive behavior;
+   - monthly budget use computed from exact transactions;
+   - starter categories may be offered, but no gamified reward system.
+
+4. **Transactions**
+   - expense, refund, income and transfer entries;
+   - exact positive amount, currency, category, optional account, optional note, occurred-at time and calm mood tag;
+   - transfer linkage without duplicate independent rows;
+   - edit and delete behavior that reverses only known exact account effects;
+   - no inferred legacy account effect except through an explicit reviewed import rule.
+
+5. **Recurring rules**
+   - weekly, biweekly, semi-monthly and monthly schedules;
+   - active/paused state;
+   - manual logging of a due occurrence;
+   - exact period identity and compare-checks that prevent duplicate logging after a schedule changed;
+   - no background auto-logging or notifications in slice one.
+
+6. **Home/activity/budget interface**
+   - a small adaptive Flutter shell with bottom navigation on narrow layouts and navigation rail on wide layouts;
+   - accounts, budget, activity, recurring and settings/data screens;
+   - exact work state: local-only, encrypted backup present/absent, import result, recoverable failure;
+   - no vague “online” indicator because slice one has no server.
+
+7. **Backup/restore**
+   - member-initiated encrypted backup export;
+   - restore preview, exact validation, conflict refusal and atomic restore behavior;
+   - original backup files are never mutated;
+   - restore/import evidence is recorded locally.
+
+8. **KindBudget subset import**
+   - copy-only import from KindBudget's encrypted local backup format;
+   - supported collections: cash accounts, budget categories, transactions and recurring rules;
+   - unsupported collections are counted and reported, never silently dropped or partially guessed;
+   - the source app/backup remains unchanged, so rollback is simply not cutting over.
+
+### 3.2 Excluded from slice one
+
+These are explicitly out of scope even when KindBudget already prototypes them:
+
+- AI coach, model-backed parsing, Smart Drop, receipt/media extraction and screen-glance behavior;
+- Firebase Auth, Firestore, Firebase AI, Google Drive or any managed-backend expansion;
+- cross-device sync, pairing, conflict sync or `dosync/1` implementation;
+- bank/provider imports and external financial effects;
+- payday planning, forecasts, registered-account modeling, Canadian tax engine and document recognition;
+- debts, savings goals, impulse pauses, reminders, notifications, widgets and gamification/rewards;
+- hosted Intelligence integration or cross-product memory;
+- production cutover, public release claims or migration of live user data without a separate approval.
+
+Exclusions are sequencing decisions, not product rejection. Later slices may revisit them individually against the active ADRs.
+
+## 4. Target architecture
+
+### 4.1 Product/core boundary
+
+Add a new product surface following ADR-0043's per-product rule:
+
+- `economie` umbrella feature in `core/dutiva-core/Cargo.toml`;
+- `core/dutiva-core/src/economie*.rs` for domain rules;
+- `core/dutiva-core/src/economie_facade.rs` exposing only Économie's surface;
+- `packages/dutiva_bridge/rust/src/api/economie.rs` for the Flutter adapter;
+- `packages/dutiva_bridge/lib/economie.dart` as the product entry point;
+- generated product-only bridge glue, mirroring the existing per-product pattern;
+- `apps/economie/` as a thin Flutter client.
+
+No Kotlin or TypeScript product rule becomes target architecture. KindBudget remains a transitional input under `apps/kindbudget/`.
+
+### 4.2 Accountless opening
+
+The current core's product facades mostly open against Supabase-shaped remotes. Économie slice one needs a first-class local opening mode:
+
+- construct the encrypted store with the existing SQLCipher infrastructure;
+- bind the existing offline/no-network remote internally rather than requiring Supabase URL/keys;
+- expose no sign-in/sync methods on the Économie product surface;
+- use `economie` as the product domain label wherever product isolation or diagnostics need one;
+- do not weaken existing product account/session behavior.
+
+This is an adapter addition in the core, not a new storage engine.
+
+### 4.3 Exact money representation
+
+Money rules must be stricter than “use decimal somewhere in the UI”:
+
+- public core input accepts member-entered decimal text through one shared parsing path;
+- canonical arithmetic uses exact minor units or exact fixed-precision decimal without binary floating point;
+- stored amounts are exact integer minor units or exact decimal text, with one documented conversion boundary;
+- no `f32`, `f64`, JavaScript `number` arithmetic or model-produced numeric type participates in money calculation;
+- every currency is explicit at the account/transaction boundary;
+- totals never mix currencies;
+- legacy KindBudget backup rows receive a currency only after the member explicitly confirms the import currency, defaulting to CAD but never silently assuming it.
+
+Recommended implementation representation: signed integer minor units inside the Économie domain after one exact parse, with decimal text only at input/output and backup boundaries. This preserves the fixed-precision decimal contract without introducing repeated decimal normalization bugs. The implementation review must prove this remains one conversion path.
+
+### 4.4 Data model
+
+Initial schema tables, subject to migration naming at implementation time:
+
+- `economie_accounts`: stable id, name, type, currency, signed balance minor units, credit limit minor units, default flag, reconciliation timestamp, created/updated/archive state;
+- `economie_categories`: stable id, name, icon/color keys, monthly limit minor units, created/updated/archive state;
+- `economie_transactions`: stable id, title, positive amount minor units, currency, category reference plus preserved category label, mood tag, note, occurred-at, entry type, account reference, exact account delta, transfer target, tax/import provenance fields only where supported, created/updated state;
+- `economie_recurring_rules`: stable id, title, amount, currency, entry type, category/account references, cadence, next due, active state, last logged period, anchor day, created/updated state;
+- `economie_backup_receipts` or equivalent local evidence rows for export/restore/import outcomes.
+
+Schema must use the existing migration chain. At the time of writing, migration `0082_shelf_backup.sql` is the latest, so the first Économie migration is expected to be `0083_*`, subject to rebase if another migration lands first.
+
+### 4.5 Atomic invariants to port or improve
+
+Port these behaviors as core-owned invariants, not UI conventions:
+
+1. transaction creation, recurring-occurrence logging and account-balance update commit in one SQLite transaction;
+2. transaction edit reverses only a known previous account effect before applying the new exact effect;
+3. transaction delete reverses only a known exact effect;
+4. a pre/post-reconciliation boundary is never crossed by guessing a missing legacy delta;
+5. transfer entries atomically affect both participating accounts through one durable record;
+6. recurring occurrence logging compares the expected schedule state and exact period identity before writing;
+7. category archive never invalidates historical transaction display;
+8. account archive preserves history and prevents new writes;
+9. backup restore either commits a validated unit or rolls it back; partial external-effect-style batches are not acceptable for a local-only restore;
+10. every import produces deterministic counts, skipped/unsupported counts and stable refusal codes.
+
+Where KindBudget's current behavior is weaker — for example category deletion versus historical coherence — the target should improve rather than copy the weakness. Deviations must be explicit in implementation review.
+
+### 4.6 Backup format and cryptography
+
+Use a versioned encrypted backup envelope. Recommended first implementation:
+
+- preserve compatibility with KindBudget's passphrase-envelope shape where practical: strong passphrase requirement, random salt/nonce, authenticated encryption, bounded file size and authenticated header;
+- use a distinct Économie magic/version so KindBudget and Économie backups are never confused;
+- implement a separate KindBudget importer that understands the legacy magic and payload schema;
+- keep plaintext validation in memory bounded and zeroized where practical;
+- reject wrong passphrase, truncation, unsupported version, oversized files, noncanonical financial values and tampering before any restore write;
+- restore inside a transaction with a preflight backup/copy or complete rollback evidence.
+
+Exact crate/provider choices must follow existing repository cryptography conventions and dependency review. Do not invent a second long-term backup cryptography design if an existing platform primitive already fits.
+
+### 4.7 Browser and platform behavior
+
+The app is same-code Flutter across native/desktop/browser form factors, but slice-one claims must remain evidence-scoped:
+
+- browser support work begins in the same app rather than as a rewrite;
+- vault durability, OPFS/IndexedDB behavior, locking, storage eviction and recovery must be validated before browser persistence claims are made;
+- unsupported or degraded browser behavior gets explicit bilingual wording;
+- targeted real-browser automation is required; physical-device testing remains targeted rather than a universal pre-deployment gate.
+
+## 5. Source mapping from KindBudget
+
+### 5.1 Port as design/test inputs
+
+Use these as primary references:
+
+- `apps/kindbudget/app/src/main/java/com/example/data/PersonalMoneyModels.kt` — account types, exact balance deltas, reconciliation-aware edit behavior, recurring cadence model;
+- `apps/kindbudget/app/src/main/java/com/example/data/local/LocalKindBudgetRepository.kt` — atomic write order and duplicate/evidence expectations;
+- `apps/kindbudget/app/src/main/java/com/example/data/local/LocalFinanceStore.kt` — durable document/outbox concepts, but not the document-store shape itself;
+- `apps/kindbudget/app/src/main/java/com/example/data/local/LocalFinanceBackupCodec.kt` — backup validation, canonical payload strictness, owner binding and bounded file behavior;
+- `apps/kindbudget/app/src/main/java/com/example/data/PassphraseBackupCrypto.kt` — passphrase-envelope reference;
+- `BudgetMoneyTest`, `BudgetingModelsAndMathTest`, `PersonalMoneyFeaturesTest`, `LocalAccountRepositoriesTest`, `LocalFinanceStoreTest`, `LocalKindBudgetRepositoryBehaviorTest` and backup codec/repository tests — expected behavior corpus.
+
+### 5.2 Do not port structurally
+
+Do not copy into target implementation:
+
+- Firestore document paths, security-rule assumptions or server timestamps;
+- Firebase/Google authentication or AI dependencies;
+- Kotlin/Room repository interfaces as target architecture;
+- Android-only UI/state-management structure;
+- reward/gamification or engagement mechanics;
+- plaintext cloud sync behavior;
+- model numeric money fields as money authority.
+
+### 5.3 Preserve for later evaluation
+
+Do not discard these merely because slice one excludes them:
+
+- `dosync/1` encrypted immutable operation-batch design;
+- device pairing/revocation and conflict-preservation concepts;
+- calm/coach interaction research;
+- payday/forecast/registered-account modeling;
+- local backup validation depth;
+- accessibility/low-stimulation behavior.
+
+They become inputs to later explicitly scoped slices.
+
+## 6. Migration and rollback posture
+
+Slice one creates a new product vault and never writes back to KindBudget. Therefore:
+
+- KindBudget remains the authoritative source for any existing transitional data during slice one;
+- import is copy-only and repeatable only through explicit idempotent behavior;
+- rollback means deleting or ignoring the new Économie vault, not reversing shared production state;
+- no transitional user is cut over by this slice;
+- if partial or unsupported backup collections exist, the import receipt names them and the original backup remains the recovery artifact;
+- no live database file is synchronized or exported as synchronization.
+
+A later production cutover needs separate approval after complete feature-parity scope, migration rehearsal, restore evidence and user-facing rollback language exist.
+
+## 7. Validation plan
+
+### 7.1 Core gates
+
+For the core/domain PRs:
+
+- `cargo fmt --check`;
+- `cargo clippy --all-targets -- -D warnings` for affected crates;
+- `cargo test -p dutiva-core --no-default-features --features economie`;
+- `cargo check -p dutiva-core --no-default-features --features economie` on native;
+- wasm product-feature check once the feature exists;
+- `tool/check_product_features.sh economie` after the product shard is registered.
+
+### 7.2 Binding/app gates
+
+For binding and Flutter PRs:
+
+- product-only `dutiva_bridge` cargo check with `economie`;
+- `dutiva-uniffi` product feature check if a native surface is generated;
+- generated binding parity checks;
+- `dart format --set-exit-if-changed` for affected Dart files;
+- `flutter analyze` and `flutter test` for `apps/economie` and affected packages;
+- bilingual string catalogue checks and wording checks;
+- browser automation for vault/open/backup/restore flows once browser persistence is claimed.
+
+### 7.3 Required behavioral evidence
+
+The slice is not complete merely because code compiles. Evidence must cover:
+
+1. exact decimal/major-minor parsing across English and French input shapes;
+2. no floating-point money arithmetic in the core implementation;
+3. account-balance effects for expense/refund/income/transfer on asset and liability accounts;
+4. edit/delete across reconciliation boundaries, including refusal rather than guessing;
+5. recurring duplicate prevention after retry and after schedule mutation;
+6. SQLite transaction rollback on injected failure;
+7. backup wrong-passphrase, truncation, tamper, oversize and unsupported-version refusals;
+8. backup/restore round-trip equality for supported records;
+9. restore rollback on injected failure;
+10. import idempotency, unsupported-collection counting and explicit currency attribution;
+11. vault isolation from other product namespaces;
+12. English/French copy parity, both themes, narrow/wide layouts and reduced-motion behavior;
+13. browser persistence/degraded-state evidence before any browser durability claim.
+
+Evidence belongs in `docs/validation/economie-slice-one.md` once implementation exists, with machine-checkable vectors where practical.
+
+## 8. Execution batches
+
+These batches should be sequential and separately reviewable. They are not authorization to implement until this plan is approved.
+
+### Batch 1 — core domain foundation
+
+- add the `economie` feature and schema migration;
+- implement exact-money parsing/storage/domain types;
+- implement accounts, categories, transactions and recurring-rule operations;
+- add exhaustive unit tests and injected-failure rollback tests;
+- no UI and no generated public release claims.
+
+### Batch 2 — product facade and bindings
+
+- add `EconomieCore`;
+- expose only local product methods needed by slice one;
+- add Flutter bridge product surface and generated glue;
+- register product feature shards/gates;
+- add UniFFI surface only if a native client is actually part of the slice; otherwise explicitly defer it.
+
+### Batch 3 — Flutter shell
+
+- create `apps/economie/`;
+- implement adaptive navigation, accounts/categories/transactions/recurring/settings/data screens;
+- add `packages/dutiva_l10n/lib/economie.dart` catalogue entries with EN/FR parity;
+- use shared design/accessibility/vault packages;
+- keep all rules behind the core facade and test screens against a fake core.
+
+### Batch 4 — backup and import
+
+- implement Économie encrypted backup/export/restore;
+- implement the KindBudget supported-subset importer;
+- publish machine-readable vectors and validation evidence;
+- no automatic sync or network dependency.
+
+### Batch 5 — current-truth and evidence closeout
+
+- update wiki/current implementation documentation;
+- write `docs/validation/economie-slice-one.md`;
+- update this plan's status from active implementation to implemented-in-part or supersede it with the next slice;
+- only then decide whether slice two is budgeting breadth, backup hardening, pairing/sync research or assistant integration.
+
+## 9. Repository integration points
+
+Expected files/areas, not an exhaustive diff prescription:
+
+- `core/dutiva-core/Cargo.toml` — feature composition;
+- `core/dutiva-core/src/lib.rs` — module/facade exports;
+- `core/dutiva-core/src/migrations/` — schema;
+- `core/dutiva-core/src/economie*.rs` — domain/facade;
+- `packages/dutiva_bridge/rust/Cargo.toml` and `src/api/economie.rs` — adapter;
+- `packages/dutiva_bridge/lib/economie.dart` and generated glue — Flutter surface;
+- `bindings/uniffi/` — only if native clients are in scope;
+- `tool/check_product_features.sh`, `tool/gen_economie_bridge.sh` and related product-surface guards — product isolation evidence;
+- `packages/dutiva_l10n/lib/economie.dart` — bilingual catalogue;
+- `apps/economie/` — thin client;
+- `docs/wiki/` — current behavior after implementation, not before;
+- `docs/validation/` — evidence after implementation.
+
+## 10. Cross-layer dependencies and consequences
+
+| Layer | Slice-one consequence | Dependency or risk controlled |
+|---|---|---|
+| Core/domain | New `economie` feature owns exact-money rules; no product rule may move into Flutter. | Prevents another Kotlin/UI reimplementation and creates the reusable migration pattern. |
+| Storage | Uses existing SQLCipher store and migration chain; no live database-file sync. | Keeps encrypted local structured storage canonical; schema growth must remain product-scoped. |
+| Identity/privacy | Accountless local owner; no hosted identity, telemetry identifier or cross-product vault. | Avoids premature identity-provider selection and preserves product isolation. |
+| Backend/sync | No backend capability is activated; exact-operation sync is deferred. | Avoids building a wrong sync clone before the Library/protocol work settles. |
+| AI/autonomy | No assistant surface and no model authority. | AI remains central, but ADR-0047 authority design is not rushed by this slice. |
+| Client/platform | New thin Flutter app uses shared design/l10n/vault packages. | Creates browser/native parity path, but browser claims remain evidence-gated. |
+| Operations/cost | No new backend service, database, provider credential or recurring infrastructure cost. | Best solo-developer operational posture; validation cost is local automation. |
+| Documentation/evidence | Plan stays a draft until approved; current truth and validation update only after implementation. | Prevents aspirational architecture from being mistaken for implementation truth. |
+| Deployment | No production deployment or public release decision. | Avoids coupling this migration slice to the unresolved hosting topology. |
+
+## 11. Alternatives considered
+
+1. **Whole KindBudget migration first** — rejected: too broad for a solo developer, mixes exact ledger data with AI, Firebase, planning, notifications and gamification, and would hide the riskiest decisions inside a large rewrite.
+2. **Intelligence first** — rejected for first slice: strategically important but much harder because Nova's plaintext sync/action architecture must be replaced and ADR-0047 authority infrastructure is not yet proven.
+3. **Backend/sync-first Économie** — rejected: pairing, exact-operation admission, conflict evidence and object-storage capability boundaries are not yet concrete enough; building them now would likely copy `dosync/1` prematurely.
+4. **UI-first prototype** — rejected: a thin client without the Rust domain core would recreate the transitional fragmentation this migration is meant to end.
+5. **No KindBudget import in slice one** — possible fallback if backup/import complexity grows, but not recommended because copy-only import is the safest evidence that migration semantics are real rather than aspirational. If descoped, the core ledger remains the slice and import becomes Batch 4b.
+
+## 12. Main implementation risks
+
+- **Schema overreach:** trying to model every KindBudget collection at once would defeat the slice. Mitigation: fail clearly on unsupported import collections and keep later features out of the schema until their slices exist.
+- **Hidden floating-point money:** UI or AI boundaries can reintroduce numeric money. Mitigation: core parsing/property tests plus a source scan for forbidden money arithmetic.
+- **Backup false confidence:** a backup that cannot restore under interruption is worse than no claim. Mitigation: restore drills, corrupted-input vectors and injected-failure rollback tests before the feature is called complete.
+- **Browser overclaim:** same-code compilation does not prove durable encrypted browser storage. Mitigation: explicit capability matrix and no browser persistence claim until evidence exists.
+- **Reactive architecture drift:** adding product methods directly to monolithic compatibility surfaces would weaken per-product isolation. Mitigation: product-feature shards and generated-surface checks before merge.
+
+## 13. Open decisions requiring explicit approval
+
+These should be resolved before or during Batch 1, not silently chosen by implementation convenience:
+
+1. **Internal code name:** recommend `economie` everywhere code identifiers are needed, with displayed product name `Dutiva Économie`.
+2. **Currency model:** recommend explicit ISO currency per account/transaction; legacy imports require member-confirmed currency attribution.
+3. **Amount ceiling:** recommend preserving KindBudget's conservative transaction-entry ceiling unless a product reason exists to raise it; account-balance bounds may differ but must be explicit.
+4. **Category deletion:** recommend archive semantics instead of destructive deletion when transaction history exists.
+5. **Backup cryptography:** recommend compatibility-oriented passphrase envelope plus distinct Économie format, unless a platform cryptography review chooses an existing stronger shared primitive.
+6. **Native UniFFI surface:** recommend deferring unless a watch/native companion is actually in slice one; Flutter/frb is required.
+7. **Browser persistence claims:** recommend implementing same-code browser support but making no durability/security claim until automated browser evidence exists.
+
+## 14. Explicit non-decisions
+
+This plan does not decide:
+
+- the complete public Économie feature set;
+- whether KindBudget is archived, hidden or maintained;
+- production migration/cutover for existing users;
+- bank/provider integration;
+- cross-device sync protocol or provider;
+- assistant/model provider or autonomy behavior;
+- deployment topology or public marketing claims.
+
+## 15. Success criteria
+
+Slice one is successful when a person can, in a validated build:
+
+1. open Économie without an account;
+2. create accounts/categories and record exact-money transactions offline;
+3. manage recurring rules without duplicate logging;
+4. export an encrypted backup and restore it correctly;
+5. import the supported KindBudget subset with exact counts and no source mutation;
+6. use the interface in English or French, light or dark, narrow or wide layouts;
+7. understand that the product is local-only and which data is not yet migrated;
+8. do all of the above without Firebase/Supabase/managed-backend expansion, floating-point money, merged product data or unverified claims.
