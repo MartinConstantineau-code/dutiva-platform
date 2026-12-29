@@ -510,6 +510,7 @@ Account-effect vectors:
 - new two-account transfer affects both sides atomically;
 - imported linked card-payment transfer preserves exact source/destination behavior;
 - imported unlinked legacy transfer is never treated as a guessed two-account transfer.
+- a transaction/transfer that would push either account outside explicit balance bounds fails atomically;
 
 Reconciliation vectors:
 
@@ -544,7 +545,6 @@ Backup/import vectors:
 - unsupported version/magic;
 - fractional legacy cents;
 - conflicting legacy exact/inexact money fields;
-- a transaction/transfer that would push either account outside explicit balance bounds fails atomically;
 - repeated import idempotency;
 - same source key with changed content refuses rather than overwriting;
 - rows absent or tombstoned in a later backup never delete target rows;
