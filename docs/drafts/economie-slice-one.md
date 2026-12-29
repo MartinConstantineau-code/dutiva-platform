@@ -311,8 +311,9 @@ The slice is not complete merely because code compiles. Evidence must cover:
 9. restore rollback on injected failure;
 10. import idempotency, no historical-balance replay, unsupported/malformed-row counting, atomic accepted-batch behavior and explicit currency attribution;
 11. vault isolation from other product namespaces;
-12. English/French copy parity, both themes, narrow/wide layouts and reduced-motion behavior;
-13. browser persistence/degraded-state evidence before any browser durability claim.
+12. erase-all-local-data removes vault/key/browser artifacts rather than merely hiding rows;
+13. English/French copy parity, both themes, narrow/wide layouts and reduced-motion behavior;
+14. browser persistence/degraded-state evidence before any browser durability claim.
 
 Evidence belongs in `docs/validation/economie-slice-one.md` once implementation exists, with machine-checkable vectors where practical.
 

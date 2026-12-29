@@ -374,7 +374,8 @@ Design constraints:
 - no sign-in, sync, server verdict or assistant methods appear on this facade;
 - PATCH-style inputs need explicit presence semantics so “clear a note” is distinct from “leave unchanged”;
 - generated binding types may be simpler than internal Rust types, but no rule moves into the adapter;
-- passphrase handling minimizes copies and zeroizes owned temporary key material to the extent the Rust/binding boundary allows.
+- passphrase handling minimizes copies and zeroizes owned temporary key material to the extent the Rust/binding boundary allows;
+- `erase_all_local_data` is only the core-visible part of leaving. Credible erasure also requires closing the vault, deleting or overwriting its encrypted file/OPFS contents and deleting platform secure-store/browser key material. The Flutter/platform adapter must own that lifecycle; SQL row deletion alone is not a cryptographic-erasure claim.
 
 ## 9. Proposed schema shape
 
