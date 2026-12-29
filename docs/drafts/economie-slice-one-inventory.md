@@ -410,6 +410,8 @@ CREATE TABLE economie_accounts (
   credit_limit_minor INTEGER NOT NULL CHECK (credit_limit_minor BETWEEN 0 AND 1000000000),
   default_account INTEGER NOT NULL DEFAULT 0 CHECK (default_account IN (0,1)),
   last_reconciled_at_ms INTEGER NOT NULL CHECK (last_reconciled_at_ms >= 0),
+  legacy_source TEXT,
+  legacy_source_id TEXT,
   archived_at_ms INTEGER,
   created_at_ms INTEGER NOT NULL CHECK (created_at_ms > 0),
   updated_at_ms INTEGER NOT NULL CHECK (updated_at_ms >= created_at_ms)
@@ -421,6 +423,8 @@ CREATE TABLE economie_categories (
   icon_key TEXT NOT NULL CHECK (length(icon_key) BETWEEN 1 AND 30),
   color_key TEXT NOT NULL CHECK (length(color_key) BETWEEN 1 AND 20),
   monthly_limit_minor INTEGER NOT NULL CHECK (monthly_limit_minor BETWEEN 0 AND 1000000000),
+  legacy_source TEXT,
+  legacy_source_id TEXT,
   archived_at_ms INTEGER,
   created_at_ms INTEGER NOT NULL CHECK (created_at_ms > 0),
   updated_at_ms INTEGER NOT NULL CHECK (updated_at_ms >= created_at_ms)
@@ -475,6 +479,8 @@ CREATE TABLE economie_recurring_rules (
   last_logged_period_key TEXT NOT NULL,
   anchor_day_of_month INTEGER NOT NULL CHECK (anchor_day_of_month BETWEEN 0 AND 31),
   legacy_auto_log_enabled INTEGER NOT NULL DEFAULT 0 CHECK (legacy_auto_log_enabled IN (0,1)),
+  legacy_source TEXT,
+  legacy_source_id TEXT,
   archived_at_ms INTEGER,
   created_at_ms INTEGER NOT NULL CHECK (created_at_ms > 0),
   updated_at_ms INTEGER NOT NULL CHECK (updated_at_ms >= created_at_ms),
@@ -491,7 +497,7 @@ Important schema-review caveats:
 - SQLite `CHECK` constraints help but do not replace Rust domain validation.
 - The existing store enables SQLite foreign keys; the migration should preserve and verify that behavior.
 - The exact transaction ceiling is still an open product decision. The schema example preserves the stricter ordinary-entry ceiling while allowing transfer rows up to the dedicated card-payment path's 1,000,000,000-cent source ceiling. Import design must not accidentally reject a valid legacy card payment through an oversimplified uniform ceiling.
-- `legacy_*` fields are inert provenance, never active debt/tax/automation behavior.
+- `legacy_*` fields are inert provenance, never active debt/tax/automation behavior. Every importable collection needs the same provenance treatment, not only transactions, so repeat import/audit evidence can distinguish native rows from copied legacy rows even when deterministic ids already prevent duplicates.
 - `transfer_to_account_id` is nullable because legacy unlinked transfers exist. Domain creation rules can still require a destination for new target transfers while permitting immutable imported one-sided transfer history.
 - `transfer_to_account_delta_minor` is a design recommendation rather than a settled contract: a general two-account transfer can have opposite-side effects depending on account types, so one stored delta cannot safely describe both sides. Legacy card payments happen to use the same signed delta on both sides, but that coincidence must not become the general transfer model. Implementation review must decide whether legacy destination effects are normalized exactly at import or remain nullable legacy evidence interpreted only by the card-payment rule.
 - `default_account` is provisional because default-account selection is convenience state, not exact financial truth. Implementation review may move it to product settings or device-local preference rather than the account table; imported legacy flags must not be treated as authoritative either way.
