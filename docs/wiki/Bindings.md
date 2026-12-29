@@ -27,7 +27,7 @@ same commit, with both sets of generated code regenerated
 holds a rule. Browser-only vault snapshot/change/restore calls are the one
 exception: no UniFFI client runs in a browser, so they are Flutter-only
 ([ADR-0043](../adr/0043-platform-public-surface.md)). Économie is the second,
-time-limited exception: its approved slice-one decision explicitly defers
+conditional exception: its approved slice-one decision explicitly defers
 UniFFI unless a real native companion surface enters scope, so Batch 2 has a
 Flutter surface only rather than a speculative unused native surface.
 
