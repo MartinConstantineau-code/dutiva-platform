@@ -104,13 +104,16 @@ Mapping recommendations:
 5. KindBudget's `TRANSFER` is narrower and stranger than a general double-entry transfer. A linked card payment has `accountId` plus `transferToAccountId` and updates both accounts atomically; an unlinked transfer has no destination and only its stored primary-account delta is exact evidence. Do not treat every legacy transfer as a modern two-sided account transfer.
 6. Recommended target behavior: new member-created account-to-account transfers require two distinct valid accounts and update both atomically. Legacy unlinked transfers may be imported only as legacy one-sided transfer records using their stored exact delta; their amount/account/type should be immutable or heavily constrained unless an exact legacy-semantics edit path is implemented.
 7. Preserve the signed `accountBalanceDeltaCents` when present. It is exact evidence needed for safe edit/delete. Its absence is also meaningful and must not be guessed.
-8. Refuse rows whose referenced account or transfer target is absent rather than silently breaking account linkage.
-9. Preserve `moodTag` only when it is one of the known values. Unknown values should be refused or quarantined, not silently coerced to `PLANNED`.
-10. Preserve tax fields as inert provenance even though the tax feature is out of scope. They are user-entered data and may be needed by a later tax slice; they must not affect slice-one calculations.
-11. Preserve debt linkage only as inert provenance if the row is otherwise supported. It must not affect balances or imply debt functionality exists. If this proves too ambiguous in implementation review, the safer alternative is to count debt-linked transactions as unsupported rather than partially importing them.
-12. Validate type-dependent flags: pre-tax is meaningful only for income; tax-deductible/category is meaningful only for expenses. Malformed combinations should be quarantined or reported, not silently normalized.
-13. Keep currency explicit and consistent with the linked account. Slice one should not implement exchange-rate conversion; if CAD-only storage is approved, non-CAD legacy data is outside the importer rather than coerced.
-14. Preserve type-dependent amount ceilings exactly or make an explicit stricter refusal policy: ordinary transaction entry is bounded to 100,000,000 cents, while the dedicated card-payment path accepts up to 1,000,000,000 cents. Do not discover this distinction only after a valid legacy transfer fails import.
+8. KindBudget's linked-payment edit/delete path refuses when either account is missing and refuses when the two accounts' reconciliation-cutoff behavior differs. Port that refusal discipline; do not partially reverse one side.
+9. Account linkage and transfer destination are immutable in KindBudget's transaction-edit API. Slice one should keep them immutable unless a fully evidenced exact migration path exists; delete/reverse and recreate is safer than ambiguous relinking.
+10. Do not port the dedicated `reverseCreditCardPayment` helper blindly: unlike the general transaction-delete path, it does not apply the reconciliation-cutoff check before reversing both balances. Target reversal must go through cutoff-aware exact transaction deletion or explicitly close that weakness.
+11. Refuse rows whose referenced account or transfer target is absent rather than silently breaking account linkage.
+12. Preserve `moodTag` only when it is one of the known values. Unknown values should be refused or quarantined, not silently coerced to `PLANNED`.
+13. Preserve tax fields as inert provenance even though the tax feature is out of scope. They are user-entered data and may be needed by a later tax slice; they must not affect slice-one calculations.
+14. Preserve debt linkage only as inert provenance if the row is otherwise supported. It must not affect balances or imply debt functionality exists. If this proves too ambiguous in implementation review, the safer alternative is to count debt-linked transactions as unsupported rather than partially importing them.
+15. Validate type-dependent flags: pre-tax is meaningful only for income; tax-deductible/category is meaningful only for expenses. Malformed combinations should be quarantined or reported, not silently normalized.
+16. Keep currency explicit and consistent with the linked account. Slice one should not implement exchange-rate conversion; if CAD-only storage is approved, non-CAD legacy data is outside the importer rather than coerced.
+17. Preserve type-dependent amount ceilings exactly or make an explicit stricter refusal policy: ordinary transaction entry is bounded to 100,000,000 cents, while the dedicated card-payment path accepts up to 1,000,000,000 cents. Do not discover this distinction only after a valid legacy transfer fails import.
 
 ### 2.6 Recurring rules
 
@@ -124,7 +127,7 @@ Source fields:
 
 Mapping recommendations:
 
-1. Implement manual due review/logging only in slice one.
+1. Implement manual due review/logging only in slice one. Do not implement recurring transfers in slice one: KindBudget’s current UI exposes income/expense schedules, the signed-in backup validator permits expense/refund/income but excludes transfer, and a correct recurring two-sided transfer needs transfer-target modeling that is not yet designed.
 2. Import `autoLogEnabled` as disabled in behavior. Preserve the original flag only in import evidence or inert provenance. An imported schedule must not appear to support automation that slice one does not have.
 3. Preserve `active`, `lastLoggedPeriodKey` and `anchorDayOfMonth` exactly where valid; they prevent duplicate logging.
 4. Blank legacy account linkage cannot become a fabricated account. Represent it as no account or refuse the row according to the import policy; blank category linkage may use the explicit `General` fallback only when that repair is counted.
@@ -161,7 +164,7 @@ Highest-value KindBudget tests and what slice one should preserve from them:
 | `backdating a new entry before reconciliation does not change the reconciled balance` | occurrence time controls whether an account effect exists |
 | `recurring transaction marks exact schedule once and repeat period fails atomically` | duplicate recurring logging is impossible even across retries |
 | `budget transfer preserves exact cents and failed transfer is atomic` | budget/category adjustments cannot partially commit |
-| `card payment updates both accounts atomically and reverse restores exact cents` | generalized transfer behavior must update both sides atomically |
+| `card payment updates both accounts atomically and reverse restores exact cents` | generalized transfer behavior must update both sides atomically, while reversal remains reconciliation-cutoff aware rather than copying the weaker dedicated helper blindly |
 | `failed mixed transaction rolls back documents and outbox rows` | injected SQLite failure leaves no partial domain or receipt state |
 | `fractional legacy cents fail closed instead of rounding during migration` | backup/import migration never rounds fractional cents |
 | `encrypted v1 backup migrates exact decimal money to payload v2` | legacy numeric input requires exact decimal-text parsing |
@@ -392,7 +395,7 @@ CREATE TABLE economie_categories (
 CREATE TABLE economie_transactions (
   id TEXT PRIMARY KEY,
   title TEXT NOT NULL CHECK (length(title) BETWEEN 1 AND 80),
-  amount_minor INTEGER NOT NULL CHECK (amount_minor BETWEEN 1 AND 100000000),
+  amount_minor INTEGER NOT NULL CHECK (amount_minor BETWEEN 1 AND 1000000000),
   currency TEXT NOT NULL CHECK (currency = 'CAD'),
   category_id TEXT REFERENCES economie_categories(id),
   category_name TEXT NOT NULL CHECK (length(category_name) BETWEEN 1 AND 40),
@@ -405,6 +408,7 @@ CREATE TABLE economie_transactions (
   tax_category TEXT CHECK (tax_category IS NULL OR length(tax_category) <= 40),
   account_id TEXT REFERENCES economie_accounts(id),
   account_delta_minor INTEGER,
+  transfer_to_account_delta_minor INTEGER,
   transfer_to_account_id TEXT REFERENCES economie_accounts(id),
   legacy_source TEXT,
   legacy_source_id TEXT,
@@ -412,6 +416,7 @@ CREATE TABLE economie_transactions (
   legacy_debt_balance_reduction_minor INTEGER,
   created_at_ms INTEGER NOT NULL CHECK (created_at_ms > 0),
   updated_at_ms INTEGER NOT NULL CHECK (updated_at_ms >= created_at_ms),
+  CHECK (entry_type = 'transfer' OR amount_minor <= 100000000),
   CHECK (entry_type NOT IN ('expense','refund') OR category_id IS NOT NULL),
   CHECK (is_pre_tax_income = 0 OR entry_type = 'income'),
   CHECK (is_tax_deductible = 0 OR entry_type = 'expense'),
@@ -425,7 +430,7 @@ CREATE TABLE economie_recurring_rules (
   title TEXT NOT NULL CHECK (length(title) BETWEEN 1 AND 80),
   amount_minor INTEGER NOT NULL CHECK (amount_minor BETWEEN 1 AND 100000000),
   currency TEXT NOT NULL CHECK (currency = 'CAD'),
-  entry_type TEXT NOT NULL CHECK (entry_type IN ('expense','refund','income','transfer')),
+  entry_type TEXT NOT NULL CHECK (entry_type IN ('expense','refund','income')),
   category_id TEXT REFERENCES economie_categories(id),
   category_name TEXT NOT NULL CHECK (length(category_name) BETWEEN 1 AND 40),
   account_id TEXT REFERENCES economie_accounts(id),
@@ -448,9 +453,10 @@ Important schema-review caveats:
 
 - SQLite `CHECK` constraints help but do not replace Rust domain validation.
 - The existing store enables SQLite foreign keys; the migration should preserve and verify that behavior.
-- The exact transaction ceiling is still an open product decision. The schema example preserves the stricter ordinary-entry ceiling, but KindBudget's dedicated card-payment path allows up to 1,000,000,000 cents while ordinary transaction/recurring entry allows 100,000,000 cents. Import design must not accidentally reject a valid legacy card payment through an oversimplified uniform ceiling.
+- The exact transaction ceiling is still an open product decision. The schema example preserves the stricter ordinary-entry ceiling while allowing transfer rows up to the dedicated card-payment path's 1,000,000,000-cent source ceiling. Import design must not accidentally reject a valid legacy card payment through an oversimplified uniform ceiling.
 - `legacy_*` fields are inert provenance, never active debt/tax/automation behavior.
 - `transfer_to_account_id` is nullable because legacy unlinked transfers exist. Domain creation rules can still require a destination for new target transfers while permitting immutable imported one-sided transfer history.
+- `transfer_to_account_delta_minor` is a design recommendation rather than a settled contract: a general two-account transfer can have opposite-side effects depending on account types, so one stored delta cannot safely describe both sides. Legacy card payments happen to use the same signed delta on both sides, but that coincidence must not become the general transfer model. Implementation review must decide whether legacy destination effects are normalized exactly at import or remain nullable legacy evidence interpreted only by the card-payment rule.
 - `default_account` is provisional because default-account selection is convenience state, not exact financial truth. Implementation review may move it to product settings or device-local preference rather than the account table; imported legacy flags must not be treated as authoritative either way.
 - `last_reconciled_at_ms = 0` means never reconciled in the source model; requiring a positive timestamp would reject ordinary never-reconciled legacy accounts.
 - Recurring `account_id` must tolerate absent legacy linkage; blank source linkage must not become a fabricated account.
@@ -529,9 +535,11 @@ These still need Batch 1 design review:
 - whether reconciliation can create a member-reviewed adjustment entry in slice one or only updates the balance/cutoff;
 - whether default-account selection is core-owned vault settings, device-local presentation preference or out of slice one;
 - exact ordinary-entry versus transfer/card-payment amount ceilings, including valid legacy rows above the ordinary-entry ceiling;
+- exact storage/derivation model for destination transfer deltas in general transfers and legacy card payments;
 - exact edit constraints for imported legacy one-sided transfers;
 - whether both KindBudget backup formats are in slice one or the signed-in/Firestore format is an explicitly deferred compatibility slice;
 - exact recurring catch-up/occurrence-date UX for missed manual occurrences;
+- whether recurring refund/income/expense support is enough for slice one and recurring transfer remains explicitly deferred;
 - whether slice one is CAD-only or includes a deliberately bounded multi-currency exponent design;
 - whether arithmetic-expression amount entry is deferred or promoted into slice one with its own exact evaluator vectors;
 - exact presentation semantics for refund-heavy net credits in monthly budget use;

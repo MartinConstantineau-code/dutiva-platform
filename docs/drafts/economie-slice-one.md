@@ -81,7 +81,7 @@ The first slice includes only these member-visible capabilities:
    - active/paused state;
    - manual logging or skipping of a due occurrence;
    - exact period identity and compare-checks that prevent duplicate logging after a schedule changed;
-   - no background auto-logging or notifications in slice one.
+   - no background auto-logging, notifications or recurring transfers in slice one.
 
 6. **Home/activity/budget interface**
    - a small adaptive Flutter shell with bottom navigation on narrow layouts and navigation rail on wide layouts;
