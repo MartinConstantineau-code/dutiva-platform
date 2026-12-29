@@ -466,7 +466,6 @@ CREATE TABLE economie_transactions (
   updated_at_ms INTEGER NOT NULL CHECK (updated_at_ms >= created_at_ms),
   CHECK (entry_type = 'transfer' OR amount_minor <= 100000000),
   CHECK (entry_type NOT IN ('expense','refund') OR category_id IS NOT NULL),
-  CHECK (entry_type NOT IN ('expense','refund') OR category_name IS NOT NULL),
   CHECK (is_pre_tax_income = 0 OR entry_type = 'income'),
   CHECK (is_tax_deductible = 0 OR entry_type = 'expense'),
   CHECK (mood_tag IS NULL OR entry_type = 'expense'),
@@ -499,8 +498,7 @@ CREATE TABLE economie_recurring_rules (
   archived_at_ms INTEGER,
   created_at_ms INTEGER NOT NULL CHECK (created_at_ms > 0),
   updated_at_ms INTEGER NOT NULL CHECK (updated_at_ms >= created_at_ms),
-  CHECK (entry_type NOT IN ('expense','refund') OR category_id IS NOT NULL),
-  CHECK (entry_type NOT IN ('expense','refund') OR category_name IS NOT NULL)
+  CHECK (entry_type NOT IN ('expense','refund') OR category_id IS NOT NULL)
 ) STRICT;
 ```
 
@@ -521,7 +519,7 @@ Important schema-review caveats:
 - `last_reconciled_at_ms = 0` means never reconciled in the source model; requiring a positive timestamp would reject ordinary never-reconciled legacy accounts.
 - Recurring `account_id` must tolerate absent legacy linkage; blank source linkage must not become a fabricated account.
 - Built-in categories are represented by `semantic_key` with no member-entered `name`; user-created categories are the inverse. Migration seeds the uncategorized semantic row, domain rules prevent renaming/archiving it, and display comes from the EN/FR catalogue. This avoids hardcoding English `General` as localization truth.
-- Transaction and recurring `category_id`/`category_name` are nullable because income/transfer labels are not spending-bucket references. Domain validation still requires a real category for new expense/refund entries; imported blank expense/refund rows need the counted `General` fallback or refusal. Non-expense legacy `PLANNED` mood values must be explicitly normalized away before insertion because the schema correctly makes mood expense-only; that normalization belongs in preview repair counts.
+- Transaction and recurring `category_id`/`category_name` are nullable because income/transfer labels are not spending-bucket references. Domain validation still requires a real category for new expense/refund entries; imported blank expense/refund rows need the counted uncategorized fallback or refusal. `category_name` is optional denormalized legacy/fallback provenance, never required target truth and never authority over a resolved category id. Non-expense legacy `PLANNED` mood values must be explicitly normalized away before insertion because the schema correctly makes mood expense-only; that normalization belongs in preview repair counts.
 - Category schema bounds are import/admission bounds, not necessarily new-write product bounds: legacy backups may admit zero or larger monthly limits than the ordinary new-category path. Domain validation must make that distinction explicit.
 - If multi-currency is approved instead of CAD-only slice one, every `currency = 'CAD'` check and amount-exponent assumption must be redesigned before implementation.
 
