@@ -64,7 +64,7 @@ Do not copy the adjustment-entry semantics blindly:
 - an adjustment entry is not an account effect and must not receive a guessed `accountBalanceDeltaCents`;
 - for asset accounts, a negative adjustment generally represents unrecorded spending while a positive adjustment generally represents unrecorded income;
 - for liabilities, increased amount owed generally represents unrecorded spending, but decreased amount owed may be a payment, refund or correction and must not automatically be represented as income;
-- target slice one should either expose an explicit member-reviewed adjustment action with type/category confirmation or omit automatic adjustment logging and require ordinary manual entries. Silent direction inference is not acceptable.
+- approved target behavior is an explicit member-reviewed adjustment flow. Reconciliation first returns the signed difference/cutoff. The member may then enter missing backdated transactions — which affect budget/history but, being before the cutoff, do not affect the already-reconciled balance — or create an explicit reconciliation-adjustment entry with member-chosen entry type/category and structured reconciliation provenance. Adjustment entries are accountless for balance purposes, never receive `accountBalanceDeltaCents` and must be visibly described as reconciliation corrections rather than bank transactions. Silent direction inference is not acceptable, especially for liabilities.
 
 The reconciliation cutoff itself remains essential regardless of the adjustment UX decision.
 
@@ -511,6 +511,8 @@ CREATE TABLE economie_transactions (
   transfer_to_amount_minor INTEGER,
   transfer_to_account_delta_minor INTEGER,
   transfer_to_account_id TEXT REFERENCES economie_accounts(id),
+  reconciliation_adjustment INTEGER NOT NULL DEFAULT 0 CHECK (reconciliation_adjustment IN (0,1)),
+  reconciliation_account_id TEXT REFERENCES economie_accounts(id),
   recurring_rule_id TEXT REFERENCES economie_recurring_rules(id),
   recurring_period_key TEXT CHECK (recurring_period_key IS NULL OR recurring_period_key GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
   legacy_source TEXT,
@@ -540,6 +542,9 @@ CREATE TABLE economie_transactions (
   CHECK (transfer_to_account_delta_minor IS NULL OR transfer_to_account_id IS NOT NULL),
   CHECK (transfer_to_account_id IS NULL OR account_id IS NOT NULL),
   CHECK (transfer_to_account_id IS NULL OR transfer_to_account_id <> account_id),
+  CHECK ((reconciliation_adjustment = 0) = (reconciliation_account_id IS NULL)),
+  CHECK (reconciliation_adjustment = 0 OR entry_type IN ('expense','refund','income')),
+  CHECK (reconciliation_adjustment = 0 OR (account_id IS NULL AND account_delta_minor IS NULL AND transfer_to_account_id IS NULL)),
   CHECK ((recurring_rule_id IS NULL) = (recurring_period_key IS NULL))
 ) STRICT;
 
@@ -623,6 +628,7 @@ Important schema-review caveats:
 - `occurred_at_ms` is nullable because exact time is not always member input. Native date-only rows use null; legacy rows may preserve a nonnull instant while import evidence treats it as potentially synthetic. Reconciliation logic must use the explicit precision-aware policy above rather than assuming every stored millisecond is real-world exact time.
 - Recurring `account_id` must tolerate absent legacy linkage because accountless schedules are valid source behavior; blank source linkage means no account effect and must not become a fabricated account, while unresolved nonblank references are broken linkage. Recurring archive state exists so deleting/pausing an old schedule does not break native occurrence provenance; archived rules cannot log new occurrences.
 - Built-in categories are represented by `semantic_key` with no member-entered `name`; user-created categories are the inverse. Migration seeds the uncategorized semantic row, domain rules prevent renaming/archiving it, and display comes from the EN/FR catalogue. A category with no effective allocation row is classification-only/no-limit; an effective allocation row with null `limit_minor` deliberately ends a prior limit from that month forward; explicit zero remains a zero allocation. This avoids hardcoding English `General` as localization truth. The uncategorized built-in is classification, not automatically a budget envelope. Budget totals must never conflate no-limit, null-allocation termination and explicit zero.
+- Reconciliation adjustments are ordinary budget/history rows with structured provenance, not account effects: `reconciliation_adjustment` requires a reconciliation account reference while forcing normal account/transfer linkage and delta evidence to null. They remain member-entered corrections and must not be synthesized merely because reconciliation returned a nonzero difference.
 - Transaction and recurring `category_id`/`category_name` are nullable because income/transfer labels are not spending-bucket references. Domain validation still requires a real category for new expense/refund entries; imported blank expense/refund rows need the counted uncategorized fallback or refusal. `category_name` is optional denormalized legacy/fallback provenance, never required target truth and never authority over a resolved category id. Non-expense legacy `PLANNED` mood values must be explicitly normalized away before insertion because the schema correctly makes mood expense-only; that normalization belongs in preview repair counts.
 - Category/allocation schema bounds are import/admission bounds, not necessarily new-write product bounds: legacy backups may admit zero or larger monthly limits than the ordinary new-allocation path. Domain validation must make that distinction explicit.
 - Schema currency checks intentionally permit any uppercase three-letter code so storage is multi-currency-safe, but slice-one Rust domain validation must still admit only CAD. Activation of additional currencies requires an explicit ISO-4217-style currency/exponent registry, same-currency consistency rules, currency-grouped budget/account totals and a separately reviewed cross-currency transfer/conversion model; no automatic exchange-rate arithmetic is part of slice one.
@@ -664,7 +670,9 @@ Reconciliation vectors:
 - deleting a post-cutoff transaction reverses the exact prior effect;
 - editing/deleting pre-cutoff entries does not alter the reconciled balance;
 - an originally post-cutoff row with missing legacy delta does not gain an effect merely because edited;
-- missing legacy deltas are not guessed.
+- missing legacy deltas are not guessed;
+- a nonzero reconciliation difference itself creates no transaction; explicit adjustment entries have no account effect, retain structured provenance, affect budget according to member-chosen type/category and are distinguishable from real account transactions;
+- backdated missing transactions entered after reconciliation affect budget/history without re-affecting the reconciled balance.
 
 Recurring vectors:
 
@@ -734,14 +742,14 @@ These still need Batch 1 design review:
 - exact category rename/display semantics for historical transactions and recurring rules when both an id and denormalized label exist;
 - exact active mood UX copy/filtering semantics; valid imported legacy expense mood tags remain visible as exact historical member-entered tags rather than mere hidden provenance;
 - exact preview wording and future migration handling for inert debt-linkage provenance;
-- whether reconciliation can create a member-reviewed adjustment entry in slice one or only updates the balance/cutoff;
+- exact reconciliation follow-up UX copy/flow ordering, including how the member chooses missing backdated entries versus an aggregate adjustment and how duplicate adjustment creation is prevented;
 - exact default-account device-local lifecycle: platform namespace, stale-reference clearing after archive/erasure/restore and whether the preference is shared across form factors on one device;
 - exact treatment of archived accounts/categories in current summaries, historical month views, pickers and backup/export;
 - exact ordinary-entry versus transfer/card-payment amount ceilings, including valid legacy rows above the ordinary-entry ceiling;
 - implementation review of the proposed destination-delta storage model and exact legacy card-payment admission invariants, while preserving the recommended asset/liability transfer matrix above;
 - exact edit constraints for imported legacy one-sided transfers;
 - implementation feasibility evidence for supporting both approved KindBudget backup formats in the same importer, especially real signed-in/local fixtures; real legacy local-backup fixture breadth is also unresolved because canonical-shape validation may reject older missing-field payloads even when exact-money migration succeeds;
-- whether new future-dated ordinary transactions are rejected, imported only as legacy history, or deliberately affect balances immediately as KindBudget does;
+- exact implementation evidence for the approved future-date boundary: new ordinary future-dated entries are rejected, while valid legacy future-dated history/import behavior and any balance effects are explicitly counted and tested rather than accidentally copying KindBudget;
 - exact recurring catch-up/occurrence-date UX for missed manual occurrences;
 - whether imported `last_logged_period_key` is materialized as a transaction-less legacy occurrence-outcome row or remains rule-field compatibility evidence for duplicate prevention;
 - final validation of the recommended civil-date transaction/recurrence representations and exact import-time epoch conversion, including the unavoidable missing-original-timezone limitation for legacy rows;

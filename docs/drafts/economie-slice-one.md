@@ -84,6 +84,7 @@ The approved first slice includes these member-visible capabilities:
    - arithmetic-expression amount entry and split/tax/tip quick helpers as input assistance only. Evaluation is core-owned exact decimal/rational arithmetic, never floating point; plain amounts must be exact to cents, and any helper/expression producing fractional cents requires explicit member-visible half-up rounding confirmation rather than silent rounding. Helpers adjust the amount being entered; they do not create multi-category split transactions or a tax engine;
    - transfer linkage without duplicate independent rows;
    - edit and delete behavior that reverses only known exact account effects;
+   - reconciliation may guide entry of missing backdated transactions or an explicit reconciliation-adjustment transaction with member-chosen type/category and no account effect; it never infers direction or creates adjustment rows automatically;
    - no inferred legacy account effect except through an explicit reviewed import rule.
 
 5. **Recurring rules**
@@ -332,7 +333,7 @@ The slice is not complete merely because code compiles. Evidence must cover:
 1. exact decimal/major-minor parsing across English and French input shapes;
 2. no floating-point money arithmetic in the core implementation;
 3. account-balance effects for expense/refund/income/transfer on asset and liability accounts;
-4. edit/delete across reconciliation boundaries, including refusal rather than guessing;
+4. edit/delete across reconciliation boundaries, reconciliation-adjustment/no-balance-effect behavior and refusal rather than guessing;
 5. recurring duplicate prevention after retry and after schedule mutation;
 6. client operation-id idempotency for double-tap/binding/process retries;
 7. arithmetic expressions and split/tax/tip helpers across English/French numeric forms, including exact results, rejected invalid input and explicit fractional-cent rounding confirmation;
@@ -459,9 +460,9 @@ Expected files/areas, not an exhaustive diff prescription:
 - **Reactive architecture drift:** adding product methods directly to monolithic compatibility surfaces would weaken per-product isolation. Mitigation: product-feature shards and generated-surface checks before merge.
 - **Partial product registration:** registering Économie in hardcoded guards before its app/browser/native scaffolding exists would create either false failures or pressure to weaken checks. Mitigation: registration and scaffolding land atomically, or the product stays explicitly unregistered until Batch 3.
 
-## 13. Open decisions requiring explicit approval
+## 13. Founder decision outcomes
 
-The implementation inventory contains the detailed subchoices. To avoid turning migration planning into dozens of micro-decisions, founder review should resolve these eight decision clusters; the recommended default is to approve the cluster as written unless a specific item needs amendment:
+The implementation inventory contains the detailed subchoices. Founder review has resolved these eight decision clusters:
 
 1. **Identity and platform surface:** approved as written: use `economie` for code identifiers and `Dutiva Économie` for display; Flutter/frb is required; defer native UniFFI unless a real companion surface is in scope; implement browser support without durability/security claims until browser evidence exists.
 2. **Money and account boundaries:** approved with amendment: use a multi-currency-safe schema/API but admit only CAD in slice-one behavior; preserve ordinary-entry and transfer/card-payment ceiling distinctions; make account type/currency immutable after creation; reject new future-dated ordinary entries unless a real pending-entry model is later designed. Cross-currency transfer/conversion, exponent registries and non-CAD activation remain later explicit design work.
@@ -470,7 +471,7 @@ The implementation inventory contains the detailed subchoices. To avoid turning 
 5. **Budget presentation:** approved with amendment: keep exact signed net arithmetic internally; make refund-heavy net credit, overspend, positive-room aggregation and the omitted whole-month-plan cap explicit in copy rather than hiding them through clamping. Budget limits use effective-dated allocations rather than KindBudget’s mutable scalar or month-specific allocation copies, so later changes do not silently rewrite historical budget interpretation.
 6. **Backup and recovery:** approved with amendment: use a compatibility-oriented passphrase envelope for KindBudget import but a distinct logical versioned Économie format for native backup; treat encrypted backup/restore as the slice-one recovery mechanism; choose native size/row limits only after measurement; include minimal deletion tombstones from the first schema; and use random product-local vault-instance identity so restore cannot silently merge different ledgers.
 7. **KindBudget import breadth and repair policy:** approved balanced policy: support both legacy backup formats where feasible; preserve debt linkage only as inert provenance; warn/require confirmation when owner identifiers differ without persisting raw identities; exact category ids win, blank expense/refund rows use counted uncategorized repair, unique-name unresolved repairs are previewed explicitly, and duplicates/no matches are quarantined rather than silently inferred.
-8. **Reconciliation and adjustment UX:** reconcile exact balance/cutoff first, with any budget-affecting adjustment entered explicitly by the member; do not recreate KindBudget's unlinked automatic adjustment transaction unless a safer reviewed flow is designed.
+8. **Reconciliation and adjustment UX:** approved explicit reviewed adjustment flow: reconcile exact balance/cutoff first, explain the signed difference, then let the member enter missing backdated transactions or an explicit no-account-effect reconciliation adjustment with chosen type/category. Do not recreate KindBudget's automatic unlinked adjustment transaction or infer direction.
 
 Implementation invariants that are already required by the target architecture — exact money, deterministic ids, mutation idempotency, serialized writes, category-id authority, no sync/server/assistant surface and evidence-gated browser claims — are not optional founder decisions.
 
@@ -494,7 +495,7 @@ Slice one is successful when a person can, in a validated build:
 1. open Économie without an account;
 2. create accounts/categories and record exact-money transactions offline;
 3. manage recurring rules without duplicate logging;
-4. use active mood tags, exact amount-entry helpers, budget-limit transfers and a default-account preference without hidden financial effects;
+4. use active mood tags, exact amount-entry helpers, budget-limit transfers, a default-account preference and explicit reconciliation corrections without hidden financial effects;
 5. export an encrypted backup, restore it correctly and produce exact human-readable CSV exports;
 6. import the supported KindBudget subset with exact counts and no source mutation;
 7. use the interface in English or French, light or dark, narrow or wide layouts;
