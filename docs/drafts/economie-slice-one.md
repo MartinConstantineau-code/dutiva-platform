@@ -420,6 +420,7 @@ These should be resolved before or during Batch 1, not silently chosen by implem
 11. **Recurring occurrence semantics:** recommend using the schedule due date as the transaction occurrence and explicit one-at-a-time manual catch-up, rather than copying auto-log runtime timestamps or silent bulk catch-up.
 12. **Refund-heavy budget display:** recommend exact signed net arithmetic internally, with presentation flooring/net-credit copy decided explicitly rather than hidden clamping.
 13. **Debt-linked legacy transactions:** recommend preserving linkage only as inert provenance when rows are otherwise supported, or counting them unsupported if implementation review cannot make that boundary exact.
+14. **Reconciliation adjustments:** recommend slice one reconcile the exact balance/cutoff only at first, with any budget-affecting adjustment entered explicitly by the member, unless a safer reviewed adjustment flow is designed.
 
 ## 14. Explicit non-decisions
 

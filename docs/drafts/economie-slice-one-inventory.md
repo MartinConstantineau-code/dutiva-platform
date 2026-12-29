@@ -53,7 +53,20 @@ Mapping recommendations:
 5. Validate balance and credit-limit bounds before any write.
 6. If multiple imported accounts claim `defaultAccount`, keep at most one default using deterministic order and report the repair.
 
-### 2.3 Budget categories
+### 2.3 Reconciliation adjustment semantics
+
+KindBudget's reconciliation primitive does two things atomically: it sets the account balance to the member-confirmed actual balance and advances `lastReconciledAtMillis` to now. It returns the signed difference between actual and prior balance. The UI may optionally log a separate “balance check-in” transaction after reconciliation; because reconciliation has already corrected the account, that transaction deliberately has no account linkage/effect and exists only to affect budget/history.
+
+Do not copy the adjustment-entry semantics blindly:
+
+- an adjustment entry is not an account effect and must not receive a guessed `accountBalanceDeltaCents`;
+- for asset accounts, a negative adjustment generally represents unrecorded spending while a positive adjustment generally represents unrecorded income;
+- for liabilities, increased amount owed generally represents unrecorded spending, but decreased amount owed may be a payment, refund or correction and must not automatically be represented as income;
+- target slice one should either expose an explicit member-reviewed adjustment action with type/category confirmation or omit automatic adjustment logging and require ordinary manual entries. Silent direction inference is not acceptable.
+
+The reconciliation cutoff itself remains essential regardless of the adjustment UX decision.
+
+### 2.4 Budget categories
 
 Source fields:
 
@@ -70,7 +83,7 @@ Mapping recommendations:
 5. Treat budget categories as spending buckets, not as required labels for every transaction type. Income and transfer rows may carry a source label, but they do not need a spending-bucket reference.
 6. Provide a built-in or first-run `General` spending category for blank/uncategorized expense/refund transactions. If source rows reference a missing spending category, map only after explicit import policy records the fallback; never invent transaction amounts.
 
-### 2.4 Transactions
+### 2.5 Transactions
 
 Source fields:
 
@@ -98,7 +111,7 @@ Mapping recommendations:
 12. Validate type-dependent flags: pre-tax is meaningful only for income; tax-deductible/category is meaningful only for expenses. Malformed combinations should be quarantined or reported, not silently normalized.
 13. Keep currency explicit and consistent with the linked account. Slice one should not implement exchange-rate conversion; if CAD-only storage is approved, non-CAD legacy data is outside the importer rather than coerced.
 
-### 2.5 Recurring rules
+### 2.6 Recurring rules
 
 Source fields:
 
@@ -297,7 +310,7 @@ impl EconomieCore {
     pub fn accounts(&self) -> Result<Vec<EconomieAccount>>;
     pub fn add_account(&self, input: NewEconomieAccount) -> Result<String>;
     pub fn update_account(&self, id: &str, input: EconomieAccountPatch) -> Result<()>;
-    pub fn reconcile_account(&self, id: &str, actual_balance_minor: i64, at_ms: i64) -> Result<()>;
+    pub fn reconcile_account(&self, id: &str, actual_balance_minor: i64, at_ms: i64) -> Result<i64>;
     pub fn archive_account(&self, id: &str) -> Result<()>;
 
     pub fn categories(&self) -> Result<Vec<EconomieCategory>>;
@@ -511,6 +524,7 @@ These still need Batch 1 design review:
 - whether optional app-lock/passkey hardening is in slice one or explicitly deferred;
 - exact product copy for unsupported-import collections in English and French;
 - whether debt-linked transactions are inert-provenance imports or unsupported rows;
+- whether reconciliation can create a member-reviewed adjustment entry in slice one or only updates the balance/cutoff;
 - exact edit constraints for imported legacy one-sided transfers;
 - whether both KindBudget backup formats are in slice one or the signed-in/Firestore format is an explicitly deferred compatibility slice;
 - exact recurring catch-up/occurrence-date UX for missed manual occurrences;
