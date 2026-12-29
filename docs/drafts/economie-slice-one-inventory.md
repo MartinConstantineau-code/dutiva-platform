@@ -104,7 +104,7 @@ Mapping recommendations:
 1. Implement the four entry types exactly. Do not copy KindBudget’s fallback enum parsing for `entryType`, `cadence`, `accountType` or other semantic enums during import: unknown values are malformed input, not silently coerced rows.
 2. Budget-impact rule to port: expenses add to spending totals, refunds subtract, income and transfers do not affect spending totals.
 3. Category references should be required for new expense/refund entries but nullable for income/transfer entries. Legacy income/transfer category names can be preserved as display/provenance text without fabricating `Income` or `Transfer` spending buckets.
-4. Account-effect rule to port for ordinary non-transfer entries: for asset accounts, expense decreases balance and refund/income increase it; for credit-card liabilities, expense increases amount owed while refund/income decrease it.
+4. Account-effect rule to port for ordinary non-transfer entries: for asset accounts, expense decreases balance and refund/income increase it; for credit-card liabilities, expense increases amount owed while refund/income decrease it. KindBudget applies that effect immediately even when `occurredAtMillis` is future-dated, while monthly budget totals exclude future rows until they occur. That divergence must be an explicit Économie decision rather than accidental parity.
 5. KindBudget's `TRANSFER` is narrower and stranger than a general double-entry transfer. A linked card payment has `accountId` plus `transferToAccountId` and updates both accounts atomically; an unlinked transfer has no destination and only its stored primary-account delta is exact evidence. Do not treat every legacy transfer as a modern two-sided account transfer.
 6. Recommended target behavior: new member-created account-to-account transfers require two distinct valid accounts and update both atomically. Legacy unlinked transfers may be imported only as legacy one-sided transfer records using their stored exact delta; their amount/account/type should be immutable or heavily constrained unless an exact legacy-semantics edit path is implemented.
 7. Preserve the signed `accountBalanceDeltaCents` when present. It is exact evidence needed for safe edit/delete. Its absence is also meaningful and must not be guessed.
@@ -514,6 +514,7 @@ Account-effect vectors:
 
 Reconciliation vectors:
 
+- the chosen future-dated transaction policy is applied consistently to account effects and budget totals;
 - new post-cutoff transaction changes balance;
 - backdated pre-cutoff transaction does not;
 - editing a post-cutoff transaction reverses the exact prior effect then applies the new effect;
@@ -570,6 +571,7 @@ These still need Batch 1 design review:
 - exact storage/derivation model for destination transfer deltas in general transfers and legacy card payments;
 - exact edit constraints for imported legacy one-sided transfers;
 - whether both KindBudget backup formats are in slice one or the signed-in/Firestore format is an explicitly deferred compatibility slice;
+- whether new future-dated ordinary transactions are rejected, imported only as legacy history, or deliberately affect balances immediately as KindBudget does;
 - exact recurring catch-up/occurrence-date UX for missed manual occurrences;
 - whether recurring refund/income/expense support is enough for slice one and recurring transfer remains explicitly deferred;
 - whether budget-limit transfer between categories is included as a small core operation or explicitly deferred;
