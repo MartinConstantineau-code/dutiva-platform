@@ -154,7 +154,7 @@ Mapping recommendations:
 6. Preserve compare-check behavior: logging an occurrence requires the expected current schedule state and exact period key; a changed schedule or already-logged period fails atomically. The source compares active state, expected next-due instant, title, amount, entry type, category id/name and account linkage before writing. Économie should compare the full behavior-bearing schedule input, including cadence/anchor as applicable, rather than treating that source subset as sufficient. If Économie derives the next occurrence in the core, it must not copy the fallback that silently uses “now” when a next-due value is absent.
 7. Validate account/category references or report the repair path explicitly.
 8. Editing a recurring rule changes future occurrences only. It must never retroactively rewrite already logged transactions; the compare-check exists precisely so a stale review cannot log under changed terms. KindBudget also writes a hardcoded English “Logged from recurring schedule” note and hardcoded `ESSENTIAL` mood into generated transactions; Économie must not copy either as member-entered truth. Generated occurrence provenance belongs in structured recurring linkage/provenance, and slice-one mood remains absent unless the deferred mood feature is approved.
-9. KindBudget skip behavior only advances `nextDueAtMillis`; it records no durable skipped-occurrence outcome, so later audit cannot distinguish a deliberate skip from a missed occurrence and backup round-trip carries only the advanced schedule. Économie should either implement explicit occurrence outcome evidence (recommended) or consciously document this reduced auditability before exposing skip.
+9. KindBudget skip behavior only advances `nextDueAtMillis`; it records no durable skipped-occurrence outcome, so later audit cannot distinguish a deliberate skip from a missed occurrence and backup round-trip carries only the advanced schedule. Économie should implement explicit skip-outcome rows atomically with the due-date advance; legacy backups contain no evidence from which historical skips can be reconstructed.
 
 ## 3. Budget-calculation policy to port or improve
 
@@ -369,7 +369,7 @@ impl EconomieCore {
     pub fn recurring_rules(&self) -> Result<Vec<EconomieRecurringRule>>;
     pub fn add_recurring_rule(&self, input: NewEconomieRecurringRule) -> Result<String>;
     pub fn update_recurring_rule(&self, id: &str, input: EconomieRecurringPatch) -> Result<()>;
-    pub fn skip_recurring_occurrence(&self, id: &str, expected_next_due_on: &str) -> Result<()>;
+    pub fn skip_recurring_occurrence(&self, id: &str, expected_next_due_on: &str) -> Result<String>;
     pub fn log_recurring_occurrence(&self, input: LogRecurringOccurrence) -> Result<String>;
 
     pub fn erase_product_rows(&self) -> Result<()>;
@@ -529,6 +529,14 @@ CREATE TABLE economie_recurring_rules (
   CHECK (cadence <> 'monthly' OR anchor_day_of_month BETWEEN 1 AND 31),
   CHECK (archived_at_ms IS NULL OR archived_at_ms >= created_at_ms)
 ) STRICT;
+
+CREATE TABLE economie_recurring_skips (
+  id TEXT PRIMARY KEY,
+  recurring_rule_id TEXT NOT NULL REFERENCES economie_recurring_rules(id),
+  period_key TEXT NOT NULL CHECK (period_key GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  created_at_ms INTEGER NOT NULL CHECK (created_at_ms > 0),
+  UNIQUE (recurring_rule_id, period_key)
+) STRICT;
 ```
 
 A small `economie_operations` table or equivalent is also recommended: unique client operation id, mutation kind, canonical payload hash, created timestamp and result row id. It is local idempotency evidence, not sync lineage; sync admission remains explicitly out of scope.
@@ -540,7 +548,7 @@ Important schema-review caveats:
 - SQLite `CHECK` constraints help but do not replace Rust domain validation.
 - The existing store enables SQLite foreign keys; the migration should preserve and verify that behavior.
 - The exact transaction ceiling is still an open product decision. The schema example preserves the stricter ordinary-entry ceiling while allowing transfer rows up to the dedicated card-payment path's 1,000,000,000-cent source ceiling. Import design must not accidentally reject a valid legacy card payment through an oversimplified uniform ceiling.
-- Native recurring-generated transactions should carry `recurring_rule_id`/`recurring_period_key` as exact provenance even though legacy imported transactions cannot because KindBudget never stored that linkage. Duplicate prevention remains the rule state/period compare; deleting a logged occurrence does not silently reopen the period. `last_logged_period_key` is nullable rather than source-compatible blank string because null is the cleaner target representation of “no occurrence logged yet.” Blank legacy keys normalize to null as a counted representation repair, while nonblank keys must already be valid civil dates or the row is ineligible.
+- Native recurring-generated transactions should carry `recurring_rule_id`/`recurring_period_key` as exact provenance even though legacy imported transactions cannot because KindBudget never stored that linkage. Duplicate prevention remains the rule state/period compare plus explicit skip evidence; deleting a logged occurrence does not silently reopen the period. `economie_recurring_skips` makes a deliberate skip auditable instead of copying KindBudget's advance-only behavior. Legacy backups contain no durable skip-outcome evidence, so import cannot reconstruct skipped occurrences. `last_logged_period_key` is nullable rather than source-compatible blank string because null is the cleaner target representation of “no occurrence logged yet.” Blank legacy keys normalize to null as a counted representation repair, while nonblank keys must already be valid civil dates or the row is ineligible.
 - `legacy_*` fields are inert provenance, never active debt/tax/automation behavior. Every importable collection needs the same provenance treatment, not only transactions, so repeat import/audit evidence can distinguish native rows from copied legacy rows even when deterministic ids already prevent duplicates. The pair must be constrained so source and source id are either both present or both absent, with source limited to explicitly supported backup formats.
 - `transfer_to_account_id` is nullable because legacy unlinked transfers exist. Domain creation rules can still require a destination for new target transfers while permitting immutable imported one-sided transfer history.
 - `transfer_to_account_delta_minor` is a design recommendation rather than a settled contract: a general two-account transfer can have opposite-side effects depending on account types, so one stored delta cannot safely describe both sides. Legacy linked card payments that satisfy the dedicated-payment invariants should have their destination effect normalized exactly at import rather than left ambiguous; rows that do not satisfy those invariants are quarantined. That card-payment coincidence must not become the general transfer model.
