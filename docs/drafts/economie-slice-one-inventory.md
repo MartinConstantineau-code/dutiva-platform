@@ -134,7 +134,7 @@ Mapping recommendations:
 
 1. Implement manual due review/logging only in slice one. Do not implement recurring transfers in slice one: KindBudget’s current UI exposes income/expense schedules, the signed-in backup validator permits expense/refund/income but excludes transfer, and a correct recurring two-sided transfer needs transfer-target modeling that is not yet designed.
 2. Import `autoLogEnabled` as disabled in behavior. Preserve the original flag only in import evidence or inert provenance. An imported schedule must not appear to support automation that slice one does not have.
-3. Preserve `active`, `lastLoggedPeriodKey` and `anchorDayOfMonth` exactly where valid; they prevent duplicate logging.
+3. Preserve `active`, `lastLoggedPeriodKey` and `anchorDayOfMonth` exactly where valid; they prevent duplicate logging. A missing/zero monthly anchor means “derive from the next due civil date”, matching KindBudget's fallback, rather than malformed data; nonmonthly anchor values are inert compatibility metadata rather than behavior.
 4. Blank legacy account linkage cannot become a fabricated account. For recurring rules, missing/blank account linkage should make the schedule ineligible or require explicit member repair because future occurrences would otherwise lack exact balance behavior; blank category linkage may use the explicit `General` fallback only when that repair is counted.
 5. Port cadence advancement rules as calendar-date rules, not epoch arithmetic:
    - weekly: plus 7 days;
