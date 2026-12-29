@@ -28,6 +28,7 @@ Every other collection is unsupported in slice one, including `profile`, `saving
 - Drop the KindBudget `userId` owner value as an authorization/identity fact. The imported rows belong to the new local Économie owner. The source owner may be recorded only in an import receipt, not as a joinable cross-product identifier.
 - Preserve valid `createdAtMillis`/`updatedAtMillis`; invalid or missing timestamps may fall back to import time only when the import receipt records that repair.
 - Do not silently truncate overlong titles, notes, names or categories during import. Refuse or quarantine malformed rows with stable counts/codes.
+- Import is historical insertion, never balance replay. Source account balances are already current at backup time. Imported transactions must be inserted without applying their stored account effects again, while preserving exact deltas/cutoffs needed for later edit/delete behavior.
 - Preserve exact minor units. Never pass legacy numeric values through binary floating-point arithmetic.
 
 ### 2.2 Cash accounts
@@ -65,7 +66,8 @@ Mapping recommendations:
 2. Preserve monthly limit exactly.
 3. Preserve icon/color keys as presentation metadata where the new design system has equivalents; otherwise map to a neutral token and count the repair.
 4. Use archive semantics in the target rather than destructive deletion when transaction history exists.
-5. Provide a built-in or first-run `General` category for blank/uncategorized transactions. If source rows reference a missing category, map only after explicit import policy records the fallback; never invent transaction amounts.
+5. Treat budget categories as spending buckets, not as required labels for every transaction type. Income and transfer rows may carry a source label, but they do not need a spending-bucket reference.
+6. Provide a built-in or first-run `General` spending category for blank/uncategorized expense/refund transactions. If source rows reference a missing spending category, map only after explicit import policy records the fallback; never invent transaction amounts.
 
 ### 2.4 Transactions
 
@@ -81,17 +83,19 @@ Source fields:
 
 Mapping recommendations:
 
-1. Implement the four entry types exactly.
+1. Implement the four entry types exactly. Do not copy KindBudget’s fallback enum parsing for `entryType`, `cadence`, `accountType` or other semantic enums during import: unknown values are malformed input, not silently coerced rows.
 2. Budget-impact rule to port: expenses add to spending totals, refunds subtract, income and transfers do not affect spending totals.
-3. Account-effect rule to port: for asset accounts, expense/transfer decrease balance and refund/income increase it; for credit-card liabilities, expense increases amount owed while refund/income/transfer decrease it.
-4. Preserve the signed `accountBalanceDeltaCents` when present. It is exact evidence needed for safe edit/delete.
-5. Refuse rows whose referenced account or transfer target is absent rather than silently breaking account linkage.
-6. A transfer must link two distinct valid accounts. Do not represent it as two independent guessed rows.
-7. Preserve `moodTag` only when it is one of the known values. Unknown values should be refused or quarantined, not silently coerced to `PLANNED`.
-8. Preserve tax fields as inert provenance even though the tax feature is out of scope. They are user-entered data and may be needed by a later tax slice; they must not affect slice-one calculations.
-9. Preserve debt linkage only as inert provenance if the row is otherwise supported. It must not affect balances or imply debt functionality exists. If this proves too ambiguous in implementation review, the safer alternative is to count debt-linked transactions as unsupported rather than partially importing them.
-10. Validate type-dependent flags: pre-tax is meaningful only for income; tax-deductible/category is meaningful only for expenses. Malformed combinations should be quarantined or reported, not silently normalized.
-11. Keep currency explicit and consistent with the linked account. Slice one should not implement exchange-rate conversion; if CAD-only storage is approved, non-CAD legacy data is outside the importer rather than coerced.
+3. Category references should be required for new expense/refund entries but nullable for income/transfer entries. Legacy income/transfer category names can be preserved as display/provenance text without fabricating `Income` or `Transfer` spending buckets.
+4. Account-effect rule to port for ordinary non-transfer entries: for asset accounts, expense decreases balance and refund/income increase it; for credit-card liabilities, expense increases amount owed while refund/income decrease it.
+5. KindBudget's `TRANSFER` is narrower and stranger than a general double-entry transfer. A linked card payment has `accountId` plus `transferToAccountId` and updates both accounts atomically; an unlinked transfer has no destination and only its stored primary-account delta is exact evidence. Do not treat every legacy transfer as a modern two-sided account transfer.
+6. Recommended target behavior: new member-created account-to-account transfers require two distinct valid accounts and update both atomically. Legacy unlinked transfers may be imported only as legacy one-sided transfer records using their stored exact delta; their amount/account/type should be immutable or heavily constrained unless an exact legacy-semantics edit path is implemented.
+7. Preserve the signed `accountBalanceDeltaCents` when present. It is exact evidence needed for safe edit/delete. Its absence is also meaningful and must not be guessed.
+8. Refuse rows whose referenced account or transfer target is absent rather than silently breaking account linkage.
+9. Preserve `moodTag` only when it is one of the known values. Unknown values should be refused or quarantined, not silently coerced to `PLANNED`.
+10. Preserve tax fields as inert provenance even though the tax feature is out of scope. They are user-entered data and may be needed by a later tax slice; they must not affect slice-one calculations.
+11. Preserve debt linkage only as inert provenance if the row is otherwise supported. It must not affect balances or imply debt functionality exists. If this proves too ambiguous in implementation review, the safer alternative is to count debt-linked transactions as unsupported rather than partially importing them.
+12. Validate type-dependent flags: pre-tax is meaningful only for income; tax-deductible/category is meaningful only for expenses. Malformed combinations should be quarantined or reported, not silently normalized.
+13. Keep currency explicit and consistent with the linked account. Slice one should not implement exchange-rate conversion; if CAD-only storage is approved, non-CAD legacy data is outside the importer rather than coerced.
 
 ### 2.5 Recurring rules
 
@@ -108,14 +112,15 @@ Mapping recommendations:
 1. Implement manual due review/logging only in slice one.
 2. Import `autoLogEnabled` as disabled in behavior. Preserve the original flag only in import evidence or inert provenance. An imported schedule must not appear to support automation that slice one does not have.
 3. Preserve `active`, `lastLoggedPeriodKey` and `anchorDayOfMonth` exactly where valid; they prevent duplicate logging.
-4. Port cadence advancement rules:
+4. Blank legacy account linkage cannot become a fabricated account. Represent it as no account or refuse the row according to the import policy; blank category linkage may use the explicit `General` fallback only when that repair is counted.
+5. Port cadence advancement rules:
    - weekly: plus 7 days;
    - biweekly: plus 14 days;
    - semi-monthly: 1st/15th logic;
    - monthly: preserve anchor day across short months;
    - use local-noon or calendar-date logic to avoid DST drift.
-5. Preserve compare-check behavior: logging an occurrence requires the expected current schedule state and exact period key; a changed schedule or already-logged period fails atomically.
-6. Validate account/category references or report the repair path explicitly.
+6. Preserve compare-check behavior: logging an occurrence requires the expected current schedule state and exact period key; a changed schedule or already-logged period fails atomically.
+7. Validate account/category references or report the repair path explicitly.
 
 ## 3. Behavioral test corpus to port
 
@@ -135,7 +140,7 @@ Highest-value KindBudget tests and what slice one should preserve from them:
 | `encrypted v1 backup migrates exact decimal money to payload v2` | legacy numeric input requires exact decimal-text parsing |
 | `wrong passphrase and tampering are rejected` | backup cryptography/authentication evidence |
 | `conflicting restore is refused atomically before any document is written` | restore preflight and transactionality |
-| `legacy exact cent payload migration preserves unknown fields and base hashes` | forward-compatible unknown fields are not evidence of corruption by themselves, but financial canonical fields must be exact |
+| `legacy exact cent payload migration preserves unknown fields and base hashes` | stored-payload migration may preserve unknown fields for hash continuity, but that is separate from backup acceptance; financial canonical fields must still be exact |
 | `advanceNextDueMillis supports weekly/biweekly/semi-monthly/monthly edge dates` | calendar recurrence vectors include month-end and DST cases |
 | `localDayDifference counts calendar days across DST` | date arithmetic is calendar-aware, not fixed 24-hour arithmetic |
 
@@ -149,10 +154,10 @@ Implementation constraints:
 
 1. If compatibility is chosen, implement the envelope exactly and test known vectors generated from the transitional implementation.
 2. Do not confuse the legacy magic with a native Économie backup magic. The importer and exporter are separate format paths even if they share cryptographic machinery.
-3. Legacy JSON numeric values must be parsed as decimal text or arbitrary-precision JSON numbers. Parsing them through binary floating point and then converting can violate the exact-money rule.
+3. Legacy JSON numeric values must be parsed as decimal text or arbitrary-precision JSON numbers. Parsing them through binary floating point and then converting can violate the exact-money rule. This is stricter than the transitional Kotlin/JSON path, which can already have converted a JSON number before exact decimal conversion; do not copy that weakness.
 4. Legacy `payloadVersion` 1 money fields may be decimal major units; payload v2 uses exact cents. Mixed exact/legacy conflicts must fail closed.
 5. Fractional cents are invalid, never rounded.
-6. Unknown nonfinancial fields may be preserved or ignored only according to explicit format policy; unknown financial semantics are not importable.
+6. Backup validation is stricter than stored-payload migration: `LocalBackupPayloadValidator` re-encodes each supported live payload and rejects noncanonical shape, including unexpected keys. Slice one should therefore reject unknown keys in backup financial records rather than treating them as forward-compatible. Unknown fields inside the older stored-payload migration path are a separate hash-preservation behavior, not importer permission.
 7. Tombstones in local backups are part of the source snapshot. Slice one should not import tombstones as live records; it may count them in evidence. Restoring deletion lineage is not meaningful without sync.
 8. `local_mutations` are explicitly derived on restore in KindBudget's own format. Économie slice one has no sync outbox to reconstruct, so mutation lineage must not be represented as sync evidence.
 
@@ -307,7 +312,7 @@ CREATE TABLE economie_accounts (
   balance_minor INTEGER NOT NULL CHECK (abs(balance_minor) <= 1000000000),
   credit_limit_minor INTEGER NOT NULL CHECK (credit_limit_minor BETWEEN 0 AND 1000000000),
   default_account INTEGER NOT NULL DEFAULT 0 CHECK (default_account IN (0,1)),
-  last_reconciled_at_ms INTEGER NOT NULL CHECK (last_reconciled_at_ms > 0),
+  last_reconciled_at_ms INTEGER NOT NULL CHECK (last_reconciled_at_ms >= 0),
   archived_at_ms INTEGER,
   created_at_ms INTEGER NOT NULL CHECK (created_at_ms > 0),
   updated_at_ms INTEGER NOT NULL CHECK (updated_at_ms >= created_at_ms)
@@ -329,7 +334,7 @@ CREATE TABLE economie_transactions (
   title TEXT NOT NULL CHECK (length(title) BETWEEN 1 AND 80),
   amount_minor INTEGER NOT NULL CHECK (amount_minor BETWEEN 1 AND 100000000),
   currency TEXT NOT NULL CHECK (currency = 'CAD'),
-  category_id TEXT NOT NULL REFERENCES economie_categories(id),
+  category_id TEXT REFERENCES economie_categories(id),
   category_name TEXT NOT NULL CHECK (length(category_name) BETWEEN 1 AND 40),
   mood_tag TEXT NOT NULL CHECK (mood_tag IN ('planned','essential','treat','impulse')),
   note TEXT CHECK (note IS NULL OR length(note) <= 200),
@@ -347,7 +352,7 @@ CREATE TABLE economie_transactions (
   legacy_debt_balance_reduction_minor INTEGER,
   created_at_ms INTEGER NOT NULL CHECK (created_at_ms > 0),
   updated_at_ms INTEGER NOT NULL CHECK (updated_at_ms >= created_at_ms),
-  CHECK ((entry_type = 'transfer') = (transfer_to_account_id IS NOT NULL)),
+  CHECK (entry_type NOT IN ('expense','refund') OR category_id IS NOT NULL),
   CHECK (transfer_to_account_id IS NULL OR account_id IS NOT NULL),
   CHECK (transfer_to_account_id IS NULL OR transfer_to_account_id <> account_id)
 ) STRICT;
@@ -358,7 +363,7 @@ CREATE TABLE economie_recurring_rules (
   amount_minor INTEGER NOT NULL CHECK (amount_minor BETWEEN 1 AND 100000000),
   currency TEXT NOT NULL CHECK (currency = 'CAD'),
   entry_type TEXT NOT NULL CHECK (entry_type IN ('expense','refund','income','transfer')),
-  category_id TEXT NOT NULL REFERENCES economie_categories(id),
+  category_id TEXT REFERENCES economie_categories(id),
   category_name TEXT NOT NULL CHECK (length(category_name) BETWEEN 1 AND 40),
   account_id TEXT REFERENCES economie_accounts(id),
   cadence TEXT NOT NULL CHECK (cadence IN ('weekly','biweekly','semimonthly','monthly')),
@@ -369,7 +374,8 @@ CREATE TABLE economie_recurring_rules (
   legacy_auto_log_enabled INTEGER NOT NULL DEFAULT 0 CHECK (legacy_auto_log_enabled IN (0,1)),
   archived_at_ms INTEGER,
   created_at_ms INTEGER NOT NULL CHECK (created_at_ms > 0),
-  updated_at_ms INTEGER NOT NULL CHECK (updated_at_ms >= created_at_ms)
+  updated_at_ms INTEGER NOT NULL CHECK (updated_at_ms >= created_at_ms),
+  CHECK (entry_type NOT IN ('expense','refund') OR category_id IS NOT NULL)
 ) STRICT;
 ```
 
@@ -381,6 +387,10 @@ Important schema-review caveats:
 - The existing store enables SQLite foreign keys; the migration should preserve and verify that behavior.
 - The exact transaction ceiling is still an open product decision; the schema example preserves the stricter source-entry ceiling.
 - `legacy_*` fields are inert provenance, never active debt/tax/automation behavior.
+- `transfer_to_account_id` is nullable because legacy unlinked transfers exist. Domain creation rules can still require a destination for new target transfers while permitting immutable imported one-sided transfer history.
+- `last_reconciled_at_ms = 0` means never reconciled in the source model; requiring a positive timestamp would reject ordinary never-reconciled legacy accounts.
+- Recurring `account_id` must tolerate absent legacy linkage; blank source linkage must not become a fabricated account.
+- Transaction and recurring `category_id` are nullable because income/transfer labels are not spending-bucket references. Domain validation still requires a real category for new expense/refund entries; imported blank expense/refund rows need the counted `General` fallback or refusal.
 - If multi-currency is approved instead of CAD-only slice one, every `currency = 'CAD'` check and amount-exponent assumption must be redesigned before implementation.
 
 ## 9. First golden vectors
@@ -399,7 +409,9 @@ Account-effect vectors:
 - asset account + refund/income increases balance;
 - credit-card account + expense increases amount owed;
 - credit-card account + refund/payment transfer decreases amount owed and may preserve negative issuer credit where source semantics allow it;
-- transfer affects both sides atomically.
+- new two-account transfer affects both sides atomically;
+- imported linked card-payment transfer preserves exact source/destination behavior;
+- imported unlinked legacy transfer is never treated as a guessed two-account transfer.
 
 Reconciliation vectors:
 
@@ -429,6 +441,7 @@ Backup/import vectors:
 - fractional legacy cents;
 - conflicting legacy exact/inexact money fields;
 - repeated import idempotency;
+- imported current balances are not reduced/increased again by replaying historical transaction deltas;
 - unsupported collections counted;
 - debt-linked transaction policy;
 - `autoLogEnabled=true` imported as behaviorally disabled but visibly counted/provenanced.
@@ -444,4 +457,5 @@ These still need Batch 1 design review:
 - whether optional app-lock/passkey hardening is in slice one or explicitly deferred;
 - exact product copy for unsupported-import collections in English and French;
 - whether debt-linked transactions are inert-provenance imports or unsupported rows;
+- exact edit constraints for imported legacy one-sided transfers;
 - whether slice one is CAD-only or includes a deliberately bounded multi-currency exponent design.

@@ -178,7 +178,7 @@ Port these behaviors as core-owned invariants, not UI conventions:
 2. transaction edit reverses only a known previous account effect before applying the new exact effect;
 3. transaction delete reverses only a known exact effect;
 4. a pre/post-reconciliation boundary is never crossed by guessing a missing legacy delta;
-5. transfer entries atomically affect both participating accounts through one durable record;
+5. new account-to-account transfer entries atomically affect both participating accounts through one durable record, while imported legacy one-sided transfers use only their stored exact primary-account effect;
 6. recurring occurrence logging compares the expected schedule state and exact period identity before writing;
 7. category archive never invalidates historical transaction display;
 8. account archive preserves history and prevents new writes;
@@ -257,6 +257,7 @@ Slice one creates a new product vault and never writes back to KindBudget. There
 
 - KindBudget remains the authoritative source for any existing transitional data during slice one;
 - import is copy-only and repeatable only through explicit idempotent behavior;
+- import inserts historical rows without replaying account effects because source account balances are already current;
 - rollback means deleting or ignoring the new Économie vault, not reversing shared production state;
 - no transitional user is cut over by this slice;
 - if partial or unsupported backup collections exist, the import receipt names them and the original backup remains the recovery artifact;
