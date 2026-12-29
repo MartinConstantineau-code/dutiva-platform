@@ -51,7 +51,7 @@ Mapping recommendations:
 2. Add explicit currency in Économie. Recommended slice-one constraint is CAD-only storage (`currency = 'CAD'`) because KindBudget does not carry currency and currency-exponent handling is not yet designed. Ask the member to confirm that imported legacy amounts are CAD; never silently assume it. Multi-currency support is a later explicit decision.
 3. Preserve signed balance exactly. Credit-card positive balance means amount owed; negative balance means issuer credit.
 4. Preserve reconciliation timestamp exactly because edit/delete correctness depends on it. In both KindBudget implementations, creating an account sets that timestamp to creation time because the entered opening balance is already member-confirmed; target account creation should do the same rather than treating the opening balance as unreconciled. The comparison is strict: only entries occurring after the cutoff have balance effects; an entry exactly at the cutoff is treated as already reconciled. A remaining precision problem is intrinsic to date-only entry: KindBudget synthesizes local noon for custom dates, so a same-day custom entry can be ordered before/after reconciliation incorrectly if the real-world event time is unknown. Économie must either define that synthetic ordering as explicit product behavior or carry occurrence precision and handle same-day reconciliation ambiguity deliberately.
-5. Validate balance and credit-limit bounds before and after any write. KindBudget validates input balances but does not clearly enforce the account bound after applying every transaction delta; Économie must use checked arithmetic and fail the whole SQLite transaction if either side of a transaction/transfer would leave an account outside explicit bounds.
+5. Validate balance and credit-limit bounds before and after any write. KindBudget validates input balances but does not clearly enforce the account bound after applying every transaction delta; Économie must use checked arithmetic and fail the whole SQLite transaction if either side of a transaction/transfer would leave an account outside explicit bounds. Credit limit is meaningful only for credit-card accounts: zero should mean none/unknown, non-card accounts should carry zero, and legacy nonzero non-card limits are type-inconsistent input to quarantine or repair explicitly. KindBudget also silently truncates new account names to 60 characters; Économie should bound input/UI explicitly and refuse or quarantine overlong legacy rows rather than copying silent truncation.
 6. Treat imported `defaultAccount` only as a weak hint, not authoritative member preference. In KindBudget the durable default used by the UI is an Android-local preference absent from backups; the account field is written at creation but is not maintained when the preference changes. Do not repair multiple flags as if they were exact financial facts.
 7. Recommended archive dependency rule: refuse to archive an account while active recurring rules still reference it. The member should pause or reassign those rules first; silently pausing, detaching or deleting them would hide a financial behavior change.
 
@@ -416,7 +416,8 @@ CREATE TABLE economie_accounts (
   legacy_source_id TEXT,
   archived_at_ms INTEGER,
   created_at_ms INTEGER NOT NULL CHECK (created_at_ms > 0),
-  updated_at_ms INTEGER NOT NULL CHECK (updated_at_ms >= created_at_ms)
+  updated_at_ms INTEGER NOT NULL CHECK (updated_at_ms >= created_at_ms),
+  CHECK ((account_type = 'credit_card') OR credit_limit_minor = 0)
 ) STRICT;
 
 CREATE TABLE economie_categories (
