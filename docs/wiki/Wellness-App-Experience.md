@@ -1,5 +1,9 @@
 # Wellness app experience
 
+This is the detailed guide to Santé’s everyday screens, including check-ins, community, personal records and Mira. Start with [Santé](Wellness-App.md) for the product overview and limits.
+
+## More technical details
+
 ## Contents
 
 - [The check-in](#the-check-in)
@@ -205,7 +209,7 @@ The older grove stream is on Circles (`community_stream.dart`).
 - **Posts:** the grown `PostCard` names its room and keeps Held,
   Save, Reply and Talk to Mira count-free. Counts are exposed only to
   the author as the quiet "people held this" line; hard-topic covers and
-  moderation states stay the server's words.
+  moderation states stay the server's words. Held is implemented in [the app](../../apps/wellness/lib/community_screen.dart), [the core](../../core/dutiva-core/src/community.rs) and [the backend migration](../../backends/wellness/supabase/migrations/20261203000000_community_holds_saves.sql); [the SQL test](../../backends/wellness/supabase/tests/holds_saves.test.sql) describes the author-only count. These source files do not establish deployment or a passing live test.
 - **The check-in row:** the member's circle first, then followed
   members' shared check-ins for their 24 hours. A circle opens the
   full-screen viewer: sideways swipes, mouse drags, arrow keys or, on a

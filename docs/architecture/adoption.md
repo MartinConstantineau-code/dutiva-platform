@@ -1,22 +1,21 @@
 # Architecture adoption state
 
-**Status:** living adoption/reconciliation state
+**Status:** active adoption/reconciliation state
 **Authority:** explanatory status only. It does not prove implementation and does not amend ADRs.
+
+This page explains which architectural decisions have been approved and which changes still need to be carried out. Approval alone does not prove that a product has changed.
+
+## More technical details
 
 ## Current state
 
-The v0.4 unified architecture and the consolidated ADR set ADR-0043 through ADR-0057 are approved decision direction. The documentation migration reorganizes decision truth, architecture explanation, current implementation truth, contracts, plans, operations, evidence, drafts and archive material. ADR-0057 approves the documentation authority-plane and lifecycle architecture, while explicitly deferring physical taxonomy moves. None of this itself migrates product implementation or proves compliance.
+The v0.4 unified architecture and the consolidated ADR set ADR-0043 through ADR-0057 are approved decision direction. The documentation migration reorganizes decision truth, architecture explanation, current implementation truth, contracts, plans, operations, evidence, drafts and archive material. ADR-0057 approves the documentation authority-plane and lifecycle architecture, while explicitly deferring physical taxonomy moves. The plain-language approach accepted in ADR-0057 is implemented in the main documentation and wiki introductions; reusable agent guidance has been consolidated into the root contract and backend reference. Physical taxonomy changes and machine-readable lifecycle enforcement remain deferred. None of this itself migrates product implementation or proves compliance.
 
 ## Adoption boundaries
 
-- **Decision truth:** active ADRs in `../adr/`.
-- **Current implementation truth:** the wiki in `../wiki/`.
-- **Target/explanatory architecture:** this directory.
-- **Durable contracts:** `../specs/`.
-- **Execution work:** `../plans/`.
-- **Operations:** `../operations/`.
-- **Evidence:** `../validation/`.
-- **Historical inputs:** `../archive/decision-inputs/`.
+Use [the documentation map](../README.md#documentation-areas-and-truth-type)
+for the authoritative current locations. This page owns adoption and
+reconciliation status only, not another directory taxonomy.
 
 ## Explicitly not adopted by documentation cleanup
 

@@ -1,5 +1,9 @@
 # Core: Dutiva Économie
 
+Économie is Dutiva’s budgeting product. The first slice implements underlying local money-record rules, not an app you can use yet. See [the consolidation guide](Imported-personal-apps.md) and [the first slice plan](../plans/economie-slice-one.md).
+
+## More technical details
+
 Back to [Core](Core.md) and [Home](Home.md).
 
 ## Contents

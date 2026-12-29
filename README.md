@@ -1,81 +1,28 @@
 # dutiva-platform
 
+Dutiva is a family of apps for personal life and organizational work. The apps share a foundation, but each product has its own purpose and information boundaries.
+
+**Start with [Understanding Dutiva](docs/README.md)** to explore the products, privacy, artificial intelligence, accessibility and development status in plain language. Each subject leads to its technical details. [Lire en français (version à réviser)](docs/fr/README.md).
+
+## More technical details
+
 The native Dutiva platform: one Rust core, thin clients for every device.
 The decision behind it is [ADR-0043](docs/adr/0043-platform-public-surface.md);
 how it is built is in the [engineering wiki](docs/wiki/Home.md); the
 documentation areas and their truth types are mapped in
 [docs/README.md](docs/README.md).
 
-```
-core/dutiva-core/            Rust: encrypted store, ledger, sync, Supabase client (no UI, no platform SDK)
-core/dutiva-sqlcipher/       Builds SQLCipher with libtomcrypt (no OpenSSL) for every target
-packages/dutiva_bridge/      Flutter plugin over the core: rust/ (flutter_rust_bridge adapter),
-                             lib/src/rust/ (generated Dart), cargokit/ (builds Rust per platform)
-packages/dutiva_carry/       Carrying one memory between Dutiva apps through the share sheet (ADR-0046)
-packages/dutiva_files/       Owner-only exact file and directory primitives for sensitive native artifacts
-packages/dutiva_vault/       Confirmed native encrypted-vault recovery: fail-closed quarantine and reboot
-packages/dutiva_design/      Tokens from one JSON source (tokens/), generated for Flutter,
-                             Kotlin and Swift; the two designed themes
-packages/dutiva_web/         What an app needs only in the browser: the vault, the browser bar, the install offer (ADR-0043)
-packages/dutiva_l10n/        Every user-facing string as an en/fr pair; money and date
-                             formats; Invest's and Wellness's ported catalogues (invest.dart, wellness.dart);
-                             native/ (generated Android and Apple string resources)
-apps/invest/                 Dutiva Invest — Flutter (iOS, Android, Googlebook OS, Linux)
-apps/invest-wear/            Dutiva Invest for Wear OS — Kotlin + Compose over UniFFI (:app),
-                             and the Kotlin bindings run on the JVM (:core-check)
-apps/wellness/               Dutiva Wellness — Flutter (iOS, Android, Googlebook OS, Linux): its own account and vault
-apps/hr/                     Dutiva HR (ADR-0051) — Flutter, phone first; served in the browser today
-apps/careers/                Dutiva Careers (ADR-0051): the candidate's app, on HR's project — Flutter, in the browser today
-apps/library/                Dutiva Library (ADR-0055): a private, encrypted vault for a person's own files — local/testing by default, compile-time hosted sync capable, with no hosted project yet
-apps/ops/                    Dutiva Ops (ADR-0053) — Flutter; backend source in backends/ops
-apps/press/                  Dutiva Press (ADR-0052) — Flutter; its backend lives in backends/press
-apps/sentinel/               Dutiva Sentinel (ADR-0054) — Flutter; backend source in backends/sentinel
-apps/kindbudget/             Transitional standalone KindBudget Android source imported from GitHub;
-                             consolidation input, not yet a core-native product app
-apps/nova/                   Transitional Nova web/PWA and Android assistant source imported from GitHub;
-                             the user-facing assistant consolidation input, not yet core-native
-apps/genai/                  Standalone GenAI reference/prototype source imported from GitHub;
-                             extraction/reference only under Nova-first consolidation
-apps/imported-personal-sources.json  Exact source commits, file/byte counts and unmerged draft-pull-request
-                             heads for those three imported personal app implementations
-packages/dutiva_access/      Sensory and access settings, the same in every app (ADR-0044)
-packages/dutiva_device_ai/   A model on this device for an app's assistant and the shared pinned public model store (ADR-0047)
-packages/dutiva_mira/        Mira, Wellness's illustrated guide: her figure, office and rig, drawn in code
-packages/dutiva_voice/       Mira's ear and voice (ADR-0047); the rules stay in the core
-core/dutiva-speech/          Rust: the on-device voice engine (June, ADR-0047), feature `local-voice` only
-core/dutiva-jxl/             Rust: libjxl's encoder for Library's JPEG XL (ADR-0055); outside default builds
-bindings/june-web/           June's engine for the browser (ADR-0047)
-site/                        dutiva.ca, the static marketing site (ADR-0043; its own README)
-deploy/                      The one Vercel project's routing and headers (vercel.dart, middleware.js, ADR-0043)
-                             and models.dutiva.ca, the shared model store's origin (ADR-0047)
-bindings/uniffi/             UniFFI adapter for native clients (watchOS, visionOS, Wear OS,
-                             Android XR): src/ (Rust), kotlin/ and swift/ (generated),
-                             swift-check/ (the Swift bindings and design tokens run under Swift Testing),
-                             bindgen/ (the host-only generator)
-docs/                       Documentation map and documentation-system rules (README.md)
-docs/adr/                    Architecture decision records (README.md indexes them)
-docs/specs/                  Durable specs and their schema drafts (memory-record.md)
-docs/architecture/           Living target/explanatory architecture and adoption state
-docs/plans/                  Active execution/research plans (README.md indexes them)
-docs/operations/             Operator procedures and machine-readable operational data
-docs/validation/             Dated validation and production evidence (README.md and register.json index it)
-docs/archive/                Superseded decisions, completed plans, obsolete drafts and decision inputs
-docs/wiki/                   Engineering wiki: how each part works (start at Home.md)
-tool/                        Repo scripts: gates.sh (every check below, the same CI runs),
-                             check_docs.dart (wiki and parity drift guard),
-                             gen_tokens.dart (design tokens for every client),
-                             gen_strings.dart (en/fr string resources for native clients),
-                             gen_pronunciation.dart (the core's pronunciation data, exported for the server)
-```
+For the source tree, shared packages, product identifiers and bindings, use
+[the repository layout](docs/wiki/Architecture.md#repository-layout). That
+is the maintained implementation map; this README keeps setup, signing
+and command instructions for contributors.
+
 
 Backend source lives in [`backends/`](backends/README.md) by product,
 preserving database/authorization isolation and the existing HR/Careers
 compatibility exception. The source-consolidation cutover is complete; that
 does not mean the backend-neutral migration is complete. ADR-0045 governs
-the target and ADR-0048 governs cost. The product repositories remain
-historical backend evidence and frontend/content inputs. `docs/devin/` holds
-reusable session orientation; `docs/devin/archive/` contains historical task
-briefs. Backend target architecture lives in
+the target and ADR-0048 governs cost. This is the only maintained product repository. Other Dutiva repositories are retired and must not be required for builds, documentation or decisions. Missing public routes are tracked in the [roadmap](docs/wiki/Roadmap.md#known-gaps). [AGENTS.md](AGENTS.md#session-orientation-and-finish-report) holds reusable session orientation; [backend conventions](backends/README.md#supabase-compatibility-backend-conventions) are maintained with backend ownership. The [old session index](docs/devin/README.md) preserves links and historical task briefs. Backend target architecture lives in
 [`docs/architecture/backend/`](docs/architecture/backend/README.md), migration
 plans in [`docs/plans/`](docs/plans/README.md), and operator procedures in
 [`docs/operations/`](docs/operations/README.md); none is current operational
@@ -129,7 +76,7 @@ Always the latest stable release of each tool. Verified 2026-11-27:
 
 ## Configuration
 
-The apps never contain server addresses or keys. Pass them at build time:
+For the current hosted compatibility configuration, supply the product’s service URL and public anonymous key at build time. Do not embed privileged server keys. Archive can use its own local vault or supported portable pairing; Santé also has a separately documented own-server configuration. See [build modes](docs/wiki/Testing.md#build-and-test-modes) for the actual startup requirements:
 
 ```bash
 flutter run --dart-define=SUPABASE_URL=https://<project>.supabase.co --dart-define=SUPABASE_ANON_KEY=<anon key>

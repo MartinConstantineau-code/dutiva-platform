@@ -14,6 +14,12 @@ The spec uses the tokens of `packages/dutiva_design/tokens/wellness.json`
 by name (`accent`, `accentSoft`, `clay`, `surface`, `text2`, the radii,
 the spaces). It uses no literal colour or size.
 
+## In plain language
+
+This approved design describes a calm, consistent Santé experience across Home, Talk, Story and You. It does not cover every feature or establish that all the screens are built. See [Santé](../wiki/Wellness-App.md).
+
+## More technical details
+
 ## 1. What the member should feel
 
 - **One place, not four apps.** Moving between places never changes

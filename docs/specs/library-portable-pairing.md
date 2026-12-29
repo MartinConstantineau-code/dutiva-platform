@@ -10,6 +10,12 @@ operator-provisioned member bearer tokens with pairing-issued, per-device
 credentials. It does not create a Dutiva account, an email identity or a
 cross-product identity.
 
+## In plain language
+
+Pairing lets an individual device use a member-controlled Archive service. It does not create a Dutiva account or transfer the key that unlocks files. See [Archive](../wiki/Library-App.md).
+
+## More technical details
+
 ## 1. Security boundaries
 
 - The endpoint never receives the Library key, recovery key, plaintext item

@@ -4,6 +4,10 @@
 **Authority:** active [ADRs](../adr/README.md) control; [wiki](../wiki/Home.md) describes current implementation and [validation](../validation/README.md) supplies dated proof. This synthesis neither supersedes decisions nor claims implementation.
 **Source:** the completed 44-decision v0.4 questionnaire and the reconciled v0.4 comparison.
 
+This is the approved direction for Dutiva as a whole, not a description of everything already built. The apps stay separate, share a foundation, protect personal information and use outside services only for justified needs. See [how the platform works today](../wiki/Architecture.md).
+
+## More technical details
+
 ## 1. Executive specification
 
 Dutiva is a family of independent product applications built on shared foundations. Personal structured data is local-first in encrypted device vaults. Product rules live in one portable shared core, while apps remain thin clients. Online services exist only where coordination, shared state, exact verdicts, external provider effects or controlled ownership genuinely require them. Those services are small, product-scoped, portable and evidence-tested rather than organized around a managed backend provider.

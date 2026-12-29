@@ -1,7 +1,17 @@
 # Sync
 
+## Overview
+
+Synchronization lets a supported app send and receive changes between a device and that product’s server. The app can hold pending changes while offline and reconcile them later. The details below explain how it handles conflicting or rejected changes and what is not built yet; not every product or kind of data uses the same path.
+
+[Understanding Dutiva](../README.md) · [Detailed reference index](Home.md)
+
+## More technical details
+
 ## Contents
 
+- [Overview](#overview)
+- [More technical details](#more-technical-details)
 - [The model](#the-model)
 - [A sync, step by step](#a-sync-step-by-step)
 - [Member-owned row replication](#member-owned-row-replication)
@@ -13,6 +23,7 @@
 - [The `Remote` trait and its error contract](#the-remote-trait-and-its-error-contract)
 - [Over Supabase](#over-supabase)
 - [Not built yet](#not-built-yet)
+- [Background sync and suggestions](#background-sync-and-suggestions)
 
 Back to [Home](Home.md). Offline-first sync between one device and one
 product's Supabase project: `api.rs`, `ledger.rs`, `remote.rs` and
@@ -29,10 +40,12 @@ Detailed split pages:
 
 ## The model
 
-- **Recording never waits for the network.** `record_cash` writes an
+The following example is the existing Invest cash-ledger path, not the universal rule for private records, Archive or the target backend. [ADR-0045](../adr/0045-local-first-storage-backend.md#4-data-authority-is-explicit) distinguishes who can change content, order competing changes and decide shared or external outcomes. A server that merely carries or stores encrypted private data does not thereby own its content. Product-specific sync pages and the [replication contract](../specs/generic-replication.md) describe their own authority and offline scope.
+
+- **Recording a cash intent never waits for the network.** `record_cash` writes an
   outbox row and returns. The entry shows at once as pending, with the
   projected balance beside the synced one.
-- **The server is the source of truth.** A sync sends the queues, then
+- **The server is authoritative for the hosted Invest ledger and its shared verdicts.** A sync sends the queues, then
   replaces the device's copy of the accounts, the last 500 cash events
   and Invest's trades with what the server holds, in one transaction:
   it lands whole or not at all.
@@ -306,3 +319,15 @@ Generic Invest row replication refuses invalid local or remote RFC 3339
 stamps rather than falling back to string ordering. The pending outbox
 is retained on such an error. Valid but skewed clocks still require a
 server-authoritative versioning design and concurrency validation.
+
+## Background sync and suggestions
+
+HR, Careers, Press, Ops and Sentinel share the background assistant pattern.
+“Sync while the app is closed” schedules a look about once an hour on Android
+and through BGTaskScheduler on iOS, which chooses when it runs. The look
+syncs first. “Tell me when a suggestion waits” enables a quiet notification
+that never contains the suggestion itself (`lib/background_look.dart`,
+`dutiva_notice`; [ADR-0047](../adr/0047-ai-speech-autonomy.md)). The settings
+are off by default. The [current sync gaps](#not-built-yet) distinguish
+emulator evidence from real hardware and iOS wiring. Product-specific
+signed-in evidence remains in each [product page](../README.md#our-products).

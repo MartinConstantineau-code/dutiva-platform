@@ -1,7 +1,23 @@
 # Memory and AI
 
+## Overview
+
+A memory is information a person chooses to keep. Saving it, synchronizing it and allowing an assistant to read it are different choices. In the implemented Wellness and Invest memory rules, a draft is not readable; an imported copy starts without permission; a typed memory can have its permission switch on when saved. You can turn that switch off. A memory kept only on this device is excluded from automatic assistant retrieval, though you can deliberately include its words in a conversation.
+
+Removing access locally is not proof that a disconnected server has received the change. A refused or pending withdrawal stays protected on the device while the remote outcome is resolved. [Consent and reconciliation](#versioned-consent-and-reconciliation) explains this distinction. An assistant cannot un-send information that was already transmitted.
+
+AI can run on a device or use a configured service, depending on the product and permissions. An encrypted database on your device does not mean every server-readable memory is end-to-end encrypted. See [the encryption boundary](#the-encryption-boundary), [cloud inference](#cloud-inference) and [speech](Voice.md). Public model downloads can be shared without sharing conversations or accounts, but this can reveal that another app downloaded a model; [the model store](#on-the-device) explains its switch and limits.
+
+Permission to read information is not permission to take action: see [assistant autonomy](Core-Assistant-Autonomy.md). Implementation and rollout verification differ; the status below is specific to the recorded environment.
+
+[Understanding Dutiva](../README.md) · [Detailed reference index](Home.md)
+
+## More technical details
+
 ## Contents
 
+- [Overview](#overview)
+- [More technical details](#more-technical-details)
 - [Why memory is at the center](#why-memory-is-at-the-center)
 - [What exists today](#what-exists-today)
 - [The memory record](#the-memory-record)
@@ -110,7 +126,7 @@ It also sets out:
    stays a draft until the member confirms it.
 2. **Vaults are per domain.** Nothing crosses from Wellness to Invest or
    back on its own. [ADR-0046](../adr/0046-identity-privacy-security.md)
-   (accepted) keeps one account per product with no server-side link.
+   (accepted) keeps Wellness and Invest accounts separate with no server-side link. The HR/Carrières exception does not apply to these vaults.
    It lets a memory cross only as a copy the member carries through the
    system share sheet: one item, shown in full, and kept by the member
    in the other app. The copy arrives with no back-link and no assistant
@@ -118,8 +134,7 @@ It also sets out:
    origin line). Only a confirmed memory can be sent, never a draft.
    Dutiva Web (the HR product) never receives one.
 3. **Visible, editable, deletable.** The member can list every memory,
-   see where it came from, correct it and delete it. Delete means gone
-   on every device and on the server: tombstoned, then purged.
+   see where it came from, correct it and delete it. Deletion removes local content and queues the synchronized deletion where necessary. Other devices and the server converge after successful synchronization; a pending or refused deletion is not proof of remote erasure. See [reconciliation](#versioned-consent-and-reconciliation).
 4. **Relevance is earned.** Items carry review dates; stale items drop
    out of retrieval before they are deleted. Plans and goals are asked
    about 90 days after confirmation; other kinds when the member sets a
@@ -322,7 +337,7 @@ browser's service-worker relay are gone.
   choice, and the package adds no iOS dependency.
 
 **The shared model store** ([ADR-0047](../adr/0047-ai-speech-autonomy.md)):
-one copy of each model on a device, shared by every Dutiva app, in
+eligible pinned public model files may be reused by participating Dutiva apps, in
 `dutiva_device_ai` (`lib/src/model_store.dart` holds the rules every
 platform's side follows). Content-addressed — a file lives under its
 SHA-256 with a `manifest.json` (the model's name, revision, size, and the

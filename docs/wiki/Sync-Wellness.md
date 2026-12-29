@@ -1,5 +1,9 @@
 # Sync: Wellness
 
+Santé has different synchronization rules for memories, check-ins, journals and other personal records. Privacy choices matter for which information can leave the device. See [keeping information in sync](Sync.md).
+
+## More technical details
+
 ## Contents
 
 - [Memories](#memories)

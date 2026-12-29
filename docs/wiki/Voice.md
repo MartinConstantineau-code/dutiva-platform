@@ -1,5 +1,11 @@
 # Mira's voice
 
+Mira can support spoken interaction in Santé. Listening converts your speech into words; speaking turns her reply into audio. These may use different services. Listening starts when you initiate it. Depending on the supported route and your settings, audio may be processed on your device, by Dutiva’s service or by an explicitly chosen provider. A speech recognizer may receive your audio before the text-based safety check can recognize a crisis. See [where speech goes](#where-speech-goes).
+
+Local June speech is the selected direction, not a released donated-voice promise. A configured server speech route receives reply text to turn into audio; the authorization permit holds a digest rather than the text. The [donor review](../drafts/privacy-june-voice.md) and release evidence remain separate gates. Investissement has no voice. See [Memory and AI](Memory-and-AI.md).
+
+## More technical details
+
 ## Contents
 
 - [Where speech goes](#where-speech-goes)
@@ -23,10 +29,7 @@ Back to [Home](Home.md). Talking with Mira in Wellness: dictation into
 the app's writing fields, her replies read aloud, the voice call, and
 the video call (her illustrated figure, lip-synced; [the
 plan](../plans/mira-avatar.md), release C1).
-[ADR-0047](../adr/0047-ai-speech-autonomy.md) decides where speech is
-processed; [the plan](../plans/mira-voice.md) holds the founder's five
-decisions. [ADR-0047](../adr/0047-ai-speech-autonomy.md) consolidates the
-speaking contract and individually approved amendments. The founder's
+[ADR-0047](../adr/0047-ai-speech-autonomy.md) controls where speech is processed and consolidates the speaking contract and approved amendments. The [earlier voice delivery notes](../plans/mira-voice.md) preserve historical decisions and outstanding verification. The founder's
 November 21 decision selected local June (Pocket TTS), not deployment
 of a June voice server. The server speak interface is implemented but
 reserved; native release eligibility, donor permission, recordings and

@@ -1,7 +1,27 @@
 # Ops app
 
+[Lire le survol en français (à réviser)](../fr/Ops-App.md)
+
+## Overview
+
+**Dutiva Gestion** is the [current product name](../brand/product-names.md). The implementation reference below retains the earlier name, Ops, used by the code and existing app strings.
+
+**Purpose.** Gestion helps organizations manage their work and records.
+
+**What you can do.** See and change work, governance and financial records according to your permissions. Gestion records work; it does not send, file or sign anything on your behalf. See [what it shows](#what-it-shows).
+
+**Your information and choices.** Ops has its own backend. Helm is the assistant; see [Helm’s suggestions](#helms-suggestions-on-the-device).
+
+**Availability and limits.** A build without its server settings shows a configuration error. Tests can use a simulated core. See [build and test modes](Testing.md#build-and-test-modes), [tests](#tests) and [native verification](#android-and-ios) for the scope of evidence.
+
+For shared information boundaries, see [Privacy and security](../README.md#privacy-and-security). For other shared topics, return to [Understanding Dutiva](../README.md). For deeper product rules, see [the detailed product reference](Core-Ops.md).
+
+## More technical details
+
 ## Contents
 
+- [Overview](#overview)
+- [More technical details](#more-technical-details)
 - [The pattern](#the-pattern)
 - [Helm](#helm)
 - [Helm's suggestions on the device](#helms-suggestions-on-the-device)
@@ -20,10 +40,7 @@ It reads and writes the organization's records through the core's
 reach included, and the app shows its refusal codes in words
 (`OpsRules.codes`, in `package:dutiva_l10n/ops.dart`).
 
-Its backend (its own Supabase project) lives in `backends/ops`. Without
-the project's build settings, the app is built and tested over the
-in-memory fake (`apps/ops/test/fake_core.dart`); a build with no server
-set says so.
+Its backend (its own Supabase project) lives in `backends/ops`. The app requires its server settings to open. Without them it shows a configuration error; the in-memory fake is injected by tests (`apps/ops/test/fake_core.dart`), not a fallback for an ordinary build. See [build and test modes](Testing.md#build-and-test-modes).
 Helm, the assistant, opens from a button at the top of every page.
 
 ## The pattern
@@ -273,7 +290,7 @@ team by name and address in its list and in a picker, the member's own
 name and the organization's profile, the export through the share
 sheet (the core's JSON and CSV), roles and grants, settings, and that
 every `InvalidOps` code in this wiki has its words and the catalogue
-makes no claim the fact sheet forbids. `apps/ops/test/helm_test.dart`
+makes no claim beyond the current product rules and evidence. `apps/ops/test/helm_test.dart`
 drives Helm the same way, with a `FakeDeviceModels` for the device: the
 button on every page, a conversation's draft undone, proposal confirmed
 and dismissed, failure and refusal in words, files, asking again, rating,
@@ -289,15 +306,8 @@ the file picker are swapped out (`ui.openLink`, `ui.shareFiles`,
 
 ## Android and iOS
 
-`android/` (store ID `ca.dutiva.ops`, permanent once published; the
-build file follows Invest's: the NDK the Rust core is built with, Android
-8.0 and up, the upload key from `android/key.properties` or
-`DUTIVA_UPLOAD_*`, nothing backed up). The launcher and adaptive
-icons are the helm (`tool/brand_icons.py ops`), with a themed monochrome
-variant; the launch screen is the shared light or dark page with the app's
-mark. iOS carries the same mark and launch screen. Under the assistant's settings, "Sync while the
-app is closed" schedules the look about once an hour on Android and through BGTaskScheduler on iOS, which chooses when it runs (synced first), and "Tell me
-when a suggestion waits" a quiet notification, never what it is
-(`lib/background_look.dart`, `dutiva_notice`; [ADR-0047](../adr/0047-ai-speech-autonomy.md)).
-Off by default. Ops's backend project is live; a server-backed closed
+Android store ID: `ca.dutiva.ops`. Product mark: helm
+(`tool/brand_icons.py ops`). See [shared native packaging](Architecture.md#shared-native-packaging)
+for the common build, signing, backup, icon and launch-screen rules. See [shared background sync and suggestions](Sync.md#background-sync-and-suggestions)
+for the settings and privacy rules. Product-specific evidence follows. Ops's backend project is live; a server-backed closed
 look still needs an end-to-end signed-in device run.

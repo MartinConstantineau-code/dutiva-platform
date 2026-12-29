@@ -9,6 +9,12 @@
 
 This plan defined the first implementation migration slice for Dutiva Économie. Batch 1/2 implemented its exact ledger, facade, backup/export and bridge foundation. Its remaining forward-looking scope is superseded by the broader founder-approved restoration programme; this document remains important as the detailed record of the still-valid ledger, backup and migration constraints that do not conflict with that programme.
 
+## How to read this plan
+
+This first step is a private budgeting ledger on the device, not a complete KindBudget replacement. Start with [scope](#3-slice-one-scope), [execution batches](#8-execution-batches) and [success criteria](#15-success-criteria). For the built foundation, see [the core reference](../wiki/Core-Economie.md).
+
+## More technical details
+
 ## 1. Recommendation
 
 Build **Économie slice one** as a new core-native product slice:

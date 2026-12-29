@@ -1,5 +1,9 @@
 # Sync: Ops
 
+Gestion preserves document versions and checks shared edits against service records. The reference explains how retries and competing changes are handled. See [keeping information in sync](Sync.md).
+
+## More technical details
+
 ## Contents
 
 - [Ops document versions](#ops-document-versions)

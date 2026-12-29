@@ -5,6 +5,12 @@
 **Consolidates:** ADR-0006, ADR-0033, cost/access portions of product records, and the founder’s refined infrastructure-cost decision of 2026-12-28.
 **Implementation status:** decision truth only; see wiki and validation for current state
 
+## In plain language
+
+The approved direction is that every product must have a working configuration that does not require paid infrastructure. Optional paid services may improve convenience or capacity. This does not mean all hosting, hardware, connectivity or third-party services are free. Essential safety and accessibility must not depend on payment. The detailed decision sets requirements, not a claim that all configurations already exist.
+
+The binding requirements follow. For current implementation, return to [Understanding Dutiva](../README.md).
+
 ## Decision
 
 ### 1. Meaningful free use

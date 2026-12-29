@@ -1,5 +1,7 @@
 # Dutiva platform: engineering wiki
 
+This is the detailed reference for the same documentation system as [Understanding Dutiva](../README.md). Start there to explore by subject, or use this page when you need the implementation, tests and engineering details.
+
 ## Contents
 
 - [Reading map](#reading-map)
@@ -15,6 +17,8 @@ Wellness, Invest, HR, Careers, Library, Press, Ops and Sentinel. The
 repository also carries three transitional imported personal-app
 implementations (KindBudget, Nova and standalone GenAI) as consolidation
 inputs; they are not core-native products.
+
+For current product names and their earlier engineering identifiers, use the [product naming decision](../brand/product-names.md).
 
 This wiki documents **how the platform is actually built**, as of the
 code in this repository.
@@ -35,13 +39,7 @@ code in this repository.
   [Library object-only backup format](../specs/library-backup-format.md) and
   [Library synchronization protocol](../specs/library-sync-protocol.md), and
   [Library portable pairing profile](../specs/library-portable-pairing.md).
-- Each product's fact sheet for what the product may claim: HR
-  `docs/CANONICAL_FACTS.md` in `dutiva-canada/hr`; Invest `docs/FACTS.md`
-  in `dutiva-canada/invest`; Wellness `docs/CANONICAL_FACTS.md` in
-  `dutiva-canada/wellness`; Press, Ops and Sentinel `docs/FACTS.md` in
-  `pr`, `ops` and `cyber-security`. Library has no fact sheet yet, so its
-  public page may claim only what [Library app](Library-App.md) says is
-  built. Invest is informational tooling, not investment advice.
+- Product claims follow the [main product guides](../README.md#our-products), current decisions, code and dated evidence in this repository. Preserve existing legal wording until reviewed. External fact sheets are retired, not current authority. Invest is informational tooling, not investment advice.
 
 ## Decision orientation
 
@@ -75,6 +73,8 @@ change. `dart run tool/check_docs.dart` catches the drift it can detect
 
 ## Pages
 
+Product labels below use official names first and retain earlier engineering names for recognition.
+
 | Page | What it covers |
 |---|---|
 | [Architecture](Architecture.md) | Layers, repo layout, Cargo features, threading, how a call travels |
@@ -82,14 +82,14 @@ change. `dart run tool/check_docs.dart` catches the drift it can detect
 | [Store and encryption](Store-and-Encryption.md) | SQLCipher with libtomcrypt, the key, schema, migrations, wipe |
 | [Sync](Sync.md) | Shared sync invariants: the outbox, ordering, idempotency, cancelling, sessions, the error contract; product behavior split into detailed pages |
 | [Bindings](Bindings.md) | flutter_rust_bridge and UniFFI: the two surfaces, type mapping, regeneration |
-| [Invest app](Invest-App.md) | The Flutter app: boot, `Book`, `CorePort`, preview mode, settings; screen detail is split out |
-| [HR app](HR-App.md) | The HR Flutter app (ADR-0051): the shell, the empty workspace, the statutory estimates from the core, the web app with no share target |
-| [Press app](Press-App.md) | The Press Flutter app (ADR-0052): the five destinations, the newsroom's own act, pitches sent from the person's mail |
-| [Ops app](Ops-App.md) | The Ops Flutter app (ADR-0053): the five destinations, reach from the membership, the one record form, drafts and invitations handed to the person's mail |
-| [Sentinel app](Sentinel-App.md) | The Sentinel Flutter app (ADR-0054): the five destinations, proving ownership, probe policies an admin widens, triage that never resolves |
-| [Library app](Library-App.md) | The Library Flutter app (ADR-0055): a testing build that keeps every file on this device, or a compile-time-configured hosted build with encrypted sign-in/device activation and explicit per-item Dutiva sync; the shelf, collections, search, viewers and players, Recently deleted, where the sealed bytes live |
-| [Careers app](Careers-App.md) | The Careers Flutter app (ADR-0051): the candidate's board, applications, Claire and profile, the résumé read on the device, the agent set up here and run on the server |
-| [Wellness app](Wellness-App.md) | The Wellness Flutter app: its own account and vault, shell/structure, the preview vault; experience and run detail are split out |
+| [Dutiva Investissement (Invest)](Invest-App.md) | The Flutter app: boot, `Book`, `CorePort`, preview mode, settings; screen detail is split out |
+| [Dutiva Personnel (HR)](HR-App.md) | The HR Flutter app (ADR-0051): the shell, the empty workspace, the statutory estimates from the core, the web app with no share target |
+| [Dutiva Communication (Press)](Press-App.md) | The Press Flutter app (ADR-0052): the five destinations, the newsroom's own act, pitches sent from the person's mail |
+| [Dutiva Gestion (Ops)](Ops-App.md) | The Ops Flutter app (ADR-0053): the five destinations, reach from the membership, the one record form, drafts and invitations handed to the person's mail |
+| [Dutiva Contrôle (Sentinel)](Sentinel-App.md) | The Sentinel Flutter app (ADR-0054): the five destinations, proving ownership, probe policies an admin widens, triage that never resolves |
+| [Dutiva Archive (Library)](Library-App.md) | The Library Flutter app (ADR-0055): a testing build that keeps every file on this device, or a compile-time-configured hosted build with encrypted sign-in/device activation and explicit per-item Dutiva sync; the shelf, collections, search, viewers and players, Recently deleted, where the sealed bytes live |
+| [Dutiva Carrières (Careers)](Careers-App.md) | The Careers Flutter app (ADR-0051): the candidate's board, applications, Claire and profile, the résumé read on the device, the agent set up here and run on the server |
+| [Dutiva Santé (Wellness)](Wellness-App.md) | The Wellness Flutter app: its own account and vault, shell/structure, the preview vault; experience and run detail are split out |
 | [Wear OS](Wear-OS.md) | The native watch client over UniFFI, and the JVM and Swift checks |
 | [Imported personal apps](Imported-personal-apps.md) | The transferred KindBudget, Nova and standalone GenAI source snapshots, their exact pins, operating boundary and merged-source-pull-request caveats |
 | [Design system](Design-System.md) | `dutiva_design`: tokens, themes, spacing, layout rules |

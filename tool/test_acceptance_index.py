@@ -1,12 +1,13 @@
 """Regression cases for index identity coverage; no product compliance claim."""
 import contextlib
 import io
+import hashlib
 import json
 from pathlib import Path
 import tempfile
 import unittest
 from check_acceptance_index import RANGES, compare_index
-from check_adr_acceptance import audit, current_source_path
+from check_adr_acceptance import audit, current_source_path, SOURCE_MAP
 
 
 class TestCoverage(unittest.TestCase):
@@ -142,6 +143,46 @@ class TestArchivedSourceResolution(unittest.TestCase):
             (archived / '0001-test.md').write_text('one\ntwo\nthree\nfour\ntest\n')
             matrix = root / 'matrix.md'
             matrix.write_text(self.matrix_row('../adr/0001-test.md'))
+            self.assertFalse(audit(matrix, root))
+
+    def test_mapped_sources_and_changed_historical_clause(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            archived = root / 'docs/archive/adr'
+            archived.mkdir(parents=True)
+            src = archived / '0001-test.md'
+            matrix = root / 'matrix.md'
+            matrix.write_text(self.matrix_row('../archive/adr/0001-test.md'))
+            source_map = root / SOURCE_MAP
+            source_map.parent.mkdir(parents=True)
+            def write_map(entries):
+                source_map.write_text(json.dumps({'schema_version': 1,
+                    'baseline_commit': 'a' * 40, 'anchors': entries}))
+            key = 'ADR-0001-L5'
+            src.write_text('one\ntwo\nthree\nfour\ninserted\ntest\n')
+            self.assertFalse(audit(matrix, root))
+            write_map({key: {'archive_line': 6}})
+            self.assertTrue(audit(matrix, root))
+            src.write_text('one\ntwo\nthree\nfour\ninserted\nchanged\ntest\n')
+            self.assertFalse(audit(matrix, root))  # do not search other lines
+            src.write_text('one\ntwo\nthree\nfour\ninserted\nchanged\n')
+            snapshot = archived / '0001-acceptance-baseline.txt'
+            historical = b'one\ntwo\nthree\nfour\ntest\n'
+            snapshot.write_bytes(historical)
+            entry = {'archive_line': 6, 'archive_text': 'changed',
+                'historical_snapshot': str(snapshot.relative_to(root)),
+                'historical_sha256': hashlib.sha256(historical).hexdigest()}
+            write_map({key: entry})
+            self.assertTrue(audit(matrix, root))
+            snapshot.write_bytes(historical + b'tampered\n')
+            self.assertFalse(audit(matrix, root))
+            snapshot.write_bytes(historical)
+            src.write_text('one\ntwo\nthree\nfour\ninserted\nchanged again\n')
+            self.assertFalse(audit(matrix, root))
+            src.write_text('one\ntwo\nthree\nfour\ninserted\nchanged\n')
+            write_map({key: entry, 'ADR-0001-L8': {'archive_line': 8}})
+            self.assertFalse(audit(matrix, root))  # unused mapping
+            write_map({key: {'archive_line': 0}})
             self.assertFalse(audit(matrix, root))
 
 

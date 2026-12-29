@@ -1,5 +1,9 @@
 # Core product rules: Careers
 
+Carrières keeps a candidate’s own profile and applications separate from an employer’s records. The reference below describes how those rules are enforced, including what requires a connection. See [Carrières](Careers-App.md).
+
+## More technical details
+
 ## Contents
 
 - [Careers](#careers)

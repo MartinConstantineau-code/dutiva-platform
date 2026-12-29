@@ -1,7 +1,16 @@
 # Carrying a memory between apps
 
-Dutiva's apps are separate products: separate accounts, servers, vaults
-and looks ([ADR-0046](../adr/0046-identity-privacy-security.md)).
+## Overview
+
+Dutiva keeps private product information and permissions separate. An account is needed only for product capabilities that require it. Personnel and Carrières are the narrow HR-account exception: they have separate app vaults and candidate/employer visibility rules ([product decision](../adr/0051-hr-careers.md#5-careers-is-the-candidate-facing-app-inside-the-hr-product-boundary), [Carrières](Careers-App.md)). Sharing public model files is a different, limited mechanism described in [Memory and AI](Memory-and-AI.md#on-the-device).
+
+You can choose to send the words of a confirmed memory from one app to another using your device’s sharing menu. Your account and the memory’s origin are not sent. A memory kept only on this device cannot be sent using this sharing action. The system sharing menu may offer apps outside Dutiva; you choose the destination. Once kept, a copy is independent, so editing or deleting either copy does not change the other. The receiving app asks you whether to keep the text, and the assistant cannot read the saved memory until you allow it. Sending works on multiple platforms; the receiving implementation described here is currently Android-only, not a promise that all apps accept shares.
+
+[Understanding Dutiva](../README.md) · [Detailed reference index](Home.md)
+
+## More technical details
+
+The privacy boundary is the product, not necessarily the app: see the HR/Carrières exception above. The approved isolation rule is [ADR-0046](../adr/0046-identity-privacy-security.md).
 What makes them one family is that a member can carry their own words
 from one to another, one memory at a time, by their own hand, and that
 it feels the same in every app. This page is how that works.
@@ -31,7 +40,7 @@ Invest: "Send to another app" in a memory's sheet):
 
 ## Receiving
 
-Each app declares itself a share target for plain text in its own
+Each receiving app declares itself a share target for plain text in its own
 manifest (Android: `ACTION_SEND`, `text/plain`), on a `singleTask`
 activity so the share reaches the one running app rather than opening a
 second one over the sender. The package declares none, so depending on

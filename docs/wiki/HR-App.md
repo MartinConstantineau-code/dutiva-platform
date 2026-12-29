@@ -1,7 +1,27 @@
 # HR app
 
+[Lire le survol en français (à réviser)](../fr/HR-App.md)
+
+## Overview
+
+**Dutiva Personnel** is the [current product name](../brand/product-names.md). The implementation reference below retains the earlier name, HR, used by the code and existing app strings.
+
+**Purpose.** Personnel helps organizations manage people and workplace responsibilities.
+
+**What you can do.** The built workspace includes people, cases, tasks, policies, documents, hiring and statutory estimates, with Ellis as an assistant. See [what it shows](#what-it-shows).
+
+**Your information and choices.** Access depends on the person’s role. Ellis may prepare shared-record changes, but they wait for approval; there is no switch that lets those suggestions run on their own. See [people and cases](#what-it-shows) and [Ellis’s suggestions](#elliss-suggestions).
+
+**Availability and limits.** The app requires its own configured server. The older React repository is retired; missing public functions and parity checks must be resolved within this repository before a new production cutover. Public signing is a separate path for invited signers, not general access to the organization’s records. See [remaining work](#not-yet) and [build and test modes](Testing.md#build-and-test-modes).
+
+For shared information boundaries, see [Privacy and security](../README.md#privacy-and-security). For other shared topics, return to [Understanding Dutiva](../README.md). For deeper product rules, see [the detailed product reference](Core-HR.md).
+
+## More technical details
+
 ## Contents
 
+- [Overview](#overview)
+- [More technical details](#more-technical-details)
 - [Scan structure](#scan-structure)
 - [What it shows](#what-it-shows)
 - [Ellis's suggestions](#elliss-suggestions)
@@ -17,7 +37,7 @@ Back to [Home](Home.md). Dutiva HR's Flutter app (`apps/hr`, package
 rail on wide windows, and the same app installed from the browser
 ([ADR-0043](../adr/0043-platform-public-surface.md)). It is being built to the whole
 HR workspace ([ADR-0051](../adr/0051-hr-careers.md)), at full
-parity before it ships, to retire the React workspace. Built so far:
+parity before release; the retired React repository is not a fallback. Built so far:
 sign-in, the organization door, People, Cases and their notes over the
 core's `hr_work`; tasks, policies, compliance (the score, findings,
 obligations) and notifications over `hr_compliance`; Ellis over
@@ -150,7 +170,7 @@ and the model choices found for a member-owned endpoint.
   answer is as wide as the pane allows, up to a comfortable line.
 - **Documents** (All areas): the organization's documents, grouped with
   unfinished work first and signed or archived copies closed behind a
-  count, and the library of 46 bilingual templates by category, each
+  count, and the template library by category, each
   category capped at three until asked. Every template says whether it
   is required, applies or sits below a threshold for this organization.
   A template's questions under their sections, with the document drawn
@@ -355,17 +375,10 @@ web's own screen for an organization's deletion (the server path is the native a
 
 ## Android and iOS
 
-`android/` (store ID `ca.dutiva.hr`, permanent once published; the
-build file follows Invest's: the NDK the Rust core is built with, Android
-8.0 and up, the upload key from `android/key.properties` or
-`DUTIVA_UPLOAD_*`, nothing backed up). The launcher and adaptive
-icons are the maple leaf (`tool/brand_icons.py hr`), with a themed monochrome
-variant; the launch screen is the shared light or dark page with the app's
-mark. iOS carries the same mark and launch screen. Under the assistant's settings, "Sync while the
-app is closed" schedules the look about once an hour on Android and through BGTaskScheduler on iOS, which chooses when it runs (synced first), and "Tell me
-when a suggestion waits" a quiet notification, never what it is
-(`lib/background_look.dart`, `dutiva_notice`; [ADR-0047](../adr/0047-ai-speech-autonomy.md)).
-Off by default. Checked on an Android 17 emulator with a synthetic organization:
+Android store ID: `ca.dutiva.hr`. Product mark: maple leaf
+(`tool/brand_icons.py hr`). See [shared native packaging](Architecture.md#shared-native-packaging)
+for the common build, signing, backup, icon and launch-screen rules. See [shared background sync and suggestions](Sync.md#background-sync-and-suggestions)
+for the settings and privacy rules. Product-specific evidence follows. Checked on an Android 17 emulator with a synthetic organization:
 the closed worker completed live sync, an offline-created task reached the
 server, and the quiet word was low-importance, private and not repeated by a
 second look.

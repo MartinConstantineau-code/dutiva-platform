@@ -1,5 +1,9 @@
 # Core product rules: Library
 
+Archive keeps personal files encrypted and supports local testing and device-related recovery and synchronization work. There is no production hosted project stated here. See [Archive](Library-App.md) for the person’s experience and limitations.
+
+## More technical details
+
 ## Contents
 
 - [Library](#library)

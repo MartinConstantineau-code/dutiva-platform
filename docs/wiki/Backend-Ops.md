@@ -1,5 +1,9 @@
 # Backend: Ops
 
+Gestion uses a service for shared organizational work. This reference explains how it reconciles uncertain assistant actions and handles personal account deletion. See [Gestion](Ops-App.md) for the product experience.
+
+## More technical details
+
 ## Contents
 
 - [Ops Helm execution recovery](#ops-helm-execution-recovery)

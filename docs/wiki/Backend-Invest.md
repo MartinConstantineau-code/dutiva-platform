@@ -1,5 +1,9 @@
 # Backend: Invest
 
+Investissement has server functions for selected investment features and account deletion. Research calls are restricted to the internal tier; this is not evidence of public availability. See [the product guide](Invest-App.md).
+
+## More technical details
+
 ## Contents
 
 - [Invest internal-tier confirmed identity](#invest-internal-tier-confirmed-identity)

@@ -1,5 +1,9 @@
 # Backend: Sentinel
 
+Contrôle separates permission to request a security change from permission to carry it out. Its service checks authority at dispatch and again before execution. Those checks alone do not prove a device changed. See [Contrôle](Sentinel-App.md).
+
+## More technical details
+
 ## Contents
 
 - [Sentinel managed dispatch and execution recheck](#sentinel-managed-dispatch-and-execution-recheck)

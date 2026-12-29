@@ -3,7 +3,8 @@
 
 This detects omitted/substituted rows even if summary counts are edited to
 match. Logical baseline docs/adr paths are preserved in the frozen matrix and
-indexes; full source validation resolves those paths to the physical ADR archive.
+indexes; full source validation resolves those paths to the physical ADR archive
+using the reviewed source-line map and recovered historical source where needed.
 It cannot establish normative completeness or executed compliance.
 """
 import argparse

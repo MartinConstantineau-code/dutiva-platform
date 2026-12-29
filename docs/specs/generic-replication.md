@@ -12,6 +12,12 @@ provenance. It is not the [memory-specific patch and consent contract](memory-re
 whose server-ordered field merge is separately recorded. Reconcile their
 scope explicitly before unifying the two implementations.
 
+## In plain language
+
+This contract explains how selected records can be changed offline and later sent to a service without treating retries as new actions. It is only partly implemented; it is not the rule for every record. See [keeping information in sync](../wiki/Sync.md).
+
+## More technical details
+
 ## Shape
 
 - The core owns a generic, ordered outbox for member-owned row writes:

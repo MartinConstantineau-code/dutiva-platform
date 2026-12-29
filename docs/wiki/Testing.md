@@ -1,7 +1,27 @@
 # Testing
 
+Dutiva checks product rules, app screens and shared components at the level that owns each behavior. Local tests and tests against a live service are different kinds of evidence. See [validation records](../validation/README.md) for actual results.
+
+## Build and test modes
+
+A test passing does not mean a service has launched. These are different ways to run Dutiva:
+
+| Mode | What it means |
+|---|---|
+| Ordinary configured app | Uses its own real core and configured service. Offline behavior varies by product; see [Sync](Sync.md). |
+| Missing service settings | Santé (unless its own server is selected), Investissement, Personnel, Carrières, Communication, Gestion and Contrôle stop ordinary startup with a configuration message; they do not silently switch to a simulated account. |
+| Deliberate preview | Santé and Investissement have explicit preview paths using sample data rather than a signed-in account. Preview is not the normal missing-configuration fallback. |
+| Archive local vault | Archive opens a real device vault without hosted settings or a paired portable endpoint. A testing notice does not mean its files are fake. |
+| Injected test core | Widget tests can supply an in-memory substitute for the core. It exercises screens and selected rules, not production authentication, encryption or network delivery. |
+| Live verification | A dated test of a named deployed environment and scope; see the [validation register](../validation/README.md). |
+
+More technical details: startup branches are in [Wellness](../../apps/wellness/lib/main.dart), [Invest](../../apps/invest/lib/main.dart), [HR](../../apps/hr/lib/main.dart), [Careers](../../apps/careers/lib/main.dart), [Library](../../apps/library/lib/main.dart), [Press](../../apps/press/lib/main.dart), [Ops](../../apps/ops/lib/main.dart) and [Sentinel](../../apps/sentinel/lib/main.dart). The product test folders inject substitutes independently of these startup branches.
+
+## More technical details
+
 ## Contents
 
+- [Build and test modes](#build-and-test-modes)
 - [Where each thing is tested](#where-each-thing-is-tested)
 - [Live backend launch checks](#live-backend-launch-checks)
 - [The core](#the-core)
@@ -56,6 +76,8 @@ languages that use them.
 
 ## Live backend launch checks
 
+The following is dated evidence, not a current deployment inventory. Later deployment records can change its outstanding items; check the [validation register](../validation/README.md) before repeating these claims.
+
 2026-11-28 — Press, Ops and Sentinel each have a separate Supabase
 project in `ca-central-1`, migrations `0001`–`0008` applied in order,
 their edge functions deployed, email one-time-code auth pointed at the
@@ -76,7 +98,7 @@ a positive Sentinel probe against a publicly verifiable asset, and a
 complete Sentinel manual sweep (the direct smoke timed out after the
 Vault-backed invocation was accepted). The web apps compile with their
 project URL and publishable key embedded; production deployment of the
-combined site still needs the full HR React build path.
+combined site is blocked until the [single-repository web cutover gaps](Roadmap.md#known-gaps) are resolved.
 
 2026-11-28, round-2 confirmation — the three projects were checked
 against their merged backend trees under `backends/`. Press, Ops and Sentinel each

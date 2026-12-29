@@ -1,6 +1,7 @@
 # HR cron URL portability — theoretical design
 
-**Status:** proposed
+**Status:** proposed — contingent theoretical design, not active migration work
+**Next review:** before a separately authorized HR portability design or scratch restore-safety review; the [decommission runbook](../operations/supabase-decommission-runbook.md) governs operational gates.
 
 Date: 2026-12-29
 Scope: theoretical-path design only. HR keeps its hosted Supabase project

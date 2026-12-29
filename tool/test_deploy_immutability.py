@@ -107,12 +107,11 @@ def fake_wellness_web(root: Path) -> None:
     )
 
 
-def deploy_fixture(base: Path) -> tuple[Path, Path, Path]:
-    """A minimal committed deployment root and one committed sibling input."""
+def deploy_fixture(base: Path) -> tuple[Path, Path]:
+    """A minimal platform-only deployment root, with a synthetic web build."""
     root = base / "root"
-    sibling = base / "wellness-site"
     fakebin = base / "bin"
-    for path in (root, sibling, fakebin):
+    for path in (root, fakebin):
         path.mkdir(parents=True)
 
     for tool in ("deploy_web.sh", "verify_source_revision.sh"):
@@ -131,23 +130,6 @@ def deploy_fixture(base: Path) -> tuple[Path, Path, Path]:
     commit_all(root, "deployment root")
     fake_wellness_web(root)
 
-    (sibling / "package.json").write_text('{"scripts":{"build":"build"}}\n')
-    (sibling / ".gitignore").write_text("dist/\n")
-    git(sibling, "init", "-q")
-    commit_all(sibling, "site input")
-
-    write_executable(
-        fakebin / "npm",
-        """#!/bin/sh
-if [ "$1" = run ] && [ "$2" = build ]; then
-  mkdir -p dist
-  echo fixture > dist/index.html
-  exit 0
-fi
-echo unexpected npm call >&2
-exit 9
-""",
-    )
     write_executable(
         fakebin / "dart",
         """#!/bin/sh
@@ -160,34 +142,13 @@ done
 exit 0
 """,
     )
-    return root, sibling, fakebin
+    return root, fakebin
 
 
-def run_deploy(root: Path, sibling: Path, fakebin: Path, build_site: bool = True) -> subprocess.CompletedProcess[str]:
-    env = {
-        **os.environ,
-        "PATH": f"{fakebin}:{os.environ['PATH']}",
-        "WELLNESS_SUPABASE_URL": "https://example.invalid",
-        "WELLNESS_SUPABASE_ANON_KEY": "public-fixture",
-    }
-    return subprocess.run(
-        [
-            "bash",
-            "tool/deploy_web.sh",
-            "--no-deploy",
-            "--no-react",
-            *(["--sites", "wellness"] if build_site else []),
-            "--wellness-site",
-            str(sibling),
-            "--prod",
-        ],
-        cwd=root,
-        env=env,
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        check=False,
-    )
+def run_deploy(root: Path, fakebin: Path, *options: str) -> subprocess.CompletedProcess[str]:
+    env = {**os.environ, "PATH": f"{fakebin}:{os.environ['PATH']}"}
+    return subprocess.run(["bash", "tool/deploy_web.sh", "--no-deploy", *options],
+                          cwd=root, env=env, text=True, capture_output=True)
 
 
 def main() -> None:
@@ -266,16 +227,11 @@ def main() -> None:
 
     deploy = (ROOT / "tool" / "deploy_web.sh").read_text()
     ci = (ROOT / ".gitlab-ci.yml").read_text()
-    for needle in (
-        'require_source_revision dutiva-platform "$root"',
-        'require_source_revision hr-react "$react"',
-        'require_source_revision "$app-site" "$repo"',
-        'source-revisions.env',
-        'tool/vercel_deploy.py',
-    ):
+    for needle in ('source-revisions.env', 'tool/vercel_deploy.py', 'production cutover is blocked'):
         assert needle in deploy, needle
     assert "resource_group: production-web" in ci
-    assert ci.count("bash tool/checkout_pinned_source.sh") == 3
+    assert 'bash tool/checkout_pinned_source.sh' not in ci
+    assert 'when: never' in ci.split('deploy-web-production:', 1)[1]
     assert "checkout_pinned()" not in ci
     assert os.access(CHECKOUT, os.X_OK)
     checkout_text = CHECKOUT.read_text()
@@ -290,47 +246,24 @@ def main() -> None:
         assert needle in checkout_text, needle
 
     with tempfile.TemporaryDirectory() as td:
-        root, sibling, fakebin = deploy_fixture(Path(td))
-        clean_deploy = run_deploy(root, sibling, fakebin)
+        root, fakebin = deploy_fixture(Path(td))
+        clean_deploy = run_deploy(root, fakebin)
         assert clean_deploy.returncode == 0, clean_deploy.stderr + clean_deploy.stdout
-        manifest = (root / "build" / "deploy" / "source-revisions.env").read_text()
-        assert f"wellness_site={git_head(sibling)}" in manifest
-        assert "hr_react=not-included" in manifest
-        assert (root / "build" / "deploy" / "public" / "_wellness_site" / "index.html").exists()
+        manifest = (root / "build/deploy/source-revisions.env").read_text()
+        assert f"dutiva_platform={git_head(root)}" in manifest
+        assert "deployment_scope=platform-only-preview" in manifest
+        assert (root / "build/deploy/public/_wellness/index.html").is_file()
+        assert not (root / "build/deploy/public/_wellness_site").exists()
+        prod = run_deploy(root, fakebin, "--prod")
+        assert prod.returncode == 64 and "production cutover is blocked" in prod.stderr
+        retired = run_deploy(root, fakebin, "--sites", "all")
+        assert retired.returncode == 64 and "retired source option" in retired.stderr
+        asset = root / "apps/wellness/build/web/main.dart.wasm"
+        asset.write_bytes(b"tampered")
+        stale = run_deploy(root, fakebin)
+        assert stale.returncode != 0 and "changed after the hardened build" in stale.stderr
 
-        (sibling / "dist" / "index.html").write_text("tampered after build\n")
-        stale_deploy = run_deploy(root, sibling, fakebin, build_site=False)
-        assert stale_deploy.returncode != 0
-        assert "files changed after the hardened build" in stale_deploy.stderr
-        (sibling / "dist" / "index.html").write_text("fixture\n")
-
-        (sibling / "package.json").write_text('{"scripts":{"build":"build"}}\n# dirty\n')
-        dirty_deploy = run_deploy(root, sibling, fakebin)
-        assert dirty_deploy.returncode != 0
-        assert "dirty" in dirty_deploy.stderr
-        git(sibling, "checkout", "--", "package.json")
-
-        write_executable(
-            fakebin / "npm",
-            """#!/bin/sh
-if [ "$1" = run ] && [ "$2" = build ]; then
-  mkdir -p dist
-  echo fixture > dist/index.html
-  echo mutation >> package.json
-  git add package.json
-  GIT_AUTHOR_NAME='Deployment test' GIT_AUTHOR_EMAIL=test@example.invalid GIT_COMMITTER_NAME='Deployment test' GIT_COMMITTER_EMAIL=test@example.invalid git commit -q -m mutation
-  exit 0
-fi
-echo unexpected npm call >&2
-exit 9
-""",
-        )
-        before = git_head(sibling)
-        mutated_deploy = run_deploy(root, sibling, fakebin)
-        assert mutated_deploy.returncode != 0
-        assert f"wellness-site changed from {before}" in mutated_deploy.stderr
-
-    print("deploy immutability: clean SHA-1/SHA-256 inputs accepted; dirty, unversioned and mutable inputs rejected")
+    print("deploy immutability: clean SHA-1/SHA-256 inputs accepted; dirty, unversioned and tampered inputs rejected; platform-only preview assembled; production blocked")
 
 
 def git_head(repo: Path) -> str:

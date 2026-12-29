@@ -1,7 +1,19 @@
 # Store and encryption
 
+## Overview
+
+Dutiva uses an encrypted database on the device to protect stored information. Encryption makes the stored data unreadable without the appropriate key. This protects the stored copy; it does not mean all information sent to a server is end-to-end encrypted. For server-readable assistant memories, see [Memory and AI](Memory-and-AI.md#the-encryption-boundary). Archive has a distinct [file encryption and recovery design](Library-App.md#the-keys-and-where-the-bytes-are).
+
+If the key cannot be read, the app must not treat that as proof the database is corrupt or silently replace the key. Starting again can lose information that has not synchronized, including device-only information. An account is not a recovery key. See [key handling](#the-key) and [recovery safeguards](#snapshot-and-recovery-safeguards) for platform-specific behavior.
+
+[Understanding Dutiva](../README.md) · [Detailed reference index](Home.md)
+
+## More technical details
+
 ## Contents
 
+- [Overview](#overview)
+- [More technical details](#more-technical-details)
 - [The cipher: SQLCipher with libtomcrypt](#the-cipher-sqlcipher-with-libtomcrypt)
 - [The key](#the-key)
 - [Schema](#schema)
@@ -83,9 +95,9 @@ The store test `the_cipher_is_sqlcipher_with_libtomcrypt` checks
   key is already 256 random bits.
 - **A wrong key fails fast.** The first query against `sqlite_master`
   proves the key; a wrong one returns `StoreLocked`.
-- **Losing the key** (an app reinstall, a wiped keystore) means a fresh
-  sign-in and a fresh sync, never lost server data. Entries that had not
-  synced are lost with the old file. Library instead derives its store key
+- **Losing the key** (an app reinstall, a wiped keystore) can require a fresh
+  sign-in and sync for products with an available server copy; losing a local key does not itself delete that server copy. Device-only entries and changes that had not
+  synced may be unrecoverable from the old file. Library instead derives its store key
   as above precisely because there is no server-side recovery for a
   private library.
 

@@ -1,11 +1,18 @@
 # Plan: Invest expectation-gap research
 
-**Status:** active port plan (2026-12-16). The first implementation was
+**Status:** active supporting port reference (2026-12-16). The first implementation was
 explored in legacy `dutiva-canada/invest` merge request 21; this plan is
 the canonical `dutiva-platform` port. The legacy merge request is
 reference material only and must not be merged or deployed as the
 production path. The deeper research contract and follow-up phases live in
 [invest-expectations-deep.md](invest-expectations-deep.md).
+**Next review:** Before relying on completion of any port phase or changing the shallow call gate; use the deep plan for follow-up research.
+
+## How to read this plan
+
+This research asks how a company might perform compared with what its price already assumes. It is not a price prediction or a recommendation for everyone. The [deeper research plan](invest-expectations-deep.md) is a separate experimental layer, not a second active call gate.
+
+## More technical details
 
 ## Decision frame
 
@@ -158,7 +165,7 @@ merge request is otherwise ready and local time permits.
 
 - production deployment or production migration;
 - live provider enablement or any inference activation change;
-- closure/deletion/archival of the legacy repository;
+- recovery of retired external repositories (not a prerequisite);
 - guidance extraction, full evidence ranges, final deep-gap scoring,
   sector-aware valuation families, calibration activation, or automatic
   order behaviour;

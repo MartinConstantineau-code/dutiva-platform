@@ -1,5 +1,9 @@
 # Wear OS
 
+A watch version of Investissement demonstrates the shared foundation on another device. The documented build shows preview data and has not yet been run on a watch or emulator. See [Investissement](Invest-App.md).
+
+## More technical details
+
 Back to [Home](Home.md). Dutiva Invest for Wear OS (`apps/invest-wear`):
 a native Kotlin client with Compose for Wear OS over the Rust core
 through UniFFI. It is the proof that the core works beyond Flutter

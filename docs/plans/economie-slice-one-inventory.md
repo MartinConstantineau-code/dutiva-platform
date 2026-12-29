@@ -7,6 +7,12 @@
 
 This inventory makes the approved slice-one plan executable. Batch 1 founder design review has resolved the major storage, ledger, automation, recurrence, transfer, reconciliation, identity and timezone boundaries; implementation-level details remain explicit near the end. It maps the exact KindBudget behavior worth porting, identifies import edge cases, and records the platform integration constraints found in the current repository.
 
+## How to read this plan
+
+This is the detailed checklist for bringing existing KindBudget records into Économie without changing their meaning or silently losing unsupported data. Read the [main plan](economie-slice-one.md) first; this companion owns exact mappings and test cases.
+
+## More technical details
+
 ## 1. Exact source collections in scope
 
 Slice one supports only these KindBudget collections across the backup formats in scope:

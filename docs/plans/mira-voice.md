@@ -10,10 +10,17 @@ on during a call, and only then; (5) Wellness only for now. Both
 releases built on Android (2026-11-12, [Mira's voice](../wiki/Voice.md));
 not yet checked on a device; the service's voice is not played, and iOS
 waits for a Mac.
+**Next review:** Before claiming real-device or iOS support, or activating an external speech path; the current AI decision and Voice page control.
 **Source:** the web app's voice, as its own wiki describes it
 (`docs/wiki/Voice.md` in the Wellness repo, built 2026-10-23 to 10-30),
 its `src/lib/speech.ts`, `useCallSession.ts`, `CallOverlay.tsx`,
 `MicButton.tsx`, and the `portal-voice` edge function.
+
+## How to read this plan
+
+This is the earlier voice-port plan, retained as a supporting delivery reference rather than an independent current execution track. It describes the intended listening, reading and call experience and records the November decisions. Use [current voice behavior](../wiki/Voice.md) and [ADR-0047](../adr/0047-ai-speech-autonomy.md) for subsequent amendments and limits; historical service plans do not authorize activation.
+
+## More technical details
 
 ## What the web has, and what this plan brings over
 
@@ -34,6 +41,8 @@ record), a wake word or a call that starts by itself, speaker
 selection, and more than two people.
 
 ## Decisions for you
+
+The requests below are the original November proposals; the decisions were answered on November 11 as recorded above. Do not reopen them as current unanswered questions. Subsequent amendments in ADR-0047 and the current Voice page control.
 
 1. **Where the member's voice is processed.** A phone's built-in
    recognizer often sends audio to Google or Apple. That is a disclosure
@@ -256,6 +265,8 @@ plus the real-phone pass:
 - the screens are mostly the web's, redrawn.
 
 ## What I need from you
+
+Historical request retained for context; these five answers were recorded in the status above. Remaining release and device evidence is a separate obligation.
 
 Your answers to decisions 1 to 5. With them, I write ADR-0047 and start
 on step 2.

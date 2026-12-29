@@ -12,6 +12,8 @@ moves, and point to the switch.
 in the same pass before any of it is published.
 **Next review:** before any notice text is published or treated as legally reviewed.
 
+**Reconciliation before publication (2026-12-29):** retain the proposed wording below for review, not as current verified release copy. [The shared model implementation](../wiki/Memory-and-AI.md#on-the-device) describes pinned files, participating apps, validation markers, platform differences and the off switch. The shared manifest contains model/app usage information, not private conversations or accounts; disclosure must address that metadata. Confirm exact switch text, product names and actual distribution on each platform before publishing. June's Play asset packs are outside this shared store.
+
 The text goes into each product's own notice, in that product's repo. It
 promises only what the code holds today: the store carries pinned public
 model files only — Gemma's builds and the ear's speech models — and every

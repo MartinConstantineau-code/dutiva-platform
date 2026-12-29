@@ -33,6 +33,12 @@ shared synchronization library or unified protocol must reconcile those
 scopes explicitly rather than pretending either document already covers the
 other.
 
+## In plain language
+
+This proposed protocol describes how an Archive service can keep encrypted information ordered across devices without depending on a particular hosting vendor. Its status above is not evidence that a production endpoint is running. See [Archive](../wiki/Library-App.md).
+
+## More technical details
+
 ## 1. Scope and trust boundary
 
 The endpoint is an ordering and lifecycle service, not a content authority.

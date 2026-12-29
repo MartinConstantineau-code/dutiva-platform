@@ -1,5 +1,9 @@
 # Backend
 
+Some Dutiva features need a service outside the device, such as signing in, shared work or sending notifications. This page describes the services actually represented by the current code, not the future server design. See [how Dutiva works](Architecture.md) and [the approved direction](../adr/0045-local-first-storage-backend.md).
+
+## More technical details
+
 ## Contents
 
 - [Where the backend lives](#where-the-backend-lives)
@@ -23,9 +27,7 @@ verified production cutover recorded in
 [`backend-cutover-verification.md`](../validation/backend-cutover-verification.md),
 product-owned backend source lives in this repository under `backends/`:
 a schema, policy or function change is made here, validated locally or in
-CI, then deployed to only that product's project. The legacy product
-repositories still hold their public React sites/fact sheets and source
-history; they are no longer the backend source of truth.
+CI, then deployed to only that product's project. Other Dutiva repositories are retired and are not implementation or claim inputs. The [web cutover gap](Roadmap.md#known-gaps) records public functions that still need replacement or explicit retirement.
 
 Detailed split pages:
 

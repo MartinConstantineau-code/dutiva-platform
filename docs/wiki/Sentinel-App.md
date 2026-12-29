@@ -1,7 +1,27 @@
 # Sentinel app
 
+[Lire le survol en français (à réviser)](../fr/Sentinel-App.md)
+
+## Overview
+
+**Dutiva Contrôle** is the [current product name](../brand/product-names.md). The implementation reference below retains the earlier name, Sentinel, used by the code and existing app strings.
+
+**Purpose.** Contrôle helps organizations detect and report security findings.
+
+**What you can do.** Review the security board and its findings. A board with nothing detected is not a guarantee that a system is safe. See [what it shows](#what-it-shows).
+
+**Your information and choices.** The current app and probe path do not change client systems. See [Vigil’s suggestions](#vigils-suggestions) for the assistant’s limits.
+
+**Availability and limits.** The app needs its own server settings to open. Approved future capabilities to manage security settings require implementation, verification and customer permission before use; laboratory authority and receipt code is not a shipped endpoint-management service. See [the product decision](../adr/0054-sentinel.md) and [build and test modes](Testing.md#build-and-test-modes).
+
+For shared information boundaries, see [Privacy and security](../README.md#privacy-and-security). For other shared topics, return to [Understanding Dutiva](../README.md). For deeper product rules, see [the detailed product reference](Core-Sentinel.md).
+
+## More technical details
+
 ## Contents
 
+- [Overview](#overview)
+- [More technical details](#more-technical-details)
 - [What it shows](#what-it-shows)
 - [Vigil's suggestions](#vigils-suggestions)
 - [Native feel](#native-feel)
@@ -20,10 +40,7 @@ feature (`sentinel.rs` and `sentinel_book.rs`, see
 server's, and the app shows the core's refusal codes in words
 (`SentinelRules.codes`).
 
-Its backend (its own Supabase project) lives in `backends/sentinel`. Without the project's build
-settings, the app is built and tested over the in-memory fake
-(`apps/sentinel/test/fake_core.dart`); a build with no server set says
-so.
+Its backend (its own Supabase project) lives in `backends/sentinel`. The app requires its server settings to open. Without them it shows a configuration error; the in-memory fake is injected by tests (`apps/sentinel/test/fake_core.dart`), not a fallback for an ordinary build. See [build and test modes](Testing.md#build-and-test-modes).
 
 Sentinel currently detects and reports. A clean board says "nothing detected"
 within the checks that ran, never that anything is safe. The existing app
@@ -567,15 +584,8 @@ for every refusal the core names.
 
 ## Android and iOS
 
-`android/` (store ID `ca.dutiva.sentinel`, permanent once published; the
-build file follows Invest's: the NDK the Rust core is built with, Android
-8.0 and up, the upload key from `android/key.properties` or
-`DUTIVA_UPLOAD_*`, nothing backed up). The launcher and adaptive
-icons are the lantern (`tool/brand_icons.py sentinel`), with a themed monochrome
-variant; the launch screen is the shared light or dark page with the app's
-mark. iOS carries the same mark and launch screen. Under the assistant's settings, "Sync while the
-app is closed" schedules the look about once an hour on Android and through BGTaskScheduler on iOS, which chooses when it runs (synced first), and "Tell me
-when a suggestion waits" a quiet notification, never what it is
-(`lib/background_look.dart`, `dutiva_notice`; [ADR-0047](../adr/0047-ai-speech-autonomy.md)).
-Off by default. Sentinel's backend project is live; a server-backed
+Android store ID: `ca.dutiva.sentinel`. Product mark: lantern
+(`tool/brand_icons.py sentinel`). See [shared native packaging](Architecture.md#shared-native-packaging)
+for the common build, signing, backup, icon and launch-screen rules. See [shared background sync and suggestions](Sync.md#background-sync-and-suggestions)
+for the settings and privacy rules. Product-specific evidence follows. Sentinel's backend project is live; a server-backed
 closed look still needs an end-to-end signed-in device run.
