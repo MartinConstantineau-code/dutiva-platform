@@ -539,7 +539,7 @@ CREATE TABLE economie_recurring_skips (
 ) STRICT;
 ```
 
-A small `economie_operations` table or equivalent is also recommended: unique client operation id, mutation kind, canonical payload hash, created timestamp and result row id. It is local idempotency evidence, not sync lineage; sync admission remains explicitly out of scope.
+A small `economie_operations` table or equivalent is also recommended: unique client operation id, mutation kind, canonical payload hash, created timestamp and result row id. It is local idempotency evidence, not sync lineage; sync admission remains explicitly out of scope. Deletion tombstones are a separate sync-readiness decision: hard deletion is simpler in an accountless single-vault slice, but it means pre-sync deletion lineage is unrecoverable. If Économie does not tombstone deletions from the first schema, any future sync onboarding must explicitly treat pre-sync deletion history as absent rather than claiming exact lineage.
 
 Additional indexes should support at least transaction history by occurred civil date/instant, category/month totals, account linkage and recurring due order. If a default-account feature is later approved, it needs an explicit target-owned setting rather than treating the legacy flag as authoritative. Durable receipt tables are required rather than optional because the plan makes backup/import evidence part of the slice. Their exact shape should distinguish export generated/saved, restore previewed/applied/refused and import previewed/applied/refused counts without storing backup plaintext or secrets. Native backup coverage must say whether operation-idempotency and receipt rows are exported. Recommended default is to include them as evidence/state needed for recovery continuity, while recognizing that the export receipt for the backup currently being generated cannot contain itself.
 
@@ -673,4 +673,5 @@ These still need Batch 1 design review:
 - exact export receipt lifecycle across core byte generation and platform file-save confirmation;
 - native Économie backup size/row limits and whether they should exceed KindBudget's 8/16 MiB and 5,000-record compatibility caps after measurement;
 - exact native backup coverage for operation-idempotency rows and historical import/restore/export receipts;
+- whether deletion tombstones are included from the first schema or future sync onboarding explicitly starts without pre-sync deletion lineage;
 - whether local-document and signed-record backups use stable identical row ids for the same logical row; if not, cross-format idempotency needs a carefully bounded logical fingerprint or member-confirmed matching rule rather than falsely assuming id stability.
