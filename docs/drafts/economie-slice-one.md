@@ -320,7 +320,7 @@ The slice is not complete merely because code compiles. Evidence must cover:
 10. restore rollback on injected failure;
 11. import idempotency, no historical-balance replay, unsupported/malformed-row counting, stale-preview protection, atomic accepted-batch behavior and explicit currency attribution;
 12. vault isolation from other product namespaces;
-13. erase-all-local-data removes vault/key/browser artifacts rather than merely hiding rows;
+13. member-facing erasure removes vault/key/browser artifacts through the platform lifecycle rather than merely hiding or deleting rows inside an open vault;
 14. English/French copy parity, both themes, narrow/wide layouts and reduced-motion behavior;
 15. browser persistence/degraded-state evidence before any browser durability claim.
 16. measured backup/export/import time and memory at representative data sizes, including passphrase KDF cost and large-history paging behavior.
