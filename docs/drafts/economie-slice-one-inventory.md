@@ -626,6 +626,6 @@ These still need Batch 1 design review:
 - whether slice one is CAD-only or includes a deliberately bounded multi-currency exponent design;
 - whether arithmetic-expression amount entry is deferred or promoted into slice one. If promoted, its semantics need explicit design: plain KindBudget input rejects fractional cents, but division/expressions can produce fractional cents and are rounded half-up to cents. That is a deliberate member-visible approximation, not exact preservation, and must not be hidden behind the no-rounding rule;
 - exact presentation semantics for refund-heavy net credits in monthly budget use;
-- whether encrypted backup satisfies slice-one data-export expectations or a separate human-readable export format is required before release;
+- whether encrypted backup satisfies slice-one data-export expectations or a separate human-readable export format is required before release, especially because KindBudget already exposes CSV export flows for activity/insights/tax-shaped data;
 - exact export receipt lifecycle across core byte generation and platform file-save confirmation;
 - native Économie backup size/row limits and whether they should exceed KindBudget's 8/16 MiB and 5,000-record compatibility caps after measurement.

@@ -261,6 +261,7 @@ Do not discard these merely because slice one excludes them:
 - calm/coach interaction research;
 - payday/forecast/registered-account modeling;
 - local backup validation depth;
+- CSV/human-readable transaction and tax-summary export behavior, noting that KindBudget already has CSV export flows even though slice one may defer them;
 - accessibility/low-stimulation behavior.
 
 They become inputs to later explicitly scoped slices.
