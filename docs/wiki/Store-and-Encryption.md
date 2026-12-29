@@ -181,8 +181,10 @@ key. For a scoped Économie store, wipe instead enumerates the product schema's 
 tables and deletes member rows while preserving `dutiva_schema_migrations`;
 schema state is not member data. When the namespace uses the vault-identity
 convention, wipe rotates that random identity in the same transaction rather
-than retaining pre-erasure recovery lineage. The table names come from SQLite's
-schema, never member input.
+than retaining pre-erasure recovery lineage. The scoped composition may also
+supply a wipe seed hook; Économie uses it to restore the non-member semantic
+uncategorized fixture so the empty vault remains structurally usable. The
+table names come from SQLite's schema, never member input.
 
 Because `secure_delete` is on, rows deleted by an explicit wipe are
 overwritten in the file.

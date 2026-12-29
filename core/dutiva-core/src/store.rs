@@ -261,6 +261,9 @@ pub struct Store {
     schema_mode: SchemaMode,
     #[cfg(feature = "economie")]
     schema_namespace: Option<String>,
+    /// Non-member schema fixtures to restore after wipe; never member data.
+    #[cfg(feature = "economie")]
+    schema_wipe_seed_sql: Option<&'static str>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -408,6 +411,8 @@ impl Store {
             schema_mode: SchemaMode::Legacy,
             #[cfg(feature = "economie")]
             schema_namespace: None,
+            #[cfg(feature = "economie")]
+            schema_wipe_seed_sql: None,
         };
         store.migrate()?;
         Ok(store)
@@ -421,10 +426,17 @@ impl Store {
         key: &[u8; 32],
         namespace: &str,
         migrations: &[ScopedMigration],
+        wipe_seed_sql: Option<&'static str>,
     ) -> Result<Self> {
         #[cfg(all(unix, not(target_arch = "wasm32")))]
         prepare_private_vault(path)?;
-        Self::init_scoped(Connection::open(path)?, key, namespace, migrations)
+        Self::init_scoped(
+            Connection::open(path)?,
+            key,
+            namespace,
+            migrations,
+            wipe_seed_sql,
+        )
     }
 
     /// An encrypted in-memory product-scoped database, for tests.
@@ -433,8 +445,15 @@ impl Store {
         key: &[u8; 32],
         namespace: &str,
         migrations: &[ScopedMigration],
+        wipe_seed_sql: Option<&'static str>,
     ) -> Result<Self> {
-        Self::init_scoped(Connection::open_in_memory()?, key, namespace, migrations)
+        Self::init_scoped(
+            Connection::open_in_memory()?,
+            key,
+            namespace,
+            migrations,
+            wipe_seed_sql,
+        )
     }
 
     #[cfg(feature = "economie")]
@@ -443,6 +462,7 @@ impl Store {
         key: &[u8; 32],
         namespace: &str,
         migrations: &[ScopedMigration],
+        wipe_seed_sql: Option<&'static str>,
     ) -> Result<Self> {
         conn.execute_batch(&format!("PRAGMA key = \"x'{}'\";", hex(key)))?;
         conn.query_row("SELECT count(*) FROM sqlite_master", [], |r| {
@@ -457,6 +477,7 @@ impl Store {
             key: RwLock::new(*key),
             schema_mode: SchemaMode::Scoped,
             schema_namespace: Some(namespace.to_owned()),
+            schema_wipe_seed_sql: wipe_seed_sql,
         };
         store.migrate_scoped(namespace, migrations)?;
         Ok(store)
@@ -673,6 +694,9 @@ impl Store {
                 params![uuid::Uuid::new_v4().to_string(), now_ms],
             )?;
         }
+        if let Some(seed_sql) = self.schema_wipe_seed_sql {
+            tx.execute_batch(seed_sql)?;
+        }
         tx.commit()?;
 
         Ok(())
@@ -708,6 +732,8 @@ mod tests {
             schema_mode: SchemaMode::Legacy,
             #[cfg(feature = "economie")]
             schema_namespace: None,
+            #[cfg(feature = "economie")]
+            schema_wipe_seed_sql: None,
         };
         s.migrate().unwrap();
         s

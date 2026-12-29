@@ -1,9 +1,9 @@
 # Économie backup cryptography review
 
-**Status:** active cryptography review; selection complete, implementation evidence pending  
+**Status:** active cryptography review; selection complete, native implementation evidence started, benchmark and legacy-import vectors pending
 **Date:** 2026-12-29  
 **Applies to:** Dutiva Économie native backup and KindBudget backup compatibility  
-**Evidence:** KindBudget source inspection; crates.io metadata checked locally on 2026-12-29; Java PBKDF2 encoding probe recorded below
+**Evidence:** KindBudget source inspection; crates.io metadata checked locally on 2026-12-29; Java PBKDF2 encoding probe recorded below; native Rust golden vectors added with Batch 2 implementation
 
 This is the Batch 1 cryptography crate review required before backup
 implementation. It selects algorithms and crates only; it does not implement
@@ -94,11 +94,12 @@ iterations is the reviewed compatibility baseline. A future native format
 version can revisit a memory-hard KDF only with explicit cross-platform
 evidence.
 
-## Implementation requirements for Batch 2
+## Implementation requirements for native Batch 2 and later import
 
-1. Decode exactly the two KindBudget magic headers above; unknown magic,
-   truncated header/tag, oversize input, wrong passphrase or tag mismatch
-   fails closed with no partial plaintext release.
+1. For the later KindBudget importer, decode exactly the two KindBudget magic
+   headers above; unknown magic, truncated header/tag, oversize input, wrong
+   passphrase or tag mismatch fails closed with no partial plaintext release.
+   Batch 2 applies the same fail-closed shape to the native magic/header.
 2. Use one-shot AEAD only after input size is bounded; never stream
    unauthenticated plaintext into the importer.
 3. Bind exactly the legacy header bytes as AAD for KindBudget compatibility.
@@ -110,9 +111,10 @@ evidence.
 5. Enforce passphrase length by UTF-16 code units but derive from UTF-8
    bytes. Add golden vectors for ASCII, French accented, emoji/supplementary
    plane, leading/trailing-space and visually similar Unicode passphrases.
-6. Add cross-implementation vectors generated from KindBudget/Kotlin for
-   both magic formats: correct decrypt, wrong passphrase, flipped ciphertext
-   bit, flipped AAD/header bit, truncated tag and oversize input.
+6. In the Batch 5 importer, add cross-implementation vectors generated from
+   KindBudget/Kotlin for both magic formats: correct decrypt, wrong passphrase,
+   flipped ciphertext bit, flipped AAD/header bit, truncated tag and oversize
+   input.
 7. Benchmark 600,000 iterations on the lowest supported browser/mobile
    evidence device before claiming responsive UX; do not lower iterations
    merely to hide a slow implementation.
@@ -121,6 +123,12 @@ evidence.
    backup, never key material, telemetry, authorization proof or a shared
    cross-product identifier.
 
-This review is complete for crate/algorithm selection. Backup implementation
-still requires its own tests, vectors, benchmark evidence and documentation
-before it can be called implemented.
+This review is complete for crate/algorithm selection. Batch 2 native backup
+implementation now has local evidence for the approved AES-256-GCM envelope,
+UTF-8 PBKDF2 input with UTF-16 admission counting, independent ASCII,
+accented, supplementary-plane, exact-space and composed/decomposed Unicode key
+vectors, an independent ciphertext/header/AAD vector, wrong-passphrase,
+tamper, truncation, magic-shape and oversize refusal, and merge/rollback
+behavior. It still does **not** have lowest-device/browser benchmark evidence,
+and KindBudget cross-implementation fixture vectors remain Batch 5 importer
+work rather than native-backup evidence.

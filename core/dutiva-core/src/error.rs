@@ -148,8 +148,8 @@ pub enum CoreError {
     InvalidOps(String),
     /// An Économie change its rules refuse (`economie.rs`): the stable
     /// `snake_case` code names the exact validation, idempotency, calendar,
-    /// recurrence, budget or ledger rule that failed. The variant is
-    /// feature-gated until Batch 2 gives the product a binding surface.
+    /// recurrence, budget, backup or ledger rule that failed. The variant is
+    /// feature-gated because only Économie builds can produce it.
     #[cfg(feature = "economie")]
     #[error("invalid_economie: {0}")]
     InvalidEconomie(String),

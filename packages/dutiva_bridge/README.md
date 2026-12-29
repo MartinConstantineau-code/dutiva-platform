@@ -18,5 +18,7 @@ Apps call `RustLib.init()` once, then `DutivaCore.open(...)`, or
 `DutivaCore.preview()` for the seeded offline book.
 
 Any change to the core's public API lands here and in
-`bindings/uniffi` in the same commit. See the wiki:
+`bindings/uniffi` in the same commit, except Économie's explicitly approved
+Batch 2 deferral: it has no UniFFI surface unless a real native companion
+surface enters scope. See the wiki:
 [Bindings](../../docs/wiki/Bindings.md).

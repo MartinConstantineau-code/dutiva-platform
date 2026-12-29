@@ -54,6 +54,10 @@ pub mod checkin;
 pub mod days;
 #[cfg(feature = "economie")]
 pub mod economie;
+#[cfg(feature = "economie")]
+pub mod economie_backup;
+#[cfg(feature = "economie")]
+pub mod economie_facade;
 #[cfg(all(feature = "guide", feature = "sync"))]
 pub mod guide;
 #[cfg(all(feature = "habits", feature = "sync"))]
