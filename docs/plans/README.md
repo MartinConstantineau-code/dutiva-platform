@@ -5,8 +5,10 @@
 
 ## Current plans
 
-- [Économie slice one](economie-slice-one.md) — accepted active local exact-money ledger migration plan; Batch 1 core-domain foundation is implemented and Batch 2 facade/backup/export design is approved.
-- [Économie slice-one inventory](economie-slice-one-inventory.md) — exact source/platform implementation inventory companion for the active migration slice.
+- [Économie restoration programme](economie-restoration-plan.md) — accepted active KindBudget-experience restoration plan for the expanded core-native product.
+- [KindBudget restoration inventory](economie-restoration-inventory.md) — feature-family inventory and architecture-conflict companion for the restoration programme.
+- [Économie slice one](economie-slice-one.md) — implemented-in-part exact-money ledger foundation plan; forward-looking product scope superseded by the restoration programme.
+- [Économie slice-one inventory](economie-slice-one-inventory.md) — exact source/platform implementation inventory companion for the original ledger slice.
 - [Économie backup cryptography review](economie-backup-cryptography-review.md) — completed Batch 1 algorithm/crate selection review; backup implementation evidence remains pending.
 - [Invest calls](invest-calls.md) — active implementation plan; phases 1–4 recorded built, web-view phase pending.
 - [Invest expectation-gap research](invest-expectations.md) — canonical platform port plan for the first expectation research slice.
