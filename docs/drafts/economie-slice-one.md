@@ -353,6 +353,7 @@ These batches should be sequential and separately reviewable. They are not autho
 - create the complete product scaffolding required by the repository guards rather than registering a partial app that static isolation checks cannot prove;
 - add `packages/dutiva_l10n/lib/economie.dart` catalogue entries with EN/FR parity;
 - use shared design/accessibility/vault packages;
+- represent built-in categories/states by stable semantic keys localized through the EN/FR catalogue rather than hardcoded English database copy;
 - keep all rules behind the core facade and test screens against a fake core.
 
 ### Batch 4 — backup and import
