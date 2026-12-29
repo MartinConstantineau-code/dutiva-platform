@@ -51,7 +51,7 @@ Mapping recommendations:
 2. Add explicit currency in Économie. Recommended slice-one constraint is CAD-only storage (`currency = 'CAD'`) because KindBudget does not carry currency and currency-exponent handling is not yet designed. Ask the member to confirm that imported legacy amounts are CAD; never silently assume it. Multi-currency support is a later explicit decision.
 3. Preserve signed balance exactly. Credit-card positive balance means amount owed; negative balance means issuer credit.
 4. Preserve reconciliation timestamp exactly because edit/delete correctness depends on it. In both KindBudget implementations, creating an account sets that timestamp to creation time because the entered opening balance is already member-confirmed; target account creation should do the same rather than treating the opening balance as unreconciled.
-5. Validate balance and credit-limit bounds before any write.
+5. Validate balance and credit-limit bounds before and after any write. KindBudget validates input balances but does not clearly enforce the account bound after applying every transaction delta; Économie must use checked arithmetic and fail the whole SQLite transaction if either side of a transaction/transfer would leave an account outside explicit bounds.
 6. Treat imported `defaultAccount` only as a weak hint, not authoritative member preference. In KindBudget the durable default used by the UI is an Android-local preference absent from backups; the account field is written at creation but is not maintained when the preference changes. Do not repair multiple flags as if they were exact financial facts.
 
 ### 2.3 Reconciliation adjustment semantics
@@ -544,6 +544,7 @@ Backup/import vectors:
 - unsupported version/magic;
 - fractional legacy cents;
 - conflicting legacy exact/inexact money fields;
+- a transaction/transfer that would push either account outside explicit balance bounds fails atomically;
 - repeated import idempotency;
 - same source key with changed content refuses rather than overwriting;
 - rows absent or tombstoned in a later backup never delete target rows;
