@@ -83,7 +83,7 @@ The first slice includes only these member-visible capabilities:
 
 5. **Recurring rules**
    - weekly, biweekly, semi-monthly and monthly schedules;
-   - active/paused state;
+   - active/paused state and archive behavior that preserves generated-occurrence provenance;
    - manual logging or skipping of a due occurrence, with skipped occurrences represented deliberately rather than silently indistinguishable from missed occurrences;
    - exact period identity, occurrence provenance and compare-checks that prevent duplicate logging after a schedule changed;
    - no background auto-logging, notifications or recurring transfers in slice one.

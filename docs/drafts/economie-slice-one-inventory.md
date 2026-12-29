@@ -419,7 +419,8 @@ CREATE TABLE economie_accounts (
   archived_at_ms INTEGER,
   created_at_ms INTEGER NOT NULL CHECK (created_at_ms > 0),
   updated_at_ms INTEGER NOT NULL CHECK (updated_at_ms >= created_at_ms),
-  CHECK ((account_type = 'credit_card') OR credit_limit_minor = 0)
+  CHECK ((account_type = 'credit_card') OR credit_limit_minor = 0),
+  CHECK (archived_at_ms IS NULL OR archived_at_ms >= created_at_ms)
 ) STRICT;
 
 CREATE TABLE economie_categories (
@@ -435,7 +436,8 @@ CREATE TABLE economie_categories (
   created_at_ms INTEGER NOT NULL CHECK (created_at_ms > 0),
   updated_at_ms INTEGER NOT NULL CHECK (updated_at_ms >= created_at_ms),
   CHECK ((semantic_key IS NULL AND name IS NOT NULL) OR (semantic_key IS NOT NULL AND name IS NULL)),
-  CHECK (semantic_key IS NOT NULL OR monthly_limit_minor IS NOT NULL)
+  CHECK (semantic_key IS NOT NULL OR monthly_limit_minor IS NOT NULL),
+  CHECK (archived_at_ms IS NULL OR archived_at_ms >= created_at_ms)
 ) STRICT;
 
 CREATE TABLE economie_transactions (
@@ -499,7 +501,8 @@ CREATE TABLE economie_recurring_rules (
   archived_at_ms INTEGER,
   created_at_ms INTEGER NOT NULL CHECK (created_at_ms > 0),
   updated_at_ms INTEGER NOT NULL CHECK (updated_at_ms >= created_at_ms),
-  CHECK (entry_type NOT IN ('expense','refund') OR category_id IS NOT NULL)
+  CHECK (entry_type NOT IN ('expense','refund') OR category_id IS NOT NULL),
+  CHECK (archived_at_ms IS NULL OR archived_at_ms >= created_at_ms)
 ) STRICT;
 ```
 
@@ -518,7 +521,7 @@ Important schema-review caveats:
 - `transfer_to_account_delta_minor` is a design recommendation rather than a settled contract: a general two-account transfer can have opposite-side effects depending on account types, so one stored delta cannot safely describe both sides. Legacy linked card payments that satisfy the dedicated-payment invariants should have their destination effect normalized exactly at import rather than left ambiguous; rows that do not satisfy those invariants are quarantined. That card-payment coincidence must not become the general transfer model.
 - `legacy_default_account` is inert provenance because default-account selection is convenience state, not exact financial truth. Slice one defers active default-account behavior; any later feature needs explicit target-owned settings rather than treating imported flags as authoritative.
 - `last_reconciled_at_ms = 0` means never reconciled in the source model; requiring a positive timestamp would reject ordinary never-reconciled legacy accounts.
-- Recurring `account_id` must tolerate absent legacy linkage because accountless schedules are valid source behavior; blank source linkage means no account effect and must not become a fabricated account, while unresolved nonblank references are broken linkage.
+- Recurring `account_id` must tolerate absent legacy linkage because accountless schedules are valid source behavior; blank source linkage means no account effect and must not become a fabricated account, while unresolved nonblank references are broken linkage. Recurring archive state exists so deleting/pausing an old schedule does not break native occurrence provenance; archived rules cannot log new occurrences.
 - Built-in categories are represented by `semantic_key` with no member-entered `name`; user-created categories are the inverse. Migration seeds the uncategorized semantic row, domain rules prevent renaming/archiving it, and display comes from the EN/FR catalogue. This avoids hardcoding English `General` as localization truth. The uncategorized built-in is classification, not automatically a budget envelope: null monthly limit means untracked, while zero remains an explicit zero allocation for imported/user categories. Budget totals must never conflate those two states.
 - Transaction and recurring `category_id`/`category_name` are nullable because income/transfer labels are not spending-bucket references. Domain validation still requires a real category for new expense/refund entries; imported blank expense/refund rows need the counted uncategorized fallback or refusal. `category_name` is optional denormalized legacy/fallback provenance, never required target truth and never authority over a resolved category id. Non-expense legacy `PLANNED` mood values must be explicitly normalized away before insertion because the schema correctly makes mood expense-only; that normalization belongs in preview repair counts.
 - Category schema bounds are import/admission bounds, not necessarily new-write product bounds: legacy backups may admit zero or larger monthly limits than the ordinary new-category path. Domain validation must make that distinction explicit.
