@@ -117,8 +117,9 @@ The approved first slice includes these member-visible capabilities:
 
 9. **KindBudget subset import**
    - copy-only import from KindBudget's encrypted local-document backup format and, where feasible, its encrypted signed-in record backup format;
-   - supported collections: cash accounts, budget categories, transactions and recurring rules;
+   - supported collections: cash accounts, budget categories, transactions and recurring rules; debt-linked transaction rows may import only with debt fields as inert provenance, never active debt behavior;
    - unsupported collections and ineligible malformed rows are counted/previewed and reported, never silently dropped or partially guessed;
+   - owner identifiers are never authorization or cross-product joinable provenance; multiple/different owners require explicit preview warning and confirmation using only a vault-local privacy-preserving comparison mechanism;
    - accepted rows commit as one atomic import batch after explicit confirmation;
    - the source app/backup remains unchanged, so rollback is simply not cutting over;
    - there is no automatic direct database migration: the member must first export a current encrypted backup from KindBudget because its local database is app-private; KindBudget's own 5,000-record backup cap means unusually large datasets may not have any complete supported migration artifact in slice one;
@@ -340,7 +341,7 @@ The slice is not complete merely because code compiles. Evidence must cover:
 10. backup wrong-passphrase, non-ASCII passphrase compatibility, truncation, tamper, oversize, unsupported-version and vault-identity-mismatch refusals;
 11. backup/restore round-trip equality for supported records, including minimal tombstone lineage and fresh/same-vault/different-vault identity behavior;
 12. restore rollback on injected failure;
-13. import idempotency, no historical-balance replay, unsupported/malformed-row counting, stale-preview protection, atomic accepted-batch behavior and explicit currency attribution;
+13. import idempotency, no historical-balance replay, unsupported/malformed-row counting, owner-warning confirmation, exact category-repair outcomes, stale-preview protection, atomic accepted-batch behavior and explicit currency attribution;
 14. vault isolation from other product namespaces;
 15. member-facing erasure removes vault/key/browser artifacts through the platform lifecycle rather than merely hiding or deleting rows inside an open vault;
 16. English/French copy parity, both themes, narrow/wide layouts and reduced-motion behavior;
@@ -468,7 +469,7 @@ The implementation inventory contains the detailed subchoices. To avoid turning 
 4. **Feature scope:** approved with amendment: active mood UX, arithmetic-expression entry, split/tax/tip helpers, budget-limit transfers, default-account selection, app-lock/passkey hardening and human-readable export are all promoted into slice one. Use archive rather than destructive account/category deletion and refuse archive while active recurring rules still depend on the item. The promoted split helper is input assistance only; multi-party/multi-category split transactions remain out of scope.
 5. **Budget presentation:** approved with amendment: keep exact signed net arithmetic internally; make refund-heavy net credit, overspend, positive-room aggregation and the omitted whole-month-plan cap explicit in copy rather than hiding them through clamping. Budget limits use effective-dated allocations rather than KindBudget’s mutable scalar or month-specific allocation copies, so later changes do not silently rewrite historical budget interpretation.
 6. **Backup and recovery:** approved with amendment: use a compatibility-oriented passphrase envelope for KindBudget import but a distinct logical versioned Économie format for native backup; treat encrypted backup/restore as the slice-one recovery mechanism; choose native size/row limits only after measurement; include minimal deletion tombstones from the first schema; and use random product-local vault-instance identity so restore cannot silently merge different ledgers.
-7. **KindBudget import breadth and repair policy:** support both legacy backup formats where feasible; preserve debt linkage only as inert provenance or count rows unsupported; warn that the vault is one member's ledger without persisting raw legacy owner identities; map missing/unresolved categories only through preview-counted repair, never silent duplicate-name inference.
+7. **KindBudget import breadth and repair policy:** approved balanced policy: support both legacy backup formats where feasible; preserve debt linkage only as inert provenance; warn/require confirmation when owner identifiers differ without persisting raw identities; exact category ids win, blank expense/refund rows use counted uncategorized repair, unique-name unresolved repairs are previewed explicitly, and duplicates/no matches are quarantined rather than silently inferred.
 8. **Reconciliation and adjustment UX:** reconcile exact balance/cutoff first, with any budget-affecting adjustment entered explicitly by the member; do not recreate KindBudget's unlinked automatic adjustment transaction unless a safer reviewed flow is designed.
 
 Implementation invariants that are already required by the target architecture — exact money, deterministic ids, mutation idempotency, serialized writes, category-id authority, no sync/server/assistant surface and evidence-gated browser claims — are not optional founder decisions.
