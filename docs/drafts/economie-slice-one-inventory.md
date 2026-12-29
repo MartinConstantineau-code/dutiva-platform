@@ -219,15 +219,19 @@ These are current repository facts that Batch 1/2 must handle.
 Adding a product is broader than adding one Rust module. The repository has hardcoded product lists and generated-surface checks in at least:
 
 - `core/dutiva-core/Cargo.toml` feature composition;
-- `packages/dutiva_bridge/rust/Cargo.toml` and bridge generated modules;
+- `packages/dutiva_bridge/rust/Cargo.toml`, `rust/src/api/mod.rs` and generated bridge modules;
 - `bindings/uniffi/Cargo.toml` if native bindings are included;
 - `tool/check_product_features.sh`;
 - `tool/check_product_surface.py`;
 - `tool/check_native_product_flags.py` including its hardcoded product-count output;
 - `tool/check_cross_product_isolation.py` product/application/vault/service-worker expectations;
+- `tool/gates_app.sh`, `tool/gate_scope.py` and `tool/pre_push_scoped.sh` product routing;
+- `tool/build_web_core.sh` product-feature selection;
+- `tool/ci_static_contracts_test.py` static CI expectations;
 - root `pubspec.yaml` workspace membership;
 - `tool/gen_<product>_bridge.sh` generation scripts;
-- `.gitlab-ci.yml`, gate scoping and product-native build configuration.
+- `.gitlab-ci.yml` product matrices/gate inputs;
+- `docs/wiki/Architecture.md` and related implementation-truth documentation in the same commit as the implementation, not afterward.
 
 This means Batch 3 cannot be only a few Dart screens. It either needs complete product scaffolding for the platforms the guards expect, or the product must remain unregistered from those guards until scaffolding exists. Registering it prematurely would make static isolation checks fail; leaving it permanently outside them would weaken the architecture.
 
