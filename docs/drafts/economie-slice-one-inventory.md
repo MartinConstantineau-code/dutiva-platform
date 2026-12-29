@@ -105,7 +105,7 @@ Source fields:
 - `entryType`: `EXPENSE`, `REFUND`, `INCOME`, `TRANSFER`; Target admission remains positive exact minor units: format-valid zero legacy rows must be counted/quarantined rather than coerced.
 - tax flags/category: `isPreTaxIncome`, `isTaxDeductible`, `taxCategory`;
 - account linkage: `accountId`, nullable signed `accountBalanceDeltaCents`, `transferToAccountId`;
-- debt linkage: `linkedDebtId`, `debtBalanceReductionCents`;
+- debt linkage: `linkedDebtId`, `debtBalanceReductionCents`, where an explicit reduction must fit within the transaction amount and a missing reduction historically means the full payment in debt-helper semantics;
 - created/updated timestamps.
 
 Mapping recommendations:
@@ -498,6 +498,7 @@ CREATE TABLE economie_transactions (
   CHECK (account_delta_minor IS NULL OR abs(account_delta_minor) <= 1000000000),
   CHECK (transfer_to_account_delta_minor IS NULL OR abs(transfer_to_account_delta_minor) <= 1000000000),
   CHECK (legacy_debt_balance_reduction_minor IS NULL OR legacy_debt_balance_reduction_minor BETWEEN 0 AND 1000000000),
+  CHECK (legacy_debt_balance_reduction_minor IS NULL OR legacy_debt_balance_reduction_minor <= amount_minor),
   CHECK (legacy_debt_balance_reduction_minor IS NULL OR legacy_linked_debt_id IS NOT NULL),
   CHECK (account_delta_minor IS NULL OR account_id IS NOT NULL),
   CHECK (transfer_to_account_delta_minor IS NULL OR transfer_to_account_id IS NOT NULL),
