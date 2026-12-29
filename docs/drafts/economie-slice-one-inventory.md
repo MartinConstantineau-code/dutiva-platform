@@ -73,7 +73,7 @@ A precision-aware target comparison needs more than one epoch integer:
 - real occurred-at instants can compare directly with the cutoff instant;
 - civil-date-only transactions can compare safely against the reconciliation civil date when the dates differ;
 - same-civil-date ordering is ambiguous unless the member or exact evidence resolves it;
-- native reconciliation should therefore store the member-intended reconciliation civil date alongside the exact cutoff instant, while legacy conversion of that civil date is import-time best-effort evidence rather than exact recovery;
+- native reconciliation should therefore store the member-intended reconciliation civil date alongside the exact cutoff instant, while legacy conversion of that civil date is import-time best-effort evidence rather than exact recovery. Because KindBudget did not store the timezone or civil date, deriving `last_reconciled_on` from the legacy instant must use the explicit import timezone and be counted/shown as an inference; near-midnight legacy cutoffs remain inherently uncertain;
 - traveling after reconciliation must not silently rewrite either the stored transaction civil date or the stored reconciliation civil date.
 
 ### 2.4 Budget categories
