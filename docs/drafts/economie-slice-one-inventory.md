@@ -235,6 +235,7 @@ Implementation constraints:
 10. Imported balances are current only at the backup's `createdAtMillis`, not at import time. Preview must show that snapshot time, warn that later KindBudget activity is absent and guide the member to reconcile accounts after import before treating balances as current. This is a migration-truth requirement, not optional polish.
 11. Direct database migration is not the slice-one path. KindBudget's local database is app-private and protected by an Android Keystore-wrapped random database passphrase; Économie neither can nor should read another app's sandbox. The member-visible encrypted backup file is therefore the only portable migration artifact, which means import UX must explain that the member first exports a current backup from KindBudget.
 12. `local_mutations` are explicitly derived on restore in KindBudget's own format. Économie slice one has no sync outbox to reconstruct, so mutation lineage must not be represented as sync evidence.
+13. Import insertion order is a correctness constraint because the sketch uses immediate foreign keys: accounts/categories must be admitted before dependent transactions/recurring rules, or the schema must deliberately use deferred constraints. Import must not depend on source backup ordering.
 
 ## 6. Platform integration constraints discovered
 
