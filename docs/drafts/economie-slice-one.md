@@ -154,7 +154,7 @@ Money rules must be stricter than “use decimal somewhere in the UI”:
 - no `f32`, `f64`, JavaScript `number` arithmetic or model-produced numeric type participates in money calculation;
 - every currency is explicit at the account/transaction boundary;
 - totals never mix currencies;
-- legacy KindBudget backup rows receive a currency only after the member explicitly confirms the import currency, defaulting to CAD but never silently assuming it.
+- legacy KindBudget backup rows receive a currency only after the member explicitly confirms the import attribution; CAD may be the presented default, but it is never silently assumed.
 
 Recommended implementation representation: signed integer minor units inside the Économie domain after one exact parse, with decimal text only at input/output and backup boundaries. This preserves the fixed-precision decimal contract without introducing repeated decimal normalization bugs. The implementation review must prove this remains one conversion path.
 
@@ -401,7 +401,7 @@ Expected files/areas, not an exhaustive diff prescription:
 These should be resolved before or during Batch 1, not silently chosen by implementation convenience:
 
 1. **Internal code name:** recommend `economie` everywhere code identifiers are needed, with displayed product name `Dutiva Économie`.
-2. **Currency model:** recommend explicit ISO currency per account/transaction; legacy imports require member-confirmed currency attribution.
+2. **Currency model:** recommend explicit currency per account/transaction with CAD-only slice-one storage unless a bounded currency-exponent design is approved; legacy imports require member-confirmed CAD attribution.
 3. **Amount ceiling:** recommend preserving KindBudget's conservative transaction-entry ceiling unless a product reason exists to raise it; account-balance bounds may differ but must be explicit.
 4. **Category deletion:** recommend archive semantics instead of destructive deletion when transaction history exists.
 5. **Backup cryptography:** recommend compatibility-oriented passphrase envelope plus distinct Économie format, unless a platform cryptography review chooses an existing stronger shared primitive.

@@ -45,7 +45,7 @@ Source fields:
 Mapping recommendations:
 
 1. Preserve the account type exactly. Do not copy KindBudget's fallback-to-chequing parse behavior during import; unknown types are malformed input.
-2. Add explicit ISO currency in Économie. Ask the member during import; CAD may be the default selection, never a silent assumption.
+2. Add explicit currency in Économie. Recommended slice-one constraint is CAD-only storage (`currency = 'CAD'`) because KindBudget does not carry currency and currency-exponent handling is not yet designed. Ask the member to confirm that imported legacy amounts are CAD; never silently assume it. Multi-currency support is a later explicit decision.
 3. Preserve signed balance exactly. Credit-card positive balance means amount owed; negative balance means issuer credit.
 4. Preserve reconciliation timestamp exactly because edit/delete correctness depends on it.
 5. Validate balance and credit-limit bounds before any write.
@@ -91,7 +91,7 @@ Mapping recommendations:
 8. Preserve tax fields as inert provenance even though the tax feature is out of scope. They are user-entered data and may be needed by a later tax slice; they must not affect slice-one calculations.
 9. Preserve debt linkage only as inert provenance if the row is otherwise supported. It must not affect balances or imply debt functionality exists. If this proves too ambiguous in implementation review, the safer alternative is to count debt-linked transactions as unsupported rather than partially importing them.
 10. Validate type-dependent flags: pre-tax is meaningful only for income; tax-deductible/category is meaningful only for expenses. Malformed combinations should be quarantined or reported, not silently normalized.
-11. Keep currency explicit and consistent with the linked account unless a multi-currency transfer design explicitly says otherwise. Slice one should not implement exchange-rate conversion.
+11. Keep currency explicit and consistent with the linked account. Slice one should not implement exchange-rate conversion; if CAD-only storage is approved, non-CAD legacy data is outside the importer rather than coerced.
 
 ### 2.5 Recurring rules
 
@@ -219,7 +219,203 @@ These names are recommendations for review, not final brand/deployment decisions
 5. **Should Invest's existing cash ledger be reused?** No. It encodes Invest/server authority semantics rather than Économie's local budgeting ledger semantics.
 6. **Can slice one avoid registering product guards?** Not permanently. A core-native product must eventually satisfy the same product isolation/feature-surface guards as other products.
 
-## 7. Remaining implementation unknowns
+## 7. Proposed core API shape
+
+This is a design shape for review, not a final binding contract.
+
+```rust
+pub struct EconomieCore { /* owned Core facade */ }
+
+impl EconomieCore {
+    pub fn open(db_path: &Path, key: &[u8; 32]) -> Result<Self>;
+    pub fn vault_snapshot(&self) -> Result<Vec<u8>>;
+    pub fn vault_changes(&self) -> u64;
+    pub fn restore_vault_snapshot(db_path: &Path, bytes: &[u8]) -> Result<()>;
+
+    pub fn accounts(&self) -> Result<Vec<EconomieAccount>>;
+    pub fn add_account(&self, input: NewEconomieAccount) -> Result<String>;
+    pub fn update_account(&self, id: &str, input: EconomieAccountPatch) -> Result<()>;
+    pub fn reconcile_account(&self, id: &str, actual_balance_minor: i64, at_ms: i64) -> Result<i64>;
+    pub fn archive_account(&self, id: &str) -> Result<()>;
+
+    pub fn categories(&self) -> Result<Vec<EconomieCategory>>;
+    pub fn add_category(&self, input: NewEconomieCategory) -> Result<String>;
+    pub fn update_category(&self, id: &str, input: EconomieCategoryPatch) -> Result<()>;
+    pub fn archive_category(&self, id: &str) -> Result<()>;
+
+    pub fn transactions(&self, query: EconomieTransactionQuery) -> Result<Vec<EconomieTransaction>>;
+    pub fn add_transaction(&self, input: NewEconomieTransaction) -> Result<String>;
+    pub fn update_transaction(&self, id: &str, input: EconomieTransactionPatch) -> Result<()>;
+    pub fn delete_transaction(&self, id: &str) -> Result<()>;
+
+    pub fn recurring_rules(&self) -> Result<Vec<EconomieRecurringRule>>;
+    pub fn add_recurring_rule(&self, input: NewEconomieRecurringRule) -> Result<String>;
+    pub fn update_recurring_rule(&self, id: &str, input: EconomieRecurringPatch) -> Result<()>;
+    pub fn skip_recurring_occurrence(&self, id: &str, expected_next_due_ms: i64) -> Result<()>;
+    pub fn log_recurring_occurrence(&self, input: LogRecurringOccurrence) -> Result<String>;
+
+    pub fn export_backup(&self, passphrase: &str) -> Result<Vec<u8>>;
+    pub fn preview_restore(&self, bytes: &[u8], passphrase: &str) -> Result<BackupPreview>;
+    pub fn restore_backup(&self, bytes: &[u8], passphrase: &str) -> Result<RestoreReport>;
+    pub fn import_kindbudget_backup(
+        &self,
+        bytes: &[u8],
+        passphrase: &str,
+        currency_confirmation: LegacyCurrencyConfirmation,
+    ) -> Result<ImportReport>;
+}
+```
+
+Design constraints:
+
+- member-entered amounts arrive as text, never as binary floating-point numbers;
+- all list/query APIs need bounded paging before large histories exist;
+- mutating methods use SQLite transactions internally and return stable ids/reports;
+- no sign-in, sync, server verdict or assistant methods appear on this facade;
+- PATCH-style inputs need explicit presence semantics so “clear a note” is distinct from “leave unchanged”;
+- generated binding types may be simpler than internal Rust types, but no rule moves into the adapter;
+- passphrase handling minimizes copies and zeroizes owned temporary key material to the extent the Rust/binding boundary allows.
+
+## 8. Proposed schema shape
+
+Exact names may change during implementation review, but product prefixes and strict checks should remain.
+
+```sql
+CREATE TABLE economie_accounts (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL CHECK (length(name) BETWEEN 1 AND 60),
+  account_type TEXT NOT NULL CHECK (account_type IN ('chequing','credit_card','savings','cash')),
+  currency TEXT NOT NULL CHECK (currency = 'CAD'),
+  balance_minor INTEGER NOT NULL CHECK (abs(balance_minor) <= 1000000000),
+  credit_limit_minor INTEGER NOT NULL CHECK (credit_limit_minor BETWEEN 0 AND 1000000000),
+  default_account INTEGER NOT NULL DEFAULT 0 CHECK (default_account IN (0,1)),
+  last_reconciled_at_ms INTEGER NOT NULL CHECK (last_reconciled_at_ms > 0),
+  archived_at_ms INTEGER,
+  created_at_ms INTEGER NOT NULL CHECK (created_at_ms > 0),
+  updated_at_ms INTEGER NOT NULL CHECK (updated_at_ms >= created_at_ms)
+) STRICT;
+
+CREATE TABLE economie_categories (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL CHECK (length(name) BETWEEN 1 AND 60),
+  icon_key TEXT NOT NULL,
+  color_key TEXT NOT NULL,
+  monthly_limit_minor INTEGER NOT NULL CHECK (monthly_limit_minor BETWEEN 0 AND 1000000000),
+  archived_at_ms INTEGER,
+  created_at_ms INTEGER NOT NULL CHECK (created_at_ms > 0),
+  updated_at_ms INTEGER NOT NULL CHECK (updated_at_ms >= created_at_ms)
+) STRICT;
+
+CREATE TABLE economie_transactions (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL CHECK (length(title) BETWEEN 1 AND 80),
+  amount_minor INTEGER NOT NULL CHECK (amount_minor BETWEEN 1 AND 100000000),
+  currency TEXT NOT NULL CHECK (currency = 'CAD'),
+  category_id TEXT NOT NULL REFERENCES economie_categories(id),
+  category_name TEXT NOT NULL CHECK (length(category_name) BETWEEN 1 AND 40),
+  mood_tag TEXT NOT NULL CHECK (mood_tag IN ('planned','essential','treat','impulse')),
+  note TEXT CHECK (note IS NULL OR length(note) <= 200),
+  occurred_at_ms INTEGER NOT NULL CHECK (occurred_at_ms > 0),
+  entry_type TEXT NOT NULL CHECK (entry_type IN ('expense','refund','income','transfer')),
+  is_pre_tax_income INTEGER NOT NULL DEFAULT 0 CHECK (is_pre_tax_income IN (0,1)),
+  is_tax_deductible INTEGER NOT NULL DEFAULT 0 CHECK (is_tax_deductible IN (0,1)),
+  tax_category TEXT CHECK (tax_category IS NULL OR length(tax_category) <= 40),
+  account_id TEXT REFERENCES economie_accounts(id),
+  account_delta_minor INTEGER,
+  transfer_to_account_id TEXT REFERENCES economie_accounts(id),
+  legacy_source TEXT,
+  legacy_source_id TEXT,
+  legacy_linked_debt_id TEXT,
+  legacy_debt_balance_reduction_minor INTEGER,
+  created_at_ms INTEGER NOT NULL CHECK (created_at_ms > 0),
+  updated_at_ms INTEGER NOT NULL CHECK (updated_at_ms >= created_at_ms),
+  CHECK ((entry_type = 'transfer') = (transfer_to_account_id IS NOT NULL)),
+  CHECK (transfer_to_account_id IS NULL OR account_id IS NOT NULL),
+  CHECK (transfer_to_account_id IS NULL OR transfer_to_account_id <> account_id)
+) STRICT;
+
+CREATE TABLE economie_recurring_rules (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL CHECK (length(title) BETWEEN 1 AND 80),
+  amount_minor INTEGER NOT NULL CHECK (amount_minor BETWEEN 1 AND 100000000),
+  currency TEXT NOT NULL CHECK (currency = 'CAD'),
+  entry_type TEXT NOT NULL CHECK (entry_type IN ('expense','refund','income','transfer')),
+  category_id TEXT NOT NULL REFERENCES economie_categories(id),
+  category_name TEXT NOT NULL CHECK (length(category_name) BETWEEN 1 AND 40),
+  account_id TEXT REFERENCES economie_accounts(id),
+  cadence TEXT NOT NULL CHECK (cadence IN ('weekly','biweekly','semimonthly','monthly')),
+  next_due_at_ms INTEGER NOT NULL CHECK (next_due_at_ms > 0),
+  active INTEGER NOT NULL CHECK (active IN (0,1)),
+  last_logged_period_key TEXT NOT NULL,
+  anchor_day_of_month INTEGER NOT NULL CHECK (anchor_day_of_month BETWEEN 0 AND 31),
+  legacy_auto_log_enabled INTEGER NOT NULL DEFAULT 0 CHECK (legacy_auto_log_enabled IN (0,1)),
+  archived_at_ms INTEGER,
+  created_at_ms INTEGER NOT NULL CHECK (created_at_ms > 0),
+  updated_at_ms INTEGER NOT NULL CHECK (updated_at_ms >= created_at_ms)
+) STRICT;
+```
+
+Additional indexes should support at least transaction history by occurred-at, category/month totals, account linkage and recurring due order. A unique partial index can enforce at most one active default account. Receipt/import tables should be added only if the UI needs durable evidence beyond the immediate report.
+
+Important schema-review caveats:
+
+- SQLite `CHECK` constraints help but do not replace Rust domain validation.
+- The existing store enables SQLite foreign keys; the migration should preserve and verify that behavior.
+- The exact transaction ceiling is still an open product decision; the schema example preserves the stricter source-entry ceiling.
+- `legacy_*` fields are inert provenance, never active debt/tax/automation behavior.
+- If multi-currency is approved instead of CAD-only slice one, every `currency = 'CAD'` check and amount-exponent assumption must be redesigned before implementation.
+
+## 9. First golden vectors
+
+Batch 1 should start with explicit vectors rather than implementation-first guessing.
+
+Money/input vectors:
+
+- `1`, `1.00`, `1,00`, `1 234,56`, `1,234.56`, `$1,234.56` where accepted by the shared member-number rules;
+- reject `0`, negative amounts for transaction magnitude, fractional cents such as `1.001`, multiple decimal marks, malformed grouping and overflow;
+- reject or handle legacy numeric JSON exponents according to exact decimal text, never through `f64` arithmetic.
+
+Account-effect vectors:
+
+- asset account + expense decreases balance;
+- asset account + refund/income increases balance;
+- credit-card account + expense increases amount owed;
+- credit-card account + refund/payment transfer decreases amount owed and may preserve negative issuer credit where source semantics allow it;
+- transfer affects both sides atomically.
+
+Reconciliation vectors:
+
+- new post-cutoff transaction changes balance;
+- backdated pre-cutoff transaction does not;
+- editing a post-cutoff transaction reverses the exact prior effect then applies the new effect;
+- deleting a post-cutoff transaction reverses the exact prior effect;
+- editing/deleting pre-cutoff entries does not alter the reconciled balance;
+- missing legacy deltas are not guessed.
+
+Recurring vectors:
+
+- weekly/biweekly across DST boundaries;
+- semi-monthly from day 1 to 15 and day 15 to next month day 1;
+- monthly anchor day 31 across February and short months;
+- repeated logging of the same period fails;
+- logging after the rule changed fails;
+- missed occurrences do not silently create duplicates.
+
+Backup/import vectors:
+
+- valid round-trip;
+- wrong passphrase;
+- truncated file;
+- authentication-tag tampering;
+- unsupported version/magic;
+- fractional legacy cents;
+- conflicting legacy exact/inexact money fields;
+- repeated import idempotency;
+- unsupported collections counted;
+- debt-linked transaction policy;
+- `autoLogEnabled=true` imported as behaviorally disabled but visibly counted/provenanced.
+
+## 10. Remaining implementation unknowns
 
 These still need Batch 1 design review:
 
@@ -228,4 +424,5 @@ These still need Batch 1 design review:
 - whether native UniFFI scaffolding is required now or explicitly deferred;
 - whether browser persistence is part of the first executable milestone or a follow-on validation milestone;
 - exact product copy for unsupported-import collections in English and French;
-- whether debt-linked transactions are inert-provenance imports or unsupported rows.
+- whether debt-linked transactions are inert-provenance imports or unsupported rows;
+- whether slice one is CAD-only or includes a deliberately bounded multi-currency exponent design.
