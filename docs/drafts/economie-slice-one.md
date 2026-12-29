@@ -211,6 +211,8 @@ The app is same-code Flutter across native/desktop/browser form factors, but sli
 
 ## 5. Source mapping from KindBudget
 
+The exact field/test/platform inventory is in [Économie slice-one implementation inventory](economie-slice-one-inventory.md); this section keeps the strategic mapping.
+
 ### 5.1 Port as design/test inputs
 
 Use these as primary references:
