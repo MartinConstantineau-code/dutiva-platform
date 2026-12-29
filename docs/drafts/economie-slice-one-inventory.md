@@ -676,6 +676,6 @@ These still need Batch 1 design review:
 - exact export receipt lifecycle across core byte generation and platform file-save confirmation;
 - native Économie backup size/row limits and whether they should exceed KindBudget's 8/16 MiB and 5,000-record compatibility caps after measurement;
 - exact native backup coverage for operation-idempotency rows and historical import/restore/export receipts;
-- exact native vault-instance identity/warning behavior for restore into a non-empty or different vault;
+- exact native vault-instance identity/warning behavior for restore into a non-empty or different vault, including whether a fresh recovery adopts backup lineage or creates a new instance identity;
 - whether deletion tombstones are included from the first schema or future sync onboarding explicitly starts without pre-sync deletion lineage;
 - whether local-document and signed-record backups use stable identical row ids for the same logical row; if not, cross-format idempotency needs a carefully bounded logical fingerprint or member-confirmed matching rule rather than falsely assuming id stability.
