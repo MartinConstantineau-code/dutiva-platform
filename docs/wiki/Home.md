@@ -58,6 +58,9 @@ points are:
   accountless/pairing-first identity, privacy and security boundaries.
 - [ADR-0047](../adr/0047-ai-speech-autonomy.md): AI execution, speech,
   models and deterministic action authority.
+- [ADR-0048](../adr/0048-pricing-cost.md): zero-cost deployment configuration,
+  optional paid convenience, and entitlement boundaries.
+- [Backend target](../architecture/backend/architecture.md): integrated explanatory backend direction (not current implementation).
 - Product decision records [ADR-0049](../adr/0049-wellness.md) through
   [ADR-0056](../adr/0056-product-consolidation.md): product-specific scope,
   exceptions and consolidation boundaries.

@@ -30,7 +30,7 @@ and authorization boundaries remain separate.
 ## Non-negotiables summarized, not replaced
 
 - The core is the product; every UI is thin.
-- The server/control plane writes verdicts; clients draft, read and record.
+- Read AGENTS.md rule 3 and ADR-0045 for local content, ordering and shared/external verdict authority; ADR-0048 controls infrastructure cost.
 - No provider keys, service-role keys or secrets in clients.
 - Product data, identity, credentials and telemetry stay isolated.
 - Money is fixed-precision decimal and crosses boundaries as text.

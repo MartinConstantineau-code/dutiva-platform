@@ -7,8 +7,10 @@ direction accepted in ADR-0045.
 
 ---
 
-Every Dutiva product has its own Supabase project (Postgres with
-row-level security, GoTrue sign-in, Deno edge functions). Its source lives
+Existing hosted Supabase compatibility backends use product-scoped projects
+(Postgres with row-level security, GoTrue sign-in, Deno edge functions),
+with the recorded HR/Careers exception. Library has no hosted project; no
+new project is required by these conventions. Source lives
 in the platform repository under `backends/<product>` after the verified
 cutover. The native apps reach it only through the Rust core; the core's
 requests are the contract. Read `docs/wiki/Backend.md`, `docs/wiki/Sync.md`
@@ -18,8 +20,7 @@ and `backends/README.md` before you start.
 
 - Region `ca-central-1` for every project. Data about Canadians stays in
   Canada.
-- One project per product. Never query, replicate or key across
-  projects; never add a shared service between them.
+- Preserve the existing project/authorization boundaries documented in the backend wiki; never query, replicate or key across projects or extend the HR/Careers exception.
 - Work against the local stack (`supabase start`) and a scratch branch.
   Nothing is applied to the live project from a session unless the founder
   explicitly authorizes that exact operational action: ordinarily a migration

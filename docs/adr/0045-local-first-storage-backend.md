@@ -25,9 +25,9 @@ Every data class is classified by:
 
 - content authority: who can change the content;
 - ordering authority: who orders competing operations;
-- verdict authority: who decides exact/shared outcome.
+- verdict authority: who decides authoritative shared or external outcomes.
 
-Local ownership of content does not disappear merely because a server transports, orders or stores ciphertext. Devices own drafts; servers write verdicts only where shared or exact state genuinely requires them.
+Local ownership of content does not disappear merely because a server transports, orders or stores ciphertext. The local core may commit private records and deterministically calculate private outcomes (including local exact-money ledgers). A verdict is an authoritative shared or external consequential outcome that requires a named control plane; clients cannot write or grant that authority. Admission/order receipts authenticate ordering and committed transport state, not the truth of private content. Devices retain drafts or pending intent until the responsible control plane confirms its verdict.
 
 ### 5. Ciphertext or nothing by default
 
@@ -43,7 +43,7 @@ Where a product supports BYOC or member-controlled infrastructure, it must be a 
 
 ### 8. PostgreSQL is justified server state
 
-PostgreSQL is used only where server-side shared state, exact verdicts, durable jobs or controlled ownership truly require it. Portable/user-controllable hosting is preferred. Managed database services are documented exceptions rather than the center of the architecture. Product databases remain separate.
+PostgreSQL is used only where server-side shared state, exact verdicts, durable jobs or controlled ownership truly require it. Portable/user-controllable hosting is preferred. Managed database services are documented exceptions rather than the center of the architecture. Product databases remain separate. Infrastructure cost and optional paid substitutions follow [ADR-0048](0048-pricing-cost.md#1-meaningful-free-use); no paid service is an unavoidable foundation.
 
 ### 9. Large bytes use one encrypted object/chunk layer
 
@@ -79,7 +79,7 @@ Before broad sync support expands, evidence must cover adversarial retries, dupl
 - Exact per-product plaintext exceptions, if any, require separate product evidence and approval.
 - Deployment/hosting topology remains dependent on the public-surface/deployment review.
 - BYOC provider support is added only per concrete product need.
-- Exact operation format and canonical vectors are contract work, not assumed implementation.
+- Exact operation format and canonical vectors are contract work, not assumed implementation. Library’s approved pilot is recorded in [ADR-0055](0055-library.md); the [DLS1 protocol](../specs/library-sync-protocol.md) and [pilot plan](../plans/library-pilot.md) own its contract and evidence gates.
 
 ## Source disposition
 

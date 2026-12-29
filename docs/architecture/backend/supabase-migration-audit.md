@@ -1,6 +1,6 @@
 # Supabase migration documentation audit
 
-**Status:** draft documentation audit under accepted ADR-0045 (consolidated 2026-12-29)
+**Status:** historical pre-consolidation assessment; not an active task list (2026-12-29)
 **Package:** [Backend architecture index](README.md)
 **Decision record:** [ADR-0045](../../adr/0045-local-first-storage-backend.md) (successor to archived ADR-0040)
 **Target architecture:** [backend target architecture](architecture.md)
@@ -17,12 +17,17 @@
 - [7. Recommended documentation sequence](#7-recommended-documentation-sequence)
 - [8. What should not change](#8-what-should-not-change)
 
-This audit identifies which existing architecture documentation assumes
-Supabase, a Dutiva-managed database, or server-centric authority, and what
-must change under the accepted post-Supabase direction. It does not rewrite
-other accepted decisions by itself. Although ADR-0040 is accepted, the
-deployed Supabase compatibility architecture remains operational truth until
-migration phases are implemented and verified.
+This audit preserves the original diagnosis and recommendations from before
+the active ADR consolidation. Its references to ADR-0001 through ADR-0040
+are historical, not instructions to revise archived records. Its proposed
+documentation sequence in section 7 has been superseded by consolidation
+into the active ADR set; do not reopen it. For current decisions read
+[ADR-0045](../../adr/0045-local-first-storage-backend.md),
+[ADR-0046](../../adr/0046-identity-privacy-security.md),
+[ADR-0048](../../adr/0048-pricing-cost.md) and
+[ADR-0055](../../adr/0055-library.md); for active work use the linked migration
+and Library pilot plans. The [backend wiki](../../wiki/Backend.md) remains
+current implementation truth. The audit below is retained for provenance.
 
 ## 1. Audit method
 

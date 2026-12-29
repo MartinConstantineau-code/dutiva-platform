@@ -35,6 +35,12 @@ Library deletion, especially permanent deletion or multi-object destructive clea
 
 Capabilities described in old ADRs or specifications are not implementation truth until validated. Library documentation must distinguish encrypted-vault product direction, designed format behavior, implemented behavior and evidence-pending behavior.
 
+### 8. First portable backend pilot
+
+The founder approved immutable encrypted backup/export and restore as the first milestone, then encrypted object storage plus a small portable self-hosted PostgreSQL sync endpoint for interactive multi-device use. Object storage alone is not the interactive multi-writer database. Endpoint authentication uses the pairing-issued, product/member/device-bound credential profile [DLP1](../specs/library-portable-pairing.md); Library-key transfer remains a separate recovery or device-transfer ceremony. The accountless local baseline does not depend on this endpoint. Local-only operation during transition is acceptable.
+
+The [pilot plan](../plans/library-pilot.md) owns sequencing, still-open implementation decisions and evidence; [DLS1](../specs/library-sync-protocol.md) owns the wire contract. This does not select an object provider, authorize a managed deployment, or claim that production interactive sync is implemented.
+
 ## Boundaries and non-goals
 
 - No server plaintext access by default.
@@ -64,3 +70,4 @@ Capabilities described in old ADRs or specifications are not implementation trut
 |---|---|
 | ADR-0028 | Library product/ciphertext/device-transfer/share-sheet direction carried forward with unified storage amendments. |
 | ADR-0029 | Compression/chunking/deduplication carried forward conditionally with evidence gates and unified-model alignment. |
+| Founder-approved Library pilot (2026-12-27 and subsequent decisions recorded in the pilot plan) | First backup milestone, portable PostgreSQL endpoint, and DLP1 pairing profile preserved without reopening selection. |
