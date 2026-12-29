@@ -3,9 +3,10 @@
 **Status:** draft design plan (2026-12-17). No vendor is selected, no paid
 feed is authorized, and no ingestion is implemented. This plan closes the
 design gap behind open decision 2 in [the deep expectation-engine
-plan](invest-expectations-deep.md): where sector/industry expectations and
+plan](../plans/invest-expectations-deep.md): where sector/industry expectations and
 longer-horizon consensus should come from without scraping or brittle public
 pages.
+**Next review:** before vendor selection, paid feed evaluation or ingestion implementation.
 
 ## Purpose
 

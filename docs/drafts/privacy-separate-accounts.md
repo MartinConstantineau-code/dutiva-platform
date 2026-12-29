@@ -7,6 +7,7 @@ that nothing moves between them unless the member sends it"), now that
 carrying a memory is built ([Carrying memories](../wiki/Carrying-Memories.md)).
 **Not legal advice.** Action item 6 (legal review of decision 6 and of the
 carried copy under Law 25) comes before any of this is published.
+**Next review:** before any notice text is published or treated as legally reviewed.
 
 The text goes into each product's own notice, in that product's repo. It
 promises only what the code and ADR-0002 hold today, and says decision 6

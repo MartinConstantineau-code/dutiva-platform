@@ -9,6 +9,7 @@ moves, and point to the switch.
 **Not legal advice.** Legal review of the carried copy under Law 25
 ([privacy-separate-accounts](privacy-separate-accounts.md)) covers this
 in the same pass before any of it is published.
+**Next review:** before any notice text is published or treated as legally reviewed.
 
 The text goes into each product's own notice, in that product's repo. It
 promises only what the code holds today: the store carries pinned public

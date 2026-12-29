@@ -1,6 +1,7 @@
 # Dutiva store-first landing concept — review only
 
-**Status:** Founder-directed target-state marketing design, not implemented architecture or an approved launch. December 23, 2026.
+**Status:** draft — founder-directed target-state marketing design, not implemented architecture or an approved launch. December 23, 2026.
+**Next review:** before implementation or treatment as an approved launch surface.
 
 [Open the standalone English / Québec French HTML prototype](../prototypes/dutiva-store-first-landing.html).
 
