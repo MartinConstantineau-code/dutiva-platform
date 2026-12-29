@@ -61,7 +61,7 @@ The first slice includes only these member-visible capabilities:
 
 2. **Cash accounts**
    - chequing, savings, cash and credit-card accounts;
-   - exact signed balances in minor units;
+   - exact signed balances in minor units, including negative asset balances as valid manual-ledger states rather than overdraft refusals;
    - copy must consistently say these are member-maintained ledger balances, not live bank/issuer balances;
    - credit-limit and liability semantics;
    - reconciliation timestamp behavior needed for edit/delete correctness;
