@@ -14,7 +14,7 @@ This directory separates reusable session rules from historical task briefs.
 
 ## Historical briefs
 
-[archive/](archive/) contains the point-in-time task prompts written before
+[archive/](archive) contains the point-in-time task prompts written before
 the backend-source consolidation. They are evidence of how the work was
 decomposed, not current operational instructions. Do not paste them into a
 new session without checking every repository, backend, deployment and

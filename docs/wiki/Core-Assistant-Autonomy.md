@@ -6,7 +6,7 @@
 
 ## The assistant's autonomy
 
-[ADR-0034](../adr/0034-assistant-autonomy.md); `agent.rs`, feature
+[ADR-0034](../archive/adr/0034-assistant-autonomy.md); `agent.rs`, feature
 `agent`. The person chooses, per app (each product has its own vault),
 how much its assistant may do. The core enforces it; no screen can run an
 action the core would not.

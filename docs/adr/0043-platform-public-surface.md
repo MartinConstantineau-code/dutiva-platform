@@ -1,6 +1,6 @@
 # ADR-0043 — Platform architecture, client/core boundaries and public web surface
 
-**Status:** proposed
+**Status:** accepted
 **Date:** 2026-12-29
 **Consolidates:** ADR-0001, ADR-0008, ADR-0031, ADR-0025, ADR-0027, and shared platform portions of ADR-0019.
 **Implementation status:** decision truth only; see wiki and validation for current state

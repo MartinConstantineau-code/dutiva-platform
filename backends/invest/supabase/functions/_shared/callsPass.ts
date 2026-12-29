@@ -1,5 +1,5 @@
 /**
- * The calls pass (dutiva-platform docs/adr/0036-invest-calls.md): the
+ * The calls pass (dutiva-platform docs/archive/adr/0036-invest-calls.md): the
  * internal tier only — the caller decides. Builds each symbol's call from
  * the marked book (src/data/calls.ts) and keeps one live row per symbol in
  * invest_calls: an unchanged call is left alone, a changed one supersedes

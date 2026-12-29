@@ -6,7 +6,7 @@
 
 ## HR
 
-Dutiva HR's workspace ([ADR-0020](../adr/0020-hr-native-workspace.md)).
+Dutiva HR's workspace ([ADR-0020](../archive/adr/0020-hr-native-workspace.md)).
 HR's records are an organization's, shared by its members under the HR
 project's row-level security, so the core keeps the active
 organization's records the member may read, not one person's.

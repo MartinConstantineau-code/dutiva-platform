@@ -1,7 +1,7 @@
 # Draft: separate accounts, in each product's privacy notice
 
 **Status:** draft for the founder and for legal review, 2026-11-11.
-**For:** [ADR-0002](../adr/0002-identity-and-cross-domain-memory.md),
+**For:** [ADR-0002](../archive/adr/0002-identity-and-cross-domain-memory.md),
 action item 5 ("say plainly that accounts are separate per product and
 that nothing moves between them unless the member sends it"), now that
 carrying a memory is built ([Carrying memories](../wiki/Carrying-Memories.md)).

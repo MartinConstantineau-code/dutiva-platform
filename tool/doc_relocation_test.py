@@ -73,6 +73,23 @@ class DocRelocationTest(unittest.TestCase):
             (archived / '0001-native-platform.md').write_text('one\n')
             self.assertEqual(len(line_count_check(root, snapshot)), 1)
 
+    def test_unmoved_same_directory_link_is_not_normalized(self):
+        text = '[validation](../validation/0008-browser-own-transport.md)'
+        rewritten, changes = rewrite_text('docs/validation/implementation-log.md', text)
+        self.assertEqual(rewritten, text)
+        self.assertEqual(changes, [])
+
+    def test_validation_inline_baseline_path_is_not_rewritten(self):
+        text = 'Visible source paths such as `docs/adr/0001-native-platform.md#L37` are baseline metadata.'
+        rewritten, changes = rewrite_text('docs/validation/adr-final-acceptance.md', text)
+        self.assertEqual(rewritten, text)
+        self.assertEqual(changes, [])
+
+    def test_correct_post_move_same_directory_link_is_idempotent(self):
+        rewritten, changes = rewrite_text('docs/plans/supabase-migration.md', '[pilot](library-pilot.md)')
+        self.assertEqual(rewritten, '[pilot](library-pilot.md)')
+        self.assertEqual(changes, [])
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -26,7 +26,7 @@ same commit, with both sets of generated code regenerated
 ([`AGENTS.md`](../../AGENTS.md), Two binding surfaces). Neither adapter
 holds a rule. Browser-only vault snapshot/change/restore calls are the one
 exception: no UniFFI client runs in a browser, so they are Flutter-only
-([ADR-0008](../adr/0008-web-apps.md)).
+([ADR-0008](../archive/adr/0008-web-apps.md)).
 
 | Product | Flutter object | Kotlin / Swift object |
 |---|---|---|

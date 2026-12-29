@@ -1,5 +1,5 @@
 /// A model on this device for an app's assistant
-/// ([ADR-0018](../../../docs/adr/0018-one-ai-pattern.md), amended
+/// ([ADR-0018](../../../docs/archive/adr/0018-one-ai-pattern.md), amended
 /// 2026-11-22): the only package that runs models on a device.
 ///
 /// - **The platform's model first:** Gemini Nano through ML Kit's Prompt

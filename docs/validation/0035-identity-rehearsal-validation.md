@@ -1,6 +1,6 @@
 # Identity provider rehearsal evidence
 
-Source: [ADR-0035](../adr/0035-sign-in-and-consolidation.md). Dated evidence and implementation history preserved from the ADR; not a new decision. Where the record contains a founder-approved condition it remains applicable as referenced by the ADR.
+Source: [ADR-0035](../archive/adr/0035-sign-in-and-consolidation.md). Dated evidence and implementation history preserved from the ADR; not a new decision. Where the record contains a founder-approved condition it remains applicable as referenced by the ADR.
 
 
 ### Local Keycloak rehearsal evidence (2026-12-05)

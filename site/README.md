@@ -3,7 +3,7 @@
 The Dutiva marketing site at **dutiva.ca**: one static site for the whole
 ecosystem and HR's public pages, in English (no prefix) and French
 (`/fr`). The decisions behind it are ADR-0025
-(`docs/adr/0025-one-marketing-site.md`) and ADR-0027 (it lives here, in
+(`docs/archive/adr/0025-one-marketing-site.md`) and ADR-0027 (it lives here, in
 the platform's Dart workspace).
 
 ```

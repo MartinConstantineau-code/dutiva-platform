@@ -13,10 +13,10 @@
 Back to [Home](Home.md). Dutiva Library's Flutter app (`apps/library`,
 package `dutiva_library`; Bibliothèque Dutiva in French), a private vault
 for a person's own documents, books, films, music and photos
-([ADR-0028](../adr/0028-library-native-app.md)). Phone first, a rail on
+([ADR-0028](../archive/adr/0028-library-native-app.md)). Phone first, a rail on
 wide windows, and the same app installed from the browser
-([ADR-0008](../adr/0008-web-apps.md)), meant for `library.dutiva.ca/app`
-([ADR-0027](../adr/0027-one-project-app-subdomains.md)) once its project
+([ADR-0008](../archive/adr/0008-web-apps.md)), meant for `library.dutiva.ca/app`
+([ADR-0027](../archive/adr/0027-one-project-app-subdomains.md)) once its project
 exists.
 
 ## A testing build that keeps real files
@@ -428,7 +428,7 @@ and on the French review list. Sizes read the person's way
 
 ## Help with tidying
 
-Library's assistant settings ([ADR-0034](../adr/0034-assistant-autonomy.md);
+Library's assistant settings ([ADR-0034](../archive/adr/0034-assistant-autonomy.md);
 `assistant.dart` over the shared screens of `dutiva_assistant`; the core's `agent.rs`, see [Core](Core-Assistant-Autonomy.md#the-assistants-autonomy)).
 Once the key's notice is read and a first file is kept, the shelf asks
 once how much Alma should do: "Just let me work" (`off`), "Help when I
@@ -578,7 +578,7 @@ localized in English and French through `InfoPlist.strings`. The app's shared
 `cargokit.properties` passes `--no-default-features --features
 library` to the Android bridge in every build type, the same
 typed-stub product build as the web
-([ADR-0031](../adr/0031-per-product-cores.md)); iOS's pod build reads the
+([ADR-0031](../archive/adr/0031-per-product-cores.md)); iOS's pod build reads the
 same flags, as Linux desktop's CMake integration does. The launcher and adaptive icons are the shelf
 (`tool/brand_icons.py library`), with a themed monochrome variant; the launch screen
 is the shared light or dark page with the app's mark. iOS carries the same mark and launch screen. Under the assistant's settings, "Look while the
@@ -586,7 +586,7 @@ app is closed" schedules the look about once an hour on Android and through BGTa
 on iOS, which chooses when it runs (no server: it only looks, with no network
 constraint), and "Tell me when a suggestion waits" a
 low-importance notification, never what it is
-(`lib/background_look.dart`, `dutiva_notice`; [ADR-0034](../adr/0034-assistant-autonomy.md)).
+(`lib/background_look.dart`, `dutiva_notice`; [ADR-0034](../archive/adr/0034-assistant-autonomy.md)).
 Off by default. Checked on an Android 17 emulator: the closed look opened the
 same encrypted library, and tapping the quiet word opened the waiting
 suggestions. On an Android 16/API 36 emulator, object-only backup publication,

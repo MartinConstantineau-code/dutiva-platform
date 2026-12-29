@@ -2,9 +2,9 @@
 
 Back to [Home](Home.md). Dutiva Press's Flutter app (`apps/press`,
 package `dutiva_press`), the native Press product of
-[ADR-0022](../adr/0022-press-native.md): phone first, a rail on wide
+[ADR-0022](../archive/adr/0022-press-native.md): phone first, a rail on wide
 windows, and the same app installed from the browser
-([ADR-0008](../adr/0008-web-apps.md)). Self-serve for any organization.
+([ADR-0008](../archive/adr/0008-web-apps.md)). Self-serve for any organization.
 It reads and writes the desk through the core's `press_workspace`
 feature (`press.rs` and `press_desk.rs`); every rule is the core's, and the app shows its
 refusal codes in words (`PressRules.codes`).
@@ -151,7 +151,7 @@ never sends, posts or publishes for anyone.
 
 ## Paige's suggestions on the device
 
-[ADR-0034](../adr/0034-assistant-autonomy.md), step 5; `assistant.dart`
+[ADR-0034](../archive/adr/0034-assistant-autonomy.md), step 5; `assistant.dart`
 over the shared screens of `dutiva_assistant`, the core's `agent.rs` and
 `press_desk.rs` (see [Core](Core-Assistant-Autonomy.md#the-assistants-autonomy)). Once the
 desk has a record, the Desk asks once how much Paige should do (not in
@@ -201,6 +201,6 @@ variant; the launch screen is the shared light or dark page with the app's
 mark. iOS carries the same mark and launch screen. Under the assistant's settings, "Sync while the
 app is closed" schedules the look about once an hour on Android and through BGTaskScheduler on iOS, which chooses when it runs (synced first), and "Tell me
 when a suggestion waits" a quiet notification, never what it is
-(`lib/background_look.dart`, `dutiva_notice`; [ADR-0034](../adr/0034-assistant-autonomy.md)).
+(`lib/background_look.dart`, `dutiva_notice`; [ADR-0034](../archive/adr/0034-assistant-autonomy.md)).
 Off by default. Press's backend project is live; a server-backed closed
 look still needs an end-to-end signed-in device run.

@@ -12,9 +12,9 @@
 
 Back to [Home](Home.md). Dutiva Ops's Flutter app (`apps/ops`, package
 `dutiva_ops`), the native Ops product of
-[ADR-0023](../adr/0023-ops-native.md): phone first, a rail on wide
+[ADR-0023](../archive/adr/0023-ops-native.md): phone first, a rail on wide
 windows, and the same app installed from the browser
-([ADR-0008](../adr/0008-web-apps.md)). Self-serve for any organization.
+([ADR-0008](../archive/adr/0008-web-apps.md)). Self-serve for any organization.
 It reads and writes the organization's records through the core's
 `ops_workspace` feature ([Core](Core-Ops.md#ops)); every rule is the core's,
 reach included, and the app shows its refusal codes in words
@@ -66,7 +66,7 @@ Built as Press is ([Press app](Press-App.md)): `core_port.dart`
 
 ## Helm
 
-Helm (ADR-0023, decision 5; [ADR-0018](../adr/0018-one-ai-pattern.md)) is
+Helm (ADR-0023, decision 5; [ADR-0018](../archive/adr/0018-one-ai-pattern.md)) is
 the core's (`ops_helm.rs`, [Core](Core-Ops.md#ops)): the app writes no prompt
 and reads no reply. Built as Paige is ([Press app](Press-App.md)):
 
@@ -113,7 +113,7 @@ and reads no reply. Built as Paige is ([Press app](Press-App.md)):
 
 ## Helm's suggestions on the device
 
-[ADR-0034](../adr/0034-assistant-autonomy.md), step 5; `assistant.dart`
+[ADR-0034](../archive/adr/0034-assistant-autonomy.md), step 5; `assistant.dart`
 over the shared screens of `dutiva_assistant`, the core's `agent.rs` and
 `ops_work.rs` (see [Core](Core-Assistant-Autonomy.md#the-assistants-autonomy)), apart from
 Helm's server inbox. Once the organization has a record, Home asks once
@@ -298,6 +298,6 @@ variant; the launch screen is the shared light or dark page with the app's
 mark. iOS carries the same mark and launch screen. Under the assistant's settings, "Sync while the
 app is closed" schedules the look about once an hour on Android and through BGTaskScheduler on iOS, which chooses when it runs (synced first), and "Tell me
 when a suggestion waits" a quiet notification, never what it is
-(`lib/background_look.dart`, `dutiva_notice`; [ADR-0034](../adr/0034-assistant-autonomy.md)).
+(`lib/background_look.dart`, `dutiva_notice`; [ADR-0034](../archive/adr/0034-assistant-autonomy.md)).
 Off by default. Ops's backend project is live; a server-backed closed
 look still needs an end-to-end signed-in device run.

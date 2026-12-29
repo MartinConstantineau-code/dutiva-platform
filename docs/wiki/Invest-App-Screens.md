@@ -25,7 +25,7 @@ The app is built to feel native on each device
 ### Navigation
 
 Signed in, the app has five destinations, in the web's words where it
-has them ([plan](../plans/invest-native.md)):
+has them ([plan](../archive/plans/invest-native.md)):
 
 - **Today** (opens first): the money check-in, the portfolio's value and
   trend, the one next step and what changed overnight. See [Today and
@@ -213,7 +213,7 @@ to hold that.
 ### Today and steadying
 
 Today opens on **"How do you feel about money today?"**
-([ADR-0013](../adr/0013-invest-steadying.md)): Au calme / Un peu
+([ADR-0013](../archive/adr/0013-invest-steadying.md)): Au calme / Un peu
 d'inquiétude / De l'anxiété in French, nouns so they read the same for
 anyone, and **Skip for today**. The core decides when to ask and when
 to hide amounts (`Core::steady`); the app draws it.

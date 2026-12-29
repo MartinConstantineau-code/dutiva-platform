@@ -2,12 +2,12 @@
 //! and the product's own speech service (`portal-voice`).
 //!
 //! The rules live here, not in the apps
-//! ([ADR-0003](../../../docs/adr/0003-voice-processing.md)):
+//! ([ADR-0003](../../../docs/archive/adr/0003-voice-processing.md)):
 //! - listening goes to the device first, then Dutiva's own service, then
 //!   the platform's cloud recognizer only with the member's consent to
 //!   services outside Canada, otherwise nowhere ([`listen_route`]);
 //! - who speaks is separate from where it runs
-//!   ([ADR-0004](../../../docs/adr/0004-voice-sources.md)): a call's
+//!   ([ADR-0004](../../../docs/archive/adr/0004-voice-sources.md)): a call's
 //!   sources, in the order `recorded`, `local`, `server`,
 //!   `platform`, `captions` ([`speak_plan`]), one voice per call, and per
 //!   line ([`line_source`]), a safety reply never in a generated voice

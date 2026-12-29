@@ -13,15 +13,15 @@
 
 Back to [Home](Home.md). Dutiva HR's Flutter app (`apps/hr`, package
 `dutiva_hr`), the native HR product of
-[ADR-0019](../adr/0019-hr-press-ops-sentinel-native.md): phone first, a
+[ADR-0019](../archive/adr/0019-hr-press-ops-sentinel-native.md): phone first, a
 rail on wide windows, and the same app installed from the browser
-([ADR-0008](../adr/0008-web-apps.md)). It is being built to the whole
-HR workspace ([ADR-0020](../adr/0020-hr-native-workspace.md)), at full
+([ADR-0008](../archive/adr/0008-web-apps.md)). It is being built to the whole
+HR workspace ([ADR-0020](../archive/adr/0020-hr-native-workspace.md)), at full
 parity before it ships, to retire the React workspace. Built so far:
 sign-in, the organization door, People, Cases and their notes over the
 core's `hr_work`; tasks, policies, compliance (the score, findings,
 obligations) and notifications over `hr_compliance`; Ellis over
-`hr_advisor` ([ADR-0021](../adr/0021-hr-advisor-ai.md)); documents
+`hr_advisor` ([ADR-0021](../archive/adr/0021-hr-advisor-ai.md)); documents
 and signing over `hr_documents`; workflows and knowledge over
 `hr_flows`; a person's notes, leaves, onboarding, reviews, expiries and
 pay, hiring, wellbeing and the message log over `hr_more`; and the
@@ -258,7 +258,7 @@ and the model choices found for a member-owned endpoint.
 
 ## Ellis's suggestions
 
-[ADR-0034](../adr/0034-assistant-autonomy.md), step 4 (amended: on the
+[ADR-0034](../archive/adr/0034-assistant-autonomy.md), step 4 (amended: on the
 device); `assistant.dart`, the shared screens of `dutiva_assistant`, the
 core's `agent.rs` (see [Core](Core-Assistant-Autonomy.md#the-assistants-autonomy)). Once the
 workspace has a person or a case, Home asks once how much Ellis
@@ -296,7 +296,7 @@ goes) and "Later" (back in three days).
 ## The look
 
 `hrTheme` (`package:dutiva_design/hr.dart`): the one palette every app
-shares ([ADR-0017](../adr/0017-one-shared-look.md), Amended), the top bar
+shares ([ADR-0017](../archive/adr/0017-one-shared-look.md), Amended), the top bar
 on the cream page, and Lora for page and card titles, HR's one face of
 its own. A care moment (a decision about a person) takes the shared
 gold edge. Money goes through `formatMoney` and `dataStyle`.
@@ -365,7 +365,7 @@ variant; the launch screen is the shared light or dark page with the app's
 mark. iOS carries the same mark and launch screen. Under the assistant's settings, "Sync while the
 app is closed" schedules the look about once an hour on Android and through BGTaskScheduler on iOS, which chooses when it runs (synced first), and "Tell me
 when a suggestion waits" a quiet notification, never what it is
-(`lib/background_look.dart`, `dutiva_notice`; [ADR-0034](../adr/0034-assistant-autonomy.md)).
+(`lib/background_look.dart`, `dutiva_notice`; [ADR-0034](../archive/adr/0034-assistant-autonomy.md)).
 Off by default. Checked on an Android 17 emulator with a synthetic organization:
 the closed worker completed live sync, an offline-created task reached the
 server, and the quiet word was low-importance, private and not repeated by a

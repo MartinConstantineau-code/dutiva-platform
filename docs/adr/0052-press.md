@@ -1,6 +1,6 @@
 # ADR-0052 — Press product direction
 
-**Status:** proposed
+**Status:** accepted
 **Date:** 2026-12-29
 **Consolidates:** Press portions of ADR-0019 and ADR-0022.
 **Implementation status:** decision truth only; see wiki and validation for current state

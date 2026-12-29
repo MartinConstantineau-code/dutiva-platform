@@ -29,7 +29,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 MIGRATIONS = ROOT / "backends/hr/supabase/migrations"
-LEDGER = ROOT / "docs/backend/hr-legacy-ledger.json"
+LEDGER = ROOT / "docs/operations/hr-legacy-ledger.json"
 
 sys.path.insert(0, str(ROOT / "backends/hr/scripts"))
 from check_legacy_boundary import (  # noqa: E402

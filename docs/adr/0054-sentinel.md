@@ -1,6 +1,6 @@
 # ADR-0054 — Sentinel product direction
 
-**Status:** proposed
+**Status:** accepted
 **Date:** 2026-12-29
 **Consolidates:** Sentinel portions of ADR-0019, ADR-0024, ADR-0037.
 **Implementation status:** decision truth only; see wiki and validation for current state

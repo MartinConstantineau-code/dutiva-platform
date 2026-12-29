@@ -1,7 +1,7 @@
 # Architecture
 
 Back to [Home](Home.md). The reasoning behind every choice here is in
-[ADR-0001](../adr/0001-native-platform.md).
+[ADR-0001](../archive/adr/0001-native-platform.md).
 
 ## Layers
 
@@ -69,7 +69,7 @@ remain isolated by project. See [Backend](Backend.md).
 ## Cargo features: one core, sliced per device
 
 `dutiva-core` builds only what a product and device class need
-([ADR-0031](../adr/0031-per-product-cores.md)). The core's default set is
+([ADR-0031](../archive/adr/0031-per-product-cores.md)). The core's default set is
 only `store` + `sync`. One umbrella feature per product composes its
 granular rules:
 

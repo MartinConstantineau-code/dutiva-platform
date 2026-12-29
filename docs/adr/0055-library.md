@@ -1,6 +1,6 @@
 # ADR-0055 — Library product direction
 
-**Status:** proposed
+**Status:** accepted
 **Date:** 2026-12-29
 **Consolidates:** ADR-0028, ADR-0029.
 **Implementation status:** decision truth only; see wiki and validation for current state

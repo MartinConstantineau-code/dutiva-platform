@@ -47,7 +47,7 @@ removing the photo-understanding cloud-only restriction while leaving web
 search as the capability that still requires cloud inference. Image files
 passed to the LiteRT-LM runtime are temporary cache inputs deleted after local
 inference, including cancellation; they are not a plaintext personal-data
-store. [ADR-0042](../adr/0042-economie-intelligence.md)
+store. [ADR-0042](../archive/adr/0042-economie-intelligence.md)
 records the founder's product-level consolidation decision.
 
 KindBudget is the transitional implementation input for Dutiva Économie. Both

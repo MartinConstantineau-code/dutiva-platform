@@ -1,6 +1,6 @@
 # ADR-0046 — Identity, privacy, security, cryptography and device trust
 
-**Status:** proposed
+**Status:** accepted
 **Date:** 2026-12-29
 **Consolidates:** ADR-0002, ADR-0032, ADR-0035, ADR-0039, plus security/privacy portions of product records and v0.4 SEC decisions.
 **Implementation status:** decision truth only; see wiki and validation for current state

@@ -5,7 +5,7 @@ governs the member-owned row replication paths that name it; it is not yet a
 universal replication layer for every product write.
 
 Working contract for the first generic offline-first replication layer.
-This implements [ADR-0001](../adr/0001-native-platform.md)'s generic
+This implements [ADR-0001](../archive/adr/0001-native-platform.md)'s generic
 row-level conflict contract as amended on 2026-12-06. It is not the
 [memory-specific patch and consent contract](memory-record.md), whose
 server-ordered field merge is separately recorded. Reconcile their scope

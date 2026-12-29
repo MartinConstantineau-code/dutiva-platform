@@ -2,8 +2,8 @@
 
 **Status:** proposed backend-neutral protocol extraction (2026-12-27); no
 production endpoint, client migration or interactive-sync authorization.
-**Decision record:** [ADR-0040](../adr/0040-local-first-bring-your-own-cloud.md)
-**Pilot plan:** [Library pilot preparation](../backend/library-pilot-plan.md)
+**Decision record:** [ADR-0040](../archive/adr/0040-local-first-bring-your-own-cloud.md)
+**Pilot plan:** [Library pilot preparation](../plans/library-pilot.md)
 **Reference implementation:** [Library backend](../../backends/library/README.md)
 **Related format:** [Library object-only backup format `DLB1`](library-backup-format.md)
 

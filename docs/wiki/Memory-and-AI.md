@@ -37,7 +37,7 @@ Back to [Home](Home.md).
 > distributed as pinned shared-store files. Before a person downloads those
 > files, retrieval keeps the documented newest-first fallback; small local
 > conversation/ambient models remain open. Cloud inference below summarizes
-> [ADR-0001](../adr/0001-native-platform.md), section 5, as amended by the
+> [ADR-0001](../archive/adr/0001-native-platform.md), section 5, as amended by the
 > later assistant ADRs.
 
 ## Why memory is at the center
@@ -109,7 +109,7 @@ It also sets out:
 1. **The model proposes, the member confirms.** A model-proposed memory
    stays a draft until the member confirms it.
 2. **Vaults are per domain.** Nothing crosses from Wellness to Invest or
-   back on its own. [ADR-0002](../adr/0002-identity-and-cross-domain-memory.md)
+   back on its own. [ADR-0002](../archive/adr/0002-identity-and-cross-domain-memory.md)
    (accepted) keeps one account per product with no server-side link.
    It lets a memory cross only as a copy the member carries through the
    system share sheet: one item, shown in full, and kept by the member
@@ -247,7 +247,7 @@ those items.
 ## On the device
 
 **One pattern for every assistant**
-([ADR-0018](../adr/0018-one-ai-pattern.md), amended and built
+([ADR-0018](../archive/adr/0018-one-ai-pattern.md), amended and built
 2026-11-22). Wellness's Mira and Invest's Tally work the same way, and a
 new product's assistant does too.
 
@@ -255,7 +255,7 @@ new product's assistant does too.
   choice and never synced (`assistant_brain`, meta `assistant_brain`):
   - `dutiva`, the product's server-side gateway: the default while
     Dutiva's cloud AI is on, and off since 2026-11-28, when `device` is
-    the default ([ADR-0018](../adr/0018-one-ai-pattern.md), amended;
+    the default ([ADR-0018](../archive/adr/0018-one-ai-pattern.md), amended;
     one rule for every assistant in `brain.rs`);
   - `device`, a model on this phone, computer or browser;
   - `own`, the person's own model: at a private address over `http`
@@ -322,7 +322,7 @@ browser's service-worker relay are gone.
 - **No Gemma on iOS:** an iPhone without Apple's model offers no `device`
   choice, and the package adds no iOS dependency.
 
-**The shared model store** ([ADR-0030](../adr/0030-shared-model-store.md)):
+**The shared model store** ([ADR-0030](../archive/adr/0030-shared-model-store.md)):
 one copy of each model on a device, shared by every Dutiva app, in
 `dutiva_device_ai` (`lib/src/model_store.dart` holds the rules every
 platform's side follows). Content-addressed — a file lives under its

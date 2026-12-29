@@ -1,5 +1,5 @@
 //! Mira's voice and ears on the member's own provider (Wellness;
-//! [ADR-0014](../../../docs/adr/0014-wellness-own-voice.md)).
+//! [ADR-0014](../../../docs/archive/adr/0014-wellness-own-voice.md)).
 //!
 //! The member may set a speech service of their own: any that speaks the
 //! `OpenAI` audio API (`POST {base}/audio/speech`,

@@ -12,7 +12,7 @@ material must move or be retired.
    built today.
 2. [The ADR index](adr/README.md) — architectural and product decisions,
    with proposal/acceptance status separate from implementation evidence.
-3. [The backend architecture package](backend/README.md) — the post-Supabase
+3. [The backend architecture package](archive/backend/README.md) — the post-Supabase
    target architecture and migration package under accepted ADR-0040. It is
    not current operational truth until implemented and verified.
 4. [`AGENTS.md`](../AGENTS.md) — binding engineering rules for agents and

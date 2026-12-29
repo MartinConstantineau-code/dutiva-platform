@@ -1,6 +1,6 @@
 # ADR-0056 — Product consolidation and transitional apps
 
-**Status:** proposed
+**Status:** accepted
 **Date:** 2026-12-29
 **Consolidates:** ADR-0042 and the transitional-app portions of repository guidance.
 **Implementation status:** decision truth only; see wiki and validation for current state

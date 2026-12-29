@@ -34,7 +34,7 @@ The Supabase settings are Wellness's own project, never Invest's or
 Dutiva Web's. The launch activity is
 `ca.dutiva.wellness/ca.dutiva.dutiva_wellness.MainActivity`.
 
-**On the web ([ADR-0008](../adr/0008-web-apps.md)):** `web/` holds the
+**On the web ([ADR-0008](../archive/adr/0008-web-apps.md)):** `web/` holds the
 page, the manifest ("Dutiva Wellness", standalone, the theme's
 background in both themes) and the icons `tool/brand_icons.py` draws.
 The app builds for Wasm with the real core: `tool/build_web_core.sh`
@@ -121,7 +121,7 @@ authenticator. Like the lock on a phone it covers the app; the vault's key
 is kept apart and does not wait for it, so it keeps out someone who picks
 up the open device, not someone with the browser's developer tools.
 Binding the vault's key to the passkey (WebAuthn PRF) is planned in
-[ADR-0032](../adr/0032-web-vault-key-on-the-passkey.md).
+[ADR-0032](../archive/adr/0032-web-vault-key-on-the-passkey.md).
 
 **Reminders** (`reminders_card.dart`, on You; `web/push.js`;
 `device_push.dart` and `native_push.dart` on Android/iOS; `reminders.rs`

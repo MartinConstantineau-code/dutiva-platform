@@ -1,7 +1,7 @@
 # dutiva_carry
 
 Carrying one memory between Dutiva apps, as
-[ADR-0002](../../docs/adr/0002-identity-and-cross-domain-memory.md)
+[ADR-0002](../../docs/archive/adr/0002-identity-and-cross-domain-memory.md)
 decides: the member sends a memory's words through the operating
 system's share sheet, and the receiving app shows what arrived and keeps
 it only if they say so. No account, server, container or identifier is

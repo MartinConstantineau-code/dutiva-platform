@@ -17,7 +17,7 @@ Arrangement (no Docker, no Supabase CLI, loopback only):
 This is a reference fixture, not a production arrangement: loopback trust
 auth, fixture tokens and a Python object store are conformance-test
 infrastructure. It is evidence about endpoint behavior only as far as
-docs/backend/library-sync-conformance.md section 8 describes.
+docs/architecture/backend/library-sync-conformance.md section 8 describes.
 
 CLI:
     py -3 tool/library_sync_reference_fixture.py --smoke

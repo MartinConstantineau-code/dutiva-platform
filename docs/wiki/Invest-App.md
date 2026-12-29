@@ -17,9 +17,9 @@ Back to [Home](Home.md). Dutiva Invest's Flutter app (`apps/invest`,
 package `dutiva_invest`, application id `ca.dutiva.invest`). It runs on
 iOS, Android (also the Googlebook OS and Chromebook build) and Linux.
 It is being redesigned to reach the web app's features
-([plan](../plans/invest-native.md)); phases 0 and 1 are built: five tabs (Today,
+([plan](../archive/plans/invest-native.md)); phases 0 and 1 are built: five tabs (Today,
 Portfolio, Check-ups, Tally, Your plan), the money check-in and the
-steadying settings ([ADR-0013](../adr/0013-invest-steadying.md)), the
+steadying settings ([ADR-0013](../archive/adr/0013-invest-steadying.md)), the
 portfolio's value, trend and holdings and what changed overnight, and,
 from before, sign-in, accounts, totals, recording cash, cancelling,
 memories and sync.
@@ -153,7 +153,7 @@ app returns to the foreground, and every 15 minutes while open.
 
 ## Tally's suggestions
 
-[ADR-0034](../adr/0034-assistant-autonomy.md); the core's `agent.rs` and
+[ADR-0034](../archive/adr/0034-assistant-autonomy.md); the core's `agent.rs` and
 `trades.rs` (see [Core](Core-Assistant-Autonomy.md#the-assistants-autonomy)). Once there is
 a portfolio, Today asks once how much Tally should do (never in drop
 mode, nor in the preview). At "Do the legwork for me" Tally prepares, on
@@ -222,8 +222,8 @@ It is for demos and device checks; nothing persists.
 ## On the web
 
 The same app in the browser, an installable progressive web app
-([ADR-0008](../adr/0008-web-apps.md)); it replaces the Invest repo's
-web app once the plan's phases reach parity (phase 6, [plan](../plans/invest-native.md)).
+([ADR-0008](../archive/adr/0008-web-apps.md)); it replaces the Invest repo's
+web app once the plan's phases reach parity (phase 6, [plan](../archive/plans/invest-native.md)).
 Until then it is built and checked, not served.
 
 - **`web/`** is Wellness's shell with Invest's names: the manifest
@@ -244,7 +244,7 @@ Until then it is built and checked, not served.
   vault makes one best-effort final save (up to 750 ms), then saves
   nothing more and reloads to wait. If the vault itself cannot open, the startup
   error offers the confirmed "Start fresh on this device" recovery above.
-- **Passkey vault preview** ([ADR-0032](../adr/0032-web-vault-key-on-the-passkey.md)).
+- **Passkey vault preview** ([ADR-0032](../archive/adr/0032-web-vault-key-on-the-passkey.md)).
   On a test origin, Invest can use two successful passkey unlocks to
   change the wrapping of the vault's existing key. The encrypted
   portfolio stays in place. Once the key is protected by the passkey,

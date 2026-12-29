@@ -1,6 +1,6 @@
 //! Crisis detection on the member's words: the rule the Wellness server
 //! runs (`supabase/functions/_shared/crisis.ts`), as core data and code
-//! ([ADR-0005](../../../docs/adr/0005-local-first.md), decision 3). A
+//! ([ADR-0005](../../../docs/archive/adr/0005-local-first.md), decision 3). A
 //! crisis turn never waits on the network and never reaches a generative
 //! model: the app asks before sending, and on a signal the fixed route
 //! line and help card show at once. Online, the server's mark still wins

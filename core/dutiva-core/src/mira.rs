@@ -198,7 +198,7 @@ pub enum MiraEvent {
         /// The server marked it part of a safety reply (the event's
         /// optional `"safety": true`): from this piece on, the reply is
         /// never given to a generated voice
-        /// ([ADR-0004](../../../docs/adr/0004-voice-sources.md),
+        /// ([ADR-0004](../../../docs/archive/adr/0004-voice-sources.md),
         /// decision 4). Absent, false.
         safety: bool,
     },

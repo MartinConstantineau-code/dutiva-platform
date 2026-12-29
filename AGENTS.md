@@ -4,7 +4,7 @@ Instructions for AI coding agents working in this repository.
 
 ## What this repo is
 
-The native Dutiva platform ([ADR-0001](docs/adr/0001-native-platform.md)):
+The native Dutiva platform ([ADR-0001](docs/archive/adr/0001-native-platform.md)):
 the shared Rust core, its bindings, the shared Flutter packages, and the
 independently distributed product apps. The founder directed backend source
 consolidation on 2026-12-08: stage product-owned backends under `backends/`.
@@ -54,18 +54,18 @@ them belongs in this repository, not in the legacy source repositories.
    never compute or write a verdict.
 4. **Memory records carry provenance, scope, consent and expiry.** A
    model-proposed memory stays a draft until the person confirms it.
-   [ADR-0034](docs/adr/0034-assistant-autonomy.md) records the narrow
+   [ADR-0034](docs/archive/adr/0034-assistant-autonomy.md) records the narrow
    Press memory exception, pending reconciliation with this rule; do not
    generalize it. Vaults are per domain; nothing crosses between products
    by default.
 5. **Dutiva provider credentials stay on the server.** On-device,
    in-service/self-hosted and external inference are authorized under
-   [ADR-0001](docs/adr/0001-native-platform.md); Dutiva-managed external
-   calls use the product-owned gateway. [ADR-0018](docs/adr/0018-one-ai-pattern.md)
+   [ADR-0001](docs/archive/adr/0001-native-platform.md); Dutiva-managed external
+   calls use the product-owned gateway. [ADR-0018](docs/archive/adr/0018-one-ai-pattern.md)
    governs device execution and member-owned endpoints and records the
    hosted-AI off decision. Member-owned keys follow its vault-only,
    endpoint-bound, never-synced rules; speech has its separately
-   recorded rules in [ADR-0014](docs/adr/0014-wellness-own-voice.md).
+   recorded rules in [ADR-0014](docs/archive/adr/0014-wellness-own-voice.md).
    The existing direct own-cloud and platform-cloud speech exceptions
    remain a founder reconciliation item in ADR-0001; do not expand
    them or activate hosted AI without authorization. Crisis handling
@@ -74,7 +74,7 @@ them belongs in this repository, not in the legacy source repositories.
    conversion path.
 7. **Every screen is adaptive.** Phone, tablet, a resizable laptop
    window (Googlebook OS, Chromebook, Linux desktop) and the browser, as
-   an installed web app ([ADR-0008](docs/adr/0008-web-apps.md)), are all
+   an installed web app ([ADR-0008](docs/archive/adr/0008-web-apps.md)), are all
    first-class;
    keyboard, mouse and trackpad work everywhere; nothing assumes touch.
    Android builds ship arm64-v8a and x86_64.
@@ -100,17 +100,17 @@ them belongs in this repository, not in the legacy source repositories.
    and structure, not a different palette. Check every screen on a device or emulator
    before calling it done. See the wiki's Design system page, Native feel.
 
-## Identity and cross-product data ([ADR-0002](docs/adr/0002-identity-and-cross-domain-memory.md))
+## Identity and cross-product data ([ADR-0002](docs/archive/adr/0002-identity-and-cross-domain-memory.md))
 
 - One account and Supabase project per product by default. The recorded
-  HR/Careers exception in [ADR-0026](docs/adr/0026-careers-native-app.md)
+  HR/Careers exception in [ADR-0026](docs/archive/adr/0026-careers-native-app.md)
   is not authorization for further consolidation. Shared sign-in remains
-  proposed under [ADR-0035](docs/adr/0035-sign-in-and-consolidation.md).
+  proposed under [ADR-0035](docs/archive/adr/0035-sign-in-and-consolidation.md).
 - Nothing joins one product's people with another's: no cross-project
   query, replication or shared service key, and no telemetry identifier
   stable across products (no shared device id or email hash).
 - No shared private keychain, session or data container between Dutiva
-  apps. [ADR-0030](docs/adr/0030-shared-model-store.md) permits a shared
+  apps. [ADR-0030](docs/archive/adr/0030-shared-model-store.md) permits a shared
   store for pinned public model files and its minimal manifest only.
 - Memory crosses only as a member-carried copy through the OS share
   sheet, one item, shown in full and kept by the member in the receiving
@@ -262,7 +262,7 @@ bash tool/linux_native_runtime.sh   # real compiled Linux Invest/Wellness vault-
 
 The Flutter bridge (`packages/dutiva_bridge/rust`) and the UniFFI adapter
 (`bindings/uniffi`) expose the owning product's core surface under
-[ADR-0031](docs/adr/0031-per-product-cores.md). Each release builds only
+[ADR-0031](docs/archive/adr/0031-per-product-cores.md). Each release builds only
 its own product facade plus shared services; aggregate bindings are a
 check surface, not a production API. A change to the core's
 public API lands in both, in the same commit, with both sets of generated

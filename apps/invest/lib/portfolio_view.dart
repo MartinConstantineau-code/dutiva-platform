@@ -1,5 +1,5 @@
 // The portfolio's value, its trend, the holdings and what changed
-// overnight (phase 1 of docs/plans/invest-native.md; D20 and D21 in the
+// overnight (phase 1 of docs/archive/plans/invest-native.md; D20 and D21 in the
 // Invest repo's docs/EXPERIENCE.md). Everything here is the core's: the
 // marked book, the server's daily values and the percentages arrive
 // computed; these widgets only say them. On a day the steadying rules hide

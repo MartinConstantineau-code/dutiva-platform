@@ -1,5 +1,5 @@
 //! One assistant on this device, for every product
-//! ([ADR-0018](../../../docs/adr/0018-one-ai-pattern.md), amended
+//! ([ADR-0018](../../../docs/archive/adr/0018-one-ai-pattern.md), amended
 //! 2026-11-22): Wellness's Mira and Invest's Tally work the same way.
 //!
 //! **Where the assistant thinks** is this device's choice

@@ -1,6 +1,6 @@
 # ADR-0048 — Pricing, entitlements and cost boundaries
 
-**Status:** proposed
+**Status:** accepted
 **Date:** 2026-12-29
 **Consolidates:** ADR-0006, ADR-0033, and cost/access portions of product records.
 **Implementation status:** decision truth only; see wiki and validation for current state

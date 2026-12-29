@@ -1,5 +1,5 @@
 //! Check-ups as the device sees them (Invest; phase 2 of
-//! `docs/plans/invest-native.md`): one standing reason per holding, the
+//! `docs/archive/plans/invest-native.md`): one standing reason per holding, the
 //! business checks the holder answers, goals, topics, the holder's alert
 //! rules with their last run, and the alerts waiting to be looked at.
 //!

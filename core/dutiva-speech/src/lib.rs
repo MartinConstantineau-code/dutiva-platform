@@ -1,5 +1,5 @@
 //! Mira's voice on the member's own device
-//! ([ADR-0004](../../../docs/adr/0004-voice-sources.md), decision 6, and
+//! ([ADR-0004](../../../docs/archive/adr/0004-voice-sources.md), decision 6, and
 //! the 2026-11-13 amendment): Pocket TTS (Kyutai) first, English first,
 //! natively on Android and iOS, behind the `local-voice` feature, and in
 //! a browser, behind `web-voice` (the same model, stepped by a worker).

@@ -17,7 +17,7 @@ is mixed.
   housekeeping sweep, and `invest-ai` reads it in `backends/invest`;
   live deployment and native sync are not verified from this repository.
 
-**Implements:** [ADR-0001](../adr/0001-native-platform.md), section 4.
+**Implements:** [ADR-0001](../archive/adr/0001-native-platform.md), section 4.
 Implementation history and validation evidence are in
 [the ADR-0001 validation record](../validation/0001-native-platform-spike.md).
 **Schema:** the reference drafts [`memory/invest.sql`](memory/invest.sql)
@@ -145,7 +145,7 @@ enforces the same in `dutiva-core`.
 8. **A client cannot create an unconfirmed draft.** A client may insert
    a `member_entered` memory, an `imported` one (from the member's own
    export, or carried from another Dutiva app through the share sheet,
-   [ADR-0002](../adr/0002-identity-and-cross-domain-memory.md)), or a
+   [ADR-0002](../archive/adr/0002-identity-and-cross-domain-memory.md)), or a
    `model_proposed` one it confirms in the same act (the member
    accepting a proposal card, as both web apps do today). A client's
    `imported` insert is confirmed by that act; a carried copy also

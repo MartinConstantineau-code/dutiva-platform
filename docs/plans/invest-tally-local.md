@@ -5,7 +5,7 @@ mixed (2026-12-26). Phases 1–3 are recorded as built; browser WebGPU evidence
 is recorded below, while Android-phone, Apple and Chrome built-in model
 runtime verification remains open.
 
-The plan for [ADR-0015](../adr/0015-invest-tally-own-and-device-models.md).
+The plan for [ADR-0015](../archive/adr/0015-invest-tally-own-and-device-models.md).
 Each phase lands whole: core, both bindings, the app, tests, the wiki.
 
 ## Phase 1: the holder's own model (done, 2026-11-21)

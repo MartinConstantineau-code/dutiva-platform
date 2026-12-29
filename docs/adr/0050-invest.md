@@ -1,6 +1,6 @@
 # ADR-0050 — Invest product direction
 
-**Status:** proposed
+**Status:** accepted
 **Date:** 2026-12-29
 **Consolidates:** ADR-0013, ADR-0036, and Invest-specific portions of ADR-0015.
 **Implementation status:** decision truth only; see wiki and validation for current state

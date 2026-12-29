@@ -1,4 +1,4 @@
-// The Charter (phase 5 of docs/plans/invest-native.md): the holder's own
+// The Charter (phase 5 of docs/archive/plans/invest-native.md): the holder's own
 // plan, the server's read of it, drop mode, the decision log, a risk
 // edit's wait and signing a draft. Every state is the server's. In drop
 // mode Today opens plan-first (`DropCard`): the holder's own words for

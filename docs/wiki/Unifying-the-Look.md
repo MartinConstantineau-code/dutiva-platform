@@ -2,19 +2,19 @@
 
 Back to [Home](Home.md). The brief for anyone, person or agent,
 redesigning a Dutiva app or site so the ecosystem has one look. The
-decision is [ADR-0017](../adr/0017-one-shared-look.md) (accepted
+decision is [ADR-0017](../archive/adr/0017-one-shared-look.md) (accepted
 2026-11-22): **one shared base, and a product adds only what makes it
 itself.** Steps 1 and 2 are built (the base, `tokens/dutiva.json`, read
 by Invest and HR, and Wellness migrated onto it); this page says where
 things stand and what to keep.
 HR, Press, Ops and Sentinel join as native apps
-([ADR-0019](../adr/0019-hr-press-ops-sentinel-native.md)).
+([ADR-0019](../archive/adr/0019-hr-press-ops-sentinel-native.md)).
 
 ## Read first
 
 - [`AGENTS.md`](../../AGENTS.md): rules 7 and 8 (adaptive, native feel)
   and the product non-negotiables.
-- [ADR-0017](../adr/0017-one-shared-look.md): what is shared, what a
+- [ADR-0017](../archive/adr/0017-one-shared-look.md): what is shared, what a
   product may add, the build order, and the open decisions.
 - [Design system](Design-System.md): today's tokens, theme and the
   native-feel table with what each app has done.
@@ -67,7 +67,7 @@ product never gets colours of its own (Amended, point 5).
   keyboard and the navigation bar; 48 px targets.
 - **Adaptive:** design at phone size, then widen; two panes from 840 px;
   keyboard, mouse and trackpad everywhere; the web app at parity
-  ([ADR-0008](../adr/0008-web-apps.md)).
+  ([ADR-0008](../archive/adr/0008-web-apps.md)).
 - **Motion:** short and functional; reduced motion stills pages,
   sheets, dialogs and fold-outs, not only the app's own animations.
 - **Words:** every string an `{ en, fr }` pair with the same hedge
@@ -81,7 +81,7 @@ product never gets colours of its own (Amended, point 5).
 ## The assistant, the same way
 
 An assistant on any app or site follows
-[ADR-0018](../adr/0018-one-ai-pattern.md):
+[ADR-0018](../archive/adr/0018-one-ai-pattern.md):
 
 - **Where it thinks:** the same three choices (`dutiva`, `device`,
   `own`) on one settings screen, "Where [assistant] thinks", built from
@@ -99,7 +99,7 @@ A new product adopts ADR-0018 in an ADR of its own.
 ## Shared look, separate products
 
 A shared look is not shared infrastructure
-([ADR-0002](../adr/0002-identity-and-cross-domain-memory.md)): no
+([ADR-0002](../archive/adr/0002-identity-and-cross-domain-memory.md)): no
 shared account, sign-in, storage, keychain or app group, analytics
 identifier or service between products. Each keeps its own name, mark,
 fact sheet and claims (Invest is informational tooling, not advice).

@@ -48,19 +48,19 @@ code in this repository.
 Read [the ADR index](../adr/README.md) for every decision. The usual entry
 points are:
 
-- [ADR-0001](../adr/0001-native-platform.md): the shared native platform
+- [ADR-0001](../archive/adr/0001-native-platform.md): the shared native platform
   shape and the options it rejected.
-- [ADR-0002](../adr/0002-identity-and-cross-domain-memory.md): product
+- [ADR-0002](../archive/adr/0002-identity-and-cross-domain-memory.md): product
   isolation and member-carried memory.
-- [ADR-0005](../adr/0005-local-first.md): the proposed local-first product
+- [ADR-0005](../archive/adr/0005-local-first.md): the proposed local-first product
   direction.
-- [ADR-0018](../adr/0018-one-ai-pattern.md): one assistant pattern across
+- [ADR-0018](../archive/adr/0018-one-ai-pattern.md): one assistant pattern across
   device, member-owned and Dutiva-managed execution.
-- [ADR-0031](../adr/0031-per-product-cores.md): per-product core surfaces.
-- [ADR-0040](../adr/0040-local-first-bring-your-own-cloud.md): the accepted
+- [ADR-0031](../archive/adr/0031-per-product-cores.md): per-product core surfaces.
+- [ADR-0040](../archive/adr/0040-local-first-bring-your-own-cloud.md): the accepted
   post-Supabase backend direction and its target/migration documentation
   package.
-- [ADR-0041](../adr/0041-personal-data-storage.md): encrypted SQLite as the
+- [ADR-0041](../archive/adr/0041-personal-data-storage.md): encrypted SQLite as the
   personal-data store, with live database-file synchronization prohibited and
   backup/recovery before interactive bring-your-own-cloud sync.
 

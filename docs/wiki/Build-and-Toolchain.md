@@ -146,7 +146,7 @@ the full release/shared-change sweep.
   blur as transient and keeps the editing connection open, which preserves
   the full page as its physical size. Forcing the blur makes the smaller
   keyboard viewport eligible to become the page size instead.
-  Every app is a per-product bridge build ([ADR-0031](../adr/0031-per-product-cores.md)):
+  Every app is a per-product bridge build ([ADR-0031](../archive/adr/0031-per-product-cores.md)):
   `tool/build_web_core.sh <app>` passes `--no-default-features --features
   <product>`. Each app imports only its generated product surface
   (`package:dutiva_bridge/<product>.dart`); product behavior and records do
@@ -155,7 +155,7 @@ the full release/shared-change sweep.
   flags through cargokit's Gradle plugin; iOS's pod build and Linux's CMake
   integration read the same per-app `cargokit.properties`.
   Every web surface is served from one Vercel project, `dutiva-website`
-  ([ADR-0027](../adr/0027-one-project-app-subdomains.md)): the site
+  ([ADR-0027](../archive/adr/0027-one-project-app-subdomains.md)): the site
   (`site/`) on dutiva.ca, HR's React build for the shell routes still
   interactive there (`/sign`, the demo, the job board's postings at
   `/careers/<…>`, `/workspace/auth/confirm`; contact, status, the

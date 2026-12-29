@@ -4,9 +4,9 @@
 This tree exists so that hosted Supabase projects can one day be deleted without
 losing product behavior. It is evidence infrastructure, not a production runtime
 claim. The binding readiness verdicts live in
-[`docs/backend/supabase-decommission-matrix.json`](../../docs/backend/supabase-decommission-matrix.json),
+[`docs/backend/supabase-decommission-matrix.json`](../../docs/operations/supabase-decommission-matrix.json),
 and the operator procedure lives in
-[`docs/backend/supabase-decommission-runbook.md`](../../docs/backend/supabase-decommission-runbook.md).
+[`docs/backend/supabase-decommission-runbook.md`](../../docs/operations/supabase-decommission-runbook.md).
 Read both before starting anything here.
 
 ## What this is
@@ -65,7 +65,7 @@ Linux/macOS.
 py -3 tool/backend_compat.py inventory [--product invest]
 
 # The decommission matrix: deterministic, committed at
-# docs/backend/supabase-decommission-matrix.json. `check` fails when it drifts.
+# docs/operations/supabase-decommission-matrix.json. `check` fails when it drifts.
 py -3 tool/backend_compat.py matrix --write
 
 # Render one or all non-HR runtimes into backends/compat/rendered/.

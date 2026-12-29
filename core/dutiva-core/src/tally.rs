@@ -1,5 +1,5 @@
 //! Tally as the device sees her (Invest; phase 4 of
-//! `docs/plans/invest-native.md`): the holder's conversations with her,
+//! `docs/archive/plans/invest-native.md`): the holder's conversations with her,
 //! and the review inbox where everything she or the daily check proposes
 //! waits for a yes.
 //!

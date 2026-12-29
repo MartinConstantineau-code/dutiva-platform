@@ -1,6 +1,6 @@
 # ADR-0051 — HR and Careers product direction
 
-**Status:** proposed
+**Status:** accepted
 **Date:** 2026-12-29
 **Consolidates:** HR portions of ADR-0019, ADR-0020, ADR-0021, ADR-0026.
 **Implementation status:** decision truth only; see wiki and validation for current state

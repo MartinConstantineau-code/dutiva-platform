@@ -1,6 +1,6 @@
 # ADR-0047 — AI execution, speech, models, autonomy and action authority
 
-**Status:** proposed
+**Status:** accepted
 **Date:** 2026-12-29
 **Consolidates:** ADR-0003, ADR-0004, ADR-0012, ADR-0014, ADR-0015, ADR-0016, ADR-0018, ADR-0030, ADR-0034, AI portions of ADR-0001, and product-specific assistant mechanics duplicated across product ADRs.
 **Implementation status:** decision truth only; see wiki and validation for current state

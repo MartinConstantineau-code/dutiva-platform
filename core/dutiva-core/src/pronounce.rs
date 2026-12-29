@@ -1,5 +1,5 @@
 //! How Mira says words, in English and French: data the core owns
-//! ([ADR-0004](../../../docs/adr/0004-voice-sources.md), decision 7), so
+//! ([ADR-0004](../../../docs/archive/adr/0004-voice-sources.md), decision 7), so
 //! the platform voice, the server's June and a later June on the device
 //! say "Mira" and 9-8-8 the same way.
 //!

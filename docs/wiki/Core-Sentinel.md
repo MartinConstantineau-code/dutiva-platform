@@ -6,7 +6,7 @@
 
 ## Sentinel
 
-Dutiva Sentinel's estate ([ADR-0024](../adr/0024-sentinel-native.md)),
+Dutiva Sentinel's estate ([ADR-0024](../archive/adr/0024-sentinel-native.md)),
 `sentinel_workspace`. Every member of an organization reads its estate;
 what each role may write is the server's (`backends/sentinel`, `0002_sentinel`:
 column grants and guard triggers), and the core says the same rules first.

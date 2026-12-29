@@ -1,4 +1,4 @@
-//! Writing the Charter (Invest; phase 8 of `docs/plans/invest-native.md`):
+//! Writing the Charter (Invest; phase 8 of `docs/archive/plans/invest-native.md`):
 //! the draft, its ten articles, what each answer becomes, and what is
 //! left before it can be signed. Ported from the Invest repo:
 //! `src/data/charterTypes.ts` (the body), `charterRules.ts` (the empty

@@ -84,6 +84,7 @@ REVERSE_RELOCATIONS = {new: old for old, new in RELOCATIONS.items()}
 TEXT_SUFFIXES = {'.md', '.rs', '.dart', '.ts', '.sql', '.toml', '.py'}
 SKIP_DIRS = {'.git', 'build', '.dart_tool', 'target', 'node_modules', 'third_party', '.gradle', '.build'}
 SKIP_FILES = {'tool/doc_relocation.py', 'tool/doc_relocation_test.py'}
+SKIP_PREFIXES = ('docs/archive/decision-inputs/',)
 EXTERNAL = re.compile(r'^(?:[a-z][a-z0-9+.-]*:|//)', re.IGNORECASE)
 MD_LINK = re.compile(r'(?<!!)\[[^\]\n]*\]\(([^)\s]+)\)')
 MD_WHOLE_LINK = re.compile(r'(?<!!)\[[^\]\n]*\]\([^)\n]+\)')
@@ -146,11 +147,20 @@ def resolve_target(source_path, target):
     # A file may be scanned before or after its own move. Prefer the pre-move
     # interpretation when it still lands inside docs/; otherwise interpret the
     # link from the post-move source so already rewritten links are idempotent.
-    if pre_target.startswith('docs/'):
+    relocation_targets = set(RELOCATIONS.values())
+    if pre_target in RELOCATIONS:
+        resolved_target = pre_target
+    elif post_location_target in relocation_targets:
+        resolved_target = post_location_target
+    elif pre_target.startswith('docs/'):
         resolved_target = pre_target
     elif post_location_target.startswith('docs/'):
         resolved_target = post_location_target
     else:
+        return target
+    source_moved = source_post != source_pre
+    target_moved = resolved_target in RELOCATIONS
+    if not source_moved and not target_moved:
         return target
     post_target = RELOCATIONS.get(resolved_target, resolved_target)
     new_target = relpath(post_target, str(PurePosixPath(source_post).parent))
@@ -189,6 +199,8 @@ def rewrite_bare_references(source_path, text):
         return text, []
     alternatives = '|'.join(re.escape(old) for old in sorted(RELOCATIONS, key=len, reverse=True))
     pattern = re.compile(r'(?<![\w.-])((?:\.\./)*)(' + alternatives + r')')
+    if norm(source_path).startswith('docs/validation/'):
+        return text, []
     spans = markdown_link_spans(text)
     changes = []
 
@@ -235,7 +247,7 @@ def scan(root, apply=False):
         except (UnicodeDecodeError, OSError):
             continue
         rel = norm(str(path.relative_to(root)))
-        if rel in SKIP_FILES:
+        if rel in SKIP_FILES or rel.startswith(SKIP_PREFIXES):
             continue
         new_text, changes = rewrite_text(rel, text)
         if changes:

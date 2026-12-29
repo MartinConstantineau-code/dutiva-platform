@@ -1,6 +1,6 @@
 # ADR-0044 — Experience, design system, accessibility and bilingual behavior
 
-**Status:** proposed
+**Status:** accepted
 **Date:** 2026-12-29
 **Consolidates:** ADR-0017, ADR-0038, and relevant interface portions of ADR-0001.
 **Implementation status:** decision truth only; see wiki and validation for current state

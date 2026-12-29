@@ -8,7 +8,7 @@ appears in the voice call, on Mira's tab, and in a new video call. C1 is
 built and reviewed in the repository, and not yet watched on a device;
 the player's clock moved from C1 to C2. C2's core half and app half
 are built in the repository (2026-11-12, not yet heard on a device): the
-voice sources of [ADR-0004](../adr/0004-voice-sources.md) (proposed),
+voice sources of [ADR-0004](../archive/adr/0004-voice-sources.md) (proposed),
 the PCM player, the app on the plan, and the recorded pack's place; its
 server and recordings are not (see [Ready for June on the
 device](#ready-for-june-on-the-device)). The listening test is underway
@@ -46,14 +46,14 @@ Wellness's server, as today.
 
 ## Decided
 
-1. **Native, no web view** ([ADR-0001](../adr/0001-native-platform.md)).
+1. **Native, no web view** ([ADR-0001](../archive/adr/0001-native-platform.md)).
    The rig is arithmetic that produces paths; the guide's tables are its
    whole specification. Flutter draws her with a `CustomPainter`; the
    rules (the track, the mouth curves, where to speak) go in the core.
 2. **June's voice, live, from a host in Canada**, through
    `portal-voice`; her recorded lines are bundled, and a June on the
    device is reserved (`local`, ADR-0004). This changes ADR-0003's speaking order; the new order
-   is [ADR-0004](../adr/0004-voice-sources.md) (proposed). The founder
+   is [ADR-0004](../archive/adr/0004-voice-sources.md) (proposed). The founder
    chose a GPU host; the listening test may show a CPU host is enough.
 3. **Three places:** her face beside the voice call's strip; a small
    figure on Mira's tab who listens and thinks while a reply is written;
@@ -96,7 +96,7 @@ may be kept on the device.
 | Piece | Where | What |
 |---|---|---|
 | Speech track and mouth curves | `core/dutiva-core/src/lipsync.rs` (feature `lipsync`, in `voice`), both adapters | Read and check a track (version 1); `build_curves` ported from `voice-engine.js` and checked number for number against the bundle's `fixtures/curves.json`; the pose, spoken characters, accent and level at a time; an estimated track for the platform voice from the spelling, timed by its word starts (`DeviceClock`). Built in C1. |
-| Where to speak | `voice.rs` | C1: `speak_route` (a device voice, else the server). C2: `SpeakSource`, `speak_plan` and `line_source`, in the order of [ADR-0004](../adr/0004-voice-sources.md): `recorded`, `local` (reserved), `server`, `platform`, `captions`. |
+| Where to speak | `voice.rs` | C1: `speak_route` (a device voice, else the server). C2: `SpeakSource`, `speak_plan` and `line_source`, in the order of [ADR-0004](../archive/adr/0004-voice-sources.md): `recorded`, `local` (reserved), `server`, `platform`, `captions`. |
 | The figure | new `packages/dutiva_mira` | `MiraFigure` (painter and rig: expressions, gestures, poses, views, breath, blinks, visemes), driven by a `MiraController` and the core's pose. Still shapes generated once by `tool/gen_mira.dart` (a Dart port of the three Python generators, with `--check`), never hand-edited. Her palette in `dutiva_design` tokens (`mira.*`), a day room and an evening room for the two themes. Reduced motion: she holds still and only the mouth moves (and she blinks): her hands start no gesture while she speaks, and a wave asked for is no wave; a gesture the app asks for (an expression's own, such as thinking's hand at her chin) lands at once. Built in C1. |
 | Sound with a clock | `packages/dutiva_voice` | C1: the platform voice reports word starts (`onRangeStart`). C2: one PCM player for every exact source, taking speech parts (PCM and a sample rate, never a URL), reporting the heard position from `AudioTrack` timestamps minus the route's output delay, so Bluetooth earbuds stay in sync. |
 | Recorded lines | a voice-assets place bundled with the app, not `dutiva_mira` (C2) | June's pack for the lines the app says itself: the greeting and her safety replies, in English and French, re-recorded from the `Msg` catalogue (the prototype's 44 lines are not the product's). Its index names the voice that recorded it. |
@@ -140,7 +140,7 @@ ready for the future: June may one day run on the member's own device
 Linux laptops; not Wear OS). Nothing here is built. This section says
 what C2 must do so that a June on the device later plugs in, instead of
 forcing a rewrite. The decisions are
-[ADR-0004](../adr/0004-voice-sources.md) (proposed).
+[ADR-0004](../archive/adr/0004-voice-sources.md) (proposed).
 
 ### Two findings that change C2 before it starts
 
@@ -315,7 +315,7 @@ Where it stands (2026-11-12; the kit is kept outside the repo):
   eight dash eight").
 - **Model, chosen 2026-11-13 by the founder:** Pocket TTS on the
   device first, Chatterbox on a server when one exists
-  ([ADR-0004, amendment of 2026-11-13](../adr/0004-voice-sources.md#amendment-2026-11-13-the-engines-after-the-listening-test)).
+  ([ADR-0004, amendment of 2026-11-13](../archive/adr/0004-voice-sources.md#amendment-2026-11-13-the-engines-after-the-listening-test)).
   Endings must never be clipped (set by ear,
   `Downloads/june-french-and-endings`). June ships in English first;
   French follows on the same per-language foundation once a native
@@ -328,7 +328,7 @@ The Canada host, a Chromebook and first sound are not measured yet.
 
 Proposed 2026-11-14: the store's own delivery first, opt-in, and
 Dutiva's own host later
-([ADR-0004's amendment](../adr/0004-voice-sources.md#amendment-2026-11-14-how-junes-files-reach-a-phone)).
+([ADR-0004's amendment](../archive/adr/0004-voice-sources.md#amendment-2026-11-14-how-junes-files-reach-a-phone)).
 If it is accepted, it replaces the order below.
 
 - **Never in the app itself.** Packs are tens to hundreds of MB
@@ -364,7 +364,7 @@ If it is accepted, it replaces the order below.
 | Licences: Pocket TTS weights CC-BY-4.0, gated, with a consent clause; NeuTTS's own terms; espeak-ng GPLv3 inside an app; `ort` still a release candidate | Credit in the app; no espeak-ng in the product; legal review before a device build |
 | June's clip: CC0, but under Kyutai's Acceptable Use Policy, which could not be found published; the donor may withdraw; shipping it would likely make Dutiva a GDPR controller of a donor's voice data | A recurring withdrawal check; a manifest can retire a voice version; a privacy review (question 2) |
 | A watermark: Chatterbox adds Resemble's Perth (seen on every clip), and NeuTTS adds one; the Pocket TTS and Kokoro cards mention none | The disclosure never depends on a watermark; the founder decides whether one is required |
-| ADR-0003 said "No audio is written to disk"; a voice clip is audio | [Amended](../adr/0003-voice-processing.md#amendment-2026-11-12-voice-packs-on-the-device): member audio and synthesized lines, never; the product's own voice assets, allowed |
+| ADR-0003 said "No audio is written to disk"; a voice clip is audio | [Amended](../archive/adr/0003-voice-processing.md#amendment-2026-11-12-voice-packs-on-the-device): member audio and synthesized lines, never; the product's own voice assets, allowed |
 | Two binding surfaces: every new type lands in both, with the Kotlin and Swift checks | Keep the C2 surface to what the list above needs; nothing for the device until the crate exists |
 
 ## Questions for you

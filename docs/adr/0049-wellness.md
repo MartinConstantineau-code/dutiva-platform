@@ -1,6 +1,6 @@
 # ADR-0049 — Wellness product direction
 
-**Status:** proposed
+**Status:** accepted
 **Date:** 2026-12-29
 **Consolidates:** ADR-0007, ADR-0009, ADR-0010, ADR-0011, and Wellness-specific portions of ADR-0012, ADR-0014 and ADR-0016 that are not shared AI mechanics.
 **Implementation status:** decision truth only; see wiki and validation for current state

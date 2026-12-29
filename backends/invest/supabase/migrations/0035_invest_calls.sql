@@ -1,4 +1,4 @@
--- 0035 — calls (dutiva-platform docs/adr/0036-invest-calls.md): for the
+-- 0035 — calls (dutiva-platform docs/archive/adr/0036-invest-calls.md): for the
 -- holder's own book at the internal tier, each symbol's next move — buy,
 -- add, hold, wait, trim or exit — with its levels, size, account and
 -- reasons. The invest-bot sweep computes them (src/data/calls.ts) and

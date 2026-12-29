@@ -1,6 +1,6 @@
 # ADR-0045 — Local-first storage, synchronization and backend capabilities
 
-**Status:** proposed
+**Status:** accepted
 **Date:** 2026-12-29
 **Consolidates:** ADR-0005, ADR-0040, ADR-0041, storage/sync portions of ADR-0001, plus relevant backend-neutral capability constraints from ADR-0020/0022/0023/0024/0028.
 **Implementation status:** decision truth only; see wiki and validation for current state

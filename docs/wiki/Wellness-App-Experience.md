@@ -190,7 +190,7 @@ commit `c04af9f`), over the core's `mira_*` calls:
 
 ## Home's social feed
 
-[ADR-0009](../adr/0009-wellness-feels-social.md) and
+[ADR-0009](../archive/adr/0009-wellness-feels-social.md) and
 [the feed spec](../specs/wellness-social-feed.md), Home (`feed_screen.dart`).
 The older grove stream is on Circles (`community_stream.dart`).
 
@@ -298,7 +298,7 @@ The web's `/community`, in its words (`WellnessCommunity`):
   unreviewed photo note expires closed rather than reaching the peer.
 - **The support card** dials 9-8-8 (it opens the dialer; the member
   calls).
-- **The crisis check in every composer** ([ADR-0007](../adr/0007-wellness-social-first.md),
+- **The crisis check in every composer** ([ADR-0007](../archive/adr/0007-wellness-social-first.md),
   decision 5): a post, a reply, an edit, a private note, a note request
   and a check-in shared to the square ask the core's `crisis_signal`
   on the device before the words leave (`wordsInCrisis`), and on a
@@ -342,7 +342,7 @@ The web's `/community`, in its words (`WellnessCommunity`):
 
 ## Mira's suggestions
 
-[ADR-0034](../adr/0034-assistant-autonomy.md); `lib/assistant.dart` over
+[ADR-0034](../archive/adr/0034-assistant-autonomy.md); `lib/assistant.dart` over
 the shared screens of `dutiva_assistant` (`MiraHost`, since a memory's
 `decline` is already the vault's), the core's `agent.rs` and
 `journal.rs` (see [Core](Core-Assistant-Autonomy.md#the-assistants-autonomy)). Once the

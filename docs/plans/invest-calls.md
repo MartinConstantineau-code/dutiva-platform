@@ -7,7 +7,7 @@ their dates and evidence.
 
 What to buy, where to hold it, when to enter and when to exit, for the
 holder's own book at Invest's internal tier. The decisions are in
-[ADR-0036](../adr/0036-invest-calls.md). Each phase ships on its own and
+[ADR-0036](../archive/adr/0036-invest-calls.md). Each phase ships on its own and
 leaves the external tier untouched.
 
 ## Phase 1: the engine and Tally's read

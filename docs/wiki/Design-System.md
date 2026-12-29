@@ -20,7 +20,7 @@ Back to [Home](Home.md). Colour, type, shape, spacing and motion for
 every Dutiva client (`packages/dutiva_design`).
 
 Every app uses one shared base
-([ADR-0017](../adr/0017-one-shared-look.md), build-order steps 1 and 2
+([ADR-0017](../archive/adr/0017-one-shared-look.md), build-order steps 1 and 2
 built): Invest's role names, the shared dark moss ladder, one green,
 the shared shapes and type scale, and the platform's own font. The
 shared base is `tokens/dutiva.json`; Invest and HR read it directly,
@@ -105,7 +105,7 @@ Enforced where a test can:
 
 ## Cognitive accessibility
 
-[ADR-0038](../adr/0038-cognitive-accessibility.md) makes
+[ADR-0038](../archive/adr/0038-cognitive-accessibility.md) makes
 neurodivergent-accessibility behavior part of the shared platform rather
 than a per-app treatment:
 
@@ -186,7 +186,7 @@ every app uses (ADR-0017, Amended). Invest's token file adds only
 `ambient`, its faint gold warmth over the floor.
 
 These are the calm palette (the founder's choice, 2026-11-20,
-[ADR-0013](../adr/0013-invest-steadying.md)), drawn from
+[ADR-0013](../archive/adr/0013-invest-steadying.md)), drawn from
 `docs/prototypes/invest-calm.html`; they replace the web brand's
 near-black and signal green in the native apps (the phone app and the
 watch). The tightest pairs: `text3` on `void` in light (5.0:1),

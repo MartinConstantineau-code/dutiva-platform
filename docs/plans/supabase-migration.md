@@ -1,0 +1,385 @@
+# Supabase migration plan
+
+**Status:** draft implementation plan under accepted ADR-0040 (2026-12-26)
+**Package:** [Backend documentation index](../archive/backend/README.md)
+**Decision record:** [ADR-0040](../archive/adr/0040-local-first-bring-your-own-cloud.md)
+**Target architecture:** [backend target architecture](../architecture/backend/architecture.md)
+**Documentation impact:** [Supabase migration documentation audit](../architecture/backend/supabase-migration-audit.md)
+
+## Contents
+
+- [1. Migration principles](#1-migration-principles)
+- [2. Workstreams](#2-workstreams)
+- [3. Phases](#3-phases)
+- [4. Product migration matrix](#4-product-migration-matrix)
+- [5. Migration tactics](#5-migration-tactics)
+- [6. Operational requirements before production use](#6-operational-requirements-before-production-use)
+- [7. Risk register](#7-risk-register)
+- [8. Immediate next actions](#8-immediate-next-actions)
+- [9. Done means](#9-done-means)
+
+This plan moves the platform away from Supabase as the backend center under
+the accepted ADR-0040 direction without pretending the current product backends
+can simply be switched off. It is adapter-first, evidence-gated and
+product-specific. Until a phase is complete, the current Supabase projects
+remain live compatibility backends. Their present
+managed cost/shape is a legacy migration condition, not evidence that the
+target architecture permits permanent paid database dependence.
+
+## 1. Migration principles
+
+1. **No big-bang cutover.** The protocol, adapters, conformance suite and
+   product cutovers land independently.
+2. **No data movement before protocol evidence.** Exact retry, ordering,
+   tombstones, conflict handling, export, erasure and rollback are proven in
+   disposable fixtures before live data is touched.
+3. **No plaintext widening.** Migration must reduce or hold constant what a
+   server can read; it must never use convenience as a reason to decrypt or
+   replicate plaintext more broadly.
+4. **No hidden fallback.** A member choosing local or own-cloud operation
+   must not silently become a Dutiva-managed user.
+5. **No free-tier lock-in or silent upgrade.** A managed free tier can host a
+   constrained capability, never the only copy of member data or the only path
+   to export. Growth beyond the tier stops, moves or is redesigned; it never
+   silently becomes paid database dependence.
+6. **Product isolation stays.** Cost reduction never becomes a reason for a
+   shared auth pool, shared database or cross-product identifier.
+7. **Backward compatibility is explicit.** Existing clients either keep a
+   supported Supabase adapter path or fail closed with a migration-required
+   state; they never guess.
+
+## 2. Workstreams
+
+| Workstream | Owns | First deliverable |
+|---|---|---|
+| Protocol | Versioned operation envelopes, receipts, revisions, tombstones, errors, transport bounds | Written protocol spec plus golden vectors |
+| Core abstraction | Backend-neutral `Remote`/capability interfaces, adapter selection, accountless operation | Core compile-time/runtime seam with existing Supabase adapter behind it |
+| Sync adapters | Supabase compatibility adapter, member-controlled endpoint adapter, managed constrained adapter | Two adapters passing one conformance suite |
+| Object storage | Library ciphertext object-store client, signed URL/redirect rules, resumable upload/download | Reusable S3-compatible storage component |
+| Identity | Accountless mode, product-local identity abstraction, own/organization identity configuration | Identity capability matrix per product |
+| Control planes | Product-specific verdict/audit/multi-user requirements | Written verdict inventory for every product |
+| Product migration | Per-product cutover, rollback, export/import and user communication | Library pilot plan, then personal products, then business products |
+| Operations | Cost ceilings, monitoring, free-tier evidence, incident/runbook, decommission | Managed-capability register |
+
+## 3. Phases
+
+### Phase 0 — Decision freeze and capability inventory
+
+**Goal:** turn the direction into exact product requirements before writing
+migration code.
+
+- Accept, amend or reject ADR-0040. **Done:** ADR-0040 was accepted on
+  2026-12-26.
+- Inventory every edge function, RPC, table, cron, bucket, webhook, auth use,
+  push token store, billing entitlement and public route by capability.
+  **Initial static inventory done:** [Phase 0 managed-backend inventory](../validation/phase0-managed-backend-inventory.md)
+  and its machine-readable ledger. Its object classifications remain heuristic
+  pending product review.
+- Classify each as: removable, localizable, ciphertext-syncable,
+  member/organization controllable, managed-only, or unresolved.
+- Inventory verdicts separately from ordinary replicated rows.
+- Define the first supported bring-your-own-cloud profile.
+- Decide which products support accountless use and which features remain
+  account-only.
+
+**Exit evidence:** one capability/verdict matrix per product; founder-approved
+first profile; no production change.
+
+### Phase 1 — Backend-neutral contract in the core
+
+**Goal:** make the current architecture portable before adding a second
+backend.
+
+- Split backend use into narrow capability interfaces rather than one implicit
+  Supabase-shaped `Remote` surface.
+- Name operation envelope fields independent of PostgREST/RPC/edge-function
+  routes.
+- Keep Supabase as the first adapter behind the same semantics.
+- Preserve existing exact-retry, compare-write, server-revision, tombstone,
+  refusal-code and crash-recovery behavior.
+- Write canonical golden fixtures for operation fingerprints and error
+  semantics.
+- Refactor documentation so product rules refer to the portable contract and
+  adapter documentation carries Supabase specifics.
+
+**Exit evidence:** current Supabase behavior passes the new conformance suite;
+no member-visible migration; both bindings compile through the same product
+facades.
+
+### Phase 2 — Shared conformance harness
+
+**Goal:** make backend replacement testable.
+
+Build one disposable harness that can run against:
+
+- the current Supabase adapter;
+- a loopback member-controlled sync endpoint;
+- the selected managed constrained adapter, if one is used;
+- object-storage fixtures for ciphertext artifacts.
+
+Required cases include:
+
+- exact retry after a lost response;
+- altered facts under the same operation id;
+- duplicate/out-of-order admission;
+- stale-base conflict;
+- delete/upsert tombstone race;
+- crash before first send, after send, after server commit and after local
+  acknowledgement;
+- malformed/corrupt ciphertext;
+- redirect attempts on credentialed endpoints;
+- oversized request/response bodies;
+- export and erasure after uncertain commit;
+- managed-service outage and free-tier ceiling simulation.
+
+**Exit evidence:** adapters cannot be merged unless they pass the same suite;
+failures are deterministic and product-readable.
+
+### Phase 3 — Library pilot
+
+**Goal:** prove encrypted object storage plus backend-neutral sync on the
+product already closest to the target.
+
+Library is first because ADR-0028 already requires end-to-end encryption,
+member-owned S3-compatible storage, device-only use and ciphertext-only hosted
+metadata. The pilot should not broaden plaintext visibility.
+
+Pilot scope:
+
+1. Finish the precise inventory of what hosted Library currently needs beyond
+   object storage: auth, device registration, upload manifests, object ledger,
+   revision feed, quota, lifecycle sweep and erasure receipts.
+2. Decide whether multi-device ordering requires a small sync service or can
+   be represented safely enough with object-store primitives plus client-side
+   serialization. Do not pretend eventual object-store listing is a database
+   transaction.
+3. Build the first member-controlled endpoint profile for ciphertext metadata
+   and object operations.
+4. Keep Dutiva-hosted sync optional and constrained; the member's own endpoint
+   is not second-class.
+5. Prove second-device activation, recovery code use, interrupted upload,
+   exact retry, object cleanup, erasure and rollback in disposable fixtures.
+6. Ship only behind explicit configuration until the founder accepts live
+   evidence.
+
+**Exit evidence:** a member can use Library with local + own cloud and no
+Dutiva account for the supported scope; any missing hosted/community feature
+is named, not hidden.
+
+### Phase 4 — Accountless and encrypted personal sync
+
+**Goal:** move the personal products' private records away from mandatory
+managed plaintext infrastructure.
+
+Candidate order after Library: Wellness private records, Invest private
+portfolio records, then Careers candidate-private records. This order is
+proposed, not decided.
+
+For each product:
+
+- separate private records from shared/public/multi-party records;
+- implement accountless local operation and export/restore;
+- implement encrypted sync through the portable endpoint;
+- move deterministic evaluation and extraction into the core where possible;
+- leave shared/community/verdict capabilities on the existing control plane
+  until their own migration decision;
+- write migration import/export tooling with exact counts and rollback;
+- update privacy copy only after implementation evidence exists.
+
+**Exit evidence:** private product use is local-first with optional own-cloud
+sync; remaining managed dependencies are enumerated and justified.
+
+### Phase 5 — Managed constrained control plane
+
+**Goal:** replace per-product Supabase dependence with a small explicit
+managed capability only where still justified.
+
+For every managed capability, write a register entry:
+
+- product and capability;
+- data classes stored;
+- why member/organization-controlled infrastructure cannot provide it;
+- plaintext exposure;
+- provider free-tier ceiling and alert threshold;
+- degradation behavior;
+- backup/export/erasure behavior;
+- adapter/implementation;
+- retirement path.
+
+Candidates likely to remain managed in some form include billing entitlement
+verification, abuse control, community coordination, push token registration
+and public/shared workflow state. None is approved merely by appearing here.
+
+**Exit evidence:** every managed database/service has a written justification
+and ceiling; no unmanaged implicit dependency remains.
+
+### Phase 6 — Organization products
+
+**Goal:** decide and implement the HR/Careers/Press/Ops/Sentinel control-plane
+model.
+
+This is deliberately later because these products involve organizations,
+employees, security findings, legal/compliance records, collaboration and
+audit. They cannot be treated as simple personal encrypted sync.
+
+For each product, decide:
+
+- which records are local drafts/cache;
+- which rows are shared organizational state;
+- which writes are verdicts;
+- whether the organization can operate the control plane;
+- whether Dutiva must operate a neutral control plane for some workflows;
+- how employee/data-subject rights work in organization-operated deployments;
+- how updates, security patches, backup, audit and incident response are
+  supported.
+
+Possible outcomes include organization-operated control planes, small managed
+control planes, or a hybrid. A Press/Ops/Sentinel business-suite consolidation
+remains a separate product-boundary decision under ADR-0035; this migration
+does not smuggle it in.
+
+**Exit evidence:** product-specific control-plane ADRs or amendments, with
+deployment, migration and rollback evidence.
+
+### Phase 7 — Supabase deprecation
+
+**Goal:** retire Supabase only where a product no longer depends on it.
+
+For each product:
+
+1. freeze new Supabase-only feature work once its replacement is accepted;
+2. run the replacement in parallel only where parallel operation cannot create
+   divergent authority; otherwise use export/import cutover rather than dual
+   writes;
+3. rehearse migration on synthetic copies;
+4. export live data with exact counts and integrity evidence;
+5. cut over by product capability, not necessarily by whole product;
+6. keep rollback open for a defined window;
+7. delete/export remaining data according to the product's retention and
+   privacy commitments;
+8. rotate/delete credentials, remove cron/webhooks and close projects only
+   after post-cutover evidence is accepted.
+
+**Exit evidence:** no hidden production dependency, credential, cron, webhook,
+billing check, public route or push path remains on the retired project.
+
+## 4. Product migration matrix
+
+| Product | Near-term migration posture | Likely managed remainder | Major blocker |
+|---|---|---|---|
+| Library | Pilot own-cloud encrypted object/sync architecture | Optional hosted ciphertext sync metadata, account/session index | Transactional ordering and device registration without trusted plaintext |
+| Wellness | Private records local/encrypted sync first; community remains separate | Community moderation/coordination, push, optional hosted convenience | Community is inherently multi-user; server knowledge corpus/licensing |
+| Invest | Private portfolio and deterministic analytics local/encrypted sync first | Market-data distribution, optional audit/verdict service, billing | Which calculations are merely local analytics versus authoritative verdicts |
+| Careers | Candidate-private records local first; employer/job workflows separate | Job-board/public distribution, employer coordination, anti-abuse | HR/Careers shared-account exception and employer workflow authority |
+| HR | Backend-neutral control plane; organization-operated option evaluated | Compliance/audit/identity/billing where Dutiva is neutral authority | Employee data rights, legal exposure, existing live migration risk |
+| Press | Local drafts; organization newsroom workflow and public distribution separated | Publishing coordination, abuse control, organization workflow | Multi-user editorial state and public infrastructure |
+| Ops | Local drafts/cache; organizational finance/governance control plane | Multi-user records and audit | Authoritative finance/governance state |
+| Sentinel | Local/organization-controlled estate data where lawful; managed scanning carefully separated | Authorized scan orchestration, evidence integrity, abuse prevention | Security-sensitive operations and customer deployment support |
+
+## 5. Migration tactics
+
+### Prefer export/import over dual-write for private encrypted data
+
+Dual-writing private records to two authorities creates ordering and rollback
+ambiguity. For personal encrypted records, prefer a versioned export/import or
+a one-way migration with a defined freeze window. If live coexistence is
+needed, one backend must be read-only compatibility evidence, never a second
+authority.
+
+### Use adapter shadowing only for reads and non-authoritative validation
+
+A new adapter can shadow-read or validate operations in a disposable/synthetic
+environment. It must not become a second write authority in production unless
+the protocol explicitly defines one authority chain and rollback semantics.
+
+### Treat auth and data migration separately
+
+A person may keep local data while changing sign-in or sync endpoint. Do not
+couple account migration to ciphertext migration unless the protocol requires
+it. Endpoint switching closes the old vault/session first, as ADR-0012 already
+requires conceptually.
+
+### Preserve exact operation history where it is evidence
+
+Operation ids and receipts are migration evidence. Do not rewrite them into
+new facts. Where a new protocol cannot represent legacy receipt metadata,
+store a migration manifest rather than pretending the operation was born in
+the new system.
+
+### Cut over capabilities, not only products
+
+A product may use own-cloud sync for private records while still using a
+managed control plane for community, verdicts or billing. Migration is complete
+per capability when that capability no longer depends on Supabase.
+
+## 6. Operational requirements before production use
+
+- a managed-capability register with owner, provider free-tier ceiling, data
+  class and retirement path;
+- alerting before free-tier or budget exhaustion;
+- incident states written in English and French;
+- backup/restore drills for managed control planes;
+- support runbooks distinguishing Dutiva-managed, member-operated and
+  organization-operated failure;
+- versioned protocol upgrade and rollback procedure;
+- provider exit procedure for each managed service;
+- privacy notices and store disclosures updated before activation;
+- security review of endpoint validation, credential storage, redirect
+  behavior, logging and cross-product namespace isolation.
+
+## 7. Risk register
+
+| Risk | Consequence | Mitigation |
+|---|---|---|
+| Object storage is mistaken for a transactional database | Lost update, split brain, corrupted sync order | Require a protocol-correct sync endpoint or managed ordering service for multi-writer sync |
+| Ordering host forks or rolls back device views | Devices converge to different states despite valid ciphertext | Explicit fork/rollback threat model, chained ordering evidence or fail-closed reconciliation, adversarial conformance drills |
+| Member-run endpoints are unreliable | Sync appears broken; support burden rises | Plain setup/tests, explicit ownership copy, graceful offline queue, no hidden fallback |
+| Organization control planes become custom forks | Upgrade and security patch failure | One versioned supported package/configuration; no per-customer source forks |
+| Managed free tier disappears or changes | Product capability fails unexpectedly | Adapter replaceability, export path, ceiling alerts, retirement rehearsal |
+| Migration exposes plaintext | Privacy regression | Ciphertext-by-default protocol, migration review, no plaintext widening gate |
+| Verdict authority becomes ambiguous | Client or sync endpoint writes consequential state | Explicit verdict inventory; fail closed until authority is named |
+| Auth migration creates cross-product correlation | Violates ADR-0002 | Product-local identities by default; ADR-0035 gates remain separate |
+| Legacy clients write through old direct paths | Conflict with new ordering/admission | Fail closed or compatibility adapter with explicit cutover ordering |
+| Free-tier quota exhaustion looks like product failure | Members lose trust | Degraded bilingual states, local-first continuity, clear sync status |
+| Protocol version skew fragments devices | Permanent conflicts or rollback | Version negotiation, minimum-supported-version errors, migration manifests |
+
+## 8. Immediate next actions
+
+1. **Done:** founder accepted ADR-0040 on 2026-12-26; its open questions
+   remain implementation decisions rather than acceptance blockers.
+2. **Technical answer documented:** the [Library pilot inventory](../validation/library-pilot-inventory.md)
+   records that object storage alone is sufficient only for immutable
+   ciphertext artifacts or a deliberately narrowed single-writer/manual mode,
+   not for full multi-device Library sync.
+3. **Pilot direction approved:** the founder approved object storage plus a
+   small sync endpoint as the first full bring-your-own-cloud target, with
+   object-only encrypted backup/export implemented first; see the
+   [Library pilot preparation](library-pilot.md). Endpoint ownership,
+   identity/pairing, credential custody, provider and retention decisions
+   remain open.
+4. **Library review done:** use the [Library pilot hosted-capability inventory](../validation/library-pilot-inventory.md)
+   as the Library implementation baseline. Heuristic classifications for other
+   products in the [Phase 0 managed-backend inventory](../validation/phase0-managed-backend-inventory.md)
+   still need product-specific review before use as implementation truth.
+5. Implement and validate the object-only encrypted backup/export milestone;
+   then write the portable synchronization protocol specification and golden
+   vectors before refactoring interactive sync in the core.
+6. Keep this package marked draft until the remaining endpoint, accountless-use
+   and product-classification decisions are made.
+
+## 9. Done means
+
+The migration is done for a capability when:
+
+- local operation and export work without the managed backend;
+- the replacement adapter passes the shared conformance suite;
+- exact retry, ordering, conflicts, tombstones and erasure are proven;
+- member/organization ownership and failure responsibility are plain in the
+  product copy;
+- existing data is migrated with counts/integrity evidence or deliberately
+  left behind under a disclosed retention/deletion decision;
+- rollback is rehearsed or consciously closed;
+- production credentials/crons/webhooks/routes tied to the old backend are
+  inventoried and retired;
+- the wiki, ADRs, privacy notices and store copy describe what is actually
+  true.

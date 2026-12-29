@@ -23,9 +23,9 @@ Back to [Home](Home.md). Talking with Mira in Wellness: dictation into
 the app's writing fields, her replies read aloud, the voice call, and
 the video call (her illustrated figure, lip-synced; [the
 plan](../plans/mira-avatar.md), release C1).
-[ADR-0003](../adr/0003-voice-processing.md) decides where speech is
+[ADR-0003](../archive/adr/0003-voice-processing.md) decides where speech is
 processed; [the plan](../plans/mira-voice.md) holds the founder's five
-decisions. [ADR-0004](../adr/0004-voice-sources.md) (proposed) consolidates the
+decisions. [ADR-0004](../archive/adr/0004-voice-sources.md) (proposed) consolidates the
 speaking contract and individually approved amendments. The founder's
 November 21 decision selected local June (Pocket TTS), not deployment
 of a June voice server. The server speak interface is implemented but
@@ -68,7 +68,7 @@ advertise transcription or legacy speech without its configured key. Permit
 issuance uses the same validated provider configuration as consumption, so
 an unusable provider produces no permit.
 
-Speaking follows [ADR-0004](../adr/0004-voice-sources.md) (proposed).
+Speaking follows [ADR-0004](../archive/adr/0004-voice-sources.md) (proposed).
 Wellness reports facts for the call's language (`SpeakFacts`, built in
 `Speech`: the recorded pack's voice when the pack has the language, the
 device has a player and the core's recipe check passes

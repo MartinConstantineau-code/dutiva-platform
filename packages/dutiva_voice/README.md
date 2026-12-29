@@ -1,8 +1,8 @@
 # dutiva_voice
 
 Mira's ear, voice and player on the device, as
-[ADR-0003](../../docs/adr/0003-voice-processing.md) and
-[ADR-0004](../../docs/adr/0004-voice-sources.md) decide. The rules are
+[ADR-0003](../../docs/archive/adr/0003-voice-processing.md) and
+[ADR-0004](../../docs/archive/adr/0004-voice-sources.md) decide. The rules are
 the core's: where to listen (`voice_listen_route`), where to speak
 (`voice_speak_plan`, `voice_line_source`), what is said aloud
 (`voice_spoken_text`), and the voice call (`VoiceCall`). This package

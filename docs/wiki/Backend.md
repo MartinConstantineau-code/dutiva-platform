@@ -119,7 +119,7 @@ release-readiness evidence concerns.
 
 Each product's people live only in its own project. There is no shared
 account, and nothing queries, replicates or keys across projects
-([ADR-0002](../adr/0002-identity-and-cross-domain-memory.md), accepted).
+([ADR-0002](../archive/adr/0002-identity-and-cross-domain-memory.md), accepted).
 
 ## Outbound redirect boundary
 

@@ -1,7 +1,7 @@
 # dutiva-platform
 
 The native Dutiva platform: one Rust core, thin clients for every device.
-The decision behind it is [ADR-0001](docs/adr/0001-native-platform.md);
+The decision behind it is [ADR-0001](docs/archive/adr/0001-native-platform.md);
 how it is built is in the [engineering wiki](docs/wiki/Home.md); the
 documentation areas and their truth types are mapped in
 [docs/README.md](docs/README.md).
@@ -71,7 +71,7 @@ The verified production cutover is complete; the product repositories remain
 historical backend evidence and frontend/content inputs. `docs/devin/` holds
 reusable session orientation; `docs/devin/archive/` contains historical task
 briefs. Proposed backend architecture
-documentation is indexed in [`docs/backend/`](docs/backend/README.md); it is
+documentation is indexed in [`docs/backend/`](docs/archive/backend/README.md); it is
 not current operational truth.
 
 ## Toolchain

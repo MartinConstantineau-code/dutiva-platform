@@ -1,5 +1,5 @@
 //! Speech from an exact source (Wellness): who speaks, and what every exact
-//! source hands over ([ADR-0004](../../../docs/adr/0004-voice-sources.md),
+//! source hands over ([ADR-0004](../../../docs/archive/adr/0004-voice-sources.md),
 //! decisions 1 and 5). Pure: no audio device, network, crypto or model
 //! runtime; the apps own the player, `portal-voice` and later a device
 //! engine own the synthesis.
