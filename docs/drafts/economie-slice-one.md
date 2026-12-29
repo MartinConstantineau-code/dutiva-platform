@@ -335,12 +335,13 @@ These batches should be sequential and separately reviewable. They are not autho
 - add `EconomieCore`;
 - expose only local product methods needed by slice one;
 - add Flutter bridge product surface and generated glue;
-- register product feature shards/gates;
+- prepare product feature composition without prematurely registering app-surface guards that require scaffolding which does not exist yet;
 - add UniFFI surface only if a native client is actually part of the slice; otherwise explicitly defer it.
 
 ### Batch 3 — Flutter shell
 
-- create `apps/economie/`;
+- create `apps/economie/` with the complete product scaffolding expected by isolation/build guards;
+- register product feature shards/gates in the same batch as that scaffolding, or explicitly keep the product unregistered until scaffolding exists;
 - implement adaptive navigation, accounts/categories/transactions/recurring/settings/data screens;
 - create the complete product scaffolding required by the repository guards rather than registering a partial app that static isolation checks cannot prove;
 - add `packages/dutiva_l10n/lib/economie.dart` catalogue entries with EN/FR parity;
@@ -407,6 +408,7 @@ Expected files/areas, not an exhaustive diff prescription:
 - **Backup false confidence:** a backup that cannot restore under interruption is worse than no claim. Mitigation: restore drills, corrupted-input vectors and injected-failure rollback tests before the feature is called complete.
 - **Browser overclaim:** same-code compilation does not prove durable encrypted browser storage. Mitigation: explicit capability matrix and no browser persistence claim until evidence exists.
 - **Reactive architecture drift:** adding product methods directly to monolithic compatibility surfaces would weaken per-product isolation. Mitigation: product-feature shards and generated-surface checks before merge.
+- **Partial product registration:** registering Économie in hardcoded guards before its app/browser/native scaffolding exists would create either false failures or pressure to weaken checks. Mitigation: registration and scaffolding land atomically, or the product stays explicitly unregistered until Batch 3.
 
 ## 13. Open decisions requiring explicit approval
 
