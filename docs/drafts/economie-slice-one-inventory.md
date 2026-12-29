@@ -107,7 +107,7 @@ Mapping recommendations:
 4. Account-effect rule to port for ordinary non-transfer entries: for asset accounts, expense decreases balance and refund/income increase it; for credit-card liabilities, expense increases amount owed while refund/income decrease it. KindBudget applies that effect immediately even when `occurredAtMillis` is future-dated, while monthly budget totals exclude future rows until they occur. That divergence must be an explicit Économie decision rather than accidental parity.
 5. KindBudget's `TRANSFER` is narrower and stranger than a general double-entry transfer. A linked card payment has `accountId` plus `transferToAccountId` and updates both accounts atomically; an unlinked transfer has no destination and only its stored primary-account delta is exact evidence. Do not treat every legacy transfer as a modern two-sided account transfer.
 6. Recommended target behavior: new member-created account-to-account transfers require two distinct valid accounts and update both atomically. Legacy unlinked transfers may be imported only as legacy one-sided transfer records using their stored exact delta; their amount/account/type should be immutable or heavily constrained unless an exact legacy-semantics edit path is implemented.
-7. Preserve the signed `accountBalanceDeltaCents` when present. It is exact evidence needed for safe edit/delete. Its absence is also meaningful and must not be guessed.
+7. Preserve the signed `accountBalanceDeltaCents` when present. It is exact evidence needed for safe edit/delete. Its absence is also meaningful and must not be guessed. KindBudget's precise edit rule is narrower than “never establish”: an edit may establish a new post-cutoff effect only when the original entry already had exact delta evidence or was originally pre-cutoff; an originally post-cutoff entry with missing delta cannot gain a guessed effect merely because it was edited.
 8. KindBudget's linked-payment edit/delete path refuses when either account is missing and refuses when the two accounts' reconciliation-cutoff behavior differs. Port that refusal discipline; do not partially reverse one side.
 9. Account linkage and transfer destination are immutable in KindBudget's transaction-edit API. Slice one should keep them immutable unless a fully evidenced exact migration path exists; delete/reverse and recreate is safer than ambiguous relinking.
 10. Do not port the dedicated `reverseCreditCardPayment` helper blindly: unlike the general transaction-delete path, it does not apply the reconciliation-cutoff check before reversing both balances. Target reversal must go through cutoff-aware exact transaction deletion or explicitly close that weakness.
@@ -521,6 +521,7 @@ Reconciliation vectors:
 - editing a post-cutoff transaction reverses the exact prior effect then applies the new effect;
 - deleting a post-cutoff transaction reverses the exact prior effect;
 - editing/deleting pre-cutoff entries does not alter the reconciled balance;
+- an originally post-cutoff row with missing legacy delta does not gain an effect merely because edited;
 - missing legacy deltas are not guessed.
 
 Recurring vectors:
