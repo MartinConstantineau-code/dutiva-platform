@@ -48,7 +48,7 @@ Source fields:
 Mapping recommendations:
 
 1. Preserve the account type exactly. Do not copy KindBudget's fallback-to-chequing parse behavior during import; unknown types are malformed input. In the target, account type and currency should be immutable after creation because changing either invalidates the meaning of historical signed deltas; name, credit limit and archive state are the editable account fields; slice one has no active default/preference mutation because default-account behavior is deferred. Balance changes only through exact transaction effects or reconciliation, never free-form editing.
-2. Add explicit currency in Économie. Recommended slice-one constraint is CAD-only storage (`currency = 'CAD'`) because KindBudget does not carry currency and currency-exponent handling is not yet designed. Ask the member to confirm that imported legacy amounts are CAD; never silently assume it. Multi-currency support is a later explicit decision.
+2. Add explicit currency in Économie. Founder direction is a multi-currency-safe schema/API with CAD-only slice-one admission: persist an explicit three-letter currency code rather than hardcoding CAD in storage constraints, while the first domain implementation accepts only CAD because KindBudget does not carry currency and currency-exponent/conversion behavior is not yet implemented. Ask the member to confirm that imported legacy amounts are CAD; never silently assume it. Multi-currency activation requires a later explicit currency-registry, exponent, budget-presentation and conversion-transfer design.
 3. Preserve signed balance exactly. Credit-card positive balance means amount owed; negative balance means issuer credit. Negative chequing/savings/cash balances are also valid ledger states in this manual product: they may represent overdrafts or uncorrected member error, so Économie must not reuse Invest-style overdraft refusal semantics. Present them calmly as reconciliation-needed facts rather than failures.
 4. Preserve reconciliation timestamp exactly because edit/delete correctness depends on it. In both KindBudget implementations, creating an account sets that timestamp to creation time because the entered opening balance is already member-confirmed; target account creation should do the same rather than treating the opening balance as unreconciled. The comparison is strict: only entries occurring after the cutoff have balance effects; an entry exactly at the cutoff is treated as already reconciled. A remaining precision problem is intrinsic to date-only entry: KindBudget synthesizes local noon for custom dates, so a same-day custom entry can be ordered before/after reconciliation incorrectly if the real-world event time is unknown. Économie carries occurrence precision through the civil-date/optional-instant model and must surface or refuse same-day reconciliation ambiguity deliberately rather than trusting synthetic ordering.
 5. Validate balance and credit-limit bounds before and after any write. KindBudget validates input balances but does not clearly enforce the account bound after applying every transaction delta; Économie must use checked arithmetic and fail the whole SQLite transaction if either side of a transaction/transfer would leave an account outside explicit bounds. Credit limit is meaningful only for credit-card accounts: zero should mean none/unknown, non-card accounts should carry zero, and legacy nonzero non-card limits are type-inconsistent input to quarantine or repair explicitly. It is member-maintained credit-limit metadata, not issuer authorization truth or a hard transaction cap: a manually maintained liability may exceed it and should be surfaced as reconciliation-needed information rather than refused. KindBudget also silently truncates new account names to 60 characters; Économie should bound input/UI explicitly and refuse or quarantine overlong legacy rows rather than copying silent truncation.
@@ -126,7 +126,7 @@ Mapping recommendations:
 13. Preserve tax fields as inert provenance even though the tax feature is out of scope. They are user-entered data and may be needed by a later tax slice; they must not affect slice-one calculations.
 14. Preserve debt linkage only as inert provenance if the row is otherwise supported. It must not affect balances or imply debt functionality exists. If this proves too ambiguous in implementation review, the safer alternative is to count debt-linked transactions as unsupported rather than partially importing them.
 15. Validate type-dependent flags: pre-tax is meaningful only for income; tax-deductible/category is meaningful only for expenses. Malformed combinations should be quarantined or reported, not silently normalized. This is stricter than KindBudget's write path, which silently clears irrelevant flags; new Économie domain input should reject them or the UI must make them impossible to submit. Mood is likewise meaningful only for expenses: KindBudget commonly writes `PLANNED` for non-expense generated/parser rows and its raw enum parser falls back to `PLANNED` for unknown values, so neither is proof of member intent. Économie should make mood impossible outside expenses and count explicit legacy normalization rather than pretending the default was member-entered truth.
-16. Keep currency explicit and consistent with the linked account. Slice one should not implement exchange-rate conversion; if CAD-only storage is approved, non-CAD legacy data is outside the importer rather than coerced.
+16. Keep currency explicit and consistent with the linked account. Slice one admits CAD only and must not implement exchange-rate conversion; non-CAD legacy data is outside the slice-one importer rather than coerced. The schema/API should still avoid CAD-only structural assumptions so later multi-currency support does not require rewriting ledger identity or totals semantics.
 17. Preserve type-dependent amount ceilings exactly or make an explicit stricter refusal policy: ordinary transaction entry is bounded to 100,000,000 cents, while the dedicated card-payment path accepts up to 1,000,000,000 cents. KindBudget's generic edit path applies the ordinary ceiling even to a linked payment, so a valid large legacy payment may be immutable in practice. Do not discover this distinction only after a valid legacy transfer fails import or edit review.
 
 ### 2.6 Recurring rules
@@ -422,7 +422,7 @@ CREATE TABLE economie_accounts (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL CHECK (length(name) BETWEEN 1 AND 60),
   account_type TEXT NOT NULL CHECK (account_type IN ('chequing','credit_card','savings','cash')),
-  currency TEXT NOT NULL CHECK (currency = 'CAD'),
+  currency TEXT NOT NULL CHECK (currency GLOB '[A-Z][A-Z][A-Z]'),
   balance_minor INTEGER NOT NULL CHECK (abs(balance_minor) <= 1000000000),
   credit_limit_minor INTEGER NOT NULL CHECK (credit_limit_minor BETWEEN 0 AND 1000000000),
   legacy_default_account INTEGER NOT NULL DEFAULT 0 CHECK (legacy_default_account IN (0,1)),
@@ -447,6 +447,7 @@ CREATE TABLE economie_categories (
   semantic_key TEXT UNIQUE CHECK (semantic_key IS NULL OR length(semantic_key) BETWEEN 1 AND 40),
   icon_key TEXT NOT NULL CHECK (length(icon_key) BETWEEN 1 AND 30),
   color_key TEXT NOT NULL CHECK (length(color_key) BETWEEN 1 AND 20),
+  currency TEXT NOT NULL CHECK (currency GLOB '[A-Z][A-Z][A-Z]'),
   monthly_limit_minor INTEGER CHECK (monthly_limit_minor IS NULL OR monthly_limit_minor BETWEEN 0 AND 1000000000),
   legacy_source TEXT,
   legacy_source_id TEXT,
@@ -464,7 +465,7 @@ CREATE TABLE economie_transactions (
   id TEXT PRIMARY KEY,
   title TEXT NOT NULL CHECK (length(title) BETWEEN 1 AND 80),
   amount_minor INTEGER NOT NULL CHECK (amount_minor BETWEEN 1 AND 1000000000),
-  currency TEXT NOT NULL CHECK (currency = 'CAD'),
+  currency TEXT NOT NULL CHECK (currency GLOB '[A-Z][A-Z][A-Z]'),
   category_id TEXT REFERENCES economie_categories(id),
   category_name TEXT CHECK (category_name IS NULL OR length(category_name) BETWEEN 1 AND 40),
   mood_tag TEXT CHECK (mood_tag IS NULL OR mood_tag IN ('planned','essential','treat','impulse')),
@@ -477,6 +478,7 @@ CREATE TABLE economie_transactions (
   tax_category TEXT CHECK (tax_category IS NULL OR length(tax_category) <= 40),
   account_id TEXT REFERENCES economie_accounts(id),
   account_delta_minor INTEGER,
+  transfer_to_amount_minor INTEGER,
   transfer_to_account_delta_minor INTEGER,
   transfer_to_account_id TEXT REFERENCES economie_accounts(id),
   recurring_rule_id TEXT REFERENCES economie_recurring_rules(id),
@@ -497,6 +499,8 @@ CREATE TABLE economie_transactions (
   CHECK (mood_tag IS NULL OR entry_type = 'expense'),
   CHECK (tax_category IS NULL OR is_tax_deductible = 1),
   CHECK (account_delta_minor IS NULL OR abs(account_delta_minor) <= 1000000000),
+  CHECK (transfer_to_amount_minor IS NULL OR transfer_to_amount_minor BETWEEN 1 AND 1000000000),
+  CHECK (transfer_to_amount_minor IS NULL OR transfer_to_account_id IS NOT NULL),
   CHECK (transfer_to_account_delta_minor IS NULL OR abs(transfer_to_account_delta_minor) <= 1000000000),
   CHECK (legacy_debt_balance_reduction_minor IS NULL OR legacy_debt_balance_reduction_minor BETWEEN 0 AND 1000000000),
   CHECK (legacy_debt_balance_reduction_minor IS NULL OR legacy_debt_balance_reduction_minor <= amount_minor),
@@ -517,7 +521,7 @@ CREATE TABLE economie_recurring_rules (
   id TEXT PRIMARY KEY,
   title TEXT NOT NULL CHECK (length(title) BETWEEN 1 AND 80),
   amount_minor INTEGER NOT NULL CHECK (amount_minor BETWEEN 1 AND 100000000),
-  currency TEXT NOT NULL CHECK (currency = 'CAD'),
+  currency TEXT NOT NULL CHECK (currency GLOB '[A-Z][A-Z][A-Z]'),
   entry_type TEXT NOT NULL CHECK (entry_type IN ('expense','refund','income')),
   category_id TEXT REFERENCES economie_categories(id),
   category_name TEXT CHECK (category_name IS NULL OR length(category_name) BETWEEN 1 AND 40),
@@ -568,7 +572,7 @@ Important schema-review caveats:
 - Native recurring-generated transactions should carry `recurring_rule_id`/`recurring_period_key` as exact provenance even though legacy imported transactions cannot because KindBudget never stored that linkage. Duplicate prevention remains the rule state/period compare plus durable occurrence-outcome evidence; deleting a logged transaction must not erase that outcome or silently reopen the period. `economie_recurring_occurrences` makes both logs and deliberate skips auditable instead of copying KindBudget's advance-only behavior. Its `transaction_id` is outcome provenance rather than a hard foreign key because slice one may hard-delete the transaction row; transaction deletion must atomically mark `transaction_deleted_at_ms` rather than removing the occurrence outcome. Legacy backups contain no durable occurrence/skip-outcome history, so import cannot reconstruct skipped occurrences or any logged occurrences older than the single `last_logged_period_key`. To avoid re-entering unknown occurrence lineage, editing an imported rule backward to a due period already represented by that key — or earlier — should refuse or require explicit member repair/new-rule creation rather than silently enabling duplicates. `last_logged_period_key` is nullable rather than source-compatible blank string because null is the cleaner target representation of “no occurrence logged yet.” Blank legacy keys normalize to null as a counted representation repair, while nonblank keys must already be valid civil dates or the row is ineligible. For native rules it is only a compatibility/cache field maintained atomically from occurrence logging; the durable occurrence-outcome rows are the authority when the two disagree.
 - `legacy_*` fields are inert provenance, never active debt/tax/automation behavior. Every importable collection needs the same provenance treatment, not only transactions, so repeat import/audit evidence can distinguish native rows from copied legacy rows even when deterministic ids already prevent duplicates. The pair must be constrained so source and source id are either both present or both absent, with source limited to explicitly supported backup formats.
 - `transfer_to_account_id` is nullable because legacy unlinked transfers exist. Domain creation rules can still require a destination for new target transfers while permitting immutable imported one-sided transfer history.
-- `transfer_to_account_delta_minor` is a design recommendation rather than a settled contract: a general two-account transfer can have opposite-side effects depending on account types, so one stored delta cannot safely describe both sides. Legacy linked card payments that satisfy the dedicated-payment invariants should have their destination effect normalized exactly at import rather than left ambiguous; rows that do not satisfy those invariants are quarantined. That card-payment coincidence must not become the general transfer model.
+- `transfer_to_amount_minor` future-proofs cross-currency conversion transfers: the primary amount is the source-account amount, while the destination amount may differ in a later multi-currency slice. In CAD-only slice one, a linked target transfer must either omit it as legacy provenance or store the same positive amount on both sides; automatic exchange-rate arithmetic remains forbidden. `transfer_to_account_delta_minor` is a design recommendation rather than a settled contract: a general two-account transfer can have opposite-side effects depending on account types, so one stored delta cannot safely describe both sides. Legacy linked card payments that satisfy the dedicated-payment invariants should have their destination effect normalized exactly at import rather than left ambiguous; rows that do not satisfy those invariants are quarantined. That card-payment coincidence must not become the general transfer model.
 - `legacy_default_account` is inert provenance because default-account selection is convenience state, not exact financial truth. Slice one defers active default-account behavior; any later feature needs explicit target-owned settings rather than treating imported flags as authoritative.
 - `last_reconciled_at_ms = 0` means never reconciled in the source model; requiring a positive timestamp would reject ordinary never-reconciled legacy accounts.
 - `occurred_at_ms` is nullable because exact time is not always member input. Native date-only rows use null; legacy rows may preserve a nonnull instant while import evidence treats it as potentially synthetic. Reconciliation logic must use the explicit precision-aware policy above rather than assuming every stored millisecond is real-world exact time.
@@ -576,7 +580,7 @@ Important schema-review caveats:
 - Built-in categories are represented by `semantic_key` with no member-entered `name`; user-created categories are the inverse. Migration seeds the uncategorized semantic row, domain rules prevent renaming/archiving it, and display comes from the EN/FR catalogue. Null monthly limits are valid for user-created classification-only categories as well as the uncategorized built-in; they are distinct from explicit zero limits. This avoids hardcoding English `General` as localization truth. The uncategorized built-in is classification, not automatically a budget envelope: null monthly limit means untracked, while zero remains an explicit zero allocation for imported/user categories. Budget totals must never conflate those two states.
 - Transaction and recurring `category_id`/`category_name` are nullable because income/transfer labels are not spending-bucket references. Domain validation still requires a real category for new expense/refund entries; imported blank expense/refund rows need the counted uncategorized fallback or refusal. `category_name` is optional denormalized legacy/fallback provenance, never required target truth and never authority over a resolved category id. Non-expense legacy `PLANNED` mood values must be explicitly normalized away before insertion because the schema correctly makes mood expense-only; that normalization belongs in preview repair counts.
 - Category schema bounds are import/admission bounds, not necessarily new-write product bounds: legacy backups may admit zero or larger monthly limits than the ordinary new-category path. Domain validation must make that distinction explicit.
-- If multi-currency is approved instead of CAD-only slice one, every `currency = 'CAD'` check and amount-exponent assumption must be redesigned before implementation.
+- Schema currency checks intentionally permit any uppercase three-letter code so storage is multi-currency-safe, but slice-one Rust domain validation must still admit only CAD. Activation of additional currencies requires an explicit ISO-4217-style currency/exponent registry, same-currency consistency rules, currency-grouped budget/account totals and a separately reviewed cross-currency transfer/conversion model; no automatic exchange-rate arithmetic is part of slice one.
 
 ## 10. First golden vectors
 
@@ -684,7 +688,7 @@ These still need Batch 1 design review:
 - exact same-day ordering/refusal policy for civil-date-only transactions around reconciliation cutoffs, including legacy synthetic-noon instants;
 - whether recurring refund/income/expense support is enough for slice one and recurring transfer remains explicitly deferred;
 - whether budget-limit transfer between categories is included as a small core operation or explicitly deferred;
-- whether slice one is CAD-only or includes a deliberately bounded multi-currency exponent design;
+- the later multi-currency activation design: supported currency registry/exponents, currency-grouped budget presentation and exact cross-currency transfer/conversion representation;
 - whether arithmetic-expression amount entry is deferred or promoted into slice one. If promoted, its semantics need explicit design: plain KindBudget input rejects fractional cents, but division/expressions can produce fractional cents and are rounded half-up to cents. That is a deliberate member-visible approximation, not exact preservation, and must not be hidden behind the no-rounding rule;
 - exact presentation semantics for refund-heavy net credits in monthly budget use and uncategorized/no-limit versus explicit-zero budget display;
 - whether starter categories are semantic built-ins or one-time localized user rows, and how starter seeding remains idempotent across restore/import; the same decision must state whether budget limits remain one mutable scalar or become effective-dated/month-specific allocations;
