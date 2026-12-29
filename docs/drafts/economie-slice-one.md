@@ -174,10 +174,12 @@ Recommended implementation representation: signed integer minor units inside the
 
 Initial schema tables, subject to migration naming at implementation time:
 
-- `economie_accounts`: stable id, name, type, currency, signed balance minor units, credit limit minor units, inert legacy default-account provenance, reconciliation timestamp, created/updated/archive state;
-- `economie_categories`: stable id, user-entered name or built-in semantic key, icon/color keys, monthly limit minor units, created/updated/archive state;
+- `economie_accounts`: stable id, name, type, currency, signed balance minor units, credit limit minor units, inert legacy default-account provenance, reconciliation cutoff instant plus reconciliation civil date, created/updated/archive state;
+- `economie_categories`: stable id, user-entered name or built-in semantic key, icon/color keys, nullable monthly limit minor units where no-limit classification is distinct from explicit zero, created/updated/archive state;
 - `economie_transactions`: stable id, title, positive amount minor units, currency, category reference plus preserved category label, optional expense-scoped mood tag, note, civil occurred date plus optional occurred-at instant, entry type, account reference, exact account delta, transfer target, native recurring-occurrence provenance, tax/import provenance fields only where supported, created/updated state;
-- `economie_recurring_rules`: stable id, title, amount, currency, entry type, category/account references, cadence, civil next-due date, active state, last logged period, anchor day, created/updated state;
+- `economie_recurring_rules`: stable id, title, amount, currency, entry type, category/account references, cadence, civil next-due date, active state, last logged period, anchor day, created/updated/archive state;
+- `economie_recurring_skips`: stable id, recurring rule reference, skipped civil period key and created state, with uniqueness per rule/period;
+- `economie_operations` or equivalent local idempotency evidence for client operation ids, canonical payload hashes and original mutation results;
 - `economie_backup_receipts` or equivalent local evidence rows for export/restore/import outcomes.
 
 Schema must use the existing migration chain. At the time of writing, migration `0082_shelf_backup.sql` is the latest, so the first Économie migration is expected to be `0083_*`, subject to rebase if another migration lands first.
