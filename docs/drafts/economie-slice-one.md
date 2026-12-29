@@ -438,7 +438,7 @@ These should be resolved before or during Batch 1, not silently chosen by implem
 17. **Future-dated entries:** recommend rejecting new future-dated ordinary transactions in slice one unless a pending/planned-entry model is designed; do not accidentally copy KindBudget's immediate-balance-effect divergence.
 18. **Mood tags:** recommend preserving exact expense-scoped mood data but deferring active mood UX unless it can remain a small optional input; do not copy silent type-dependent normalization.
 19. **Category labels:** recommend treating category id as authority when it resolves; denormalized legacy labels are fallback/provenance, not a second source of truth, and rename behavior must be explicit for history and recurring review.
-20. **Multiple backup owners:** recommend warning and requiring explicit confirmation before importing rows whose source owner differs from previously imported provenance; do not treat owner as authorization, but do not silently merge what may be two people's finances.
+20. **Multiple backup owners:** recommend warning on every import that the vault is one member's ledger and requiring explicit confirmation when owner mismatch can be detected locally; do not persist raw legacy owner identifiers or treat them as authorization.
 
 ## 14. Explicit non-decisions
 
