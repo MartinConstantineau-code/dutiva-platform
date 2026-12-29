@@ -261,6 +261,8 @@ Adding a product is broader than adding one Rust module. The repository has hard
 - `.gitlab-ci.yml` product matrices/gate inputs;
 - `docs/wiki/Architecture.md` and related implementation-truth documentation in the same commit as the implementation, not afterward.
 
+Économie also needs an explicit error taxonomy. `CoreError` is one shared UI-actionable error type that must not carry secrets or row content, and `tool/check_docs.dart` requires every variant to be named in `docs/wiki/Core.md`. Stable import/refusal codes should map into that taxonomy deliberately rather than leaking validator strings or adding undocumented variants.
+
 This means Batch 3 cannot be only a few Dart screens. It either needs complete product scaffolding for the platforms the guards expect, or the product must remain unregistered from those guards until scaffolding exists. Registering it prematurely would make static isolation checks fail; leaving it permanently outside them would weaken the architecture.
 
 ### 6.4 Flutter/browser scaffolding
