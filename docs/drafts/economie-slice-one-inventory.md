@@ -612,7 +612,7 @@ Recurring vectors:
 - deleting a logged occurrence does not silently reopen the same period;
 - logging after the rule changed fails;
 - missed occurrences do not silently create duplicates;
-- occurrence date semantics are explicit: the target recommendation is the schedule due date, not silently copying KindBudget’s “time when manual/auto logging happened to run” behavior. KindBudget manual recurring logging also writes the current time as the transaction occurrence time;
+- occurrence date semantics are explicit: the transaction date must be member-confirmed rather than silently copying either the schedule due date or KindBudget’s “time when manual/auto logging happened to run” behavior. KindBudget manual recurring logging writes the current time as the transaction occurrence time; the exact due/today/catch-up default remains an open UX decision;
 - retried member mutations with the same client operation id return the original result rather than duplicating rows, while same-id/different-payload retries refuse;
 
 Backup/import vectors:
