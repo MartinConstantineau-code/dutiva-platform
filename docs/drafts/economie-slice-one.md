@@ -188,12 +188,12 @@ Port these behaviors as core-owned invariants, not UI conventions:
 2. transaction edit reverses only a known previous account effect before applying the new exact effect;
 3. transaction delete reverses only a known exact effect;
 4. a pre/post-reconciliation boundary is never crossed by guessing a missing legacy delta;
-5. new account-to-account transfer entries atomically affect both participating accounts through one durable record, while imported legacy one-sided transfers use only their stored exact primary-account effect;
+5. new account-to-account transfer entries atomically affect both participating accounts through one durable record using the exact asset/liability source/destination delta matrix, while imported legacy one-sided transfers use only their stored exact primary-account effect;
 6. recurring occurrence logging compares the expected schedule state and exact period identity before writing;
 7. category archive never invalidates historical transaction display;
 8. member-initiated mutations carry client operation ids so UI/binding retries are idempotent; same-payload retries return the original result and conflicting reuse refuses;
-8. account archive preserves history and prevents new writes;
-9. backup restore either commits a validated unit or rolls it back; partial external-effect-style batches are not acceptable for a local-only restore;
+9. account archive preserves history and prevents new writes;
+10. backup restore either commits a validated unit or rolls it back; partial external-effect-style batches are not acceptable for a local-only restore;
 10. every import produces deterministic counts, skipped/unsupported counts and stable refusal codes.
 
 Where KindBudget's current behavior is weaker — for example category deletion versus historical coherence — the target should improve rather than copy the weakness. Deviations must be explicit in implementation review.
