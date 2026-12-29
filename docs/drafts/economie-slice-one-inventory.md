@@ -25,7 +25,7 @@ Every other collection is unsupported in slice one, including `profile`, `saving
 ### 2.1 Common fields
 
 - Preserve source record identity through deterministic import ids, preferably a UUIDv5 or equivalent stable id derived from collection plus source document id. Do not use random ids for import: repeat imports must be idempotent.
-- Repeat-import semantics are merge-only: an identical existing imported row is skipped, the same key with different content is a conflict/refusal rather than an overwrite, and rows absent from a later backup are never deleted. Legacy import is not synchronization.
+- Repeat-import semantics are merge-only: an identical existing imported row is skipped, the same key with different normalized financial content is a conflict/refusal rather than an overwrite, and rows absent from a later backup are never deleted. Conflict comparison must exclude import provenance/receipt metadata: the same logical row appearing in both legacy backup formats must not become a false conflict merely because `legacy_source` differs. Provenance should preserve first sighting or append-only source sightings without overwriting row truth. Legacy import is not synchronization.
 - Duplicate source collection/id keys inside one backup are malformed input. They must be counted/refused before import; never let a later row overwrite an earlier row while parsing.
 - Drop the KindBudget `userId` owner value as an authorization/identity fact. The imported rows belong to the new local Économie owner. Do not persist raw owner identifiers as joinable provenance. A slice-one vault is one member's ledger, so backups with different owner identifiers need an explicit warning/refusal/confirmation policy rather than silently merging two people's finances; if cross-import comparison is desired, it needs a privacy-reviewed local mechanism rather than storing the raw legacy identity.
 - Preserve valid `createdAtMillis`/`updatedAtMillis`; invalid or missing timestamps may fall back to import time only when the import receipt records that repair.
@@ -591,7 +591,7 @@ Backup/import vectors:
 - legacy income/card-payment sentinel categories are not inserted as spending-category references;
 - legacy `general` fallback maps to the built-in uncategorized semantic category rather than a user-created English row;
 - apply refuses or re-previews when vault contents changed between preview and confirmation;
-- repeated import idempotency;
+- repeated import idempotency, including the same logical row seen through both legacy backup formats without a false provenance conflict;
 - same source key with changed content refuses rather than overwriting;
 - rows absent or tombstoned in a later backup never delete target rows;
 - imported current balances are not reduced/increased again by replaying historical transaction deltas;
