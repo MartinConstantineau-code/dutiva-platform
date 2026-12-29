@@ -146,6 +146,7 @@ Mapping recommendations:
 6. Preserve compare-check behavior: logging an occurrence requires the expected current schedule state and exact period key; a changed schedule or already-logged period fails atomically. The source compares active state, expected next-due instant, title, amount, entry type, category id/name and account linkage before writing. Économie should compare the full behavior-bearing schedule input, including cadence/anchor as applicable, rather than treating that source subset as sufficient. If Économie derives the next occurrence in the core, it must not copy the fallback that silently uses “now” when a next-due value is absent.
 7. Validate account/category references or report the repair path explicitly.
 8. Editing a recurring rule changes future occurrences only. It must never retroactively rewrite already logged transactions; the compare-check exists precisely so a stale review cannot log under changed terms.
+9. KindBudget skip behavior only advances `nextDueAtMillis`; it records no durable skipped-occurrence outcome, so later audit cannot distinguish a deliberate skip from a missed occurrence and backup round-trip carries only the advanced schedule. Économie should either implement explicit occurrence outcome evidence (recommended) or consciously document this reduced auditability before exposing skip.
 
 ## 3. Budget-calculation policy to port or improve
 
@@ -618,7 +619,7 @@ These still need Batch 1 design review:
 - exact edit constraints for imported legacy one-sided transfers;
 - whether both KindBudget backup formats are in slice one or the signed-in/Firestore format is an explicitly deferred compatibility slice;
 - whether new future-dated ordinary transactions are rejected, imported only as legacy history, or deliberately affect balances immediately as KindBudget does;
-- exact recurring catch-up/occurrence-date UX for missed manual occurrences;
+- exact recurring catch-up/occurrence-date UX for missed manual occurrences and the durable evidence model for skipped occurrences;
 - final validation of the recommended civil-date transaction/recurrence representations and exact import-time epoch conversion, including the unavoidable missing-original-timezone limitation for legacy rows;
 - exact same-day ordering policy for civil-date-only transactions around reconciliation cutoffs;
 - whether recurring refund/income/expense support is enough for slice one and recurring transfer remains explicitly deferred;
