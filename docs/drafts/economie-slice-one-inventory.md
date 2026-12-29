@@ -476,7 +476,7 @@ CREATE TABLE economie_transactions (
   transfer_to_account_delta_minor INTEGER,
   transfer_to_account_id TEXT REFERENCES economie_accounts(id),
   recurring_rule_id TEXT REFERENCES economie_recurring_rules(id),
-  recurring_period_key TEXT,
+  recurring_period_key TEXT CHECK (recurring_period_key IS NULL OR recurring_period_key GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
   legacy_source TEXT,
   legacy_source_id TEXT,
   legacy_linked_debt_id TEXT,
@@ -512,7 +512,7 @@ CREATE TABLE economie_recurring_rules (
   cadence TEXT NOT NULL CHECK (cadence IN ('weekly','biweekly','semimonthly','monthly')),
   next_due_on TEXT NOT NULL CHECK (next_due_on GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
   active INTEGER NOT NULL CHECK (active IN (0,1)),
-  last_logged_period_key TEXT NOT NULL,
+  last_logged_period_key TEXT CHECK (last_logged_period_key IS NULL OR last_logged_period_key GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
   anchor_day_of_month INTEGER NOT NULL CHECK (anchor_day_of_month BETWEEN 0 AND 31),
   legacy_auto_log_enabled INTEGER NOT NULL DEFAULT 0 CHECK (legacy_auto_log_enabled IN (0,1)),
   legacy_source TEXT,
@@ -537,7 +537,7 @@ Important schema-review caveats:
 - SQLite `CHECK` constraints help but do not replace Rust domain validation.
 - The existing store enables SQLite foreign keys; the migration should preserve and verify that behavior.
 - The exact transaction ceiling is still an open product decision. The schema example preserves the stricter ordinary-entry ceiling while allowing transfer rows up to the dedicated card-payment path's 1,000,000,000-cent source ceiling. Import design must not accidentally reject a valid legacy card payment through an oversimplified uniform ceiling.
-- Native recurring-generated transactions should carry `recurring_rule_id`/`recurring_period_key` as exact provenance even though legacy imported transactions cannot because KindBudget never stored that linkage. Duplicate prevention remains the rule state/period compare; deleting a logged occurrence does not silently reopen the period.
+- Native recurring-generated transactions should carry `recurring_rule_id`/`recurring_period_key` as exact provenance even though legacy imported transactions cannot because KindBudget never stored that linkage. Duplicate prevention remains the rule state/period compare; deleting a logged occurrence does not silently reopen the period. `last_logged_period_key` is nullable rather than source-compatible blank string because null is the cleaner target representation of “no occurrence logged yet.”
 - `legacy_*` fields are inert provenance, never active debt/tax/automation behavior. Every importable collection needs the same provenance treatment, not only transactions, so repeat import/audit evidence can distinguish native rows from copied legacy rows even when deterministic ids already prevent duplicates. The pair must be constrained so source and source id are either both present or both absent, with source limited to explicitly supported backup formats.
 - `transfer_to_account_id` is nullable because legacy unlinked transfers exist. Domain creation rules can still require a destination for new target transfers while permitting immutable imported one-sided transfer history.
 - `transfer_to_account_delta_minor` is a design recommendation rather than a settled contract: a general two-account transfer can have opposite-side effects depending on account types, so one stored delta cannot safely describe both sides. Legacy linked card payments that satisfy the dedicated-payment invariants should have their destination effect normalized exactly at import rather than left ambiguous; rows that do not satisfy those invariants are quarantined. That card-payment coincidence must not become the general transfer model.
