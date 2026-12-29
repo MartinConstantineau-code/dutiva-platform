@@ -67,6 +67,7 @@ The first slice includes only these member-visible capabilities:
 
 3. **Budget categories**
    - category creation, rename, monthly exact limit, archive behavior;
+   - budget-limit transfer between categories only if retained as an explicit core operation;
    - monthly budget use computed in the Rust core from exact local-calendar-month transactions, with explicit refund/net-credit semantics;
    - starter categories may be offered, but no gamified reward system.
 
@@ -425,6 +426,7 @@ These should be resolved before or during Batch 1, not silently chosen by implem
 12. **Refund-heavy budget display:** recommend exact signed net arithmetic internally, with presentation flooring/net-credit copy decided explicitly rather than hidden clamping.
 13. **Debt-linked legacy transactions:** recommend preserving linkage only as inert provenance when rows are otherwise supported, or counting them unsupported if implementation review cannot make that boundary exact.
 14. **Reconciliation adjustments:** recommend slice one reconcile the exact balance/cutoff only at first, with any budget-affecting adjustment entered explicitly by the member, unless a safer reviewed adjustment flow is designed.
+15. **Budget-limit transfers:** recommend deferring the bucket-to-bucket limit transfer unless it can be implemented as one small atomic core operation with tests; it is useful but not essential to proving the ledger foundation.
 
 ## 14. Explicit non-decisions
 
