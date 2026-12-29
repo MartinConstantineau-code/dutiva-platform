@@ -5,13 +5,14 @@
 
 ## Current plans
 
-- [Économie slice one](economie-slice-one.md) — accepted active local exact-money ledger migration plan; implementation not yet started.
+- [Économie slice one](economie-slice-one.md) — accepted active local exact-money ledger migration plan; Batch 1 core-domain foundation is implemented and Batch 2 facade/backup/export design is approved.
 - [Économie slice-one inventory](economie-slice-one-inventory.md) — exact source/platform implementation inventory companion for the active migration slice.
+- [Économie backup cryptography review](economie-backup-cryptography-review.md) — completed Batch 1 algorithm/crate selection review; backup implementation evidence remains pending.
 - [Invest calls](invest-calls.md) — active implementation plan; phases 1–4 recorded built, web-view phase pending.
 - [Invest expectation-gap research](invest-expectations.md) — canonical platform port plan for the first expectation research slice.
 - [Deep Invest expectation engine](invest-expectations-deep.md) — active canonical research plan; shadow-model and calibration work remains internal research only.
 - [Tally on the device and on the holder's own model](invest-tally-local.md) — implemented in part; remaining runtime/device verification is explicit.
-- [Library pilot](library-pilot.md) — accepted pilot direction with endpoint/provider decisions open.
+- [Library pilot](library-pilot.md) — approved backup-first, portable PostgreSQL/DLP1 profile; implemented in part with provider/production and client evidence pending.
 - [Mira avatar/video call](mira-avatar.md) — implemented in part; device/runtime verification and open questions remain explicit.
 - [Mira voice](mira-voice.md) — implemented in part; device, service-voice and iOS gaps remain explicit.
 - [Supabase migration](supabase-migration.md) — adapter-first migration plan; not production migration authorization.

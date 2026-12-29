@@ -304,6 +304,7 @@ impl Store {
     }
 
     /// Whether an op is still waiting to be sent.
+    #[cfg(feature = "sync")]
     pub(crate) fn is_pending(&self, op_id: &str) -> Result<bool> {
         Ok(self
             .conn
@@ -355,12 +356,14 @@ impl Store {
         .map_err(Into::into)
     }
 
+    #[cfg(feature = "sync")]
     pub(crate) fn op_confirmed(&self, op_id: &str) -> Result<()> {
         self.conn
             .execute("DELETE FROM outbox WHERE op_id = ?1", [op_id])?;
         Ok(())
     }
 
+    #[cfg(any(test, feature = "sync"))]
     pub(crate) fn op_rejected(&self, op_id: &str, code: &str) -> Result<()> {
         self.conn.execute(
             "UPDATE outbox SET state = 'rejected', error = ?2, attempts = attempts + 1
@@ -370,6 +373,7 @@ impl Store {
         Ok(())
     }
 
+    #[cfg(any(test, feature = "sync"))]
     pub(crate) fn op_attempted(&self, op_id: &str) -> Result<()> {
         self.conn.execute(
             "UPDATE outbox SET attempts = attempts + 1 WHERE op_id = ?1",
@@ -380,6 +384,7 @@ impl Store {
 
     /// Replaces the server copy in one transaction: a sync either lands
     /// whole or not at all.
+    #[cfg(any(test, feature = "sync", feature = "preview"))]
     pub(crate) fn replace_server_rows(
         &mut self,
         accounts: &[ServerAccount],

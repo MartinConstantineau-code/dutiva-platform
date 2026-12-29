@@ -1,6 +1,6 @@
 # Hosted-Supabase decommission runbook
 
-**Status:** active operational procedure; **no product is currently deletion-ready**
+**Status:** active operational procedure; no product has proven full-preservation deletion readiness
 **Package:** [Backend architecture index](../architecture/backend/README.md)
 **Machine-readable matrix:** [supabase-decommission-matrix.json](supabase-decommission-matrix.json)
 **Runtime scaffold:** [backends/compat/README.md](../../backends/compat/README.md)
@@ -27,29 +27,24 @@ select a different, narrower path for every non-HR product:
    test content in the hosted projects worth exporting. The export phases of
    the full-preservation path are therefore optional insurance, not a gate.
 3. **Cost is a configuration choice, never an architectural requirement
-   (refined 2026-12-28, same conversation).** Every product must always
-   have a complete, working zero-cost configuration — no paid always-on
-   server, no paid managed database *is required for anything to function*.
-   Paid services are legitimate convenience substitutions along documented
-   seams, adopted over time at the founder's discretion, and both modes may
-   coexist simultaneously (example: the marketing site may stay on a paid
-   hosting plan for convenience while the personal products run local-first
-   at zero cost). The test is architectural: removing every paid service
-   must degrade convenience, never existence. Under this rule the
-   self-hosted compatibility runtime in `backends/compat/` remains a
-   fallback insurance artifact rather than the critical path.
+   (refined 2026-12-28, same conversation).** This founder decision is now
+   canonical in [ADR-0048](../adr/0048-pricing-cost.md). Paid conveniences
+   may coexist with a complete working zero-cost configuration; the
+   self-hosted compatibility runtime in `backends/compat/` remains fallback
+   insurance rather than the critical path.
 4. **Deletion timing is per-product, after local-first works.** A product's
    hosted project may be deleted once that product demonstrably runs
    local-first with no account and no hosted dependency. Local-only operation
    for a transition period is explicitly acceptable; sync between devices
-   returns later through free-tier or member-owned storage.
+   returns later through supported member-owned or optional managed capabilities under ADR-0048.
 5. **Personal products move toward accountless local-first operation**,
    endorsed by the founder subject to being designed well — the design work
    is part of the Library pilot, not an afterthought.
 
 Under this decision, the live prerequisites before deleting a pre-launch
-hosted project shrink to: **retire active dependencies that would keep
-calling the dead project** (schedulers, crons, webhooks, deployed clients —
+hosted project are: prove the product runs locally without that hosted
+dependency, re-confirm the pre-launch/no-valuable-data premise, and **retire
+active dependencies that would keep calling the dead project** (schedulers, crons, webhooks, deployed clients —
 the invest Vercel cron is the known example) and **confirm nothing
 public-facing depends on it**. The matrix's seven base blockers remain the
 correct criteria *if full behavior preservation is ever required* — for

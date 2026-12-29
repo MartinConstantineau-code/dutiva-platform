@@ -146,6 +146,13 @@ pub enum CoreError {
     /// `not_signed_in`, or `not_ops` (another product).
     #[error("invalid_ops: {0}")]
     InvalidOps(String),
+    /// An Économie change its rules refuse (`economie.rs`): the stable
+    /// `snake_case` code names the exact validation, idempotency, calendar,
+    /// recurrence, budget, backup or ledger rule that failed. The variant is
+    /// feature-gated because only Économie builds can produce it.
+    #[cfg(feature = "economie")]
+    #[error("invalid_economie: {0}")]
+    InvalidEconomie(String),
     /// The database key is wrong, or the file is not a Dutiva database.
     #[error("store_locked")]
     StoreLocked,

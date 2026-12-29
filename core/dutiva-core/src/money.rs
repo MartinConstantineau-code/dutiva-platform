@@ -161,6 +161,7 @@ pub(crate) fn normalize_member_number(input: &str, fractional: bool) -> Option<S
 /// before this conversion.
 #[cfg(any(
     feature = "checkups",
+    feature = "economie",
     feature = "hr_workspace",
     feature = "ops_workspace",
     feature = "press_workspace"
@@ -214,6 +215,7 @@ mod tests {
 
     #[cfg(any(
         feature = "checkups",
+        feature = "economie",
         feature = "hr_workspace",
         feature = "ops_workspace",
         feature = "press_workspace"

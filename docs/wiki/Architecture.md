@@ -1,7 +1,10 @@
 # Architecture
 
-Back to [Home](Home.md). The reasoning behind every choice here is in
-[ADR-0043](../adr/0043-platform-public-surface.md).
+Back to [Home](Home.md). This page records the current platform layering.
+[ADR-0043](../adr/0043-platform-public-surface.md) governs the public surface;
+[ADR-0045](../adr/0045-local-first-storage-backend.md) governs the
+[backend target](../architecture/backend/architecture.md). The latter is
+not implied to be implemented by the compatibility diagram below.
 
 ## Layers
 
@@ -19,7 +22,7 @@ Back to [Home](Home.md). The reasoning behind every choice here is in
                  core/dutiva-sqlcipher
    SQLCipher 4.20 (SQLite 3.54.1) + libtomcrypt 1.18.2, static, no OpenSSL
                          │ HTTPS (ureq 3)
-                 Supabase, one project per product
+                 Hosted Supabase compatibility backend
    GoTrue (sign-in) · PostgREST (reads, RLS) · edge functions (writes)
 ```
 
@@ -32,8 +35,11 @@ Architecture rules):
 2. **The core stays portable.** No UI toolkit, platform SDK or binding
    generator inside `dutiva-core`. Bindings are adapters, and neither
    adapter holds a rule.
-3. **The server writes verdicts.** Clients record and read; the server
-   computes balances and decides whether an entry is accepted.
+3. **Shared/external verdicts have server authority.** For example, the
+   existing hosted Invest settlement path computes authoritative balances
+   and decides admission server-side. The core owns deterministic private
+   local records and calculations under ADR-0045; an ordinary sync receipt
+   does not grant shared/external authority.
 4. **Money is fixed-precision decimal**, carried as text across every
    boundary (UI, database, wire). No amount passes through a float.
 

@@ -2,14 +2,20 @@
 
 **Status:** accepted
 **Date:** 2026-12-29
-**Consolidates:** ADR-0006, ADR-0033, and cost/access portions of product records.
+**Consolidates:** ADR-0006, ADR-0033, cost/access portions of product records, and the founder’s refined infrastructure-cost decision of 2026-12-28.
 **Implementation status:** decision truth only; see wiki and validation for current state
 
 ## Decision
 
 ### 1. Meaningful free use
 
-Products should provide meaningful free or on-device use where feasible. A person must be able to understand and evaluate the product without artificial dependency on paid cloud infrastructure when local/device capability can satisfy the need.
+**Cost is a configuration choice, never an architectural requirement.** Products should provide meaningful free or on-device use where feasible; trial and pricing terms remain product-specific and do not change the infrastructure rule below.
+
+Every product must have a complete, working zero-cost configuration: no paid always-on server, managed database or other paid infrastructure may be an unavoidable dependency. Paid conveniences may coexist with that configuration along documented, replaceable seams, at the founder's discretion. Removing paid infrastructure may degrade convenience, capacity or availability, never the existence of the product.
+
+For inherently shared capabilities, the zero-cost deployment may use supported member/organization-operated infrastructure where appropriate; this is not a promise that third-party services, hardware, connectivity or unlimited hosted usage are free. Accountless personal use is first-class where shared authority is not required. The supported configuration and any unavailable capabilities must be described honestly. A provider free tier is an optional deployment choice, not an architecture guarantee.
+
+This incorporates the refined 2026-12-28 decision recorded in the [decommission runbook](../operations/supabase-decommission-runbook.md).
 
 ### 2. Safety is never sold
 
@@ -25,7 +31,7 @@ Entitlements and usage allowances are enforced server-side where server capabili
 
 ### 5. Cost ceilings and sustainability
 
-Dutiva-hosted expensive capabilities require explicit cost ceilings, capacity controls, entitlement rules and operational evidence. Invitation, waitlist or paid limitation may be temporary cost controls; they must not be represented as permanent architecture unless explicitly decided.
+Dutiva-hosted capabilities require explicit capacity/quota and cost ceilings, degradation and exit paths, and operational evidence proportional to risk; paid substitutions require explicit approval and may not displace the zero-cost configuration. Invitation, waitlist or paid limitation may be temporary cost controls; they must not be represented as permanent architecture unless explicitly decided.
 
 ### 6. Simple product-specific pricing
 
@@ -63,3 +69,4 @@ Cost pressure is never a justification for merging product databases, identities
 | ADR-0006 | Durable free/safety/entitlement/cost-ceiling principles absorbed; stale commercial details superseded. |
 | ADR-0033 | Pricing principles carried forward; exact prices/plans externalized. |
 | Product ADRs | Access/invite/cost details subordinated to this record and product-specific evidence. |
+| Founder decision, 2026-12-28 (decommission runbook) | Complete zero-cost configuration with optional paid convenience; supersedes the earlier absolute free-tier-only constraint. |

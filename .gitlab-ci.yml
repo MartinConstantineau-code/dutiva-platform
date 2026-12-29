@@ -370,7 +370,7 @@ gates-rust-features:
   - if: '$DUTIVA_LOCAL_RUNNER == "1" && $CI_COMMIT_TAG'
   parallel:
     matrix:
-    - SHARD: [shared, invest, wellness, hr, careers, press, ops, sentinel, library]
+    - SHARD: [shared, invest, wellness, hr, careers, press, ops, sentinel, library, economie]
   script:
   - tool/run_scoped.sh rust-product "$SHARD" tool/check_product_features.sh "$SHARD"
 

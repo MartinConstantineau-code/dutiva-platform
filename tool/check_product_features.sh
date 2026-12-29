@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Proves each product's umbrella core feature composes on its own
-# (ADR-0031): no hidden dependency on another product's module.
+# (ADR-0031): no hidden dependency on another product's module. Économie's
+# approved UniFFI deferral means its shard checks core/Flutter composition
+# without inventing an unused native adapter surface.
 #
 #   tool/check_product_features.sh           # shared checks plus every product
 #   tool/check_product_features.sh shared    # foundation/preview/aggregate checks
@@ -12,7 +14,7 @@
 # product compilation while still failing open to the full list.
 set -euo pipefail
 
-products=(invest wellness hr careers press ops sentinel library)
+products=(invest wellness hr careers press ops sentinel library economie)
 raw="${1:-${DUTIVA_PRODUCT_FEATURE_SHARDS:-all}}"
 raw="${raw//[[:space:]]/}"
 
@@ -30,7 +32,7 @@ else
   IFS=',' read -r -a requested <<<"$raw"
   for item in "${requested[@]}"; do
     case "$item" in
-      shared|invest|wellness|hr|careers|press|ops|sentinel|library) ;;
+      shared|invest|wellness|hr|careers|press|ops|sentinel|library|economie) ;;
       *) usage ;;
     esac
   done
@@ -127,8 +129,12 @@ check_product_shard() {
       --lib product_surface
   fi
 
-  echo "== dutiva-uniffi/native: $product"
-  cargo check -q -p dutiva-uniffi --no-default-features --features "$product,preview"
+  if [[ "$product" != economie ]]; then
+    echo "== dutiva-uniffi/native: $product"
+    cargo check -q -p dutiva-uniffi --no-default-features --features "$product,preview"
+  else
+    echo "== dutiva-uniffi/native: economie deferred (no native companion surface)"
+  fi
 
   if [[ "$product" == invest ]]; then
     check_invest_binding_surface

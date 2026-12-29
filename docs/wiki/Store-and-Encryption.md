@@ -149,13 +149,23 @@ one transaction. A file whose `user_version` is **newer** than the app's
 `SCHEMA_VERSION` is refused (`Store("schema_newer_than_app")`) rather
 than risk corrupting it.
 
-To change the schema: append a batch to `MIGRATIONS` and never edit a
+To change the legacy schema: append a batch to `MIGRATIONS` and never edit a
 batch that has shipped. `SCHEMA_VERSION` is derived from
-`MIGRATIONS.len()`, so adding the batch is the only version change.
+`MIGRATIONS.len()`, so adding the batch is the only version change. Existing
+products remain on this linear compatibility path.
+
+Économie is the first product-scoped composition. It reuses this encrypted
+connection hardening but not the legacy global migration chain: ordered
+append-only migrations carry a product namespace, one-based contiguous
+version and SHA-256 checksum, and applied rows live in
+`dutiva_schema_migrations`. Opening refuses a newer, noncontiguous or
+checksum-mismatched product schema. New composable product schemas use that
+mechanism; existing product migration files and `user_version` behavior do
+not change merely because the infrastructure exists.
 
 ## Wipe
 
-`Store::wipe` deletes the rows in every product table in the final schema,
+`Store::wipe` deletes the rows in every product table in the final legacy schema,
 including assistant proposals, privacy/vault state, and Library's shelf,
 hosted sync/upload/rewrite, collection, membership, search and chunk tables.
 A store regression enumerates the migrated database's tables and requires the
@@ -167,7 +177,16 @@ different-account sign-in instead because device-only or unsynced records can
 be the only copy; erasing them is never a sign-in side effect. Library's
 self-serve erasure uses the wipe only after the hosted operation is committed
 or accepted, then rekeys the empty SQLCipher store to a fresh random library
-key. Because `secure_delete` is on, rows deleted by an explicit wipe are
+key. For a scoped Économie store, wipe instead enumerates the product schema's own
+tables and deletes member rows while preserving `dutiva_schema_migrations`;
+schema state is not member data. When the namespace uses the vault-identity
+convention, wipe rotates that random identity in the same transaction rather
+than retaining pre-erasure recovery lineage. The scoped composition may also
+supply a wipe seed hook; Économie uses it to restore the non-member semantic
+uncategorized fixture so the empty vault remains structurally usable. The
+table names come from SQLite's schema, never member input.
+
+Because `secure_delete` is on, rows deleted by an explicit wipe are
 overwritten in the file.
 
 ## What is on disk

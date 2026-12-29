@@ -1,10 +1,12 @@
 # Supabase migration plan
 
-**Status:** draft implementation plan under accepted ADR-0045 (consolidated 2026-12-29)
+**Status:** active staged implementation plan under accepted ADR-0045 (reconciled 2026-12-29)
+**Authority:** execution sequencing, not new decision, implementation or production authorization.
 **Package:** [Backend architecture index](../architecture/backend/README.md)
 **Decision record:** [ADR-0045](../adr/0045-local-first-storage-backend.md) (successor to archived ADR-0040)
 **Target architecture:** [backend target architecture](../architecture/backend/architecture.md)
-**Documentation impact:** [Supabase migration documentation audit](../architecture/backend/supabase-migration-audit.md)
+**Historical context:** [Supabase migration documentation audit](../architecture/backend/supabase-migration-audit.md)
+**Operational deletion gates:** [decommission runbook](../operations/supabase-decommission-runbook.md)
 
 ## Contents
 
@@ -19,12 +21,14 @@
 - [9. Done means](#9-done-means)
 
 This plan moves the platform away from Supabase as the backend center under
-the accepted ADR-0040 direction without pretending the current product backends
+the accepted ADR-0045 direction without pretending the current product backends
 can simply be switched off. It is adapter-first, evidence-gated and
-product-specific. Until a phase is complete, the current Supabase projects
-remain live compatibility backends. Their present
-managed cost/shape is a legacy migration condition, not evidence that the
-target architecture permits permanent paid database dependence.
+product-specific. Existing hosted projects are compatibility backends until
+their product-specific dependencies are retired; Library has no hosted
+project. Infrastructure cost follows [ADR-0048](../adr/0048-pricing-cost.md).
+The [decommission runbook](../operations/supabase-decommission-runbook.md)
+distinguishes the approved pre-launch deletion path from full preservation;
+HR remains protected. No deletion or deployment is authorized by this plan.
 
 ## 1. Migration principles
 
@@ -38,10 +42,11 @@ target architecture permits permanent paid database dependence.
    replicate plaintext more broadly.
 4. **No hidden fallback.** A member choosing local or own-cloud operation
    must not silently become a Dutiva-managed user.
-5. **No free-tier lock-in or silent upgrade.** A managed free tier can host a
-   constrained capability, never the only copy of member data or the only path
-   to export. Growth beyond the tier stops, moves or is redesigned; it never
-   silently becomes paid database dependence.
+5. **No mandatory paid infrastructure or hidden upgrade.** Maintain the
+   zero-cost configuration required by ADR-0048; hosted quotas and cost
+   ceilings require an explicit degradation/exit path. Paid convenience
+   substitutions are allowed only by explicit choice, never the only copy
+   of member data or route to export.
 6. **Product isolation stays.** Cost reduction never becomes a reason for a
    shared auth pool, shared database or cross-product identifier.
 7. **Backward compatibility is explicit.** Existing clients either keep a
@@ -59,7 +64,7 @@ target architecture permits permanent paid database dependence.
 | Identity | Accountless mode, product-local identity abstraction, own/organization identity configuration | Identity capability matrix per product |
 | Control planes | Product-specific verdict/audit/multi-user requirements | Written verdict inventory for every product |
 | Product migration | Per-product cutover, rollback, export/import and user communication | Library pilot plan, then personal products, then business products |
-| Operations | Cost ceilings, monitoring, free-tier evidence, incident/runbook, decommission | Managed-capability register |
+| Operations | Cost/quota ceilings, monitoring, provider evidence, incident/runbook, decommission | Managed-capability register |
 
 ## 3. Phases
 
@@ -68,8 +73,8 @@ target architecture permits permanent paid database dependence.
 **Goal:** turn the direction into exact product requirements before writing
 migration code.
 
-- Accept, amend or reject ADR-0040. **Done:** ADR-0040 was accepted on
-  2026-12-26.
+- Establish controlling decisions. **Done:** active ADR-0045, ADR-0046,
+  ADR-0048 and ADR-0055 carry the accepted direction; ADR-0040 is archived.
 - Inventory every edge function, RPC, table, cron, bucket, webhook, auth use,
   push token store, billing entitlement and public route by capability.
   **Initial static inventory done:** [Phase 0 managed-backend inventory](../validation/phase0-managed-backend-inventory.md)
@@ -78,7 +83,7 @@ migration code.
 - Classify each as: removable, localizable, ciphertext-syncable,
   member/organization controllable, managed-only, or unresolved.
 - Inventory verdicts separately from ordinary replicated rows.
-- Define the first supported bring-your-own-cloud profile.
+- **Done:** Library’s first bring-your-own-cloud profile and pairing approach are recorded in ADR-0055; remaining pilot choices are in the [Library pilot plan](library-pilot.md).
 - Decide which products support accountless use and which features remain
   account-only.
 
@@ -110,7 +115,7 @@ facades.
 
 **Goal:** make backend replacement testable.
 
-Build one disposable harness that can run against:
+Library has an implemented local conformance runner and vectors; its exact scope and limits live in the [Library conformance design](../architecture/backend/library-sync-conformance.md). Reuse that pattern for other product contracts rather than restarting the Library work. Extend disposable coverage as applicable against:
 
 - the current Supabase adapter;
 - a loopback member-controlled sync endpoint;
@@ -130,7 +135,7 @@ Required cases include:
 - redirect attempts on credentialed endpoints;
 - oversized request/response bodies;
 - export and erasure after uncertain commit;
-- managed-service outage and free-tier ceiling simulation.
+- managed-service outage and quota/cost ceiling simulation.
 
 **Exit evidence:** adapters cannot be merged unless they pass the same suite;
 failures are deterministic and product-readable.
@@ -140,21 +145,23 @@ failures are deterministic and product-readable.
 **Goal:** prove encrypted object storage plus backend-neutral sync on the
 product already closest to the target.
 
-Library is first because ADR-0028 already requires end-to-end encryption,
-member-owned S3-compatible storage, device-only use and ciphertext-only hosted
-metadata. The pilot should not broaden plaintext visibility.
+Library is the first portable-backend pilot under ADR-0055. The approved
+shape is encrypted object backup/restore first, followed by immutable
+ciphertext objects and a small portable PostgreSQL sync endpoint using DLP1
+pairing. The pilot must not broaden plaintext visibility. The [Library pilot
+plan](library-pilot.md) is the single place for progress, detailed gates and
+remaining implementation decisions.
 
 Pilot scope:
 
-1. Finish the precise inventory of what hosted Library currently needs beyond
-   object storage: auth, device registration, upload manifests, object ledger,
-   revision feed, quota, lifecycle sweep and erasure receipts.
-2. Decide whether multi-device ordering requires a small sync service or can
-   be represented safely enough with object-store primitives plus client-side
-   serialization. Do not pretend eventual object-store listing is a database
-   transaction.
-3. Build the first member-controlled endpoint profile for ciphertext metadata
-   and object operations.
+1. **Done:** [Library capability inventory](../validation/library-pilot-inventory.md)
+   established that object storage alone is not full multi-device sync.
+2. **Decided:** portable PostgreSQL endpoint, DLP1 authentication and backup-first
+   sequencing per ADR-0055.
+3. Complete the approved member-controlled endpoint, its remaining hardening,
+   provider and client evidence after backup/restore milestones. The pilot
+   plan and [conformance design](../architecture/backend/library-sync-conformance.md)
+   delimit what local evidence proves.
 4. Keep Dutiva-hosted sync optional and constrained; the member's own endpoint
    is not second-class.
 5. Prove second-device activation, recovery code use, interrupted upload,
@@ -200,7 +207,7 @@ For every managed capability, write a register entry:
 - data classes stored;
 - why member/organization-controlled infrastructure cannot provide it;
 - plaintext exposure;
-- provider free-tier ceiling and alert threshold;
+- provider quota/cost ceiling, alert threshold and zero-cost configuration;
 - degradation behavior;
 - backup/export/erasure behavior;
 - adapter/implementation;
@@ -314,9 +321,9 @@ per capability when that capability no longer depends on Supabase.
 
 ## 6. Operational requirements before production use
 
-- a managed-capability register with owner, provider free-tier ceiling, data
+- a managed-capability register with owner, provider quota/cost ceiling, data
   class and retirement path;
-- alerting before free-tier or budget exhaustion;
+- alerting before quota or budget exhaustion;
 - incident states written in English and French;
 - backup/restore drills for managed control planes;
 - support runbooks distinguishing Dutiva-managed, member-operated and
@@ -335,37 +342,30 @@ per capability when that capability no longer depends on Supabase.
 | Ordering host forks or rolls back device views | Devices converge to different states despite valid ciphertext | Explicit fork/rollback threat model, chained ordering evidence or fail-closed reconciliation, adversarial conformance drills |
 | Member-run endpoints are unreliable | Sync appears broken; support burden rises | Plain setup/tests, explicit ownership copy, graceful offline queue, no hidden fallback |
 | Organization control planes become custom forks | Upgrade and security patch failure | One versioned supported package/configuration; no per-customer source forks |
-| Managed free tier disappears or changes | Product capability fails unexpectedly | Adapter replaceability, export path, ceiling alerts, retirement rehearsal |
+| Provider terms, quota or cost changes | Hosted convenience fails unexpectedly | ADR-0048 zero-cost configuration, adapter replaceability, export path, ceiling alerts, retirement rehearsal |
 | Migration exposes plaintext | Privacy regression | Ciphertext-by-default protocol, migration review, no plaintext widening gate |
 | Verdict authority becomes ambiguous | Client or sync endpoint writes consequential state | Explicit verdict inventory; fail closed until authority is named |
 | Auth migration creates cross-product correlation | Violates ADR-0046 | Product-local identities by default; pairwise/no-consolidation safeguards remain separate |
 | Legacy clients write through old direct paths | Conflict with new ordering/admission | Fail closed or compatibility adapter with explicit cutover ordering |
-| Free-tier quota exhaustion looks like product failure | Members lose trust | Degraded bilingual states, local-first continuity, clear sync status |
+| Quota or budget exhaustion looks like product failure | Members lose trust | Degraded bilingual states, local-first continuity, clear sync status |
 | Protocol version skew fragments devices | Permanent conflicts or rollback | Version negotiation, minimum-supported-version errors, migration manifests |
 
 ## 8. Immediate next actions
 
-1. **Done:** founder accepted ADR-0040 on 2026-12-26; its open questions
-   remain implementation decisions rather than acceptance blockers.
-2. **Technical answer documented:** the [Library pilot inventory](../validation/library-pilot-inventory.md)
-   records that object storage alone is sufficient only for immutable
-   ciphertext artifacts or a deliberately narrowed single-writer/manual mode,
-   not for full multi-device Library sync.
-3. **Pilot direction approved:** the founder approved object storage plus a
-   small sync endpoint as the first full bring-your-own-cloud target, with
-   object-only encrypted backup/export implemented first; see the
-   [Library pilot preparation](library-pilot.md). Endpoint ownership,
-   identity/pairing, credential custody, provider and retention decisions
-   remain open.
-4. **Library review done:** use the [Library pilot hosted-capability inventory](../validation/library-pilot-inventory.md)
-   as the Library implementation baseline. Heuristic classifications for other
-   products in the [Phase 0 managed-backend inventory](../validation/phase0-managed-backend-inventory.md)
-   still need product-specific review before use as implementation truth.
-5. Implement and validate the object-only encrypted backup/export milestone;
-   then write the portable synchronization protocol specification and golden
-   vectors before refactoring interactive sync in the core.
-6. Keep this package marked draft until the remaining endpoint, accountless-use
-   and product-classification decisions are made.
+1. **Decisions settled:** active ADRs control the backend, identity, cost and
+   Library pilot direction. Do not reopen the approved first profile.
+2. **Library evidence:** follow the [Library pilot plan](library-pilot.md).
+   Backup/export and restore primitives, DLS1/DLP1 contracts, canonical vectors
+   and disposable endpoint conformance exist in part; real provider,
+   client integration and production hardening are not established by that
+   evidence.
+3. Validate remaining pilot gates before expanding interactive sync.
+4. Review the heuristic [Phase 0 managed-backend inventory](../validation/phase0-managed-backend-inventory.md)
+   per product; establish capability/authority inventories and choose subsequent
+   migration scope when needed.
+5. Follow the decommission runbook's per-product gates. Local-only transition
+   is accepted for pre-launch non-HR products; full preservation applies
+   when its premises require it. This plan does not approve deletion.
 
 ## 9. Done means
 

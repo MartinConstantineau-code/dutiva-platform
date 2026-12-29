@@ -80,7 +80,7 @@ esac
 # shard. Shared core/workspace inputs resolve every product conservatively;
 # resolver errors leave the variable unset, which means the full sweep.
 if [[ "$mode" == --quick ]]; then
-  products=(invest wellness hr careers press ops sentinel library)
+  products=(invest wellness hr careers press ops sentinel library economie)
   affected_products=()
   product_scope_failed=false
   for product in "${products[@]}"; do

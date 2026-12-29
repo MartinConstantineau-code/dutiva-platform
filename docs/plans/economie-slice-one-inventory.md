@@ -334,7 +334,7 @@ Existing key infrastructure is already compatible with an accountless product in
 ### 6.7 Rust dependency consequences
 
 - Recurrence is calendar behavior, not fixed-duration arithmetic. `jiff` is already the repository's IANA-calendar dependency and is optional; `economie` will likely need `dep:jiff` rather than introducing another date/time ecosystem. The core already has `member_zone.rs` documenting device/IANA-zone resolution and date-line/DST behavior, plus zone-aware test patterns. Économie should reuse or extend that pattern rather than create parallel calendar utilities. Financial recurrence must not silently fall back to a fixed offset when an IANA zone is required for correct month/semimonthly behavior; lack of zone information should be an explicit degraded/refused state. Hidden local-time behavior remains risky in browser/Wasm, so bindings must make the zone visible to tests.
-- KindBudget-compatible backup decryption requires PBKDF2-HMAC-SHA256 and AES-256-GCM. Those algorithms are compatibility requirements; substituting XChaCha20-Poly1305 or another preferred primitive would simply fail to open legacy backups. The current core already uses optional `chacha20poly1305` for Shelf encryption and optional `sha2` elsewhere, but has no approved Économie AES-GCM/PBKDF2 composition. Native Économie backup cryptography must explicitly weigh reusing the importer composition against following the platform's existing authenticated-encryption convention. Exact crate selection is a Batch 1 cryptography review item and must pass the repository's dependency-security gate.
+- KindBudget-compatible backup decryption requires PBKDF2-HMAC-SHA256 and AES-256-GCM. Those algorithms are compatibility requirements; substituting XChaCha20-Poly1305 or another preferred primitive would simply fail to open legacy backups. The current core already uses optional `chacha20poly1305` for Shelf encryption and optional `sha2` elsewhere, but has no approved Économie AES-GCM/PBKDF2 composition. Native Économie backup cryptography must explicitly weigh reusing the importer composition against following the platform's existing authenticated-encryption convention. Exact crate selection is completed in [the backup cryptography review](economie-backup-cryptography-review.md); implementation must still pass the repository's dependency-security, vector and benchmark gates.
 - Random IDs can use the existing `uuid` dependency, including deterministic UUIDv5 for import ids.
 - Decimal-input exactness should build on the existing core `money.rs` primitives: shared English/French member-number normalization, strict decimal-text parsing and exact wire formatting already exist with tests. Do not write a second parser in the Économie adapter or Flutter UI. `parse_cash_amount` itself is not automatically the right entry point because its existing positivity/scale/ceiling contract serves current cash-entry callers and does not encode KindBudget's type-dependent minor-unit ceilings; reuse the shared normalization/exact-decimal conversion path while applying Économie's own checked minor-unit bounds.
 - `rust_decimal` already exists in the core, but it is a representation/library choice rather than permission for repeated conversion. If Économie stores integer minor units, decimal-to-minor-unit conversion must happen once through checked scale/exponent logic.
@@ -780,41 +780,29 @@ Human-readable export vectors:
 
 ## 11. Remaining implementation-level unknowns
 
-Batch 1 founder design review resolved the major architecture boundaries. These remain implementation, copy, fixture or later-batch validation details rather than unresolved founder-level direction:
+Batch 1 founder design review resolved the major architecture boundaries, and Batch 2 founder design review resolved facade paging/presentation, native-backup payload/coverage/limits, CSV shape/columns and artifact receipt lifecycle. These remain implementation, copy, fixture or later-batch validation details rather than unresolved founder-level direction:
 
-- precise Économie wrapper/tests around existing `money.rs` decimal-boundary primitives and exact integer minor-unit conversion;
-- exact backup cryptography crate choice and zeroization expectations;
-- final passphrase representation across Rust/UniFFI/Flutter, including whether arbitrary UTF-16 code-unit sequences must be supported or explicitly documented as outside compatibility evidence; User-visible string length bounds need the same explicit unit contract across Dart UTF-16, Rust Unicode scalar/text and SQLite `length()` semantics rather than three accidental limits;
-- whether any concrete companion/native surface justifies activating native UniFFI scaffolding; the approved default is Flutter/frb only;
+- final passphrase representation across Rust/flutter_rust_bridge/Dart, including whether arbitrary UTF-16 code-unit sequences must be supported or explicitly documented as outside compatibility evidence; user-visible string length bounds need the same explicit unit contract across Dart UTF-16, Rust Unicode scalar/text and SQLite `length()` semantics rather than three accidental limits;
 - whether browser persistence is part of the first executable milestone or a follow-on validation milestone;
 - exact platform-by-platform app-lock/passkey capability matrix and passkey-PRF recovery evidence;
 - exact product copy for unsupported-import collections in English and French;
 - exact implementation/copy for vault-local owner-comparison pseudonyms, including multiple owners inside one backup, unknown owners and repeated-import confirmation receipts;
-- exact category rename/display semantics for historical transactions and recurring rules when both an id and denormalized label exist;
 - exact active mood UX copy/filtering semantics; valid imported legacy expense mood tags remain visible as exact historical member-entered tags rather than mere hidden provenance;
 - exact preview wording and future migration handling for inert debt-linkage provenance;
 - exact reconciliation follow-up UX copy/flow ordering, including how the member chooses missing backdated entries versus an aggregate adjustment and how duplicate adjustment creation is prevented;
 - exact default-account device-local lifecycle: platform namespace, stale-reference clearing after archive/erasure/restore and whether the preference is shared across form factors on one device;
-- exact treatment of archived accounts/categories in current summaries, historical month views, pickers and backup/export;
 - exact ordinary-entry versus transfer/card-payment amount ceilings, including valid legacy rows above the ordinary-entry ceiling;
-- exact implementation validation of the approved destination-delta storage model and legacy card-payment admission invariants, while preserving the approved asset/liability transfer matrix above;
-- exact edit constraints for imported legacy one-sided transfers;
+- exact legacy card-payment admission invariants and imported one-sided transfer edit constraints, while preserving the approved asset/liability transfer matrix above;
 - implementation feasibility evidence for supporting both approved KindBudget backup formats in the same importer, especially real signed-in/local fixtures; real legacy local-backup fixture breadth is also unresolved because canonical-shape validation may reject older missing-field payloads even when exact-money migration succeeds;
 - exact implementation evidence for the approved future-date boundary: new ordinary future-dated entries are rejected, while valid legacy future-dated history/import behavior and any balance effects are explicitly counted and tested rather than accidentally copying KindBudget;
 - exact review-item presentation/copy for ambiguous recurring occurrences and automatic catch-up summaries;
 - whether imported `last_logged_period_key` is materialized as a transaction-less legacy occurrence-outcome row or remains rule-field compatibility evidence for duplicate prevention;
 - final validation of the recommended civil-date transaction/recurrence representations and exact import-time epoch conversion, including the unavoidable missing-original-timezone limitation for legacy rows;
-- exact same-day ordering/refusal policy for civil-date-only transactions around reconciliation cutoffs, including legacy synthetic-noon instants;
-- whether recurring refund/income/expense support is enough for slice one and recurring transfer remains explicitly deferred;
 - exact effective-dated allocation correction UX, including whether editing a past effective month requires additional warning/audit evidence and how one-month-only temporary adjustments are represented;
 - the later multi-currency activation design: supported currency registry/exponents, currency-grouped budget presentation and exact cross-currency transfer/conversion representation;
-- exact arithmetic-expression grammar/rounding-confirmation UX and the precise Rust exact-rational or decimal representation used before final minor-unit admission;
+- exact arithmetic-expression rounding-confirmation UX copy;
+- exact plaintext-export warning, tax-aggregate label and platform save/share/discard wording in English and French;
 - exact presentation semantics for refund-heavy net credits in monthly budget use and uncategorized/no-limit versus explicit-zero budget display;
 - whether starter categories are semantic built-ins or one-time localized user rows, how starter seeding remains idempotent across restore/import and whether starter templates create effective allocations or classification-only categories;
-- exact human-readable CSV column set/period selection, plaintext warning copy and aggregate labels for active/imported tax-review metadata;
-- exact export receipt lifecycle across core byte generation and platform file-save confirmation;
-- native Économie backup size/row limits and whether they should exceed KindBudget's 8/16 MiB and 5,000-record compatibility caps after measurement;
-- exact native backup coverage for operation-idempotency rows and historical import/restore/export receipts;
-- exact vault-identity migration behavior if future backup versions predate identity metadata, plus precise member copy for same-vault recovery versus confirmed different-vault merge;
-- exact tombstone subject scope beyond transactions, backup conflict presentation and future sync onboarding semantics for pre-sync tombstones;
+- exact vault-identity migration behavior if future backup versions predate identity metadata, plus precise member copy for same-vault recovery versus confirmed different-vault merge; backup conflict presentation and future sync onboarding semantics for pre-sync transaction tombstones;
 - whether local-document and signed-record backups use stable identical row ids for the same logical row; if not, cross-format idempotency needs a carefully bounded logical fingerprint or member-confirmed matching rule rather than falsely assuming id stability.

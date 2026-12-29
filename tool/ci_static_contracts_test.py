@@ -281,7 +281,7 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn('- tool/gates.sh --rust-workspace\n', rust)
         rust_features = ci_job(ci, 'gates-rust-features')
         self.assertIsNotNone(rust_features)
-        self.assertIn('SHARD: [shared, invest, wellness, hr, careers, press, ops, sentinel, library]', rust_features)
+        self.assertIn('SHARD: [shared, invest, wellness, hr, careers, press, ops, sentinel, library, economie]', rust_features)
         self.assertIn('- tool/run_scoped.sh rust-product "$SHARD" tool/check_product_features.sh "$SHARD"\n', rust_features)
         self.assertIn('changes: *gates-rust-changes', rust_features)
         generated = ci_job(ci, 'gates-generated-strings')

@@ -56,8 +56,14 @@ them belongs in this repository, not in the legacy source repositories.
 2. **The core stays portable.** No UI toolkit, platform SDK or binding
    generator inside `dutiva-core`. Bindings are adapters in `bindings/`.
    Anything heavy sits behind a Cargo feature so watches can leave it out.
-3. **The server writes verdicts.** Clients draft, read and record; they
-   never compute or write a verdict.
+3. **The core owns private outcomes; named control planes write shared or
+   external verdicts.** Follow the content, ordering and verdict authorities
+   in [ADR-0045](docs/adr/0045-local-first-storage-backend.md). Client-side
+   computations cannot grant shared balances, entitlements or external
+   consequential authority. Deterministic private local calculations and
+   records remain core-owned. Infrastructure follows
+   [ADR-0048](docs/adr/0048-pricing-cost.md): a working zero-cost configuration
+   remains available; paid substitutions are optional and explicit.
 4. **Memory records carry provenance, scope, consent and expiry.** A
    model-proposed memory stays a draft until the person confirms it.
    [ADR-0047](docs/adr/0047-ai-speech-autonomy.md) leaves Press memory

@@ -69,8 +69,10 @@ tool/                        Repo scripts: gates.sh (every check below, the same
 ```
 
 Backend source lives in [`backends/`](backends/README.md) by product,
-preserving isolated Supabase projects and the existing HR/Careers exception.
-The verified production cutover is complete; the product repositories remain
+preserving database/authorization isolation and the existing HR/Careers
+compatibility exception. The source-consolidation cutover is complete; that
+does not mean the backend-neutral migration is complete. ADR-0045 governs
+the target and ADR-0048 governs cost. The product repositories remain
 historical backend evidence and frontend/content inputs. `docs/devin/` holds
 reusable session orientation; `docs/devin/archive/` contains historical task
 briefs. Backend target architecture lives in

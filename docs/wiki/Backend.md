@@ -12,9 +12,13 @@
 - [Status](#status)
 - [Planned](#planned)
 
-Back to [Home](Home.md). Each product keeps its own Supabase project:
-Postgres with row-level security, GoTrue for sign-in, and Deno edge
-functions. There is no backend rebuild or merged database. Since the
+Back to [Home](Home.md). This page describes current implementation and
+compatibility state, not the [accepted backend target](../architecture/backend/architecture.md).
+Existing hosted projects use Postgres with row-level security, GoTrue
+for sign-in and Deno edge functions; HR/Careers has its recorded shared
+project, and Library has no hosted project. Supabase is a compatibility
+backend, not a mandatory future dependency. There is no merged product
+database. Since the
 verified production cutover recorded in
 [`backend-cutover-verification.md`](../validation/backend-cutover-verification.md),
 product-owned backend source lives in this repository under `backends/`:

@@ -40,6 +40,7 @@ pub mod money;
 
 /// Whether Dutiva's cloud AI answers. Off since 2026-11-28 (the founder);
 /// the core's own tests run with it on so server paths stay covered.
+#[allow(dead_code)] // feature-dependent product surfaces use this build fact
 pub(crate) const CLOUD_AI: bool = cfg!(test);
 
 /// Exact source of the browser own-endpoint transport worker. Hidden because
@@ -51,6 +52,12 @@ pub const OWN_TRANSPORT_WORKER_JS: &str = include_str!("own_transport_worker.js"
 pub mod checkin;
 #[cfg(all(feature = "habits", feature = "sync"))]
 pub mod days;
+#[cfg(feature = "economie")]
+pub mod economie;
+#[cfg(feature = "economie")]
+pub mod economie_backup;
+#[cfg(feature = "economie")]
+pub mod economie_facade;
 #[cfg(all(feature = "guide", feature = "sync"))]
 pub mod guide;
 #[cfg(all(feature = "habits", feature = "sync"))]
@@ -187,7 +194,7 @@ pub mod moments;
 pub mod news;
 #[cfg(feature = "community")]
 pub mod notes;
-#[cfg(any(test, feature = "preview", feature = "shelf"))]
+#[cfg(any(all(test, feature = "sync"), feature = "preview", feature = "shelf"))]
 mod offline;
 #[cfg(feature = "ops_workspace")]
 pub mod ops;

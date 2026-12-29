@@ -1,13 +1,15 @@
 # Backend architecture
 
-**Status:** target/design architecture material
+**Status:** active explanatory architecture index
 **Authority:** explanatory architecture and design analysis. It is not operational truth until implemented and validated.
 
 ## Contents
 
-- [Backend target architecture](architecture.md) — target backend direction and migration analysis.
+- [Backend target architecture](architecture.md) — one entry point for the accepted backend direction.
 - [Library sync conformance](library-sync-conformance.md) — synchronization conformance design.
-- [Supabase migration audit](supabase-migration-audit.md) — adoption/documentation analysis.
+- [Supabase migration audit](supabase-migration-audit.md) — historical diagnosis, not an active worklist.
+- [Supabase migration plan](../../plans/supabase-migration.md) and [Library pilot](../../plans/library-pilot.md) — active sequencing and remaining gates.
+- [Backend wiki](../../wiki/Backend.md) — actual current backend and compatibility state.
 
 ## Boundaries
 

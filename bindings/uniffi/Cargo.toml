@@ -17,6 +17,7 @@ crate-type = ["cdylib", "staticlib", "lib"]
 # a native client names only its own product plus `preview` when it uses a
 # seeded offline book (ADR-0031).
 default = ["all-products", "preview"]
+# Économie is intentionally absent while its approved UniFFI deferral stands.
 all-products = ["invest", "wellness", "hr", "careers", "press", "ops", "sentinel", "library"]
 invest = ["dutiva-core/invest"]
 wellness = ["dutiva-core/wellness"]

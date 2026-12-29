@@ -130,9 +130,11 @@ required-features = ["wellness"]
 # `--no-default-features --features store,sync`. Each feature pulls in
 # only the libraries it needs.
 default = ["store", "sync"]
-# Every product the platform carries today. The bridge and UniFFI adapter
-# name this explicitly while their surfaces are split per product
-# (ADR-0031); new clients should name their product instead.
+# The legacy aggregate compatibility surface. The bridge and UniFFI adapter
+# name this explicitly while their older surfaces finish splitting per product
+# (ADR-0031); new clients should name their product instead. Économie is
+# product-only from inception and is checked through its own shard rather than
+# joining the legacy aggregate.
 all-products = ["invest", "wellness", "hr", "careers", "press", "ops", "sentinel", "library"]
 # One umbrella feature per app (ADR-0031). These are composition only:
 # the rules stay in the granular features below so a watch or helper can
@@ -145,6 +147,9 @@ press = ["press_workspace", "agent"]
 ops = ["ops_workspace", "agent"]
 sentinel = ["sentinel_workspace", "agent"]
 library = ["shelf", "shelf_own", "agent"]
+# Dutiva Économie: the accountless exact-money ledger and local backup/export
+# surface. It intentionally has no sync, server or assistant surface.
+economie = ["store", "dep:jiff", "dep:sha2", "dep:aes-gcm", "dep:pbkdf2", "dep:zeroize", "dep:getrandom"]
 # Encrypted on-device database (SQLCipher).
 store = ["dep:rusqlite", "dep:libsqlite3-sys", "dep:dutiva-sqlcipher", "dep:sqlite-wasm-rs"]
 # Supabase auth + offline-first sync over HTTPS.
@@ -319,6 +324,12 @@ url = { version = "2.5.9", optional = true }
 uuid = { version = "1.29.2", features = ["v4", "v5", "serde"] }
 # The content hash kept on every HR signature envelope (ADR-0020, decision 8).
 sha2 = { version = "0.11.1", optional = true }
+# Économie's passphrase backup envelope: reviewed AES-256-GCM/PBKDF2-HMAC-SHA256
+# compatibility pair (docs/plans/economie-backup-cryptography-review.md).
+aes-gcm = { version = "0.11.1", default-features = false, features = ["aes", "alloc"], optional = true }
+pbkdf2 = { version = "0.13.0", optional = true }
+# Owned backup plaintext, derived keys and passphrases are cleared after use.
+zeroize = { version = "1.9.2", optional = true }
 # HR's document export draws its own PDF (ADR-0020): `png` reads a drawn
 # signature and `miniz_oxide` compresses the page and image streams. Both
 # pure Rust, both already in the tree through `image`.
