@@ -104,7 +104,7 @@ Mapping recommendations:
 
 1. Implement the four entry types exactly. Do not copy KindBudget’s fallback enum parsing for `entryType`, `cadence`, `accountType` or other semantic enums during import: unknown values are malformed input, not silently coerced rows.
 2. Budget-impact rule to port: expenses add to spending totals, refunds subtract, income and transfers do not affect spending totals.
-3. Category references should be required for new expense/refund entries but nullable for income/transfer entries. Legacy income/transfer category names can be preserved as display/provenance text without fabricating `Income` or `Transfer` spending buckets. When both `categoryId` and `categoryName` exist, the id must be authoritative whenever it resolves: a category rename should change current display through that reference rather than rewriting ledger history, while the stored transaction label remains fallback/provenance for missing or imported rows. Recurring compare-checks likewise must not treat a stale denormalized label as authority when the id is exact.
+3. Category references should be required for new expense/refund entries but nullable for income/transfer entries. Legacy income/transfer category names can be preserved as display/provenance text without fabricating `Income` or `Transfer` spending buckets. Recommended target improvement: store the member-intended civil transaction date (`YYYY-MM-DD`) alongside the exact occurred-at instant. KindBudget stores only an instant, so traveling or changing device timezone can move a custom local-noon entry across a display/month boundary even though the member's intended date did not change. When both `categoryId` and `categoryName` exist, the id must be authoritative whenever it resolves: a category rename should change current display through that reference rather than rewriting ledger history, while the stored transaction label remains fallback/provenance for missing or imported rows. Recurring compare-checks likewise must not treat a stale denormalized label as authority when the id is exact.
 4. Account-effect rule to port for ordinary non-transfer entries: for asset accounts, expense decreases balance and refund/income increase it; for credit-card liabilities, expense increases amount owed while refund/income decrease it. KindBudget applies that effect immediately even when `occurredAtMillis` is future-dated, while monthly budget totals exclude future rows until they occur. That divergence must be an explicit Économie decision rather than accidental parity.
 5. KindBudget's `TRANSFER` is narrower and stranger than a general double-entry transfer. A linked card payment has `accountId` plus `transferToAccountId` and updates both accounts atomically; an unlinked transfer has no destination and only its stored primary-account delta is exact evidence. Do not treat every legacy transfer as a modern two-sided account transfer.
 6. Recommended target behavior: new member-created account-to-account transfers require two distinct valid accounts and update both atomically. Legacy unlinked transfers may be imported only as legacy one-sided transfer records using their stored exact delta; their amount/account/type should be immutable or heavily constrained unless an exact legacy-semantics edit path is implemented.
@@ -151,9 +151,9 @@ Mapping recommendations:
 
 KindBudget currently computes monthly budget state in the Android view model. Économie must move this rule into the Rust core. The useful source behavior is:
 
-- current monthly periods are local calendar months in the device timezone, not fixed 30/31-day windows or UTC-month shortcuts;
+- current monthly periods are local calendar months in the explicit member/device timezone, not fixed 30/31-day windows or UTC-month shortcuts. For native Économie rows, month membership should use the stored member-intended civil transaction date rather than reconverting an instant after travel;
 - KindBudget's quick “yesterday” input subtracts 24 hours rather than resolving the previous civil date. Économie should not copy that shortcut; quick-date choices must be calendar-date operations in the explicit member timezone;
-- current-month totals include occurred transactions from the month start through “now”; future-dated rows do not affect current totals before they occur;
+- current-month totals include occurred transactions from the month start through the current civil date; future-dated rows do not affect current totals before they occur;
 - historical month queries, if implemented, should use the complete local-calendar month rather than cutting off at the current time of day;
 - expenses contribute positively and refunds negatively; income and transfers do not affect budget use;
 - category matching is primarily by exact category id. KindBudget has a compatibility fallback by unique case-insensitive category name when the row's id is blank or unresolved; it refuses inference when duplicate names make the match ambiguous. The importer may need the same narrowly bounded fallback, but new target writes should always carry exact ids.
@@ -384,7 +384,7 @@ impl EconomieCore {
 Design constraints:
 
 - member-entered amounts arrive as text, never as binary floating-point numbers;
-- calendar-sensitive inputs explicitly carry an IANA timezone or equivalent client-supplied timezone descriptor. Transactions can remain UTC epoch milliseconds, but recurring due dates should be civil local dates rather than instants; month boundaries, “today”, period keys and recurrence advancement must not depend on hidden ambient test/runtime timezone state;
+- calendar-sensitive inputs explicitly carry an IANA timezone or equivalent client-supplied timezone descriptor. Transactions should carry both a member-intended civil date and a UTC occurred-at instant: the civil date is authoritative for display/month totals, while the instant remains useful for ordering and reconciliation-cutoff comparisons. Recurring due dates should be civil local dates rather than instants; “today”, period keys and recurrence advancement must not depend on hidden ambient test/runtime timezone state;
 - all list/query APIs need bounded paging before large histories exist;
 - mutating methods use SQLite transactions internally and return stable ids/reports;
 - writes must be serialized inside the core/store layer. Flutter may call methods concurrently, but Économie must not depend on UI ordering or expose `SQLITE_BUSY` as a normal member-facing failure;
@@ -439,6 +439,7 @@ CREATE TABLE economie_transactions (
   category_name TEXT NOT NULL CHECK (length(category_name) BETWEEN 1 AND 40),
   mood_tag TEXT CHECK (mood_tag IS NULL OR mood_tag IN ('planned','essential','treat','impulse')),
   note TEXT CHECK (note IS NULL OR length(note) <= 200),
+  occurred_on TEXT NOT NULL CHECK (occurred_on GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
   occurred_at_ms INTEGER NOT NULL CHECK (occurred_at_ms > 0),
   entry_type TEXT NOT NULL CHECK (entry_type IN ('expense','refund','income','transfer')),
   is_pre_tax_income INTEGER NOT NULL DEFAULT 0 CHECK (is_pre_tax_income IN (0,1)),
@@ -490,7 +491,7 @@ CREATE TABLE economie_recurring_rules (
 
 A small `economie_operations` table or equivalent is also recommended: unique client operation id, mutation kind, canonical payload hash, created timestamp and result row id. It is local idempotency evidence, not sync lineage; sync admission remains explicitly out of scope.
 
-Additional indexes should support at least transaction history by occurred-at, category/month totals, account linkage and recurring due order. A unique partial index can enforce at most one active default account. Durable receipt tables are required rather than optional because the plan makes backup/import evidence part of the slice. Their exact shape should distinguish export generated/saved, restore previewed/applied/refused and import previewed/applied/refused counts without storing backup plaintext or secrets.
+Additional indexes should support at least transaction history by occurred civil date/instant, category/month totals, account linkage and recurring due order. A unique partial index can enforce at most one active default account. Durable receipt tables are required rather than optional because the plan makes backup/import evidence part of the slice. Their exact shape should distinguish export generated/saved, restore previewed/applied/refused and import previewed/applied/refused counts without storing backup plaintext or secrets.
 
 Important schema-review caveats:
 
@@ -548,6 +549,7 @@ Recurring vectors:
 - monthly anchor day 31 across February and short months;
 - identical UTC instants produce correct different local period keys/month totals across at least Toronto, UTC-positive, UTC-negative, Kiritimati/Pago_Pago date-line and DST-transition zones, extending existing `member_zone.rs` test patterns;
 - quick “today/yesterday” choices resolve civil dates correctly across DST transitions rather than subtracting fixed 24-hour intervals;
+- stored civil transaction dates remain stable across member timezone changes even when their exact occurred-at instants do not;
 - weekly recurring period keys derive from the same civil-date rule as other cadences when local and UTC week labels disagree;
 - recurrence due dates remain stable civil dates across member timezone changes while “today” is evaluated in the current explicit timezone;
 - repeated logging of the same period fails;
@@ -600,7 +602,7 @@ These still need Batch 1 design review:
 - whether both KindBudget backup formats are in slice one or the signed-in/Firestore format is an explicitly deferred compatibility slice;
 - whether new future-dated ordinary transactions are rejected, imported only as legacy history, or deliberately affect balances immediately as KindBudget does;
 - exact recurring catch-up/occurrence-date UX for missed manual occurrences;
-- final validation of the recommended civil-date recurrence representation and exact import-time epoch conversion;
+- final validation of the recommended civil-date transaction/recurrence representations and exact import-time epoch conversion, including the unavoidable missing-original-timezone limitation for legacy rows;
 - whether recurring refund/income/expense support is enough for slice one and recurring transfer remains explicitly deferred;
 - whether budget-limit transfer between categories is included as a small core operation or explicitly deferred;
 - whether slice one is CAD-only or includes a deliberately bounded multi-currency exponent design;

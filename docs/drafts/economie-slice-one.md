@@ -74,7 +74,7 @@ The first slice includes only these member-visible capabilities:
 
 4. **Transactions**
    - expense, refund, income and transfer entries;
-   - exact positive amount, currency, category where applicable, optional account, optional note, occurred-at time and calm mood tag;
+   - exact positive amount, currency, category where applicable, optional account, optional note, member-intended civil date plus exact occurred-at instant, and calm mood tag;
    - transfer linkage without duplicate independent rows;
    - edit and delete behavior that reverses only known exact account effects;
    - no inferred legacy account effect except through an explicit reviewed import rule.
@@ -158,7 +158,7 @@ Money rules must be stricter than “use decimal somewhere in the UI”:
 
 - public core input accepts member-entered decimal text through one shared parsing path;
 - canonical arithmetic uses exact minor units or exact fixed-precision decimal without binary floating point;
-- calendar behavior is explicit-timezone behavior: month boundaries and “today” use the member/device timezone supplied across the binding; recurring due dates are civil local dates rather than UTC instants, and period keys use one consistent civil-date rule rather than hidden ambient state or KindBudget's mixed local-monthly/UTC-weekly keys;
+- calendar behavior is explicit-timezone behavior: month boundaries and “today” use the member/device timezone supplied across the binding; native transactions store the member-intended civil date for display/month totals alongside the exact occurred-at instant for ordering/reconciliation; recurring due dates are civil local dates rather than UTC instants, and period keys use one consistent civil-date rule rather than hidden ambient state or KindBudget's mixed local-monthly/UTC-weekly keys;
 - stored amounts are exact integer minor units or exact decimal text, with one documented conversion boundary;
 - no `f32`, `f64`, JavaScript `number` arithmetic or model-produced numeric type participates in money calculation;
 - every currency is explicit at the account/transaction boundary;
@@ -173,7 +173,7 @@ Initial schema tables, subject to migration naming at implementation time:
 
 - `economie_accounts`: stable id, name, type, currency, signed balance minor units, credit limit minor units, default flag, reconciliation timestamp, created/updated/archive state;
 - `economie_categories`: stable id, name, icon/color keys, monthly limit minor units, created/updated/archive state;
-- `economie_transactions`: stable id, title, positive amount minor units, currency, category reference plus preserved category label, optional expense-scoped mood tag, note, occurred-at, entry type, account reference, exact account delta, transfer target, tax/import provenance fields only where supported, created/updated state;
+- `economie_transactions`: stable id, title, positive amount minor units, currency, category reference plus preserved category label, optional expense-scoped mood tag, note, civil occurred date plus exact occurred-at instant, entry type, account reference, exact account delta, transfer target, tax/import provenance fields only where supported, created/updated state;
 - `economie_recurring_rules`: stable id, title, amount, currency, entry type, category/account references, cadence, civil next-due date, active state, last logged period, anchor day, created/updated state;
 - `economie_backup_receipts` or equivalent local evidence rows for export/restore/import outcomes.
 
@@ -439,6 +439,7 @@ These should be resolved before or during Batch 1, not silently chosen by implem
 18. **Mood tags:** recommend preserving exact expense-scoped mood data but deferring active mood UX unless it can remain a small optional input; do not copy silent type-dependent normalization.
 19. **Category labels:** recommend treating category id as authority when it resolves; denormalized legacy labels are fallback/provenance, not a second source of truth, and rename behavior must be explicit for history and recurring review.
 20. **Multiple backup owners:** recommend warning on every import that the vault is one member's ledger and requiring explicit confirmation when owner mismatch can be detected locally; do not persist raw legacy owner identifiers or treat them as authorization.
+21. **Transaction dates:** recommend storing member-intended civil dates alongside exact instants so travel/timezone changes do not rewrite budget-month membership; legacy epoch-to-date conversion remains best-effort because KindBudget backups lack original timezone metadata.
 
 ## 14. Explicit non-decisions
 
