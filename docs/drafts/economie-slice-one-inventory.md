@@ -117,7 +117,7 @@ Mapping recommendations:
 14. Preserve debt linkage only as inert provenance if the row is otherwise supported. It must not affect balances or imply debt functionality exists. If this proves too ambiguous in implementation review, the safer alternative is to count debt-linked transactions as unsupported rather than partially importing them.
 15. Validate type-dependent flags: pre-tax is meaningful only for income; tax-deductible/category is meaningful only for expenses. Malformed combinations should be quarantined or reported, not silently normalized. This is stricter than KindBudget's write path, which silently clears irrelevant flags; new Économie domain input should reject them or the UI must make them impossible to submit.
 16. Keep currency explicit and consistent with the linked account. Slice one should not implement exchange-rate conversion; if CAD-only storage is approved, non-CAD legacy data is outside the importer rather than coerced.
-17. Preserve type-dependent amount ceilings exactly or make an explicit stricter refusal policy: ordinary transaction entry is bounded to 100,000,000 cents, while the dedicated card-payment path accepts up to 1,000,000,000 cents. Do not discover this distinction only after a valid legacy transfer fails import.
+17. Preserve type-dependent amount ceilings exactly or make an explicit stricter refusal policy: ordinary transaction entry is bounded to 100,000,000 cents, while the dedicated card-payment path accepts up to 1,000,000,000 cents. KindBudget's generic edit path applies the ordinary ceiling even to a linked payment, so a valid large legacy payment may be immutable in practice. Do not discover this distinction only after a valid legacy transfer fails import or edit review.
 
 ### 2.6 Recurring rules
 
