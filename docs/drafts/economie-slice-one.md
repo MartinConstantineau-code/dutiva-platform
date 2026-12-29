@@ -3,7 +3,7 @@
 **Status:** draft for founder review, 2026-12-28; not implementation authorization  
 **Next review:** before any Économie implementation, provider selection, migration/cutover or public product claim  
 **Decision records:** [ADR-0043](../adr/0043-platform-public-surface.md), [ADR-0044](../adr/0044-experience-accessibility.md), [ADR-0045](../adr/0045-local-first-storage-backend.md), [ADR-0046](../adr/0046-identity-privacy-security.md), [ADR-0047](../adr/0047-ai-speech-autonomy.md), [ADR-0056](../adr/0056-product-consolidation.md)  
-**Audit input:** [transitional-app audit](transitional-apps-audit.md) and [Imported personal apps](../wiki/Imported-personal-apps.md)  
+**Audit input:** [transitional-app audit](transitional-apps-audit.md), [implementation inventory](economie-slice-one-inventory.md) and [Imported personal apps](../wiki/Imported-personal-apps.md)
 **Implementation status:** no Économie implementation exists yet
 
 This plan defines the first implementation migration slice for Dutiva Économie. It is deliberately narrower than a KindBudget product rewrite. Its purpose is to prove the canonical local-first migration pattern on the lowest-risk durable financial data before AI, sync, provider integrations or broad product behavior are migrated.
@@ -19,7 +19,7 @@ Build **Économie slice one** as a new core-native product slice:
 - encrypted local structured storage with no account requirement;
 - exact-money cash accounts, budget categories, transactions and recurring rules;
 - encrypted export/backup and restore before any interactive sync exists;
-- a copy-only KindBudget local-backup import path for the supported subset;
+- a copy-only KindBudget backup import path for the supported subset;
 - bilingual, calm, adaptive interface behavior from the first screen.
 
 Do **not** copy KindBudget's Kotlin app forward mechanically. Port its proven invariants, canonical payloads, edge cases and test expectations into the Rust core, then let the Flutter client remain thin.
@@ -53,7 +53,7 @@ Fit assessment:
 The first slice includes only these member-visible capabilities:
 
 1. **Accountless local use**
-   - first open creates a product-local owner/profile context;
+   - first open creates a product-local owner namespace;
    - no email, Google sign-in, Dutiva account or network dependency;
    - the vault is encrypted and isolated as Économie's own product vault.
 
@@ -71,7 +71,7 @@ The first slice includes only these member-visible capabilities:
 
 4. **Transactions**
    - expense, refund, income and transfer entries;
-   - exact positive amount, currency, category, optional account, optional note, occurred-at time and calm mood tag;
+   - exact positive amount, currency, category where applicable, optional account, optional note, occurred-at time and calm mood tag;
    - transfer linkage without duplicate independent rows;
    - edit and delete behavior that reverses only known exact account effects;
    - no inferred legacy account effect except through an explicit reviewed import rule.
@@ -94,7 +94,8 @@ The first slice includes only these member-visible capabilities:
    - restore preview, exact validation, conflict refusal and atomic restore behavior;
    - restore is additive recovery: identical rows skip, conflicting keys refuse and absent rows never delete existing target data;
    - original backup files are never mutated;
-   - restore/import evidence is recorded locally.
+   - restore/import evidence is recorded locally;
+   - explicit erase-all-local-data behavior is required so accountless does not mean unable to leave.
 
 8. **KindBudget subset import**
    - copy-only import from KindBudget's encrypted local-document backup format and, where feasible, its encrypted signed-in record backup format;
@@ -302,10 +303,10 @@ The slice is not complete merely because code compiles. Evidence must cover:
 4. edit/delete across reconciliation boundaries, including refusal rather than guessing;
 5. recurring duplicate prevention after retry and after schedule mutation;
 6. SQLite transaction rollback on injected failure;
-7. backup wrong-passphrase, truncation, tamper, oversize and unsupported-version refusals;
+7. backup wrong-passphrase, non-ASCII passphrase compatibility, truncation, tamper, oversize and unsupported-version refusals;
 8. backup/restore round-trip equality for supported records;
 9. restore rollback on injected failure;
-10. import idempotency, unsupported-collection counting and explicit currency attribution;
+10. import idempotency, no historical-balance replay, unsupported-collection counting and explicit currency attribution;
 11. vault isolation from other product namespaces;
 12. English/French copy parity, both themes, narrow/wide layouts and reduced-motion behavior;
 13. browser persistence/degraded-state evidence before any browser durability claim.
@@ -336,6 +337,7 @@ These batches should be sequential and separately reviewable. They are not autho
 
 - create `apps/economie/`;
 - implement adaptive navigation, accounts/categories/transactions/recurring/settings/data screens;
+- create the complete product scaffolding required by the repository guards rather than registering a partial app that static isolation checks cannot prove;
 - add `packages/dutiva_l10n/lib/economie.dart` catalogue entries with EN/FR parity;
 - use shared design/accessibility/vault packages;
 - keep all rules behind the core facade and test screens against a fake core.
@@ -413,6 +415,11 @@ These should be resolved before or during Batch 1, not silently chosen by implem
 6. **Native UniFFI surface:** recommend deferring unless a watch/native companion is actually in slice one; Flutter/frb is required.
 7. **Browser persistence claims:** recommend implementing same-code browser support but making no durability/security claim until automated browser evidence exists.
 8. **App lock/passkey hardening:** recommend explicitly deferring from slice one unless the founder wants it in the first usable build; at-rest encryption and backup recovery do not depend on it.
+9. **Readable data export:** recommend treating encrypted backup/restore as recovery evidence for slice one and deciding separately whether release requires a human-readable export format; do not silently claim full data portability.
+10. **Arithmetic amount entry:** recommend deferring expression parsing and split/tax/tip helpers unless the founder explicitly wants that exact-input feature in the first slice.
+11. **Recurring occurrence semantics:** recommend using the schedule due date as the transaction occurrence and explicit one-at-a-time manual catch-up, rather than copying auto-log runtime timestamps or silent bulk catch-up.
+12. **Refund-heavy budget display:** recommend exact signed net arithmetic internally, with presentation flooring/net-credit copy decided explicitly rather than hidden clamping.
+13. **Debt-linked legacy transactions:** recommend preserving linkage only as inert provenance when rows are otherwise supported, or counting them unsupported if implementation review cannot make that boundary exact.
 
 ## 14. Explicit non-decisions
 

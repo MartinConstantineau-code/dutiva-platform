@@ -9,7 +9,7 @@ This inventory makes the slice-one plan executable without turning the plan into
 
 ## 1. Exact source collections in scope
 
-Slice one supports only these KindBudget local-backup collections:
+Slice one supports only these KindBudget collections across the backup formats in scope:
 
 | KindBudget collection | Source model/codec | Économie treatment |
 |---|---|---|
@@ -170,7 +170,7 @@ KindBudget has **two user-facing encrypted backup formats**, chosen by account m
 
 Both use the same passphrase envelope machinery: PBKDF2-HMAC-SHA256 (600,000 iterations) and AES-256-GCM, a 16-byte salt, 12-byte IV, 16-byte authentication tag, passphrase length 12–256 UTF-16 code units in the Kotlin implementation, and bounded file size. The encrypted payload is versioned JSON.
 
-### 4.1 Signed-in record-backup mapping differences
+### 5.1 Signed-in record-backup mapping differences
 
 The signed-in `FinanceBackup` format differs from the local document format in ways that matter to the importer:
 
@@ -297,7 +297,7 @@ impl EconomieCore {
     pub fn accounts(&self) -> Result<Vec<EconomieAccount>>;
     pub fn add_account(&self, input: NewEconomieAccount) -> Result<String>;
     pub fn update_account(&self, id: &str, input: EconomieAccountPatch) -> Result<()>;
-    pub fn reconcile_account(&self, id: &str, actual_balance_minor: i64, at_ms: i64) -> Result<i64>;
+    pub fn reconcile_account(&self, id: &str, actual_balance_minor: i64, at_ms: i64) -> Result<()>;
     pub fn archive_account(&self, id: &str) -> Result<()>;
 
     pub fn categories(&self) -> Result<Vec<EconomieCategory>>;
@@ -316,9 +316,16 @@ impl EconomieCore {
     pub fn skip_recurring_occurrence(&self, id: &str, expected_next_due_ms: i64) -> Result<()>;
     pub fn log_recurring_occurrence(&self, input: LogRecurringOccurrence) -> Result<String>;
 
+    pub fn erase_all_local_data(&self) -> Result<()>;
+
     pub fn export_backup(&self, passphrase: &str) -> Result<Vec<u8>>;
     pub fn preview_restore(&self, bytes: &[u8], passphrase: &str) -> Result<BackupPreview>;
     pub fn restore_backup(&self, bytes: &[u8], passphrase: &str) -> Result<RestoreReport>;
+    pub fn preview_kindbudget_import(
+        &self,
+        bytes: &[u8],
+        passphrase: &str,
+    ) -> Result<ImportPreview>;
     pub fn import_kindbudget_backup(
         &self,
         bytes: &[u8],
@@ -392,6 +399,9 @@ CREATE TABLE economie_transactions (
   created_at_ms INTEGER NOT NULL CHECK (created_at_ms > 0),
   updated_at_ms INTEGER NOT NULL CHECK (updated_at_ms >= created_at_ms),
   CHECK (entry_type NOT IN ('expense','refund') OR category_id IS NOT NULL),
+  CHECK (is_pre_tax_income = 0 OR entry_type = 'income'),
+  CHECK (is_tax_deductible = 0 OR entry_type = 'expense'),
+  CHECK (tax_category IS NULL OR is_tax_deductible = 1),
   CHECK (transfer_to_account_id IS NULL OR account_id IS NOT NULL),
   CHECK (transfer_to_account_id IS NULL OR transfer_to_account_id <> account_id)
 ) STRICT;
@@ -478,7 +488,7 @@ Backup/import vectors:
 - wrong passphrase;
 - truncated file;
 - authentication-tag tampering;
-- non-ASCII passphrase compatibility and Unicode/length semantics against known Java/PBKDF2 vectors;
+- non-ASCII passphrase compatibility and Unicode/length semantics against vectors generated from the Android/Kotlin implementation before Rust compatibility is claimed;
 - unsupported version/magic;
 - fractional legacy cents;
 - conflicting legacy exact/inexact money fields;
@@ -506,4 +516,5 @@ These still need Batch 1 design review:
 - exact recurring catch-up/occurrence-date UX for missed manual occurrences;
 - whether slice one is CAD-only or includes a deliberately bounded multi-currency exponent design;
 - whether arithmetic-expression amount entry is deferred or promoted into slice one with its own exact evaluator vectors;
-- exact presentation semantics for refund-heavy net credits in monthly budget use.
+- exact presentation semantics for refund-heavy net credits in monthly budget use;
+- whether encrypted backup satisfies slice-one data-export expectations or a separate human-readable export format is required before release.
