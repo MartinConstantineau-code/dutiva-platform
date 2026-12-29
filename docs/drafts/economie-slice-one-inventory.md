@@ -152,6 +152,7 @@ Mapping recommendations:
 KindBudget currently computes monthly budget state in the Android view model. Économie must move this rule into the Rust core. The useful source behavior is:
 
 - current monthly periods are local calendar months in the device timezone, not fixed 30/31-day windows or UTC-month shortcuts;
+- KindBudget's quick “yesterday” input subtracts 24 hours rather than resolving the previous civil date. Économie should not copy that shortcut; quick-date choices must be calendar-date operations in the explicit member timezone;
 - current-month totals include occurred transactions from the month start through “now”; future-dated rows do not affect current totals before they occur;
 - historical month queries, if implemented, should use the complete local-calendar month rather than cutting off at the current time of day;
 - expenses contribute positively and refunds negatively; income and transfers do not affect budget use;
@@ -512,7 +513,7 @@ Account-effect vectors:
 - credit-card account + refund/payment transfer decreases amount owed and may preserve negative issuer credit where source semantics allow it;
 - new two-account transfer affects both sides atomically;
 - imported linked card-payment transfer preserves exact source/destination behavior;
-- imported unlinked legacy transfer is never treated as a guessed two-account transfer.
+- imported unlinked legacy transfer is never treated as a guessed two-account transfer;
 - a transaction/transfer that would push either account outside explicit balance bounds fails atomically;
 
 Reconciliation vectors:
@@ -533,6 +534,7 @@ Recurring vectors:
 - semi-monthly from day 1 to 15 and day 15 to next month day 1;
 - monthly anchor day 31 across February and short months;
 - identical UTC instants produce correct different local period keys/month totals across at least Toronto, UTC-positive, UTC-negative, Kiritimati/Pago_Pago date-line and DST-transition zones, extending existing `member_zone.rs` test patterns;
+- quick “today/yesterday” choices resolve civil dates correctly across DST transitions rather than subtracting fixed 24-hour intervals;
 - weekly recurring period keys derive from the same civil-date rule as other cadences when local and UTC week labels disagree;
 - recurrence due dates remain stable civil dates across member timezone changes while “today” is evaluated in the current explicit timezone;
 - repeated logging of the same period fails;
