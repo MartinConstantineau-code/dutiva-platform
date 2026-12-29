@@ -69,7 +69,7 @@ The first slice includes only these member-visible capabilities:
    - core-owned exact account summaries where shown, never UI-local financial arithmetic;
 
 3. **Budget categories**
-   - category creation, rename, monthly exact limit, archive behavior with the same active-schedule dependency rule;
+   - category creation, rename, monthly exact limit, archive behavior with the same active-schedule dependency rule; the built-in uncategorized category is classification rather than automatically a budget envelope;
    - budget-limit transfer between categories only if retained as an explicit core operation;
    - monthly budget use computed in the Rust core from exact local-calendar-month transactions, with explicit refund/net-credit semantics;
    - starter categories may be offered, but no gamified reward system.
