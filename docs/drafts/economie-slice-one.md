@@ -61,6 +61,7 @@ The first slice includes only these member-visible capabilities:
 2. **Cash accounts**
    - chequing, savings, cash and credit-card accounts;
    - exact signed balances in minor units;
+   - copy must consistently say these are member-maintained ledger balances, not live bank/issuer balances;
    - credit-limit and liability semantics;
    - reconciliation timestamp behavior needed for edit/delete correctness;
    - account archiving rather than destructive deletion when history exists, with dependent active recurring rules blocking archive until paused/reassigned;
@@ -456,5 +457,5 @@ Slice one is successful when a person can, in a validated build:
 4. export an encrypted backup and restore it correctly;
 5. import the supported KindBudget subset with exact counts and no source mutation;
 6. use the interface in English or French, light or dark, narrow or wide layouts;
-7. understand that the product is local-only and which data is not yet migrated;
+7. understand that the product is local-only, manually maintained rather than live bank truth, and which data is not yet migrated;
 8. do all of the above without Firebase/Supabase/managed-backend expansion, floating-point money, merged product data or unverified claims.
