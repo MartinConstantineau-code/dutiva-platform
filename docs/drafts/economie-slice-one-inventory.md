@@ -143,7 +143,7 @@ Mapping recommendations:
    - monthly: preserve anchor day across short months.
    Recommended target improvement: store the next due occurrence as a civil local date (`YYYY-MM-DD`) rather than a UTC epoch instant. KindBudget's local-noon timestamp is a workaround for date-only recurrence and remains vulnerable to member timezone changes; date arithmetic avoids DST drift entirely. Imported epoch values must be converted once using the explicit import/member timezone, with any non-noon/timezone-sensitive conversion counted in preview evidence. KindBudget backups do not carry the original timezone, so this conversion is necessarily best-effort for epochs near a date boundary or when the member imports in a different timezone; the preview must not present it as exact recovery of the original civil date.
    - KindBudget duplicate period keys are also inconsistently zoned: monthly keys use local calendar year/month while weekly keys use the UTC week-based-year/week. Économie must derive every cadence's period key from the same civil-date rule rather than copying that hidden UTC/weekly inconsistency.
-6. Preserve compare-check behavior: logging an occurrence requires the expected current schedule state and exact period key; a changed schedule or already-logged period fails atomically. The source compares active state, expected next-due instant, title, amount, entry type, category id/name and account linkage before writing. If Économie derives the next occurrence in the core, it must not copy the fallback that silently uses “now” when a next-due value is absent.
+6. Preserve compare-check behavior: logging an occurrence requires the expected current schedule state and exact period key; a changed schedule or already-logged period fails atomically. The source compares active state, expected next-due instant, title, amount, entry type, category id/name and account linkage before writing. Économie should compare the full behavior-bearing schedule input, including cadence/anchor as applicable, rather than treating that source subset as sufficient. If Économie derives the next occurrence in the core, it must not copy the fallback that silently uses “now” when a next-due value is absent.
 7. Validate account/category references or report the repair path explicitly.
 8. Editing a recurring rule changes future occurrences only. It must never retroactively rewrite already logged transactions; the compare-check exists precisely so a stale review cannot log under changed terms.
 
@@ -453,6 +453,8 @@ CREATE TABLE economie_transactions (
   account_delta_minor INTEGER,
   transfer_to_account_delta_minor INTEGER,
   transfer_to_account_id TEXT REFERENCES economie_accounts(id),
+  recurring_rule_id TEXT REFERENCES economie_recurring_rules(id),
+  recurring_period_key TEXT,
   legacy_source TEXT,
   legacy_source_id TEXT,
   legacy_linked_debt_id TEXT,
@@ -466,7 +468,8 @@ CREATE TABLE economie_transactions (
   CHECK (mood_tag IS NULL OR entry_type = 'expense'),
   CHECK (tax_category IS NULL OR is_tax_deductible = 1),
   CHECK (transfer_to_account_id IS NULL OR account_id IS NOT NULL),
-  CHECK (transfer_to_account_id IS NULL OR transfer_to_account_id <> account_id)
+  CHECK (transfer_to_account_id IS NULL OR transfer_to_account_id <> account_id),
+  CHECK ((recurring_rule_id IS NULL) = (recurring_period_key IS NULL))
 ) STRICT;
 
 CREATE TABLE economie_recurring_rules (
@@ -502,6 +505,7 @@ Important schema-review caveats:
 - SQLite `CHECK` constraints help but do not replace Rust domain validation.
 - The existing store enables SQLite foreign keys; the migration should preserve and verify that behavior.
 - The exact transaction ceiling is still an open product decision. The schema example preserves the stricter ordinary-entry ceiling while allowing transfer rows up to the dedicated card-payment path's 1,000,000,000-cent source ceiling. Import design must not accidentally reject a valid legacy card payment through an oversimplified uniform ceiling.
+- Native recurring-generated transactions should carry `recurring_rule_id`/`recurring_period_key` as exact provenance even though legacy imported transactions cannot because KindBudget never stored that linkage. Duplicate prevention remains the rule state/period compare; deleting a logged occurrence does not silently reopen the period.
 - `legacy_*` fields are inert provenance, never active debt/tax/automation behavior. Every importable collection needs the same provenance treatment, not only transactions, so repeat import/audit evidence can distinguish native rows from copied legacy rows even when deterministic ids already prevent duplicates. The pair must be constrained so source and source id are either both present or both absent, with source limited to explicitly supported backup formats.
 - `transfer_to_account_id` is nullable because legacy unlinked transfers exist. Domain creation rules can still require a destination for new target transfers while permitting immutable imported one-sided transfer history.
 - `transfer_to_account_delta_minor` is a design recommendation rather than a settled contract: a general two-account transfer can have opposite-side effects depending on account types, so one stored delta cannot safely describe both sides. Legacy linked card payments that satisfy the dedicated-payment invariants should have their destination effect normalized exactly at import rather than left ambiguous; rows that do not satisfy those invariants are quarantined. That card-payment coincidence must not become the general transfer model.
@@ -557,6 +561,7 @@ Recurring vectors:
 - weekly recurring period keys derive from the same civil-date rule as other cadences when local and UTC week labels disagree;
 - recurrence due dates remain stable civil dates across member timezone changes while “today” is evaluated in the current explicit timezone;
 - repeated logging of the same period fails;
+- deleting a logged occurrence does not silently reopen the same period;
 - logging after the rule changed fails;
 - missed occurrences do not silently create duplicates;
 - occurrence date semantics are explicit: the target recommendation is the schedule due date, not silently copying KindBudget auto-log’s “time when the receiver happened to run” behavior.

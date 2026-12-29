@@ -175,7 +175,7 @@ Initial schema tables, subject to migration naming at implementation time:
 
 - `economie_accounts`: stable id, name, type, currency, signed balance minor units, credit limit minor units, default flag, reconciliation timestamp, created/updated/archive state;
 - `economie_categories`: stable id, name, icon/color keys, monthly limit minor units, created/updated/archive state;
-- `economie_transactions`: stable id, title, positive amount minor units, currency, category reference plus preserved category label, optional expense-scoped mood tag, note, civil occurred date plus exact occurred-at instant, entry type, account reference, exact account delta, transfer target, tax/import provenance fields only where supported, created/updated state;
+- `economie_transactions`: stable id, title, positive amount minor units, currency, category reference plus preserved category label, optional expense-scoped mood tag, note, civil occurred date plus exact occurred-at instant, entry type, account reference, exact account delta, transfer target, native recurring-occurrence provenance, tax/import provenance fields only where supported, created/updated state;
 - `economie_recurring_rules`: stable id, title, amount, currency, entry type, category/account references, cadence, civil next-due date, active state, last logged period, anchor day, created/updated state;
 - `economie_backup_receipts` or equivalent local evidence rows for export/restore/import outcomes.
 
@@ -190,7 +190,7 @@ Port these behaviors as core-owned invariants, not UI conventions:
 3. transaction delete reverses only a known exact effect;
 4. a pre/post-reconciliation boundary is never crossed by guessing a missing legacy delta;
 5. new account-to-account transfer entries atomically affect both participating accounts through one durable record using the exact asset/liability source/destination delta matrix, while imported legacy one-sided transfers use only their stored exact primary-account effect;
-6. recurring occurrence logging compares the expected schedule state and exact period identity before writing;
+6. recurring occurrence logging compares the expected behavior-bearing schedule state and exact period identity before writing;
 7. category archive never invalidates historical transaction display;
 8. member-initiated mutations carry client operation ids so UI/binding retries are idempotent; same-payload retries return the original result and conflicting reuse refuses;
 9. account archive preserves history and prevents new writes;
