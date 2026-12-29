@@ -161,7 +161,7 @@ Money rules must be stricter than “use decimal somewhere in the UI”:
 
 - public core input accepts member-entered decimal text through one shared parsing path;
 - canonical arithmetic uses exact minor units or exact fixed-precision decimal without binary floating point;
-- calendar behavior is explicit-timezone behavior: month boundaries and “today” use the member/device timezone supplied across the binding; native transactions store the member-intended civil date for display/month totals alongside the exact occurred-at instant for ordering/reconciliation; recurring due dates are civil local dates rather than UTC instants, and period keys use one consistent civil-date rule rather than hidden ambient state or KindBudget's mixed local-monthly/UTC-weekly keys;
+- calendar behavior is explicit-timezone behavior: month boundaries and “today” use the member/device timezone supplied across the binding; native transactions store the member-intended civil date for display/month totals alongside the exact occurred-at instant for ordering/reconciliation; recurring due dates are civil local dates rather than UTC instants, and period keys use the stored due civil date rather than hidden ambient timezone state;
 - stored amounts are exact integer minor units or exact decimal text, with one documented conversion boundary;
 - no `f32`, `f64`, JavaScript `number` arithmetic or model-produced numeric type participates in money calculation;
 - every currency is explicit at the account/transaction boundary;

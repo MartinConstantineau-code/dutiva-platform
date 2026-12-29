@@ -142,7 +142,7 @@ Mapping recommendations:
    - semi-monthly: 1st/15th logic;
    - monthly: preserve anchor day across short months.
    Recommended target improvement: store the next due occurrence as a civil local date (`YYYY-MM-DD`) rather than a UTC epoch instant. KindBudget's local-noon timestamp is a workaround for date-only recurrence and remains vulnerable to member timezone changes; date arithmetic avoids DST drift entirely. Imported epoch values must be converted once using the explicit import/member timezone, with any non-noon/timezone-sensitive conversion counted in preview evidence. KindBudget backups do not carry the original timezone, so this conversion is necessarily best-effort for epochs near a date boundary or when the member imports in a different timezone; the preview must not present it as exact recovery of the original civil date.
-   - KindBudget duplicate period keys are also inconsistently zoned: monthly keys use local calendar year/month while weekly keys use the UTC week-based-year/week. Économie must derive every cadence's period key from the same civil-date rule rather than copying that hidden UTC/weekly inconsistency.
+   - KindBudget duplicate period keys are the occurrence's local `YYYY-MM-DD` civil date for every cadence. That rule is consistent but still depends on the device timezone in effect when the epoch due instant is interpreted. Économie should make the due civil date itself the stored period identity rather than reconverting an epoch through hidden ambient timezone state.
 6. Preserve compare-check behavior: logging an occurrence requires the expected current schedule state and exact period key; a changed schedule or already-logged period fails atomically. The source compares active state, expected next-due instant, title, amount, entry type, category id/name and account linkage before writing. Économie should compare the full behavior-bearing schedule input, including cadence/anchor as applicable, rather than treating that source subset as sufficient. If Économie derives the next occurrence in the core, it must not copy the fallback that silently uses “now” when a next-due value is absent.
 7. Validate account/category references or report the repair path explicitly.
 8. Editing a recurring rule changes future occurrences only. It must never retroactively rewrite already logged transactions; the compare-check exists precisely so a stale review cannot log under changed terms.
@@ -563,7 +563,7 @@ Recurring vectors:
 - identical UTC instants produce correct different local period keys/month totals across at least Toronto, UTC-positive, UTC-negative, Kiritimati/Pago_Pago date-line and DST-transition zones, extending existing `member_zone.rs` test patterns;
 - quick “today/yesterday” choices resolve civil dates correctly across DST transitions rather than subtracting fixed 24-hour intervals;
 - stored civil transaction dates remain stable across member timezone changes even when their exact occurred-at instants do not;
-- weekly recurring period keys derive from the same civil-date rule as other cadences when local and UTC week labels disagree;
+- recurring period keys are the exact due civil date across cadences, including when local and UTC calendar dates disagree;
 - recurrence due dates remain stable civil dates across member timezone changes while “today” is evaluated in the current explicit timezone;
 - repeated logging of the same period fails;
 - deleting a logged occurrence does not silently reopen the same period;
