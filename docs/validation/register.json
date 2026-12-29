@@ -29,7 +29,7 @@
     ]
   },
   "generated_by": "python3 tool/gen_validation_index.py",
-  "record_count": 286,
+  "record_count": 288,
   "records": [
     {
       "commit": null,
@@ -4278,6 +4278,48 @@
       "superseded_by": null,
       "supersedes": null,
       "title": "Validation 0261 \u2014 Library DLS1 conformance harness first increment"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-29",
+      "environment": "disposable",
+      "explicit_fields": [
+        "date",
+        "environment",
+        "products",
+        "result"
+      ],
+      "kind": "focused validation",
+      "metadata_source": "explicit",
+      "path": "0262-library-sync-adversarial-doubles.md",
+      "products": [
+        "library"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0262 \u2014 Library DLS1 adversarial doubles harness"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-29",
+      "environment": "disposable",
+      "explicit_fields": [
+        "date",
+        "environment",
+        "products",
+        "result"
+      ],
+      "kind": "focused validation",
+      "metadata_source": "explicit",
+      "path": "0263-library-sync-spec15-coverage.md",
+      "products": [
+        "library"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0263 \u2014 Library DLS1 spec-15 coverage completion"
     },
     {
       "commit": null,

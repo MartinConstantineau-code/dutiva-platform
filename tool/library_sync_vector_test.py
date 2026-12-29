@@ -156,6 +156,7 @@ def check_fingerprint(row):
 
 
 CONFORMANCE = ROOT / "docs" / "specs" / "library-sync-conformance-cases.json"
+ADVERSARIAL = ROOT / "docs" / "specs" / "library-sync-adversarial-matrix.json"
 
 
 def check_conformance_manifest():
@@ -231,6 +232,51 @@ def check_conformance_pg_override():
             fail("conformance runner does not propagate DUTIVA_PG_BIN to child psql users")
 
 
+def check_adversarial_matrix(case_ids):
+    """Static structural validation of the adversarial detection matrix.
+
+    Keeps the matrix machine-checkable and drift-free against the conformance
+    manifest: anchor detections must reference real corpus cases, modes must
+    match the harness implementation, and stated-limit entries must carry
+    their honesty fields. Not adversarial evidence itself — the live harness
+    is.
+    """
+    data = json.loads(ADVERSARIAL.read_text(encoding="utf-8"))
+    if data.get("version") != 1:
+        fail("adversarial matrix version must be 1")
+    misordering = data.get("misordering")
+    if not isinstance(misordering, dict) or not misordering:
+        fail("adversarial matrix has no misordering modes")
+    expected_modes = {"reverse-feed-rows", "reuse-feed-revisions", "false-completion", "rewrite-conflict"}
+    if set(misordering) != expected_modes:
+        fail(f"adversarial matrix modes drifted: {sorted(misordering)}")
+    for mode, entry in misordering.items():
+        if not isinstance(entry.get("violation"), str) or not entry["violation"]:
+            fail(f"{mode}: missing violation description")
+        if entry.get("corpusMustDetect") is not True:
+            fail(f"{mode}: corpusMustDetect must be true")
+        anchors = entry.get("anchorDetections")
+        if not isinstance(anchors, list) or not anchors:
+            fail(f"{mode}: anchorDetections must be a non-empty list")
+        for anchor in anchors:
+            if anchor not in case_ids:
+                fail(f"{mode}: anchor {anchor!r} is not a conformance corpus case")
+        if not isinstance(entry.get("anchorRationale"), str) or not entry["anchorRationale"]:
+            fail(f"{mode}: missing anchor rationale")
+        if entry.get("harnessErrorsAllowed") is not False:
+            fail(f"{mode}: harnessErrorsAllowed must be false")
+    stated = data.get("statedLimits")
+    if not isinstance(stated, dict) or not stated:
+        fail("adversarial matrix has no stated limits")
+    for name, entry in stated.items():
+        for field in ("violationClass", "statement", "hardeningPath"):
+            if not isinstance(entry.get(field), str) or not entry[field]:
+                fail(f"statedLimits.{name}: missing {field}")
+        if "pass" in entry["statement"][:200] and "not a pass" not in entry["statement"]:
+            fail(f"statedLimits.{name}: statement must not convert the limit into a pass")
+    return len(misordering), len(stated)
+
+
 def main():
     try:
         data = json.loads(VECTORS.read_text(encoding="utf-8"))
@@ -245,6 +291,8 @@ def main():
             check_fingerprint(row)
         case_count = check_conformance_manifest()
         check_conformance_pg_override()
+        case_ids = {case["id"] for case in json.loads(CONFORMANCE.read_text(encoding="utf-8"))["cases"]}
+        mode_count, limit_count = check_adversarial_matrix(case_ids)
     except Exception as error:
         print(f"library_sync_vector_test: {error}", file=sys.stderr)
         return 1
@@ -253,7 +301,8 @@ def main():
         f"{len(data['canonicalBase64'])} base64, "
         f"{len(data['uuidNormalization'])} UUID and "
         f"{len(data['fingerprints'])} fingerprint vectors passed; "
-        f"{case_count} conformance cases structurally valid; PostgreSQL override propagation present"
+        f"{case_count} conformance cases structurally valid; PostgreSQL override propagation present; "
+        f"{mode_count} adversarial modes and {limit_count} stated limits valid"
     )
     return 0
 

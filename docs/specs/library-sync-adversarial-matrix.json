@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "status": "active",
+  "design": "docs/backend/library-sync-conformance.md section 5",
+  "description": "Expected-outcome matrix for adversarial doubles. The contract per rigged arrangement: the corpus must go red (corpusMustDetect), specific anchor cases must fail because their assertions structurally observe the violation (anchorDetections), and no failure may be a harness error — violations must surface as state/refusal mismatches or transport uncertainty, never as broken test machinery. Cases not listed as anchors are unconstrained individually: whether a given case observes the violation can depend on incidental row counts and case ordering, so the report records their outcomes as evidence without enforcement.",
+  "misordering": {
+    "reverse-feed-rows": {
+      "violation": "feed rows arrive out of serverRevision sequence",
+      "corpusMustDetect": true,
+      "anchorDetections": [
+        "sync.mixed-feed-paging"
+      ],
+      "anchorRationale": "mixed-feed-paging reads a deterministic two-row page (limit=2) whose kind sequence and wellformedness assertions (strictly ascending serverRevisions) are reversed by the double; detection does not depend on incidental corpus state",
+      "harnessErrorsAllowed": false
+    },
+    "reuse-feed-revisions": {
+      "violation": "every row in a feed page carries the same serverRevision — revision reuse breaks strictly-greater cursor paging",
+      "corpusMustDetect": true,
+      "anchorDetections": [
+        "sync.mixed-feed-paging"
+      ],
+      "anchorRationale": "the two-row page collapses to a repeated revision, violating the strictly-ascending wellformedness assertion",
+      "harnessErrorsAllowed": false
+    },
+    "false-completion": {
+      "violation": "feed pages drop half their rows while claiming complete: true — completion is required to be truthful across row and byte limits",
+      "corpusMustDetect": true,
+      "anchorDetections": [
+        "sync.write-exact-retry-feed"
+      ],
+      "anchorRationale": "write-exact-retry-feed is the first case reading a complete feed page; truncation empties or shortens it while the page cursor still carries the pre-truncation revision, and the wellformedness contract (cursor consistency, empty pages carrying the incoming cursor) detects the composite violation at first opportunity. Everything downstream then skips by dependency cascade — a faithful consequence of the violation, recorded as evidence. This first-opportunity detection shape is why the anchor is upstream rather than in the paging cases",
+      "harnessErrorsAllowed": false
+    },
+    "rewrite-conflict": {
+      "violation": "a conflicting write's 409 receipt is rewritten into a 200 applied receipt — the lost conflict receipt",
+      "corpusMustDetect": true,
+      "anchorDetections": [
+        "sync.write-exact-retry-feed"
+      ],
+      "anchorRationale": "the double rewrites write-action conflict receipts only — the canonical conflict-receipt surface. write-exact-retry-feed asserts a 409 operation_conflict on altered operation reuse, which the double converts into a false acceptance. Device-action conflicts (registration, rename) are outside the double rewrite surface and pass legitimately; downstream compare-write cases skip by dependency cascade once the write path is broken — a faithful consequence of the violation, recorded as evidence rather than enforcement",
+      "harnessErrorsAllowed": false
+    }
+  },
+  "statedLimits": {
+    "rollback-fork": {
+      "violationClass": "endpoint rollback, stale feed replay and forked ordering evidence",
+      "statement": "DLS1 revisions are server-assigned ordering evidence, not a signed transcript. A member device comparing only server responses cannot cryptographically distinguish a rolled-back endpoint from an honest one within the replayed window: exact-retry receipts remain self-consistent, feed pages remain wellformed, and revision monotonicity holds inside the rollback. Cross-time detection requires client-persistent state (a device that remembers revisions it has already seen and refuses regression) or signed-transcript hardening, which protocol section 17 lists as an open profile decision. Black-box endpoint conformance evidence therefore cannot detect rollback/forking by itself; this class is a stated limitation, not a pass. The conformance corpus does assert the prerequisite invariants such hardening would build on: strictly ascending revisions, truthful completion and exact-receipt stability.",
+      "affectedCases": "all feed-consuming cases",
+      "hardeningPath": "signed-transcript/fork-detection hardening (protocol section 17 open decision)"
+    },
+    "clock-skew": {
+      "violationClass": "device time advancing independently of endpoint and lifecycle time",
+      "statement": "DLS1 removes device clocks from the protocol by design: 'Device clocks are never ordering authority' (protocol section 7.2). Revisions are server-assigned, token expiry is evaluated endpoint-side, rate limiting is endpoint-side, and lifecycle/tombstone timing is endpoint-side. There is no black-box conformance surface on which endpoint behavior varies with device time at all — skew affects only client-local scheduling concerns (retry pacing, cache freshness display), which are client-implementation properties rather than endpoint conformance. The conformance-relevant adjacent evidence already exists in the corpus: expired/revoked credential refusals and rotation-with-previous-credential renewal (pairing.rotation-exact-retry). This double is therefore scoped out of endpoint conformance with the reason recorded, not silently dropped.",
+      "affectedCases": "none — device time is not protocol input",
+      "hardeningPath": "client-side retry/freshness testing belongs to client implementation test suites, not endpoint conformance"
+    },
+    "object-resurrection": {
+      "violationClass": "object store silently retaining or reappearing deleted objects",
+      "statement": "Neither the endpoint nor a black-box client can distinguish a resurrected object from a never-deleted one: deletion evidence is the store's own acknowledgment. Detection is only possible through out-of-band means — independent store inspection, billing/quota reconciliation, or retention audit — not through the sync protocol. The corpus does assert the protocol-visible half: after deletion the endpoint must refuse download capabilities and object evidence must show removal in the fixture store, which is what the tampering double verifies against an HONEST store. What cannot be evidenced is the store itself honoring deletion.",
+      "affectedCases": "storage.tombstone-object-cleanup, storage.tombstone-retention-lifecycle, erasure.drainage-and-exact-retry",
+      "hardeningPath": "out-of-band store audit; provider lifecycle/billing evidence in the pilot evidence rows"
+    }
+  }
+}

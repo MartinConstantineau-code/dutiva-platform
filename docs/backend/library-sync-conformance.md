@@ -1,10 +1,14 @@
 # Library synchronization endpoint conformance design
 
-**Status:** implemented_local (2026-12-27); the vector validator and a
-26-case endpoint-neutral runner passes against the disposable portable-local
-profile; the two `DLP1`-specific cases skip in reference-local (24 pass, 2
-skip), while most adverse cases and malicious/lossy fixtures are not yet
-implemented.
+**Status:** implemented_local (2026-12-29); the vector validator and a
+27-case endpoint-neutral runner pass in full against the disposable
+portable-local profile (27/27, including both `DLP1` pairing cases) and
+against reference-local (25 pass, 2 skip — the pairing cases correctly
+requiring the portable binding), host-only without Docker. Protocol section
+15 coverage is mapped in validation 0263; the lossy/misordering/object-tamper
+doubles of section 5 are implemented with detection evidence in validation
+0262, and rollback/fork, object resurrection and clock skew are recorded as
+stated limits rather than passes.
 **Protocol:** [`DLS1`](../specs/library-sync-protocol.md)
 **Pilot plan:** [Library pilot preparation](library-pilot-plan.md)
 
