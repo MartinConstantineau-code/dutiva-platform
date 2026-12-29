@@ -66,7 +66,7 @@ The first slice includes only these member-visible capabilities:
 
 3. **Budget categories**
    - category creation, rename, monthly exact limit, archive behavior;
-   - monthly budget use computed from exact transactions;
+   - monthly budget use computed in the Rust core from exact local-calendar-month transactions, with explicit refund/net-credit semantics;
    - starter categories may be offered, but no gamified reward system.
 
 4. **Transactions**
@@ -92,6 +92,7 @@ The first slice includes only these member-visible capabilities:
 7. **Backup/restore**
    - member-initiated encrypted backup export;
    - restore preview, exact validation, conflict refusal and atomic restore behavior;
+   - restore is additive recovery: identical rows skip, conflicting keys refuse and absent rows never delete existing target data;
    - original backup files are never mutated;
    - restore/import evidence is recorded locally.
 

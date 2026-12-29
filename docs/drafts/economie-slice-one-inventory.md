@@ -123,7 +123,19 @@ Mapping recommendations:
 6. Preserve compare-check behavior: logging an occurrence requires the expected current schedule state and exact period key; a changed schedule or already-logged period fails atomically.
 7. Validate account/category references or report the repair path explicitly.
 
-## 3. Behavioral test corpus to port
+## 3. Budget-calculation policy to port or improve
+
+KindBudget currently computes monthly budget state in the Android view model. Économie must move this rule into the Rust core. The useful source behavior is:
+
+- current monthly periods are local calendar months in the device timezone, not fixed 30/31-day windows or UTC-month shortcuts;
+- current-month totals include occurred transactions from the month start through “now”; future-dated rows do not affect current totals before they occur;
+- historical month queries, if implemented, should use the complete local-calendar month rather than cutting off at the current time of day;
+- expenses contribute positively and refunds negatively; income and transfers do not affect budget use;
+- category matching is primarily by exact category id. KindBudget has a compatibility fallback by unique case-insensitive category name when the row's id is blank or unresolved; it refuses inference when duplicate names make the match ambiguous. The importer may need the same narrowly bounded fallback, but new target writes should always carry exact ids.
+
+The target should improve one ambiguous behavior explicitly: KindBudget clamps net category/month spending at zero, so a month with more refunds than expenses displays no negative/net-credit state. Recommended slice-one behavior is to keep exact signed net arithmetic internally, while the presentation layer may floor “budget used” at zero only if copy can separately surface a net credit. Do not let presentation flooring corrupt stored or exported arithmetic.
+
+## 4. Behavioral test corpus to port
 
 Highest-value KindBudget tests and what slice one should preserve from them:
 
@@ -147,7 +159,7 @@ Highest-value KindBudget tests and what slice one should preserve from them:
 
 The target need not port unrelated tests for debts, savings goals, coach actions, impulse pauses or reminders in slice one. Those tests remain important for later slices.
 
-## 4. Backup/import compatibility constraints
+## 5. Backup/import compatibility constraints
 
 KindBudget has **two user-facing encrypted backup formats**, chosen by account mode rather than clearly exposed as different product concepts:
 
@@ -174,34 +186,35 @@ Recommended implementation shape: decrypt and validate each format separately, t
 
 Implementation constraints:
 
-1. If compatibility is chosen, implement the envelope exactly and test known vectors generated from the transitional implementation.
-2. Do not confuse the legacy magic with a native Économie backup magic. The importer and exporter are separate format paths even if they share cryptographic machinery.
-3. Legacy JSON numeric values must be parsed as decimal text or arbitrary-precision JSON numbers. Parsing them through binary floating point and then converting can violate the exact-money rule. This is stricter than the transitional Kotlin/JSON path, which can already have converted a JSON number before exact decimal conversion; do not copy that weakness.
-4. Legacy `payloadVersion` 1 money fields may be decimal major units; payload v2 uses exact cents. Mixed exact/legacy conflicts must fail closed.
-5. Fractional cents are invalid, never rounded.
-6. Backup validation is stricter than stored-payload migration: `LocalBackupPayloadValidator` re-encodes each supported live payload and rejects noncanonical shape, including unexpected keys. Slice one should therefore reject unknown keys in backup financial records rather than treating them as forward-compatible. Unknown fields inside the older stored-payload migration path are a separate hash-preservation behavior, not importer permission.
-7. Tombstones in local backups are part of the source snapshot. Slice one should not import tombstones as live records and must not use them to delete rows already imported into Économie; count them in evidence. Restoring deletion lineage is not meaningful without sync, and merge-only import is not synchronization.
-8. `local_mutations` are explicitly derived on restore in KindBudget's own format. Économie slice one has no sync outbox to reconstruct, so mutation lineage must not be represented as sync evidence.
+1. Native Économie restore should follow the same additive recovery discipline as KindBudget's local restore unless a different native format decision is explicitly approved: validate the whole backup first, skip identical rows, refuse conflicting keys without overwrite, create only missing rows and never delete target rows merely because they are absent from the backup. A fresh/empty vault therefore recovers the full snapshot, while restore into a non-empty vault is merge-only recovery rather than time travel.
+2. If compatibility is chosen, implement the envelope exactly and test known vectors generated from the transitional implementation.
+3. Do not confuse the legacy magic with a native Économie backup magic. The importer and exporter are separate format paths even if they share cryptographic machinery.
+4. Legacy JSON numeric values must be parsed as decimal text or arbitrary-precision JSON numbers. Parsing them through binary floating point and then converting can violate the exact-money rule. This is stricter than the transitional Kotlin/JSON path, which can already have converted a JSON number before exact decimal conversion; do not copy that weakness.
+5. Legacy `payloadVersion` 1 money fields may be decimal major units; payload v2 uses exact cents. Mixed exact/legacy conflicts must fail closed.
+6. Fractional cents are invalid, never rounded.
+7. Backup validation is stricter than stored-payload migration: `LocalBackupPayloadValidator` re-encodes each supported live payload and rejects noncanonical shape, including unexpected keys. Slice one should therefore reject unknown keys in backup financial records rather than treating them as forward-compatible. Unknown fields inside the older stored-payload migration path are a separate hash-preservation behavior, not importer permission.
+8. Tombstones in local backups are part of the source snapshot. Slice one should not import tombstones as live records and must not use them to delete rows already imported into Économie; count them in evidence. Restoring deletion lineage is not meaningful without sync, and merge-only import is not synchronization.
+9. `local_mutations` are explicitly derived on restore in KindBudget's own format. Économie slice one has no sync outbox to reconstruct, so mutation lineage must not be represented as sync evidence.
 
-## 5. Platform integration constraints discovered
+## 6. Platform integration constraints discovered
 
 These are current repository facts that Batch 1/2 must handle.
 
-### 5.1 Core construction
+### 6.1 Core construction
 
 - `Core::open` requires a `Remote` implementation even when a product is local-only.
 - The existing `offline::Offline` backend exists but is currently compiled only for tests, `preview` or `shelf` configurations. An accountless Économie feature must either compile a local/offline backend for `economie` or introduce a clearer local remote type.
 - Product facades can hide sign-in/sync methods even if the generic `Core` has them. Économie should not expose them.
 - Existing vault snapshot/restore support is generic and encrypted. It can support browser/device persistence, but it is not itself a member-facing backup format.
 
-### 5.2 Store/schema
+### 6.2 Store/schema
 
 - `Store` uses one SQLCipher database and a global migration chain.
 - `0082_shelf_backup.sql` is the latest migration at the time of writing; Économie's first migration is expected to be `0083_*`, subject to rebase.
 - Product features compile against the same store schema even though modules are feature-gated. Schema naming must remain product-prefixed to preserve isolation and review clarity.
 - Existing `ledger.rs` is Invest/server-ledger oriented. It must not be reused as Économie's budgeting ledger merely because both involve money.
 
-### 5.3 Product surface and build guards
+### 6.3 Product surface and build guards
 
 Adding a product is broader than adding one Rust module. The repository has hardcoded product lists and generated-surface checks in at least:
 
@@ -218,7 +231,7 @@ Adding a product is broader than adding one Rust module. The repository has hard
 
 This means Batch 3 cannot be only a few Dart screens. It either needs complete product scaffolding for the platforms the guards expect, or the product must remain unregistered from those guards until scaffolding exists. Registering it prematurely would make static isolation checks fail; leaving it permanently outside them would weaken the architecture.
 
-### 5.4 Flutter/browser scaffolding
+### 6.4 Flutter/browser scaffolding
 
 Current product apps are expected to have product-scoped Android application IDs, iOS bundle IDs where present, browser vault names, service-worker cache prefixes and web core adapters. Économie needs equivalents such as:
 
@@ -230,14 +243,14 @@ Current product apps are expected to have product-scoped Android application IDs
 
 These names are recommendations for review, not final brand/deployment decisions.
 
-### 5.5 Localization and design
+### 6.5 Localization and design
 
 - The bilingual catalogue pattern is one product file such as `packages/dutiva_l10n/lib/economie.dart`.
 - User-visible copy must be `{en, fr}` from the start, with self-authored French marked according to repository rules.
 - Money display must use shared formatting, not a bare currency symbol or ad hoc concatenation.
 - KindBudget progress percentages sometimes use floating-point ratios for presentation. Slice one should prefer integer percent/per-mille calculations or clearly presentation-only ratios; money amounts themselves must never be floating point.
 
-### 5.6 Vault-key and recovery consequences
+### 6.6 Vault-key and recovery consequences
 
 Existing key infrastructure is already compatible with an accountless product in one important way: neither the native key helper nor the browser vault helper requires sign-in to create or use the SQLCipher key.
 
@@ -248,14 +261,14 @@ Existing key infrastructure is already compatible with an accountless product in
 - Therefore backup/restore is not a nice-to-have feature in this slice; it is the primary recovery mechanism. The first-run and settings UX must explain backup importance without dark patterns or fear-driven copy.
 - Optional app-lock/passkey hardening should remain a separate decision. It is not required for at-rest encryption, and KindBudget did not appear to carry a comparable app-lock behavior worth porting.
 
-### 5.7 Rust dependency consequences
+### 6.7 Rust dependency consequences
 
 - Recurrence is calendar behavior, not fixed-duration arithmetic. `jiff` is already the repository's IANA-calendar dependency and is optional; `economie` will likely need `dep:jiff` rather than introducing another date/time ecosystem.
 - KindBudget-compatible backup decryption requires PBKDF2-HMAC-SHA256 and AES-256-GCM. The current core already has optional `sha2` and `chacha20poly1305`, but not an approved Économie AES-GCM/PBKDF2 composition. Exact crate selection is a Batch 1 cryptography review item and must pass the repository's dependency-security gate.
 - Random IDs can use the existing `uuid` dependency, including deterministic UUIDv5 for import ids.
 - Decimal-input exactness can use existing `rust_decimal` or a stricter integer-minor-unit parser, but only one conversion path may exist.
 
-## 6. Implementation questions this inventory answers
+## 7. Implementation questions this inventory answers
 
 1. **Should imports reuse source document ids?** No; use deterministic derived ids so repeat imports are idempotent without confusing source identity with native identity.
 2. **Should blank/missing category references be accepted?** Only through explicit `General` fallback policy and receipt evidence, never silent normalization.
@@ -264,7 +277,7 @@ Existing key infrastructure is already compatible with an accountless product in
 5. **Should Invest's existing cash ledger be reused?** No. It encodes Invest/server authority semantics rather than Économie's local budgeting ledger semantics.
 6. **Can slice one avoid registering product guards?** Not permanently. A core-native product must eventually satisfy the same product isolation/feature-surface guards as other products.
 
-## 7. Proposed core API shape
+## 8. Proposed core API shape
 
 This is a design shape for review, not a final binding contract.
 
@@ -321,7 +334,7 @@ Design constraints:
 - generated binding types may be simpler than internal Rust types, but no rule moves into the adapter;
 - passphrase handling minimizes copies and zeroizes owned temporary key material to the extent the Rust/binding boundary allows.
 
-## 8. Proposed schema shape
+## 9. Proposed schema shape
 
 Exact names may change during implementation review, but product prefixes and strict checks should remain.
 
@@ -415,7 +428,7 @@ Important schema-review caveats:
 - Transaction and recurring `category_id` are nullable because income/transfer labels are not spending-bucket references. Domain validation still requires a real category for new expense/refund entries; imported blank expense/refund rows need the counted `General` fallback or refusal.
 - If multi-currency is approved instead of CAD-only slice one, every `currency = 'CAD'` check and amount-exponent assumption must be redesigned before implementation.
 
-## 9. First golden vectors
+## 10. First golden vectors
 
 Batch 1 should start with explicit vectors rather than implementation-first guessing.
 
@@ -457,6 +470,7 @@ Recurring vectors:
 Backup/import vectors:
 
 - valid round-trip;
+- restore into a non-empty vault is additive, conflict-refusing and never time-travel deletion;
 - wrong passphrase;
 - truncated file;
 - authentication-tag tampering;
@@ -472,7 +486,7 @@ Backup/import vectors:
 - debt-linked transaction policy;
 - `autoLogEnabled=true` imported as behaviorally disabled but visibly counted/provenanced.
 
-## 10. Remaining implementation unknowns
+## 11. Remaining implementation unknowns
 
 These still need Batch 1 design review:
 
@@ -487,4 +501,5 @@ These still need Batch 1 design review:
 - whether both KindBudget backup formats are in slice one or the signed-in/Firestore format is an explicitly deferred compatibility slice;
 - exact recurring catch-up/occurrence-date UX for missed manual occurrences;
 - whether slice one is CAD-only or includes a deliberately bounded multi-currency exponent design;
-- whether arithmetic-expression amount entry is deferred or promoted into slice one with its own exact evaluator vectors.
+- whether arithmetic-expression amount entry is deferred or promoted into slice one with its own exact evaluator vectors;
+- exact presentation semantics for refund-heavy net credits in monthly budget use.
