@@ -518,7 +518,7 @@ CREATE TABLE economie_recurring_rules (
 
 A small `economie_operations` table or equivalent is also recommended: unique client operation id, mutation kind, canonical payload hash, created timestamp and result row id. It is local idempotency evidence, not sync lineage; sync admission remains explicitly out of scope.
 
-Additional indexes should support at least transaction history by occurred civil date/instant, category/month totals, account linkage and recurring due order. If a default-account feature is later approved, it needs an explicit target-owned setting rather than treating the legacy flag as authoritative. Durable receipt tables are required rather than optional because the plan makes backup/import evidence part of the slice. Their exact shape should distinguish export generated/saved, restore previewed/applied/refused and import previewed/applied/refused counts without storing backup plaintext or secrets.
+Additional indexes should support at least transaction history by occurred civil date/instant, category/month totals, account linkage and recurring due order. If a default-account feature is later approved, it needs an explicit target-owned setting rather than treating the legacy flag as authoritative. Durable receipt tables are required rather than optional because the plan makes backup/import evidence part of the slice. Their exact shape should distinguish export generated/saved, restore previewed/applied/refused and import previewed/applied/refused counts without storing backup plaintext or secrets. Native backup coverage must say whether operation-idempotency and receipt rows are exported. Recommended default is to include them as evidence/state needed for recovery continuity, while recognizing that the export receipt for the backup currently being generated cannot contain itself.
 
 Important schema-review caveats:
 
@@ -647,4 +647,5 @@ These still need Batch 1 design review:
 - exact presentation semantics for refund-heavy net credits in monthly budget use and uncategorized/no-limit versus explicit-zero budget display;
 - whether encrypted backup satisfies slice-one data-export expectations or a separate human-readable export format is required before release, especially because KindBudget already exposes CSV export flows for activity/insights/tax-shaped data;
 - exact export receipt lifecycle across core byte generation and platform file-save confirmation;
-- native Économie backup size/row limits and whether they should exceed KindBudget's 8/16 MiB and 5,000-record compatibility caps after measurement.
+- native Économie backup size/row limits and whether they should exceed KindBudget's 8/16 MiB and 5,000-record compatibility caps after measurement;
+- exact native backup coverage for operation-idempotency rows and historical import/restore/export receipts.
