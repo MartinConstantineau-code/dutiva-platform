@@ -9,8 +9,9 @@
 2. [Target architecture](target.md) — explanatory unified target distilled from approved decisions.
 3. [Adoption state](adoption.md) — what has been adopted, migrated or merely approved as direction.
 4. [Backend architecture](backend/README.md) — backend target/design material.
-5. [Evidence index](evidence/README.md) — links to dated decision/validation evidence.
-6. [Wiki](../wiki/Home.md) — current implementation truth.
+5. [Documentation system architecture](documentation-system.md) — authority planes, lifecycle metadata and deferred taxonomy migration under ADR-0057.
+6. [Evidence index](evidence/README.md) — links to dated decision/validation evidence.
+7. [Wiki](../wiki/Home.md) — current implementation truth.
 
 ## Rules
 

@@ -1,6 +1,6 @@
 # Drafts
 
-**Status:** active draft index
+**Status:** active draft index; transitional under [ADR-0057](../adr/0057-documentation-architecture.md) because draft state is metadata rather than a desired permanent subject location. No files have moved yet.
 **Authority:** unresolved design, privacy, legal, marketing or research inputs. Drafts are not approved plans, decision truth, implementation truth or evidence.
 
 ## Current drafts

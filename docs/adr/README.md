@@ -20,6 +20,7 @@ The authoritative text is always the linked ADR. When the table and an ADR disag
 | [ADR-0054](0054-sentinel.md) | Sentinel product direction | Accepted | 2026-12-29 |
 | [ADR-0055](0055-library.md) | Library product direction | Accepted | 2026-12-29 |
 | [ADR-0056](0056-product-consolidation.md) | Product consolidation and transitional apps | Accepted | 2026-12-29 |
+| [ADR-0057](0057-documentation-architecture.md) | Documentation architecture, authority planes and lifecycle | Accepted | 2026-12-29 |
 
 ## Reading rules
 

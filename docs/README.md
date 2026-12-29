@@ -15,11 +15,14 @@ material must move or be retired.
 3. [The architecture home](architecture/README.md) — living target and
    explanatory architecture, adoption state and decision-evidence navigation.
    It is not current implementation truth or independent decision truth.
-4. [The active plans index](plans/README.md) — executable or research plans
+4. [Documentation system architecture](architecture/documentation-system.md) —
+   the ADR-0057 authority-plane, lifecycle-metadata and deferred taxonomy
+   migration model.
+5. [The active plans index](plans/README.md) — executable or research plans
    for work not yet complete.
-5. [`AGENTS.md`](../AGENTS.md) — binding engineering rules for agents and
+6. [`AGENTS.md`](../AGENTS.md) — binding engineering rules for agents and
    contributors.
-6. [`backends/README.md`](../backends/README.md) — current backend source
+7. [`backends/README.md`](../backends/README.md) — current backend source
    ownership, isolation and deployment rules.
 
 ## Documentation areas and truth type
@@ -37,8 +40,8 @@ material must move or be retired.
 | `docs/prototypes/` | **Exploratory prototypes.** | Prototypes inform decisions; they are not implementation evidence or approved product behavior by themselves. |
 | `docs/plans/` | **Active execution plans.** Plans explain how accepted work is intended to land. | Add a status block. Mark completed plans complete and move purely historical execution evidence to `docs/validation/`. |
 | `docs/validation/` | **Evidence.** Test runs, deployment records, acceptance matrices, rehearsal results and historical implementation logs. | Evidence is dated and scoped. Local/synthetic evidence is never rewritten as production truth. |
-| `docs/drafts/` | **Temporary working drafts.** Unreviewed privacy/legal/marketing/input material and unresolved proposals. | A draft must remain clearly labeled with next-review context. Final evidence and accepted architecture must graduate out of drafts; obsolete drafts move to `docs/archive/drafts/`. |
-| `docs/devin/` | **Reusable session orientation.** Current shared rules and scoped conventions. | Do not duplicate canonical rules. Point-in-time task prompts belong in `docs/devin/archive/`. |
+| `docs/drafts/` | **Temporary working drafts.** Unreviewed privacy/legal/marketing/input material and unresolved proposals. | A draft must remain clearly labeled with next-review context. Final evidence and accepted architecture must graduate out of drafts; obsolete drafts move to `docs/archive/drafts/`. ADR-0057 treats status-as-location as transitional, but no file move has happened. |
+| `docs/devin/` | **Transitional reusable session orientation.** Current shared rules and scoped conventions. | Do not duplicate canonical rules. Point-in-time task prompts belong in `docs/devin/archive/`; ADR-0057 directionally moves reusable agent guidance to vendor-independent engineering documentation, but no file move has happened. |
 | `docs/review/` | **Generated review artifacts.** Reviewer-facing outputs such as the French review list. | Generated files must name their generator and be regenerated rather than hand-edited. |
 
 ## Required status vocabulary
@@ -78,8 +81,15 @@ Long-lived documents should state near the top:
 - **Status/type:** one of the controlled labels above.
 - **Date or last verified:** when the statement was true.
 - **Applies to:** product, backend, platform or document scope.
+- **Owner or reviewer:** where accountability or scheduled review matters.
+- **Next review:** for drafts, research, legal/privacy inputs and time-sensitive plans.
 - **Evidence:** validation file, test gate or deployment record where one
   exists.
+
+ADR-0057 keeps lifecycle status as document metadata rather than physical
+location. YAML-style front matter may be adopted for machine-readable
+enforcement in a future checked migration; do not maintain conflicting bold
+and front-matter status copies.
 
 ADRs already have their own decision metadata. Do not duplicate full ADR
 implementation history into their status line; link validation evidence
