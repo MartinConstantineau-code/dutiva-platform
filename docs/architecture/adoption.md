@@ -26,6 +26,14 @@ The v0.4 unified architecture and the consolidated ADR set ADR-0043 through ADR-
 - Any expansion of browser, backend, AI, identity or managed-backend capability.
 - Any claim that transitional imported applications comply with the target architecture.
 
+## Known reconciliation signals not resolved by this cleanup
+
+- Current marketing-site copy and tests still contain the pre-consolidation
+  "one sign-in" direction even though ADR-0046 rejects a standing central
+  cross-product identity target. That is product implementation/copy debt,
+  not documentation authorization; reconcile it in a separate product/copy
+  change rather than treating this migration as approval.
+
 ## Reconciliation rule
 
 When implementation departs from an active ADR, either the implementation is non-compliant/transitional or the decision must be amended through the ADR process. The wiki must continue to describe what exists now, not what the target says should exist.

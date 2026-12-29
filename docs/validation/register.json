@@ -29,7 +29,7 @@
     ]
   },
   "generated_by": "python3 tool/gen_validation_index.py",
-  "record_count": 293,
+  "record_count": 294,
   "records": [
     {
       "commit": null,
@@ -4711,6 +4711,25 @@
       "superseded_by": null,
       "supersedes": null,
       "title": "Cost audit \u2014 2026-12-28"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-29",
+      "environment": "local",
+      "explicit_fields": [
+        "date",
+        "environment",
+        "products",
+        "result"
+      ],
+      "kind": "review/history",
+      "metadata_source": "explicit",
+      "path": "documentation-migration-cleanup.md",
+      "products": [],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Documentation migration and cleanup evidence"
     },
     {
       "commit": null,

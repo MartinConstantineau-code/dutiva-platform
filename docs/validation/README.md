@@ -28,7 +28,7 @@ of the same metadata.
 
 ## Metadata coverage
 
-- 13 of 293 records carry explicit `evidence-metadata` blocks.
+- 14 of 294 records carry explicit `evidence-metadata` blocks.
 - Older records remain indexed with inferred date/product/environment signals so
   they are machine-discoverable without pretending the inference is proof.
 
@@ -320,6 +320,7 @@ of the same metadata.
 | [brand-editorial-refinement.md](brand-editorial-refinement.md) | Brand and editorial refinement — December 2026 | review/history | 2026-12-23 | unspecified | see-record | — |
 | [cloud-off-review.md](cloud-off-review.md) | Cloud-off review: server calls that still reach outside | review/history | 2026-11-28 | unspecified | see-record | wellness |
 | [cost-audit-2026-12-28.md](cost-audit-2026-12-28.md) | Cost audit — 2026-12-28 | review/history | 2026-12-28 | unspecified | see-record | — |
+| [documentation-migration-cleanup.md](documentation-migration-cleanup.md) | Documentation migration and cleanup evidence | review/history | 2026-12-29 | local | see-record | — |
 | [implementation-log.md](implementation-log.md) | Implementation log | implementation history | 2026-12-26 | unspecified | informational | hr, careers, invest, wellness, press, ops, sentinel, library |
 | [library-pilot-inventory.md](library-pilot-inventory.md) | Library pilot hosted-capability inventory | review/history | 2026-12-27 | local | see-record | library |
 | [library-provider-evidence.md](library-provider-evidence.md) | Library object-provider evidence and first-validation decision support | review/history | 2026-12-27 | local | see-record | library |

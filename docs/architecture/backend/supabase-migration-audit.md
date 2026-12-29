@@ -28,7 +28,7 @@ migration phases are implemented and verified.
 
 Reviewed:
 
-- every ADR in `docs/adr/0001` through `docs/adr/0039`;
+- every ADR-0001 through ADR-0039 decision record (now physically archived);
 - the engineering wiki pages that describe backend, architecture, sync,
   storage, memory/AI and product apps;
 - root contributor/agent rules and Devin session briefs that tell future

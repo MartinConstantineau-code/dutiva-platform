@@ -364,7 +364,7 @@ If it is accepted, it replaces the order below.
 | Licences: Pocket TTS weights CC-BY-4.0, gated, with a consent clause; NeuTTS's own terms; espeak-ng GPLv3 inside an app; `ort` still a release candidate | Credit in the app; no espeak-ng in the product; legal review before a device build |
 | June's clip: CC0, but under Kyutai's Acceptable Use Policy, which could not be found published; the donor may withdraw; shipping it would likely make Dutiva a GDPR controller of a donor's voice data | A recurring withdrawal check; a manifest can retire a voice version; a privacy review (question 2) |
 | A watermark: Chatterbox adds Resemble's Perth (seen on every clip), and NeuTTS adds one; the Pocket TTS and Kokoro cards mention none | The disclosure never depends on a watermark; the founder decides whether one is required |
-| Archived ADR-0004 said "No audio is written to disk"; a voice clip is audio | [Amended in archived ADR-0004](../archive/adr/0004-voice-sources.md#amendment-2026-11-12-voice-packs-on-the-device): member audio and synthesized lines, never; the product's own voice assets, allowed |
+| Archived ADR-0003 said "No audio is written to disk"; a voice clip is audio | [Amended in archived ADR-0003](../archive/adr/0003-voice-processing.md#amendment-2026-11-12-voice-packs-on-the-device): member audio and synthesized lines, never; the product's own voice assets, allowed |
 | Two binding surfaces: every new type lands in both, with the Kotlin and Swift checks | Keep the C2 surface to what the list above needs; nothing for the device until the crate exists |
 
 ## Questions for you
