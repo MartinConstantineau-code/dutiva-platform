@@ -499,6 +499,7 @@ CREATE TABLE economie_transactions (
   CHECK (transfer_to_account_delta_minor IS NULL OR abs(transfer_to_account_delta_minor) <= 1000000000),
   CHECK (legacy_debt_balance_reduction_minor IS NULL OR legacy_debt_balance_reduction_minor BETWEEN 0 AND 1000000000),
   CHECK (legacy_debt_balance_reduction_minor IS NULL OR legacy_debt_balance_reduction_minor <= amount_minor),
+  CHECK (legacy_linked_debt_id IS NULL OR length(legacy_linked_debt_id) BETWEEN 1 AND 128),
   CHECK (legacy_debt_balance_reduction_minor IS NULL OR legacy_linked_debt_id IS NOT NULL),
   CHECK (account_delta_minor IS NULL OR account_id IS NOT NULL),
   CHECK (transfer_to_account_delta_minor IS NULL OR transfer_to_account_id IS NOT NULL),
