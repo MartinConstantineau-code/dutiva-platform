@@ -270,7 +270,7 @@ Adding a product is broader than adding one Rust module. The repository has hard
 - `tool/ci_static_contracts_test.py` static CI expectations;
 - root `pubspec.yaml` workspace membership;
 - `tool/gen_<product>_bridge.sh` generation scripts;
-- `.gitlab-ci.yml` product matrices/gate inputs;
+- `.gitlab-ci.yml` product matrices/gate inputs; Because the GitHub-canonical migration is approved direction but not implementation truth in this checkout, Batch 3 must re-check whether CI registration is still GitLab-first or has moved to GitHub Actions before copying any current matrix shape.
 - `docs/wiki/Architecture.md` and related implementation-truth documentation in the same commit as the implementation, not afterward.
 
 Économie also needs an explicit error taxonomy. `CoreError` is one shared UI-actionable error type that must not carry secrets or row content, and `tool/check_docs.dart` requires every variant to be named in `docs/wiki/Core.md`. Stable import/refusal codes should map into that taxonomy deliberately rather than leaking validator strings or adding undocumented variants.
