@@ -196,7 +196,8 @@ Port these behaviors as core-owned invariants, not UI conventions:
 8. member-initiated mutations carry client operation ids so UI/binding retries are idempotent; same-payload retries return the original result and conflicting reuse refuses;
 9. account archive preserves history and prevents new writes;
 10. backup restore either commits a validated unit or rolls it back; partial external-effect-style batches are not acceptable for a local-only restore;
-11. every import produces deterministic counts, skipped/unsupported counts and stable refusal codes.
+11. every import produces deterministic counts, skipped/unsupported counts and stable refusal codes;
+12. legacy income/transfer category sentinels never become fabricated spending-category foreign keys.
 
 Where KindBudget's current behavior is weaker — for example category deletion versus historical coherence — the target should improve rather than copy the weakness. Deviations must be explicit in implementation review.
 
