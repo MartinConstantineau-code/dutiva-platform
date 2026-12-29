@@ -113,10 +113,10 @@ Mapping recommendations:
 9. Account linkage and transfer destination are immutable in KindBudget's transaction-edit API. Slice one should keep them immutable unless a fully evidenced exact migration path exists; delete/reverse and recreate is safer than ambiguous relinking.
 10. Do not port the dedicated `reverseCreditCardPayment` helper blindly: unlike the general transaction-delete path, it does not apply the reconciliation-cutoff check before reversing both balances. Target reversal must go through cutoff-aware exact transaction deletion or explicitly close that weakness.
 11. Refuse rows whose referenced account or transfer target is absent rather than silently breaking account linkage.
-12. Preserve `moodTag` only when it is one of the known values. Unknown values should be refused or quarantined, not silently coerced to `PLANNED`.
+12. Preserve `moodTag` only when it is one of the known values. Unknown values should be refused or quarantined, not silently coerced to `PLANNED`. Whether slice one exposes mood selection or merely preserves it as expense-scoped import provenance is a product-scope decision.
 13. Preserve tax fields as inert provenance even though the tax feature is out of scope. They are user-entered data and may be needed by a later tax slice; they must not affect slice-one calculations.
 14. Preserve debt linkage only as inert provenance if the row is otherwise supported. It must not affect balances or imply debt functionality exists. If this proves too ambiguous in implementation review, the safer alternative is to count debt-linked transactions as unsupported rather than partially importing them.
-15. Validate type-dependent flags: pre-tax is meaningful only for income; tax-deductible/category is meaningful only for expenses. Malformed combinations should be quarantined or reported, not silently normalized. This is stricter than KindBudget's write path, which silently clears irrelevant flags; new Économie domain input should reject them or the UI must make them impossible to submit.
+15. Validate type-dependent flags: pre-tax is meaningful only for income; tax-deductible/category is meaningful only for expenses. Malformed combinations should be quarantined or reported, not silently normalized. This is stricter than KindBudget's write path, which silently clears irrelevant flags; new Économie domain input should reject them or the UI must make them impossible to submit. Mood is likewise meaningful only for expenses: KindBudget silently rewrites non-expense rows to `PLANNED`, so Économie should either make mood impossible outside expenses or count an explicit legacy normalization for the meaningless default rather than pretending it was member intent.
 16. Keep currency explicit and consistent with the linked account. Slice one should not implement exchange-rate conversion; if CAD-only storage is approved, non-CAD legacy data is outside the importer rather than coerced.
 17. Preserve type-dependent amount ceilings exactly or make an explicit stricter refusal policy: ordinary transaction entry is bounded to 100,000,000 cents, while the dedicated card-payment path accepts up to 1,000,000,000 cents. KindBudget's generic edit path applies the ordinary ceiling even to a linked payment, so a valid large legacy payment may be immutable in practice. Do not discover this distinction only after a valid legacy transfer fails import or edit review.
 
@@ -433,7 +433,7 @@ CREATE TABLE economie_transactions (
   currency TEXT NOT NULL CHECK (currency = 'CAD'),
   category_id TEXT REFERENCES economie_categories(id),
   category_name TEXT NOT NULL CHECK (length(category_name) BETWEEN 1 AND 40),
-  mood_tag TEXT NOT NULL CHECK (mood_tag IN ('planned','essential','treat','impulse')),
+  mood_tag TEXT CHECK (mood_tag IS NULL OR mood_tag IN ('planned','essential','treat','impulse')),
   note TEXT CHECK (note IS NULL OR length(note) <= 200),
   occurred_at_ms INTEGER NOT NULL CHECK (occurred_at_ms > 0),
   entry_type TEXT NOT NULL CHECK (entry_type IN ('expense','refund','income','transfer')),
@@ -454,6 +454,7 @@ CREATE TABLE economie_transactions (
   CHECK (entry_type NOT IN ('expense','refund') OR category_id IS NOT NULL),
   CHECK (is_pre_tax_income = 0 OR entry_type = 'income'),
   CHECK (is_tax_deductible = 0 OR entry_type = 'expense'),
+  CHECK (mood_tag IS NULL OR entry_type = 'expense'),
   CHECK (tax_category IS NULL OR is_tax_deductible = 1),
   CHECK (transfer_to_account_id IS NULL OR account_id IS NOT NULL),
   CHECK (transfer_to_account_id IS NULL OR transfer_to_account_id <> account_id)
@@ -580,6 +581,7 @@ These still need Batch 1 design review:
 - whether browser persistence is part of the first executable milestone or a follow-on validation milestone;
 - whether optional app-lock/passkey hardening is in slice one or explicitly deferred;
 - exact product copy for unsupported-import collections in English and French;
+- whether mood selection is part of slice-one UI or imported only as expense-scoped provenance;
 - whether debt-linked transactions are inert-provenance imports or unsupported rows;
 - whether reconciliation can create a member-reviewed adjustment entry in slice one or only updates the balance/cutoff;
 - whether default-account selection is core-owned vault settings, device-local presentation preference or out of slice one;

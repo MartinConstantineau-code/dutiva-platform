@@ -172,7 +172,7 @@ Initial schema tables, subject to migration naming at implementation time:
 
 - `economie_accounts`: stable id, name, type, currency, signed balance minor units, credit limit minor units, default flag, reconciliation timestamp, created/updated/archive state;
 - `economie_categories`: stable id, name, icon/color keys, monthly limit minor units, created/updated/archive state;
-- `economie_transactions`: stable id, title, positive amount minor units, currency, category reference plus preserved category label, mood tag, note, occurred-at, entry type, account reference, exact account delta, transfer target, tax/import provenance fields only where supported, created/updated state;
+- `economie_transactions`: stable id, title, positive amount minor units, currency, category reference plus preserved category label, optional expense-scoped mood tag, note, occurred-at, entry type, account reference, exact account delta, transfer target, tax/import provenance fields only where supported, created/updated state;
 - `economie_recurring_rules`: stable id, title, amount, currency, entry type, category/account references, cadence, civil next-due date, active state, last logged period, anchor day, created/updated state;
 - `economie_backup_receipts` or equivalent local evidence rows for export/restore/import outcomes.
 
@@ -435,6 +435,7 @@ These should be resolved before or during Batch 1, not silently chosen by implem
 15. **Budget-limit transfers:** recommend deferring the bucket-to-bucket limit transfer unless it can be implemented as one small atomic core operation with tests; it is useful but not essential to proving the ledger foundation.
 16. **Native backup limits:** recommend choosing explicit size/row limits only after measuring representative export plaintext; do not silently inherit KindBudget's compatibility caps as the long-term product limit.
 17. **Future-dated entries:** recommend rejecting new future-dated ordinary transactions in slice one unless a pending/planned-entry model is designed; do not accidentally copy KindBudget's immediate-balance-effect divergence.
+18. **Mood tags:** recommend preserving exact expense-scoped mood data but deferring active mood UX unless it can remain a small optional input; do not copy silent type-dependent normalization.
 
 ## 14. Explicit non-decisions
 
