@@ -1,4 +1,4 @@
-//! Where every assistant thinks, in one place ([ADR-0018](../../../docs/archive/adr/0018-one-ai-pattern.md)):
+//! Where every assistant thinks, in one place ([ADR-0047](../../../docs/adr/0047-ai-speech-autonomy.md)):
 //! the person's choice on this device (`dutiva`, `device` or `own`), their
 //! own model and its key, and whether Dutiva's cloud AI answers at all.
 //! Each assistant names its own slot ([`BrainSlot`]) and keeps its public

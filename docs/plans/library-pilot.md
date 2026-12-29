@@ -1,13 +1,13 @@
 # Library pilot preparation
 
 **Status:** accepted pilot direction; endpoint/provider decisions remain open (2026-12-27)
-**Package:** [Backend documentation index](../archive/backend/README.md)
-**Decision record:** [ADR-0040](../archive/adr/0040-local-first-bring-your-own-cloud.md)
+**Package:** [Backend architecture index](../architecture/backend/README.md)
+**Decision record:** [ADR-0045](../adr/0045-local-first-storage-backend.md) (successor to archived ADR-0040)
 **Migration plan:** [Supabase migration plan](supabase-migration.md)
 **Inventory:** [Library pilot hosted-capability inventory](../validation/library-pilot-inventory.md)
 **Implementation boundary:** [Library backend](../../backends/library/README.md)
 
-This document prepares the ADR-0040 Phase 3 Library pilot. It is not
+This document prepares the ADR-0045 Library pilot. It is not
 production migration authorization, provider selection, protocol implementation
 or client-release approval.
 
@@ -58,7 +58,7 @@ object-only Library mode must therefore be one of:
 
 It must not be presented as full multi-device sync.
 
-Library already has an ADR-0028 `own` S3-compatible mirror in the core/app:
+Library already has an `own` S3-compatible mirror carried forward under ADR-0055 in the core/app:
 sealed chunks, item/collection records and tombs under member-controlled object
 storage, with no Dutiva account. That existing route is useful evidence and
 implementation substrate, but it is a mutable last-writer-wins mirror rather

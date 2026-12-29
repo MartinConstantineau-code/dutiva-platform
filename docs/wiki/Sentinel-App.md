@@ -11,9 +11,9 @@
 
 Back to [Home](Home.md). Dutiva Sentinel's Flutter app (`apps/sentinel`,
 package `dutiva_sentinel`), the native Sentinel product of
-[ADR-0024](../archive/adr/0024-sentinel-native.md): phone first, a rail on wide
+[ADR-0054](../adr/0054-sentinel.md): phone first, a rail on wide
 windows, and the same app installed from the browser
-([ADR-0008](../archive/adr/0008-web-apps.md)). Self-serve for any organization.
+([ADR-0043](../adr/0043-platform-public-surface.md)). Self-serve for any organization.
 It reads and writes the estate through the core's `sentinel_workspace`
 feature (`sentinel.rs` and `sentinel_book.rs`, see
 [Core](Core-Sentinel.md#sentinel)); every rule is the core's, every verdict the
@@ -27,7 +27,7 @@ so.
 
 Sentinel currently detects and reports. A clean board says "nothing detected"
 within the checks that ran, never that anything is safe. The existing app
-and probe path do not change client systems. [ADR-0037](../archive/adr/0037-sentinel-managed-protection.md)
+and probe path do not change client systems. [ADR-0054](../adr/0054-sentinel.md)
 records the approved expansion into authorized firewall and encryption
 installation, security configuration, maintenance and bounded automated
 enforcement. Those capabilities require implementation, verification and
@@ -89,7 +89,7 @@ owner-only non-symlink file and signs the exact canonical V2 enrollment, V1
 enrollment-renewal, V1 enrollment-rotation and V1 receipt proofs; first
 creation is atomic across concurrent laboratory callers. The laboratory also verifies the exact
 canonical signed-command transport, including parameter digest, freshness and
-the hybrid Ed25519 + ML-DSA-65 release signature (ADR-0039: both halves must
+the hybrid Ed25519 + ML-DSA-65 release signature (ADR-0046: both halves must
 verify, and classical-only material fails closed), before any future dispatch
 integration. Verified command
 digests are bound to the same private durable journal: exact retries reconcile
@@ -508,7 +508,7 @@ endpoint implementations do not authorize or perform any client change.
 
 ## Vigil's suggestions
 
-[ADR-0034](../archive/adr/0034-assistant-autonomy.md); `lib/assistant.dart` over
+[ADR-0047](../adr/0047-ai-speech-autonomy.md); `lib/assistant.dart` over
 the shared screens of `dutiva_assistant`, the core's `agent.rs` and
 `sentinel_book.rs` (see [Core](Core-Assistant-Autonomy.md#the-assistants-autonomy)). Once
 the estate has an asset or a finding, Watch asks once how much Vigil
@@ -576,6 +576,6 @@ variant; the launch screen is the shared light or dark page with the app's
 mark. iOS carries the same mark and launch screen. Under the assistant's settings, "Sync while the
 app is closed" schedules the look about once an hour on Android and through BGTaskScheduler on iOS, which chooses when it runs (synced first), and "Tell me
 when a suggestion waits" a quiet notification, never what it is
-(`lib/background_look.dart`, `dutiva_notice`; [ADR-0034](../archive/adr/0034-assistant-autonomy.md)).
+(`lib/background_look.dart`, `dutiva_notice`; [ADR-0047](../adr/0047-ai-speech-autonomy.md)).
 Off by default. Sentinel's backend project is live; a server-backed
 closed look still needs an end-to-end signed-in device run.

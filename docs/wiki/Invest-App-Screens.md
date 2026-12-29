@@ -213,7 +213,7 @@ to hold that.
 ### Today and steadying
 
 Today opens on **"How do you feel about money today?"**
-([ADR-0013](../archive/adr/0013-invest-steadying.md)): Au calme / Un peu
+([ADR-0050](../adr/0050-invest.md)): Au calme / Un peu
 d'inquiétude / De l'anxiété in French, nouns so they read the same for
 anyone, and **Skip for today**. The core decides when to ask and when
 to hide amounts (`Core::steady`); the app draws it.
@@ -506,7 +506,7 @@ Phase 4 of the plan, in the web app's words (`InvestTally`).
   codes. **Accept** (the server applies it; the book is read again) or
   **Dismiss** (or swipe).
 
-- **Where Tally thinks** (ADR-0015, ADR-0018; `tally_thinks.dart`, from
+- **Where Tally thinks** (ADR-0047 and ADR-0050; `tally_thinks.dart`, from
   the tab's first card): the shared screen (`dutiva_device_ai`'s
   `WhereItThinks`) in Invest's words, the same one Wellness's Mira has.
   **Dutiva**, **This device** (offered where the device has a model) or
@@ -663,7 +663,7 @@ memory record ([Core](Core.md#memory)).
   Tally may read it) and **Dismiss** (deleted).
 - **The kept memories:** each shows its kind, its source ("Added by
   you" or "From Tally"; a copy carried in from another app reads "Added
-  by you", per ADR-0002), its subject (a symbol) and badges:
+  by you", per ADR-0046), its subject (a symbol) and badges:
   - "On this device only";
   - an eye-off icon when Tally can't read it;
   - a clock while a change waits to sync.

@@ -90,6 +90,15 @@ class DocRelocationTest(unittest.TestCase):
         self.assertEqual(rewritten, '[pilot](library-pilot.md)')
         self.assertEqual(changes, [])
 
+    def test_semantic_backend_index_links_are_preserved(self):
+        for source in (
+            'docs/architecture/backend/architecture.md',
+            'docs/architecture/backend/supabase-migration-audit.md',
+        ):
+            rewritten, changes = rewrite_text(source, '[Backend architecture index](README.md)')
+            self.assertEqual(rewritten, '[Backend architecture index](README.md)')
+            self.assertEqual(changes, [])
+
 
 if __name__ == '__main__':
     unittest.main()

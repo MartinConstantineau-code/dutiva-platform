@@ -37,8 +37,8 @@ Back to [Home](Home.md).
 > distributed as pinned shared-store files. Before a person downloads those
 > files, retrieval keeps the documented newest-first fallback; small local
 > conversation/ambient models remain open. Cloud inference below summarizes
-> [ADR-0001](../archive/adr/0001-native-platform.md), section 5, as amended by the
-> later assistant ADRs.
+> [ADR-0047](../adr/0047-ai-speech-autonomy.md) and
+> [ADR-0045](../adr/0045-local-first-storage-backend.md).
 
 ## Why memory is at the center
 
@@ -109,7 +109,7 @@ It also sets out:
 1. **The model proposes, the member confirms.** A model-proposed memory
    stays a draft until the member confirms it.
 2. **Vaults are per domain.** Nothing crosses from Wellness to Invest or
-   back on its own. [ADR-0002](../archive/adr/0002-identity-and-cross-domain-memory.md)
+   back on its own. [ADR-0046](../adr/0046-identity-privacy-security.md)
    (accepted) keeps one account per product with no server-side link.
    It lets a memory cross only as a copy the member carries through the
    system share sheet: one item, shown in full, and kept by the member
@@ -247,21 +247,20 @@ those items.
 ## On the device
 
 **One pattern for every assistant**
-([ADR-0018](../archive/adr/0018-one-ai-pattern.md), amended and built
-2026-11-22). Wellness's Mira and Invest's Tally work the same way, and a
+([ADR-0047](../adr/0047-ai-speech-autonomy.md); this shared implementation
+was built starting 2026-11-22). Wellness's Mira and Invest's Tally work the same way, and a
 new product's assistant does too.
 
 - **Three places to think,** the same names everywhere, this device's
   choice and never synced (`assistant_brain`, meta `assistant_brain`):
   - `dutiva`, the product's server-side gateway: the default while
     Dutiva's cloud AI is on, and off since 2026-11-28, when `device` is
-    the default ([ADR-0018](../archive/adr/0018-one-ai-pattern.md), amended;
+    the default ([ADR-0047](../adr/0047-ai-speech-autonomy.md);
     one rule for every assistant in `brain.rs`);
   - `device`, a model on this phone, computer or browser;
   - `own`, the person's own model: at a private address over `http`
     (an optional token), or a cloud provider at an `https` address with
-    their own key, for every assistant (Mira included, ADR-0012's
-    amendment). The key is typed by the person, kept in the vault's meta
+    their own key, for every assistant (Mira included, under ADR-0047). The key is typed by the person, kept in the vault's meta
     (`own_model_key`), never synced or shown again, sent only to that
     address, and forgotten when the address changes. In a browser the
     request does not use redirect-following synchronous XHR: the bridge
@@ -311,7 +310,7 @@ browser's service-worker relay are gone.
   (`streamResponse`), Chrome's built-in model in a desktop browser
   (`promptStreaming`);
 - otherwise **Gemma 4 E2B** on LiteRT-LM, on Android and in the browser
-  only: one file pinned by revision and SHA-256 (ADR-0016), downloaded on
+  only: one file pinned by revision and SHA-256 (ADR-0047), downloaded on
   the person's say with its size shown first (2.6 GB on a phone through
   Android's DownloadManager, Wi-Fi first; 2.0 GB in a browser, into the
   site's private storage, `web/gemma_worker.js` as each app's
@@ -322,7 +321,7 @@ browser's service-worker relay are gone.
 - **No Gemma on iOS:** an iPhone without Apple's model offers no `device`
   choice, and the package adds no iOS dependency.
 
-**The shared model store** ([ADR-0030](../archive/adr/0030-shared-model-store.md)):
+**The shared model store** ([ADR-0047](../adr/0047-ai-speech-autonomy.md)):
 one copy of each model on a device, shared by every Dutiva app, in
 `dutiva_device_ai` (`lib/src/model_store.dart` holds the rules every
 platform's side follows). Content-addressed — a file lives under its
@@ -416,7 +415,7 @@ device. Blink is a trained static neural embedding model — a multilingual toke
 embedding table with mean pooling, not a transformer — loaded inside
 `dutiva-core` through `model2vec-rs`. Its 64 MB int8 weight table and 11.6 MB
 tokenizer are pinned by revision and SHA-256 in the shared model store
-(ADR-0030); the 86-byte config is pinned in the package. Android, desktop
+(ADR-0047); the 86-byte config is pinned in the package. Android, desktop
 and browser builds download the files only after the person presses Download Blink on
 "Where [assistant] thinks", check both hashes, share one copy with the person's
 other Dutiva apps when sharing is on, and install the bytes in the core. iOS
@@ -441,7 +440,7 @@ models for ambient or conversation work remain future work.
   the iOS/macOS App Group, then measure startup,
   memory and retrieval quality on physical hardware. Small local models for
   ambient work remain absent.
-- **The share and receive flows of ADR-0002,** once a second native
+- **The share and receive flows of ADR-0046,** once a second native
   app exists, and memory screens in the Wear client.
 
 See [Roadmap](Roadmap.md).

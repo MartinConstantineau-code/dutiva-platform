@@ -13,15 +13,15 @@
 
 Back to [Home](Home.md). Dutiva HR's Flutter app (`apps/hr`, package
 `dutiva_hr`), the native HR product of
-[ADR-0019](../archive/adr/0019-hr-press-ops-sentinel-native.md): phone first, a
+[ADR-0051](../adr/0051-hr-careers.md): phone first, a
 rail on wide windows, and the same app installed from the browser
-([ADR-0008](../archive/adr/0008-web-apps.md)). It is being built to the whole
-HR workspace ([ADR-0020](../archive/adr/0020-hr-native-workspace.md)), at full
+([ADR-0043](../adr/0043-platform-public-surface.md)). It is being built to the whole
+HR workspace ([ADR-0051](../adr/0051-hr-careers.md)), at full
 parity before it ships, to retire the React workspace. Built so far:
 sign-in, the organization door, People, Cases and their notes over the
 core's `hr_work`; tasks, policies, compliance (the score, findings,
 obligations) and notifications over `hr_compliance`; Ellis over
-`hr_advisor` ([ADR-0021](../archive/adr/0021-hr-advisor-ai.md)); documents
+`hr_advisor` ([ADR-0051](../adr/0051-hr-careers.md)); documents
 and signing over `hr_documents`; workflows and knowledge over
 `hr_flows`; a person's notes, leaves, onboarding, reviews, expiries and
 pay, hiring, wellbeing and the message log over `hr_more`; and the
@@ -102,9 +102,9 @@ and the model choices found for a member-owned endpoint.
   phone sizes ([On a computer](Design-System.md#on-a-computer)).
 - **An empty workspace, on purpose.** Home, People and Cases say there
   is nothing yet. No sample person, case or number is in the app, in any
-  build (ADR-0019, decision 5); a demo lives only on a separate test or
+  build (ADR-0051); a demo lives only on a separate test or
   landing site.
-- **Ellis** (ADR-0021): new conversations and the earlier ones
+- **Ellis** (ADR-0051): new conversations and the earlier ones
   (the server's, and those kept on this device, marked so), a
   conversation with the server's jurisdiction, legal basis and notices
   under each reply, and the standing disclaimer. **Proposed actions**:
@@ -193,7 +193,7 @@ and the model choices found for a member-owned endpoint.
   core checks every save; a required field it misses is
   asked for. Readers see, and are told why they cannot change.
 - **Applications** (Hiring): what candidates sent through the careers
-  portal to the organization's postings (ADR-0026, step 0), newest
+  portal to the organization's postings (ADR-0051), newest
   first; open applications come first capped at three, hired, rejected
   and withdrawn ones closed behind their count. One opens to the
   applicant, the posting, the server's match score (a working signal; a
@@ -258,8 +258,7 @@ and the model choices found for a member-owned endpoint.
 
 ## Ellis's suggestions
 
-[ADR-0034](../archive/adr/0034-assistant-autonomy.md), step 4 (amended: on the
-device); `assistant.dart`, the shared screens of `dutiva_assistant`, the
+[ADR-0047](../adr/0047-ai-speech-autonomy.md); `assistant.dart`, the shared screens of `dutiva_assistant`, the
 core's `agent.rs` (see [Core](Core-Assistant-Autonomy.md#the-assistants-autonomy)). Once the
 workspace has a person or a case, Home asks once how much Ellis
 should do (not in focus, which keeps Home to what is due). At "Do the
@@ -296,7 +295,7 @@ goes) and "Later" (back in three days).
 ## The look
 
 `hrTheme` (`package:dutiva_design/hr.dart`): the one palette every app
-shares ([ADR-0017](../archive/adr/0017-one-shared-look.md), Amended), the top bar
+shares ([ADR-0044](../adr/0044-experience-accessibility.md)), the top bar
 on the cream page, and Lora for page and card titles, HR's one face of
 its own. A care moment (a decision about a person) takes the shared
 gold edge. Money goes through `formatMoney` and `dataStyle`.
@@ -336,7 +335,7 @@ gold edge. Money goes through `formatMoney` and `dataStyle`.
 | `lib/assistant.dart` | Ellis's suggestions in HR's words (`hrProposalWords`, `hrLook`) for the shared screens of `dutiva_assistant`. |
 | `lib/estimates.dart` | The two estimate cards: the jurisdiction, the fields, the answer or the hedge. |
 | `lib/adaptive.dart` | `isCupertino` and `Feel` (haptics), as Invest's. |
-| `web/` | The installable web app: manifest, page, offline shell (`sw.js`), the vault's page side (`vault_store.js`, shared), HR's own mark as its icons. No share target: HR never receives a carried memory (ADR-0002); `tool/check_pwa.dart` checks that it has none. The app lock's passkey (`passkey_lock.js`, the same as Invest's and Wellness's). |
+| `web/` | The installable web app: manifest, page, offline shell (`sw.js`), the vault's page side (`vault_store.js`, shared), HR's own mark as its icons. No share target: HR never receives a carried memory (ADR-0046); `tool/check_pwa.dart` checks that it has none. The app lock's passkey (`passkey_lock.js`, the same as Invest's and Wellness's). |
 | `test/fake_core.dart`, `test/app_test.dart` | The fake core (records pending until a sync, the core's refusal codes, roles) and 140 tests, five for Ellis's suggestions (asked once and answered off; at prepare an overdue task moved only once approved; declined in French; settings with no act switch and Undo in the log, laptop and dark; Look now at suggest while paused), four for sensory and access (`test/access_test.dart`: hide counts turned on and kept, Home in words; focus in French and dark; larger text, reduce motion and reading type at the root; low stimulation), and six for the lock (`test/app_lock_test.dart`: turned on asking once and covering on return, locked at launch with signing out asked first, French and dark, no switch where the device cannot verify, never over the signing page, language and theme kept and read back): sign-in, the door and the waitlist, people, cases and notes, the calendar (a month on a laptop, the next and back, a task opened; a past deadline said overdue; a phone's list alone in French and dark), leaving (asked first, cancelled, then gone to the door; the only owner told how, in French), a copy of any document as Word and PDF by a reader (French, the guard's refusal), an organization deleted by its owner (refused for a wrong name and a live paid plan, then closed to the door and kept; never offered to an admin; offline in French, laptop, dark), where Ellis runs (never shown to an owner who is not staff; staff register a provider, refused over plain http, and point the route at it; French, laptop, dark), a manager picked (French, dark) with one who reports never offered, a reading role, offline, sign-out, tasks, policies by role, explicit server-copy, device-copy and cancelled resolution for a conflicted task (English, and French on a laptop), the score, notifications, Ellis on Dutiva and on the device, files sent alone with one removed and the rest dropped on leaving, a file too large and a model that cannot see images (laptop, French, dark), a proposed action confirmed, declined (laptop, French, dark), a read and a refusal, one the role may not run, a crisis message, where it thinks, a document from the library to signature, a reader in the library, a calculator run to its template, knowledge and the law feed, a leave from a person's page, a note kept as written, pay for a reader, the organization's areas, the team, billing offline, a reader's settings, the export, help offline then sent, memory confirmed and a held fact kept, analytics with nothing yet, every card in both languages at both sizes, an overdue task opened from it, a role without it, a candidate's assessment read tab by tab with nothing to change in both languages, a reader with none to open, an application read and its status moved (never to withdrawn) with a withdrawn one fixed in both languages, the inbox empty in French and dark, a reader who cannot move one, a signed document exported as a PDF with its copy opened again and the guard's refusal, a reader with the record and no PDF, the public signing page (a typed signature with no account, a later signer who waits their turn then draws in French and dark, a bad link, the server's limit and a decline, a signing link read from its path and kept reloadable, no empty parentheses where an earlier signer has no email, the real PNG renderer), the estimates; phone and laptop, English and French, light and dark, iOS. |
 
 ## Strings
@@ -351,7 +350,7 @@ the French review list (`tool/fr_review.dart`).
 
 ## Not yet
 
-Everything else in ADR-0020, decision 1, in its build order: the web's on-device browser models (captioning, transcribing; never Ellis), not brought over; the
+Everything else in ADR-0051, in its build order: the web's on-device browser models (captioning, transcribing; never Ellis), not brought over; the
 web's own screen for an organization's deletion (the server path is the native app's); seen on a device and the web build served (its host must send `/sign/*` and `/fr/sign/*` to the app's page, as the web's does; the invitation emails link there).
 
 ## Android and iOS
@@ -365,7 +364,7 @@ variant; the launch screen is the shared light or dark page with the app's
 mark. iOS carries the same mark and launch screen. Under the assistant's settings, "Sync while the
 app is closed" schedules the look about once an hour on Android and through BGTaskScheduler on iOS, which chooses when it runs (synced first), and "Tell me
 when a suggestion waits" a quiet notification, never what it is
-(`lib/background_look.dart`, `dutiva_notice`; [ADR-0034](../archive/adr/0034-assistant-autonomy.md)).
+(`lib/background_look.dart`, `dutiva_notice`; [ADR-0047](../adr/0047-ai-speech-autonomy.md)).
 Off by default. Checked on an Android 17 emulator with a synthetic organization:
 the closed worker completed live sync, an offline-created task reached the
 server, and the quiet word was low-importance, private and not repeated by a

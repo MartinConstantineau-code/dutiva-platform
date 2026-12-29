@@ -1,8 +1,8 @@
 # Supabase migration documentation audit
 
-**Status:** draft documentation audit under accepted ADR-0040 (2026-12-26)
-**Package:** [Backend documentation index](../../archive/backend/README.md)
-**Decision record:** [ADR-0040](../../archive/adr/0040-local-first-bring-your-own-cloud.md)
+**Status:** draft documentation audit under accepted ADR-0045 (consolidated 2026-12-29)
+**Package:** [Backend architecture index](README.md)
+**Decision record:** [ADR-0045](../../adr/0045-local-first-storage-backend.md) (successor to archived ADR-0040)
 **Target architecture:** [backend target architecture](architecture.md)
 **Migration plan:** [Supabase migration plan](../../plans/supabase-migration.md)
 

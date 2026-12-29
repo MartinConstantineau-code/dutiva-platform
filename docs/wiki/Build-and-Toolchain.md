@@ -25,7 +25,7 @@ table, not this page, when a version moves.
 | Flutter tests and analyze | Linux or Windows | Widget tests use the fake core, not the native library. |
 | Android and Googlebook OS builds | Windows or Linux | SQLCipher compiles from C with the NDK alone. |
 | Linux desktop build | WSL Ubuntu | Needs GTK and libsecret. |
-| The core for the web (`wasm32-unknown-unknown`) | WSL Ubuntu | The check runs on stable; SQLCipher compiles from C with the system clang (ADR-0008). |
+| The core for the web (`wasm32-unknown-unknown`) | WSL Ubuntu | The check runs on stable; SQLCipher compiles from C with the system clang (ADR-0043). |
 | Invest browser-vault regression | GitLab CI's pinned Playwright image, or Linux locally | Uses a virtual WebAuthn authenticator; the manual rollout matrix still needs real browsers and authenticators. |
 | Acceptance-index and pure Dart static/generated-file checks | GitLab CI's untagged shared or project runner capacity, or Linux locally | They are seconds-long merge contracts and do not wait for the optional full-gates runner; Flutter-dependent generation checks remain in the full gates. |
 | Browser voice/player regression | Linux with Chrome, through the full gates | Runs `packages/dutiva_voice/test/browser_speech_test.dart` in real Chrome; the normal VM package suite does not execute it. |
@@ -73,7 +73,7 @@ the full release/shared-change sweep.
   disposable POSIX lab uses this maintained cryptographic primitive for its
   owner-only device-key proof. `tool/sentinel_validate.sh python` fails closed
   when the pinned dependency is absent or mismatched.
-- **Browser regressions (ADR-0008 and ADR-0032):** `python3 -m pip install
+- **Browser regressions (ADR-0043 and ADR-0046):** `python3 -m pip install
   --user playwright==1.66.1`, plus Chrome for the manual rollout check;
   without Chrome the vault suite uses Playwright's Chromium. Run `python3
   apps/invest/test/browser_vault.py`, `python3
@@ -86,7 +86,7 @@ the full release/shared-change sweep.
   Playwright 1.66.1 is required because 1.65.x Firefox automation fires a
   spurious file-chooser cancel before change. CI uses the pinned image in the
   toolchain table.
-- **JPEG XL for Library (ADR-0029, step 3):** the core's `shelf_jxl`
+- **JPEG XL for Library (ADR-0055):** the core's `shelf_jxl`
   feature (and the bindings' `shelf_jxl`, which turn it on) builds
   libjxl's encoder in `core/dutiva-jxl`. Run `tool/fetch_libjxl.sh` once
   (git: libjxl v0.13.0 pinned by commit, with highway, brotli and skcms,
@@ -97,7 +97,7 @@ the full release/shared-change sweep.
   `clippy` leave it out; `-p dutiva-jxl` or `--features shelf_jxl` build
   it (libjxl always optimized). The browser's build never takes it: it
   reads JPEG XL items with `jxl-oxide` and keeps JPEGs as they are.
-- **Core product features (ADR-0031):** `dutiva-core`'s default is only
+- **Core product features (ADR-0043):** `dutiva-core`'s default is only
   `store,sync`. Each product has one umbrella feature (`invest`,
   `wellness`, `hr`, `careers`, `press`, `ops`, `sentinel`, `library`) that
   composes its granular features; `all-products` names them all. Every
@@ -113,7 +113,7 @@ the full release/shared-change sweep.
   native build names its own product feature, and `all-products` is only
   an explicit aggregate check surface.
 
-- **The web (ADR-0008):** `rustup target add wasm32-unknown-unknown`.
+- **The web (ADR-0043):** `rustup target add wasm32-unknown-unknown`.
   The core's check (`cargo clippy -p dutiva-core --target
   wasm32-unknown-unknown --features preview -- -D warnings`) needs
   nothing else. The web build of the core, `tool/build_web_core.sh
@@ -146,7 +146,7 @@ the full release/shared-change sweep.
   blur as transient and keeps the editing connection open, which preserves
   the full page as its physical size. Forcing the blur makes the smaller
   keyboard viewport eligible to become the page size instead.
-  Every app is a per-product bridge build ([ADR-0031](../archive/adr/0031-per-product-cores.md)):
+  Every app is a per-product bridge build ([ADR-0043](../adr/0043-platform-public-surface.md)):
   `tool/build_web_core.sh <app>` passes `--no-default-features --features
   <product>`. Each app imports only its generated product surface
   (`package:dutiva_bridge/<product>.dart`); product behavior and records do
@@ -155,7 +155,7 @@ the full release/shared-change sweep.
   flags through cargokit's Gradle plugin; iOS's pod build and Linux's CMake
   integration read the same per-app `cargokit.properties`.
   Every web surface is served from one Vercel project, `dutiva-website`
-  ([ADR-0027](../archive/adr/0027-one-project-app-subdomains.md)): the site
+  ([ADR-0043](../adr/0043-platform-public-surface.md)): the site
   (`site/`) on dutiva.ca, HR's React build for the shell routes still
   interactive there (`/sign`, the demo, the job board's postings at
   `/careers/<…>`, `/workspace/auth/confirm`; contact, status, the
@@ -196,7 +196,7 @@ the full release/shared-change sweep.
   build, production stops rather than deploying unverifiable source.
   `--allow-incomplete-web` is a preview-only escape hatch and can never
   be used with `--prod`. `--vault-passkey-preview` is preview-only too:
-  it builds Invest with ADR-0032's passkey-wrapped vault flag, requires
+  it builds Invest with ADR-0046's passkey-wrapped vault flag, requires
   Invest to be rebuilt in the same run, records that in the marker, and
   assembly refuses to reuse the build without the same flag.
   When Invest's site ships, assembly also reads its two
@@ -217,9 +217,9 @@ the full release/shared-change sweep.
   synchronous requests and the lock's passkey, noindex and an uncached
   page. HR, Careers and Library
   may also read `blob:` addresses (a picked file is read through one);
-  Library may play media and frame a PDF from them (ADR-0028). Every app
+  Library may play media and frame a PDF from them (ADR-0055). Every app
   page's policy names `frame-src https://models.dutiva.ca` for the shared
-  model store (ADR-0030); the store's frame answers with same-site CORP
+  model store (ADR-0047); the store's frame answers with same-site CORP
   and its own `require-corp` isolation. Deployment generation refuses an
   app or store policy that omits those embedding requirements, and the
   live smoke checks them.

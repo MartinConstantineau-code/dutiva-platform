@@ -27,9 +27,12 @@ time.
 These directories are consolidation and migration inputs. They are **not**
 core-native Dutiva product apps: they do not use `dutiva-core`, the shared
 Flutter shell, the shared design/l10n packages, or the platform's per-product
-backend layout. Their presence does not amend ADR-0001, ADR-0002, ADR-0031
-or ADR-0040, and it does not authorize expanding Firebase, Supabase or other
-managed-database dependence.
+backend layout. Their presence does not amend the consolidated platform, isolation or
+per-product-core records ([ADR-0043](../adr/0043-platform-public-surface.md),
+[ADR-0046](../adr/0046-identity-privacy-security.md)) or the product
+consolidation record ([ADR-0056](../adr/0056-product-consolidation.md)), and it
+does not authorize expanding Firebase, Supabase or other managed-database
+dependence.
 
 New consolidation work should happen here rather than in the source GitHub
 repositories after this import lands. The source repositories remain
@@ -47,11 +50,11 @@ removing the photo-understanding cloud-only restriction while leaving web
 search as the capability that still requires cloud inference. Image files
 passed to the LiteRT-LM runtime are temporary cache inputs deleted after local
 inference, including cancellation; they are not a plaintext personal-data
-store. [ADR-0042](../archive/adr/0042-economie-intelligence.md)
+store. [ADR-0056](../adr/0056-product-consolidation.md)
 records the founder's product-level consolidation decision.
 
 KindBudget is the transitional implementation input for Dutiva Économie. Both
-new personal products remain in development and must follow ADR-0041's
+new personal products remain in development and must follow ADR-0045's
 encrypted-local-storage and backup/sync boundaries as consolidation continues.
 
 ## Import-specific cautions

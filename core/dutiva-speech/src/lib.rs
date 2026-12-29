@@ -1,6 +1,5 @@
 //! Mira's voice on the member's own device
-//! ([ADR-0004](../../../docs/archive/adr/0004-voice-sources.md), decision 6, and
-//! the 2026-11-13 amendment): Pocket TTS (Kyutai) first, English first,
+//! ([ADR-0047](../../../docs/adr/0047-ai-speech-autonomy.md)): Pocket TTS (Kyutai) first, English first,
 //! natively on Android and iOS, behind the `local-voice` feature, and in
 //! a browser, behind `web-voice` (the same model, stepped by a worker).
 //!
@@ -14,7 +13,7 @@
 //! engine's voice — `june-pocket@1`, never `june@1`: two engines are
 //! two voices until a listening test pairs them.
 //!
-//! Privacy (ADR-0003, amended): a sentence exists for the call alone —
+//! Privacy (ADR-0047): a sentence exists for the call alone —
 //! nothing spoken is written to disk, logs, crash reports, analytics or
 //! caches. The model weights and the voice state are the product's own
 //! files, checked by hash before use, stored only in app-private data.
@@ -55,7 +54,7 @@ pub use web::{WebAssets, WebEngine};
 
 /// The voice Pocket's June speaks with: `june-pocket@1` — a different
 /// voice than `june@1` (Chatterbox's) until a listening test pairs them
-/// (ADR-0004 amendment, rule 3).
+/// (ADR-0047 voice-file rules).
 pub const JUNE_POCKET: &str = "june-pocket@1";
 
 /// The engine's output rate: Pocket TTS yields 24 kHz mono.

@@ -14,7 +14,7 @@
 
 ## Steadying
 
-`steady.rs` is Invest's side of [ADR-0013](../archive/adr/0013-invest-steadying.md):
+`steady.rs` is Invest's side of [ADR-0050](../adr/0050-invest.md):
 how the holder feels about money today, and what that changes on
 Today. It changes only how a screen looks, never a rule, an alert, an
 order or a verdict.
@@ -371,7 +371,7 @@ handed to a screen.
 Today shows five at most and never grows: stories filed under what the
 holder owns, or the general market's when there are none. A holding's
 list shows five, twelve once expanded, its price stories apart and its
-own ticker left off. Steadying ([ADR-0013](../archive/adr/0013-invest-steadying.md))
+own ticker left off. Steadying ([ADR-0050](../adr/0050-invest.md))
 is the core's call too: on a day the holder answered `anxious`, or
 while the Charter is in `stress`, Today's `news` is `hidden` and
 carries no row; "Show amounts anyway" brings back amounts only. Hard-
@@ -415,8 +415,8 @@ from the web app for now; what they propose shows in the inbox here.
 
 ### One assistant on the device
 
-`assistant.rs` ([ADR-0018](../archive/adr/0018-one-ai-pattern.md), amended
-2026-11-22; ADR-0012 and ADR-0015 for the two products) is one module
+`assistant.rs` ([ADR-0047](../adr/0047-ai-speech-autonomy.md); shared implementation work began
+2026-11-22; ADR-0047 and ADR-0050 for the shared pattern and Invest product scope) is one module
 for every product's assistant. The person chooses where it thinks, on
 this device only (vault meta `assistant_brain`): the product's server, a
 model on this device, or their own model.
@@ -433,7 +433,7 @@ model on this device, or their own model.
   forgets it. The core calls the model itself (`call_own`), streamed off
   the browser, with a three-minute client.
 - **A model on this device** is the app's: the engines are
-  `dutiva_device_ai`'s platform code (ADR-0005), never a server. The core
+  `dutiva_device_ai`'s platform code (ADR-0045), never a server. The core
   builds the turn (`assistant_turn`) and files the reply
   (`assistant_answer`); `tally_send` and `mira_send` refuse with
   `device_brain` so a turn never goes elsewhere by mistake (a crisis

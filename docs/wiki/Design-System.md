@@ -20,8 +20,8 @@ Back to [Home](Home.md). Colour, type, shape, spacing and motion for
 every Dutiva client (`packages/dutiva_design`).
 
 Every app uses one shared base
-([ADR-0017](../archive/adr/0017-one-shared-look.md), build-order steps 1 and 2
-built): Invest's role names, the shared dark moss ladder, one green,
+([ADR-0044](../adr/0044-experience-accessibility.md); the shared-base migration
+is implemented in part): Invest's role names, the shared dark moss ladder, one green,
 the shared shapes and type scale, and the platform's own font. The
 shared base is `tokens/dutiva.json`; Invest and HR read it directly,
 and Wellness reads it with only its permitted feature layer. An agent
@@ -30,8 +30,8 @@ redesigning any app starts at [Unifying the look](Unifying-the-Look.md).
 ## One token source, every client
 
 Each product's tokens live in one file in `packages/dutiva_design/tokens/`
-(ADR-0001, section 6), over the shared base `dutiva.json` where the file
-names it (`"base": "dutiva"`, ADR-0017). The base holds every shared
+(ADR-0043), over the shared base `dutiva.json` where the file
+names it (`"base": "dutiva"`, ADR-0044). The base holds every shared
 role (surfaces, lines, text, the one green, the statuses), the shapes,
 the type scale, spacing, layout and motion; a product's file adds only
 new roles, new keys, its own status words and its faces.
@@ -43,7 +43,7 @@ writes each client's constants:
 |---|---|---|---|
 | `dutiva.json` + `invest.json` | `lib/src/tokens.g.dart`, in `dutiva_design.dart`: `DutivaTokens`, `Radii`, `TypeScale`, `Space`, `Motion` | `native/kotlin/ca/dutiva/design/DutivaTokens.kt` | `native/swift/DutivaTokens.swift` |
 | `dutiva.json` + `wellness.json` | `lib/src/wellness_tokens.g.dart`, in `wellness.dart`: `WellnessTokens`, `WellnessRadii`, `WellnessTypeScale` and the rest | `native/wellness/kotlin/ca/dutiva/design/WellnessTokens.kt`, a folder of its own so the Invest watch app does not compile it | `native/wellness/swift/WellnessTokens.swift`, likewise |
-| `hr.json` (shares every token, ADR-0019) | `lib/src/hr_tokens.g.dart`, in `hr.dart`: `HrFonts`, HR's one token of its own (Lora for titles); `hrTheme` is the shared theme with titles in Lora. Every colour is read from `DutivaTokens.of` | none | none |
+| `hr.json` (shares every token, ADR-0051) | `lib/src/hr_tokens.g.dart`, in `hr.dart`: `HrFonts`, HR's one token of its own (Lora for titles); `hrTheme` is the shared theme with titles in Lora. Every colour is read from `DutivaTokens.of` | none | none |
 | `mira.json` | `lib/src/mira_tokens.g.dart`, a part of `wellness.dart`: `MiraInk` (one name per colour of Mira and her room) and `MiraPalette`, a theme extension with the **day room** (light theme) and the **evening room** (dark theme). Her skin, hair and clothes are the same in both; the evening room is the day's room colours dimmed, the lamp and window glow its own. `wellnessTheme` installs the one for its brightness. Every colour `tool/gen_mira.dart` draws is a name here | none | none |
 
 ```bash
@@ -105,7 +105,7 @@ Enforced where a test can:
 
 ## Cognitive accessibility
 
-[ADR-0038](../archive/adr/0038-cognitive-accessibility.md) makes
+[ADR-0044](../adr/0044-experience-accessibility.md) makes
 neurodivergent-accessibility behavior part of the shared platform rather
 than a per-app treatment:
 
@@ -146,14 +146,14 @@ first. The tokens set the look; the platform sets the behaviour.
 | Back and transitions | Predictive back on Android, swipe back on iOS | Done: `PredictiveBackPageTransitionsBuilder`, `enableOnBackInvokedCallback` in the manifest; back pops within a tab first; tapping the current tab returns to its root |
 | Scrolling | In the browser a mouse wheel glides, as on the pages around the app; a trackpad and touch keep Flutter's own physics; reduced motion moves a notch at once | Done in both apps (`package:dutiva_design/wheel_glide.dart`, `GlideBinding` first in `main`): Flutter alone moves a 100 px notch in one frame. Measured in Chrome (2026-11-18), Home, Story and You hold about 56 frames a second, with no long frames, under wheel and touch |
 | The paintings in the dark theme | The Journey, Listeners and other paintings are on cream paper: in the dark theme they never sit on the page as a bright slab | Done (2026-11-20): `artTint` (a colour token: white in the light theme, a dusk sage, #9AA08C, in the dark) multiplies `ArtBanner`'s painting, so the paper becomes dusk and the painting keeps its colours, muted. White applies no filter. Reviewed in a dark-mode pass of every place at phone and laptop sizes |
-| Reduced motion everywhere | The system's setting or the app's own stills every page, sheet, dialog and fold-out, not only the app's own animations | Done in every app (ADR-0038): Flutter's page transitions, sheets and dialogs don't check `disableAnimations` on their own. `StilledPageTransitionsBuilder` wraps each platform's builder (and its delegated transition) to show the page at once; `motionStyle(context)` (`dutiva_design/motion.dart`) gives every sheet and dialog `AnimationStyle.noAnimation`; the date/time picker and Cupertino-popup wrappers cover Flutter's exceptions; `motionDuration(context, duration)` stills the few implicit control animations. Windows and Fuchsia get the fade forwards explicitly, as Linux does. Page-motion coverage is `packages/dutiva_design/test/page_motion_test.dart`; sheet and dialog coverage is Wellness's `motion_test.dart` |
+| Reduced motion everywhere | The system's setting or the app's own stills every page, sheet, dialog and fold-out, not only the app's own animations | Done in every app (ADR-0044): Flutter's page transitions, sheets and dialogs don't check `disableAnimations` on their own. `StilledPageTransitionsBuilder` wraps each platform's builder (and its delegated transition) to show the page at once; `motionStyle(context)` (`dutiva_design/motion.dart`) gives every sheet and dialog `AnimationStyle.noAnimation`; the date/time picker and Cupertino-popup wrappers cover Flutter's exceptions; `motionDuration(context, duration)` stills the few implicit control animations. Windows and Fuchsia get the fade forwards explicitly, as Linux does. Page-motion coverage is `packages/dutiva_design/test/page_motion_test.dart`; sheet and dialog coverage is Wellness's `motion_test.dart` |
 | Motion cost in the browser | Anything moving redraws the whole screen in the browser (no layer cache), so what is costly to draw is paid on every frame of every scroll, tab switch and transition | Measured on a phone-size page with the CPU slowed 4x (2026-11-19, three runs each): Mira's still avatar (her full vector drawing, on Home and Listeners) cost eight or nine dropped frames after each tab switch. A still figure is now drawn once into an image (`SnapshotWidget`, redrawn when she changes): switching to Listeners went from 8 to 2 dropped frames, Home 9 to 3, closing a page 150 to 83 ms, Mira's conversation opening 250 to 183 ms. Tried and not kept (no gain measured): the slide instead of the fade forwards in the browser, no fade on tab switches, removing the hero's and the cards' shadows. Still open: the first time each screen or scroll shows (the browser compiling its shaders) and building You or Mira's conversation take one long frame (about 270 and 180 ms at 4x slower, a quarter of that on a recent phone) |
 | Lists | Swipe actions where a list invites them | Done for memories (swipe away, then Undo) |
 | Feedback | Haptics on commits and toggles | Done (`Feel`: a tick for a choice, a firm tap on save, send or remove) |
 | System bars | Edge to edge, bar icons styled per theme | Done (`systemBarsFor`, edge-to-edge at start) |
 | Keyboard and bars | Sheets and forms clear of both | Done (tested at a 400 px keyboard and a 64 px navigation bar) |
 | Touch targets | At least 48 px | Done: buttons are 48 px tall; Material pads smaller hit areas to 48 |
-| Type | The platform's own fonts, tabular figures for money; a product's title face where ADR-0017 allows one | Invest: done, the system font throughout (money with tabular figures). HR: the platform font, with Lora for page and card titles (`hrTheme`, `hrDisplay`; the founder's decision, 2026-11-22). Wellness: the platform font, with Lora for titles only (ADR-0017 step 2) |
+| Type | The platform's own fonts, tabular figures for money; a product's title face where ADR-0044 allows one | Invest: done, the system font throughout (money with tabular figures). HR: the platform font, with Lora for page and card titles (`hrTheme`, `hrDisplay`; the founder's decision, 2026-11-22). Wellness: the platform font, with Lora for titles only (ADR-0044) |
 
 ## Colour tokens
 
@@ -182,11 +182,11 @@ first. The tokens set the look; the platform sets the behaviour.
 | `clay`, `claySoft` | Every app: a warm highlight; its fill | `#CF9070`, `#36261B` | `#8E5235`, `#F0DFD0` |
 
 Every row above is the shared base (`dutiva.json`), the one palette
-every app uses (ADR-0017, Amended). Invest's token file adds only
+every app uses (ADR-0044). Invest's token file adds only
 `ambient`, its faint gold warmth over the floor.
 
 These are the calm palette (the founder's choice, 2026-11-20,
-[ADR-0013](../archive/adr/0013-invest-steadying.md)), drawn from
+[ADR-0050](../adr/0050-invest.md)), drawn from
 `docs/prototypes/invest-calm.html`; they replace the web brand's
 near-black and signal green in the native apps (the phone app and the
 watch). The tightest pairs: `text3` on `void` in light (5.0:1),
@@ -213,7 +213,7 @@ with `t.status('pending')`. A screen never picks a status colour itself.
 | `text2` | active, and any status not listed |
 
 `rejected` is the native app's addition (an entry the server refused);
-it reads like `failed`. Sentinel's words (ADR-0024) name a finding's
+it reads like `failed`. Sentinel's words (ADR-0054) name a finding's
 severity (`critical`, `high`, `medium`, `low`; `info` reads as text),
 a posture band (`strong`, `guarded`, `exposed`; `critical`), an asset
 proven (`verified`), a finding a passing check closed (`resolved`) or
@@ -241,7 +241,7 @@ failure.
 
 Every app and site uses **the platform's own font** for chrome, prose
 and data (SF Pro, Roboto, or the system-ui stack in a browser), as
-ADR-0017 decides. Inter, JetBrains Mono and DM Sans are retired and are
+ADR-0044 decides. Inter, JetBrains Mono and DM Sans are retired and are
 not bundled. Data values go through `dataStyle(size:, color:, weight:)`:
 the system font with tabular figures, so columns of money line up. It
 does not fall back to the system monospace, which on Android reads as
@@ -390,8 +390,7 @@ the watch uses the signature theme only ([Wear OS](Wear-OS.md)).
 ## Wellness
 
 `package:dutiva_design/wellness.dart`, from `tokens/wellness.json`, is
-now the shared base with Wellness's permitted feature layer (ADR-0017,
-build order step 2). The old parallel palette and role names are gone:
+now the shared base with Wellness's permitted feature layer (ADR-0044). The old parallel palette and role names are gone:
 `floor`, `panel`, `line`, `text1`, `signal`, shape, spacing, layout,
 motion and status behaviour are the shared base's, in both themes.
 `wellnessTheme` builds on `dutivaTheme`; it is not a separate component

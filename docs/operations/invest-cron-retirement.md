@@ -36,7 +36,7 @@ not live in the invest Vercel project:
   `SUPABASE_SERVICE_ROLE_KEY` in its production environment (Vercel API env
   listing), so its cron — if still scheduled in its frozen deployment —
   cannot dispatch anything. It is noise, not behavior. Since 2026-11-28 the
-  canonical cron is the website-project one (ADR-0027 amendment).
+  canonical cron is the website-project one (archived ADR-0027 amendment; current successor ADR-0043).
 - **In-database schedulers:** invest's hosted project also runs its own
   pg_cron jobs (`invest-market-sweep`, `invest-memory-housekeeping` per the
   matrix). These live inside the project and disappear with it; they are not

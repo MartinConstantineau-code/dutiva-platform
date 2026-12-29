@@ -43,7 +43,7 @@ Detailed split pages:
 | Press | `backends/press` | `eaiznmniqpqajmxjipnm` | migrations, RLS and edge functions |
 | Ops | `backends/ops` | `gihgqwxcrpvnlabnhfdx` | migrations, RLS and edge functions |
 | Sentinel | `backends/sentinel` | `jtvclevrecfdfsszodyl` | migrations, RLS and edge functions |
-| Library | `backends/library` | none | local schema/RLS plus undeployed reference `library-storage`/`library-sync`/`library-sweep` and portable direct-PostgreSQL endpoint source only; no project, bucket, production endpoint or hosted deployment yet (ADR-0028) |
+| Library | `backends/library` | none | local schema/RLS plus undeployed reference `library-storage`/`library-sync`/`library-sweep` and portable direct-PostgreSQL endpoint source only; no project, bucket, production endpoint or hosted deployment yet (ADR-0055) |
 
 `tool/backend_deploy.sh` inventories and deploys product-scoped edge
 functions through Supabase's server-side bundler. It deliberately never
@@ -119,7 +119,7 @@ release-readiness evidence concerns.
 
 Each product's people live only in its own project. There is no shared
 account, and nothing queries, replicates or keys across projects
-([ADR-0002](../archive/adr/0002-identity-and-cross-domain-memory.md), accepted).
+([ADR-0046](../adr/0046-identity-privacy-security.md), accepted).
 
 ## Outbound redirect boundary
 
@@ -434,11 +434,11 @@ As of 2026-12-06:
   Invest carry provider-chain routing tests, OpenRouter zero-retention
   routing preferences, priced cost telemetry and spend/usage ceiling
   machinery. Cloud provider rows remain disabled, Dutiva cloud AI is off
-  under ADR-0018, and live budget/alert behaviour is unverified.
+  under ADR-0047, and live budget/alert behaviour is unverified.
 
 ## Planned
 
-From ADR-0001, section 3:
+From ADR-0043:
 
 - **Generic sync endpoint consolidation** beyond the implemented
   product-specific compare-and-write RPCs. The inventoried mutable-row

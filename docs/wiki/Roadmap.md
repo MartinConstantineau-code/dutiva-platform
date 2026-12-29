@@ -1,7 +1,7 @@
 # Roadmap
 
 Back to [Home](Home.md). The action items are those of
-[ADR-0001](../archive/adr/0001-native-platform.md); the spike-results section of
+[ADR-0043](../adr/0043-platform-public-surface.md); the spike-results section of
 [the validation record](../validation/0001-native-platform-spike.md)
 records the measurements. This page says where each one stands.
 
@@ -30,11 +30,11 @@ current truth by themselves; use the wiki pages for how the platform works now.
 | Item | Waiting on |
 |---|---|
 | Live sync against the Invest project | Confirming the current Invest migrations/functions are applied and deployed, then an invited signed-in holder; `record-cash` and the memory vault exist in `backends/invest` |
-| Mira's face, C2 (June), and [ADR-0004](../archive/adr/0004-voice-sources.md) (proposed 2026-11-12) | The core, app and server speak-action pieces are built, not yet heard on a device; the listening test chose Pocket TTS. Next: the founder accepting ADR-0004, the recordings (the greeting and her safety replies, both languages), and the host/secrets for `portal-voice` ([plan](../plans/mira-avatar.md#ready-for-june-on-the-device)) |
+| Mira's face and C2 (June) voice implementation | The core, app and server speak-action pieces are built, not yet heard on a device; the listening test chose Pocket TTS. Next: the recordings (the greeting and her safety replies, both languages), and the host/secrets for `portal-voice` ([plan](../plans/mira-avatar.md#ready-for-june-on-the-device)) |
 | Native APNs/FCM delivery | The founder's Apple/Firebase server secrets, Android client Firebase dart-defines, iOS signing and live hardware verification; platform token registration and `portal-notify` implement both channels |
 | Cloud AI spend-control activation | Live budget values, deployment verification and the legal/consent gate; cost telemetry and ceiling machinery exist in the backends |
 | Item 7: the Law 25 privacy impact assessment | A legal review |
-| Separate accounts in each product's privacy notice (ADR-0002 item 5) | Legal review (item 6); the wording is drafted in both languages: [privacy-separate-accounts](../drafts/privacy-separate-accounts.md) |
+| Separate accounts in each product's privacy notice (ADR-0046) | Legal review; the wording is drafted in both languages: [privacy-separate-accounts](../drafts/privacy-separate-accounts.md) |
 | Invest memory-vault rollout | Confirming/apply migrations `0030`–`0034` on the live project, then a signed-in native sync; Wellness's schema is live |
 | iOS signing and a device run; watchOS and visionOS builds | An Apple account, physical hardware or a hosted runner |
 | The Wear OS app on a watch or emulator | A machine with more free memory, or a real watch |

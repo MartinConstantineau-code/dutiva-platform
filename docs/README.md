@@ -1,6 +1,6 @@
 # Dutiva documentation map
 
-**Status:** current documentation-system guide (2026-12-26)
+**Status:** current documentation-system guide (2026-12-29)
 
 This is the root map for the repository's documentation. It defines what
 each documentation area is for, what may be treated as truth, and when
@@ -12,12 +12,14 @@ material must move or be retired.
    built today.
 2. [The ADR index](adr/README.md) — architectural and product decisions,
    with proposal/acceptance status separate from implementation evidence.
-3. [The backend architecture package](archive/backend/README.md) — the post-Supabase
-   target architecture and migration package under accepted ADR-0040. It is
-   not current operational truth until implemented and verified.
-4. [`AGENTS.md`](../AGENTS.md) — binding engineering rules for agents and
+3. [The architecture home](architecture/README.md) — living target and
+   explanatory architecture, adoption state and decision-evidence navigation.
+   It is not current implementation truth or independent decision truth.
+4. [The active plans index](plans/README.md) — executable or research plans
+   for work not yet complete.
+5. [`AGENTS.md`](../AGENTS.md) — binding engineering rules for agents and
    contributors.
-5. [`backends/README.md`](../backends/README.md) — current backend source
+6. [`backends/README.md`](../backends/README.md) — current backend source
    ownership, isolation and deployment rules.
 
 ## Documentation areas and truth type
@@ -26,14 +28,16 @@ material must move or be retired.
 |---|---|---|
 | `docs/wiki/` | **Current implementation truth.** It describes the code as it is now. | Update in the same commit as the code. A wrong fact is a defect. Do not use it for aspirations except in clearly labeled status/gap sections. |
 | `docs/adr/` | **Decision truth.** ADRs record what the founder decided, proposed, amended or superseded. | Decision status is not implementation status. A departure amends an ADR or adds a new one. |
-| `docs/backend/` | **Backend architecture analysis.** Current content is a target/migration package around accepted ADR-0040. | Keep target, migration and audit language clearly separate from current operational truth. |
+| `docs/architecture/` | **Target/explanatory architecture and adoption state.** It explains the approved direction without becoming decision or implementation truth. | Keep authority boundaries explicit. Target statements require active ADR support; current-state claims require wiki/evidence support. |
+| `docs/operations/` | **Operational procedures and machine-readable operational data.** | Runbooks and matrices state scope, prerequisites and evidence requirements. They are not architecture approval or validation evidence. |
+| `docs/archive/` | **Historical/superseded material.** Archived ADRs, decision inputs, completed plans, obsolete drafts and duplicate review material. | Retain for provenance. Never cite as current controlling truth where an active successor exists. |
 | `docs/specs/` | **Durable contracts.** Interface, format and product contracts that may be proposed, partially implemented or implemented. | Every spec carries its own status. Do not describe the whole directory as either built or unbuilt. |
 | `docs/brand/` | **Product naming and brand truth.** | Treat as binding only to the extent its own decision/date lines say; marketing amendments must stay dated. |
 | `docs/design/` | **Visual design exploration and reference assets.** | A draft or image is not product truth until the wiki, spec or ADR adopts it. |
 | `docs/prototypes/` | **Exploratory prototypes.** | Prototypes inform decisions; they are not implementation evidence or approved product behavior by themselves. |
 | `docs/plans/` | **Active execution plans.** Plans explain how accepted work is intended to land. | Add a status block. Mark completed plans complete and move purely historical execution evidence to `docs/validation/`. |
 | `docs/validation/` | **Evidence.** Test runs, deployment records, acceptance matrices, rehearsal results and historical implementation logs. | Evidence is dated and scoped. Local/synthetic evidence is never rewritten as production truth. |
-| `docs/drafts/` | **Temporary working drafts.** Unreviewed privacy/legal/marketing/input material and unresolved proposals. | A draft must remain clearly labeled. Final evidence and accepted architecture must graduate out of drafts; operational runbooks belong with the backend or operational area they govern. |
+| `docs/drafts/` | **Temporary working drafts.** Unreviewed privacy/legal/marketing/input material and unresolved proposals. | A draft must remain clearly labeled with next-review context. Final evidence and accepted architecture must graduate out of drafts; obsolete drafts move to `docs/archive/drafts/`. |
 | `docs/devin/` | **Reusable session orientation.** Current shared rules and scoped conventions. | Do not duplicate canonical rules. Point-in-time task prompts belong in `docs/devin/archive/`. |
 | `docs/review/` | **Generated review artifacts.** Reviewer-facing outputs such as the French review list. | Generated files must name their generator and be regenerated rather than hand-edited. |
 

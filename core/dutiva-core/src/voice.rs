@@ -2,12 +2,12 @@
 //! and the product's own speech service (`portal-voice`).
 //!
 //! The rules live here, not in the apps
-//! ([ADR-0003](../../../docs/archive/adr/0003-voice-processing.md)):
+//! ([ADR-0047](../../../docs/adr/0047-ai-speech-autonomy.md)):
 //! - listening goes to the device first, then Dutiva's own service, then
 //!   the platform's cloud recognizer only with the member's consent to
 //!   services outside Canada, otherwise nowhere ([`listen_route`]);
 //! - who speaks is separate from where it runs
-//!   ([ADR-0004](../../../docs/archive/adr/0004-voice-sources.md)): a call's
+//!   ([ADR-0047](../../../docs/adr/0047-ai-speech-autonomy.md)): a call's
 //!   sources, in the order `recorded`, `local`, `server`,
 //!   `platform`, `captions` ([`speak_plan`]), one voice per call, and per
 //!   line ([`line_source`]), a safety reply never in a generated voice
@@ -66,7 +66,7 @@ pub struct VoiceCaps {
     pub tts: bool,
 }
 
-/// Where to listen, by ADR-0003's order: `device`, `server` or
+/// Where to listen, by ADR-0047's order: `device`, `server` or
 /// `platform`; `None` when nowhere may, so the app shows no control.
 /// `platform` is the platform's cloud recognizer, allowed only with
 /// `consent` (the member's "Let Mira use services outside Canada").
@@ -90,7 +90,7 @@ pub fn listen_route(
 }
 
 /// Where a line's sound comes from, by stable names, the same in both
-/// bindings (ADR-0004, decision 2), in the speaking order.
+/// bindings (ADR-0047), in the speaking order.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum SpeakSource {
     /// The line is in the app's recorded pack, in the call's voice (a
@@ -171,7 +171,7 @@ pub struct SpeakFacts {
 }
 
 /// The only local voice the core approves. New voices land here by
-/// recipe (ADR-0004): a voice id the engine checked and the founder
+/// recipe (ADR-0047): a voice id the engine checked and the founder
 /// heard, never a string an app makes up.
 pub const APPROVED_LOCAL_VOICE: &str = "june-pocket@1";
 
@@ -251,7 +251,7 @@ pub struct SpeakPlan {
     pub safety: Vec<SpeakSource>,
 }
 
-/// The call's plan (ADR-0004): the same voice on the device before the
+/// The call's plan (ADR-0047): the same voice on the device before the
 /// server, the platform voice after it because it is another voice, and
 /// captions always. One voice per call: a call in June's voice
 /// (`server`, or `local` when the device engine may speak — the same
@@ -458,7 +458,7 @@ impl WellnessCoreRef<'_> {
     /// errors.
     pub(crate) fn voice_caps(&self) -> Result<VoiceCaps> {
         self.voice_product()?;
-        // The member's own provider (ADR-0014) answers for itself; the
+        // The member's own provider (ADR-0047) answers for itself; the
         // product's service is asked only for what it doesn't cover.
         let (own_stt, own_tts) = (self.own_listens(), self.own_speaks());
         if own_stt && own_tts {

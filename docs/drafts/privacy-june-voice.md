@@ -6,8 +6,9 @@ is decided until the founder and counsel agree.
 **Covers:** June on the member's own device (`june-pocket@1`, Pocket
 TTS), Wellness only, English only. The server voice (Chatterbox) is
 noted where it would change the answer; it isn't built.
-**Decisions it serves:** [ADR-0004](../archive/adr/0004-voice-sources.md),
-open question 4, and the [store delivery amendment](../archive/adr/0004-voice-sources.md#amendment-2026-11-14-how-junes-files-reach-a-phone).
+**Decisions it serves:** [ADR-0047](../adr/0047-ai-speech-autonomy.md);
+original open question 4 in [archived ADR-0004](../archive/adr/0004-voice-sources.md)
+and its [store delivery amendment](../archive/adr/0004-voice-sources.md#amendment-2026-11-14-how-junes-files-reach-a-phone).
 **Next review:** before any publication, launch copy or reliance on the draft as legal/privacy approval.
 
 ## 1. What June is

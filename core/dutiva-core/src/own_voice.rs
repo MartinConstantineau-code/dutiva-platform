@@ -1,5 +1,5 @@
 //! Mira's voice and ears on the member's own provider (Wellness;
-//! [ADR-0014](../../../docs/archive/adr/0014-wellness-own-voice.md)).
+//! [ADR-0047](../../../docs/adr/0047-ai-speech-autonomy.md)).
 //!
 //! The member may set a speech service of their own: any that speaks the
 //! `OpenAI` audio API (`POST {base}/audio/speech`,
@@ -14,7 +14,7 @@
 //!   Forgetting the provider forgets it.
 //! - **Two switches, both off until turned on:** her voice (`speak`) and
 //!   her ears (`listen`).
-//! - **One voice per call (ADR-0004):** the member's voice is
+//! - **One voice per call (ADR-0047):** the member's voice is
 //!   [`OWN_VOICE`]; [`Core::voice_server_voice`] reports it, so the
 //!   speaking plan and the player work unchanged. A safety reply never
 //!   plays in it: the plan's safety sources never list the service.
@@ -22,7 +22,7 @@
 //!   at [`PCM_RATE`]) or a WAV, and its lip track is estimated from its
 //!   words ([`crate::lipsync::estimate_track`]).
 //! - **No Dutiva cloud AI is involved:** the member pays their provider,
-//!   so the invite list (ADR-0011) does not apply.
+//!   so the invite list (ADR-0049) does not apply.
 
 use std::time::Duration;
 
@@ -34,7 +34,7 @@ use crate::wellness_work::WellnessCoreRef;
 
 pub use dutiva_types::wellness::OwnVoice;
 
-/// The member's own voice: a voice of its own for the call (ADR-0004).
+/// The member's own voice: a voice of its own for the call (ADR-0047).
 pub const OWN_VOICE: &str = "own@1";
 
 /// The rate a provider's raw `pcm` answer is read at (the `OpenAI` audio

@@ -85,6 +85,12 @@ TEXT_SUFFIXES = {'.md', '.rs', '.dart', '.ts', '.sql', '.toml', '.py'}
 SKIP_DIRS = {'.git', 'build', '.dart_tool', 'target', 'node_modules', 'third_party', '.gradle', '.build'}
 SKIP_FILES = {'tool/doc_relocation.py', 'tool/doc_relocation_test.py'}
 SKIP_PREFIXES = ('docs/archive/decision-inputs/',)
+# Semantically rewritten post-move links that intentionally point at the new
+# backend-architecture index rather than the archived mixed backend index.
+PRESERVE_EXACT = {
+    ('docs/architecture/backend/architecture.md', 'README.md'),
+    ('docs/architecture/backend/supabase-migration-audit.md', 'README.md'),
+}
 EXTERNAL = re.compile(r'^(?:[a-z][a-z0-9+.-]*:|//)', re.IGNORECASE)
 MD_LINK = re.compile(r'(?<!!)\[[^\]\n]*\]\(([^)\s]+)\)')
 MD_WHOLE_LINK = re.compile(r'(?<!!)\[[^\]\n]*\]\([^)\n]+\)')
@@ -131,6 +137,8 @@ def resolve_target(source_path, target):
         return target
     raw_path, fragment = split_fragment(target)
     if not raw_path:
+        return target
+    if (norm(source_path), raw_path) in PRESERVE_EXACT:
         return target
     source_post = canonical_post_path(source_path)
     source_pre = canonical_pre_path(source_post)

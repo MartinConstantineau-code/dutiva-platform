@@ -13,18 +13,18 @@
 Back to [Home](Home.md). Dutiva Library's Flutter app (`apps/library`,
 package `dutiva_library`; Bibliothèque Dutiva in French), a private vault
 for a person's own documents, books, films, music and photos
-([ADR-0028](../archive/adr/0028-library-native-app.md)). Phone first, a rail on
+([ADR-0055](../adr/0055-library.md)). Phone first, a rail on
 wide windows, and the same app installed from the browser
-([ADR-0008](../archive/adr/0008-web-apps.md)), meant for `library.dutiva.ca/app`
-([ADR-0027](../archive/adr/0027-one-project-app-subdomains.md)) once its project
+([ADR-0043](../adr/0043-platform-public-surface.md)), meant for `library.dutiva.ca/app`
+([ADR-0043](../adr/0043-platform-public-surface.md)) once its project
 exists.
 
 ## A testing build that keeps real files
 
 Library has no production Supabase project yet, so an ordinary build is
-still a testing build (ADR-0028, decision 1): no sign-in, a standing notice
+still a testing build (ADR-0055): no sign-in, a standing notice
 on every screen (`TestingNotice`), and every item kept on this device only.
-Unlike Press, Ops and Sentinel's testing builds (ADR-0027, decision 5), it
+Unlike Press, Ops and Sentinel's testing builds (ADR-0043), it
 runs the real core and keeps what is added: a vault that forgot its files
 on reload would test nothing. `LibraryCore::open` opens it with an
 always-offline backend ([Core](Core-Library.md#library)).
@@ -68,7 +68,7 @@ It starts empty; no app ships a demo in any build.
   readable library content: their metadata is gone with the vault, the fresh
   shelf's orphan sweep removes their OPFS files before it finishes loading,
   and a failed removal remains visible in Settings until it is cleaned up.
-- **Recovery and a second device** (ADR-0028, decision 3; the core's
+- **Recovery and a second device** (ADR-0055; the core's
   `shelf_key.rs`, the app's `key.dart`): agreeing to the first-use key
   notice shows the recovery code once, and Settings can show it again.
   The code is the library key itself in grouped, versioned base32 with a
@@ -169,8 +169,8 @@ It starts empty; no app ships a demo in any build.
   are written, and failure refuses the copy. "Save a copy" decrypts to the
   browser's download or a save dialog, owner-only on those desktop
   filesystems too. No server runs on the device
-  (ADR-0018, amendment 1).
-- **A place of your own** (ADR-0028, decision 14; `own.dart`, the core's
+  (ADR-0047).
+- **A place of your own** (ADR-0055; `own.dart`, the core's
   `shelf_own` feature): an item can be kept on an S3-compatible server
   the person runs — MinIO, Garage, a NAS — beside "this device". Settings
   gains "Your own storage": the server's address, bucket, a prefix, the
@@ -315,7 +315,7 @@ It starts empty; no app ships a demo in any build.
   retry, and a genuinely different local mutation is never cleaned by that
   reconciliation.
   An item still waiting for object bytes is pending work, not a blocker for
-  unrelated item records in that pass. Uploads follow ADR-0028's metered-network
+  unrelated item records in that pass. Uploads follow ADR-0055's metered-network
   rule: the app reports the current Network Information answer with each chunk,
   and the core refuses an item strictly over 100 decimal MB with
   `large_upload_waits` before chunk signing or object network use while the
@@ -428,7 +428,7 @@ and on the French review list. Sizes read the person's way
 
 ## Help with tidying
 
-Library's assistant settings ([ADR-0034](../archive/adr/0034-assistant-autonomy.md);
+Library's assistant settings ([ADR-0047](../adr/0047-ai-speech-autonomy.md);
 `assistant.dart` over the shared screens of `dutiva_assistant`; the core's `agent.rs`, see [Core](Core-Assistant-Autonomy.md#the-assistants-autonomy)).
 Once the key's notice is read and a first file is kept, the shelf asks
 once how much Alma should do: "Just let me work" (`off`), "Help when I
@@ -459,7 +459,7 @@ one leaning on a shelf, in the page's cream on the shared navy.
 `tool/check_pwa.dart` checks it.
 
 ```bash
-tool/build_web_core.sh library            # in WSL (about 6.0 MB after wasm-opt, ADR-0031 product surface)
+tool/build_web_core.sh library            # in WSL (about 6.0 MB after wasm-opt, ADR-0043 product surface)
 cd apps/library && flutter build web --wasm --no-web-resources-cdn
 dart run tool/web_shell.dart library      # from the repo root
 ```
@@ -578,7 +578,7 @@ localized in English and French through `InfoPlist.strings`. The app's shared
 `cargokit.properties` passes `--no-default-features --features
 library` to the Android bridge in every build type, the same
 typed-stub product build as the web
-([ADR-0031](../archive/adr/0031-per-product-cores.md)); iOS's pod build reads the
+([ADR-0043](../adr/0043-platform-public-surface.md)); iOS's pod build reads the
 same flags, as Linux desktop's CMake integration does. The launcher and adaptive icons are the shelf
 (`tool/brand_icons.py library`), with a themed monochrome variant; the launch screen
 is the shared light or dark page with the app's mark. iOS carries the same mark and launch screen. Under the assistant's settings, "Look while the
@@ -586,7 +586,7 @@ app is closed" schedules the look about once an hour on Android and through BGTa
 on iOS, which chooses when it runs (no server: it only looks, with no network
 constraint), and "Tell me when a suggestion waits" a
 low-importance notification, never what it is
-(`lib/background_look.dart`, `dutiva_notice`; [ADR-0034](../archive/adr/0034-assistant-autonomy.md)).
+(`lib/background_look.dart`, `dutiva_notice`; [ADR-0047](../adr/0047-ai-speech-autonomy.md)).
 Off by default. Checked on an Android 17 emulator: the closed look opened the
 same encrypted library, and tapping the quiet word opened the waiting
 suggestions. On an Android 16/API 36 emulator, object-only backup publication,

@@ -1,8 +1,8 @@
 # Supabase migration plan
 
-**Status:** draft implementation plan under accepted ADR-0040 (2026-12-26)
-**Package:** [Backend documentation index](../archive/backend/README.md)
-**Decision record:** [ADR-0040](../archive/adr/0040-local-first-bring-your-own-cloud.md)
+**Status:** draft implementation plan under accepted ADR-0045 (consolidated 2026-12-29)
+**Package:** [Backend architecture index](../architecture/backend/README.md)
+**Decision record:** [ADR-0045](../adr/0045-local-first-storage-backend.md) (successor to archived ADR-0040)
 **Target architecture:** [backend target architecture](../architecture/backend/architecture.md)
 **Documentation impact:** [Supabase migration documentation audit](../architecture/backend/supabase-migration-audit.md)
 
@@ -235,8 +235,8 @@ For each product, decide:
 
 Possible outcomes include organization-operated control planes, small managed
 control planes, or a hybrid. A Press/Ops/Sentinel business-suite consolidation
-remains a separate product-boundary decision under ADR-0035; this migration
-does not smuggle it in.
+remains a separate product-boundary decision requiring explicit amendment of the
+active product/identity records; this migration does not smuggle it in.
 
 **Exit evidence:** product-specific control-plane ADRs or amendments, with
 deployment, migration and rollback evidence.
@@ -338,7 +338,7 @@ per capability when that capability no longer depends on Supabase.
 | Managed free tier disappears or changes | Product capability fails unexpectedly | Adapter replaceability, export path, ceiling alerts, retirement rehearsal |
 | Migration exposes plaintext | Privacy regression | Ciphertext-by-default protocol, migration review, no plaintext widening gate |
 | Verdict authority becomes ambiguous | Client or sync endpoint writes consequential state | Explicit verdict inventory; fail closed until authority is named |
-| Auth migration creates cross-product correlation | Violates ADR-0002 | Product-local identities by default; ADR-0035 gates remain separate |
+| Auth migration creates cross-product correlation | Violates ADR-0046 | Product-local identities by default; pairwise/no-consolidation safeguards remain separate |
 | Legacy clients write through old direct paths | Conflict with new ordering/admission | Fail closed or compatibility adapter with explicit cutover ordering |
 | Free-tier quota exhaustion looks like product failure | Members lose trust | Degraded bilingual states, local-first continuity, clear sync status |
 | Protocol version skew fragments devices | Permanent conflicts or rollback | Version negotiation, minimum-supported-version errors, migration manifests |

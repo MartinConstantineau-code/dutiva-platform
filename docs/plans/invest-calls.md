@@ -1,4 +1,4 @@
-# Plan: Invest calls (ADR-0036)
+# Plan: Invest calls (ADR-0050)
 
 **Status:** active plan (2026-12-26). Phases 1–4 are recorded as built;
 phase 5 (the same views in the web app, if still needed) remains pending.
@@ -7,7 +7,7 @@ their dates and evidence.
 
 What to buy, where to hold it, when to enter and when to exit, for the
 holder's own book at Invest's internal tier. The decisions are in
-[ADR-0036](../archive/adr/0036-invest-calls.md). Each phase ships on its own and
+[ADR-0050](../adr/0050-invest.md). Each phase ships on its own and
 leaves the external tier untouched.
 
 ## Phase 1: the engine and Tally's read
@@ -29,7 +29,7 @@ The server computes calls; Tally can explain them. No new screens yet.
   entry), the book (weights, cash by account) and the Charter (or A6's
   defaults) to a call: stance, reason codes with observed values, entry
   tranches, exit lines, size and what bound it, account and currency.
-  Tests cover every rule in ADR-0036 decisions 3 to 6, missing data, and
+  Tests cover every rule in ADR-0050 decisions 3 to 6, missing data, and
   the no-Charter defaults.
 - A migration: `invest_calls` (user, symbol, stance, reasons, entry,
   exit, size, account, mark and benchmark at issue, computed_at,

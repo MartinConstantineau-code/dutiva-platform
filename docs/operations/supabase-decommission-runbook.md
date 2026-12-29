@@ -1,10 +1,10 @@
 # Hosted-Supabase decommission runbook
 
 **Status:** active operational procedure; **no product is currently deletion-ready**
-**Package:** [Backend documentation index](../archive/backend/README.md)
+**Package:** [Backend architecture index](../architecture/backend/README.md)
 **Machine-readable matrix:** [supabase-decommission-matrix.json](supabase-decommission-matrix.json)
 **Runtime scaffold:** [backends/compat/README.md](../../backends/compat/README.md)
-**Decision frame:** [ADR-0040](../archive/adr/0040-local-first-bring-your-own-cloud.md) and the [migration plan](../plans/supabase-migration.md)
+**Decision frame:** [ADR-0045](../adr/0045-local-first-storage-backend.md) (successor to archived ADR-0040) and the [migration plan](../plans/supabase-migration.md)
 
 This runbook governs deletion of hosted Supabase projects for every product
 except HR, plus HR's theoretical path. It exists because the founder intends
@@ -109,7 +109,7 @@ py -3 tool/backend_compat.py inventory --product <name>
 
 Run this per product, one at a time, in an order the founder chooses. Library
 is the natural first rehearsal because losing it costs the least; it is also
-the ADR-0040 pilot. Do not parallelize first cutovers.
+the ADR-0045 pilot. Do not parallelize first cutovers.
 
 ### Phase A — build the runtime evidence (no live data yet)
 
@@ -242,7 +242,7 @@ tests. Its calibrated findings:
 
 Library has no hosted project (`no-hosted-project-pilot-not-launched`). Its
 matrix row is informational: 3 functions, 22 migrations, no buckets, no cron
-literals. Nothing is deleted for Library; its relevance is as the ADR-0040
+literals. Nothing is deleted for Library; its relevance is as the ADR-0045
 pilot and as the smallest rehearsal target for the Phase A/B evidence.
 
 ## 5. Rollback

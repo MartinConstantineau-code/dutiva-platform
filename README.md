@@ -1,7 +1,7 @@
 # dutiva-platform
 
 The native Dutiva platform: one Rust core, thin clients for every device.
-The decision behind it is [ADR-0001](docs/archive/adr/0001-native-platform.md);
+The decision behind it is [ADR-0043](docs/adr/0043-platform-public-surface.md);
 how it is built is in the [engineering wiki](docs/wiki/Home.md); the
 documentation areas and their truth types are mapped in
 [docs/README.md](docs/README.md).
@@ -11,12 +11,12 @@ core/dutiva-core/            Rust: encrypted store, ledger, sync, Supabase clien
 core/dutiva-sqlcipher/       Builds SQLCipher with libtomcrypt (no OpenSSL) for every target
 packages/dutiva_bridge/      Flutter plugin over the core: rust/ (flutter_rust_bridge adapter),
                              lib/src/rust/ (generated Dart), cargokit/ (builds Rust per platform)
-packages/dutiva_carry/       Carrying one memory between Dutiva apps through the share sheet (ADR-0002)
+packages/dutiva_carry/       Carrying one memory between Dutiva apps through the share sheet (ADR-0046)
 packages/dutiva_files/       Owner-only exact file and directory primitives for sensitive native artifacts
 packages/dutiva_vault/       Confirmed native encrypted-vault recovery: fail-closed quarantine and reboot
 packages/dutiva_design/      Tokens from one JSON source (tokens/), generated for Flutter,
                              Kotlin and Swift; the two designed themes
-packages/dutiva_web/         What an app needs only in the browser: the vault, the browser bar, the install offer (ADR-0008)
+packages/dutiva_web/         What an app needs only in the browser: the vault, the browser bar, the install offer (ADR-0043)
 packages/dutiva_l10n/        Every user-facing string as an en/fr pair; money and date
                              formats; Invest's and Wellness's ported catalogues (invest.dart, wellness.dart);
                              native/ (generated Android and Apple string resources)
@@ -24,12 +24,12 @@ apps/invest/                 Dutiva Invest — Flutter (iOS, Android, Googlebook
 apps/invest-wear/            Dutiva Invest for Wear OS — Kotlin + Compose over UniFFI (:app),
                              and the Kotlin bindings run on the JVM (:core-check)
 apps/wellness/               Dutiva Wellness — Flutter (iOS, Android, Googlebook OS, Linux): its own account and vault
-apps/hr/                     Dutiva HR (ADR-0019, ADR-0020) — Flutter, phone first; served in the browser today
-apps/careers/                Dutiva Careers (ADR-0026): the candidate's app, on HR's project — Flutter, in the browser today
-apps/library/                Dutiva Library (ADR-0028): a private, encrypted vault for a person's own files — local/testing by default, compile-time hosted sync capable, with no hosted project yet
-apps/ops/                    Dutiva Ops (ADR-0023) — Flutter; backend source in backends/ops
-apps/press/                  Dutiva Press (ADR-0022) — Flutter; its backend lives in backends/press
-apps/sentinel/               Dutiva Sentinel (ADR-0024) — Flutter; backend source in backends/sentinel
+apps/hr/                     Dutiva HR (ADR-0051) — Flutter, phone first; served in the browser today
+apps/careers/                Dutiva Careers (ADR-0051): the candidate's app, on HR's project — Flutter, in the browser today
+apps/library/                Dutiva Library (ADR-0055): a private, encrypted vault for a person's own files — local/testing by default, compile-time hosted sync capable, with no hosted project yet
+apps/ops/                    Dutiva Ops (ADR-0053) — Flutter; backend source in backends/ops
+apps/press/                  Dutiva Press (ADR-0052) — Flutter; its backend lives in backends/press
+apps/sentinel/               Dutiva Sentinel (ADR-0054) — Flutter; backend source in backends/sentinel
 apps/kindbudget/             Transitional standalone KindBudget Android source imported from GitHub;
                              consolidation input, not yet a core-native product app
 apps/nova/                   Transitional Nova web/PWA and Android assistant source imported from GitHub;
@@ -38,16 +38,16 @@ apps/genai/                  Standalone GenAI reference/prototype source importe
                              extraction/reference only under Nova-first consolidation
 apps/imported-personal-sources.json  Exact source commits, file/byte counts and unmerged draft-pull-request
                              heads for those three imported personal app implementations
-packages/dutiva_access/      Sensory and access settings, the same in every app (ADR-0017)
-packages/dutiva_device_ai/   A model on this device for an app's assistant (ADR-0018), and the shared model store (ADR-0030)
+packages/dutiva_access/      Sensory and access settings, the same in every app (ADR-0044)
+packages/dutiva_device_ai/   A model on this device for an app's assistant and the shared pinned public model store (ADR-0047)
 packages/dutiva_mira/        Mira, Wellness's illustrated guide: her figure, office and rig, drawn in code
-packages/dutiva_voice/       Mira's ear and voice (ADR-0003, ADR-0004); the rules stay in the core
-core/dutiva-speech/          Rust: the on-device voice engine (June, ADR-0004), feature `local-voice` only
-core/dutiva-jxl/             Rust: libjxl's encoder for Library's JPEG XL (ADR-0029); outside default builds
-bindings/june-web/           June's engine for the browser (ADR-0004)
-site/                        dutiva.ca, the static marketing site (ADR-0025; its own README)
-deploy/                      The one Vercel project's routing and headers (vercel.dart, middleware.js, ADR-0027)
-                             and models.dutiva.ca, the shared model store's origin (ADR-0030)
+packages/dutiva_voice/       Mira's ear and voice (ADR-0047); the rules stay in the core
+core/dutiva-speech/          Rust: the on-device voice engine (June, ADR-0047), feature `local-voice` only
+core/dutiva-jxl/             Rust: libjxl's encoder for Library's JPEG XL (ADR-0055); outside default builds
+bindings/june-web/           June's engine for the browser (ADR-0047)
+site/                        dutiva.ca, the static marketing site (ADR-0043; its own README)
+deploy/                      The one Vercel project's routing and headers (vercel.dart, middleware.js, ADR-0043)
+                             and models.dutiva.ca, the shared model store's origin (ADR-0047)
 bindings/uniffi/             UniFFI adapter for native clients (watchOS, visionOS, Wear OS,
                              Android XR): src/ (Rust), kotlin/ and swift/ (generated),
                              swift-check/ (the Swift bindings and design tokens run under Swift Testing),
@@ -55,8 +55,11 @@ bindings/uniffi/             UniFFI adapter for native clients (watchOS, visionO
 docs/                       Documentation map and documentation-system rules (README.md)
 docs/adr/                    Architecture decision records (README.md indexes them)
 docs/specs/                  Durable specs and their schema drafts (memory-record.md)
-docs/backend/                Backend architecture documentation package (target, migration, audit)
+docs/architecture/           Living target/explanatory architecture and adoption state
+docs/plans/                  Active execution/research plans (README.md indexes them)
+docs/operations/             Operator procedures and machine-readable operational data
 docs/validation/             Dated validation and production evidence (README.md and register.json index it)
+docs/archive/                Superseded decisions, completed plans, obsolete drafts and decision inputs
 docs/wiki/                   Engineering wiki: how each part works (start at Home.md)
 tool/                        Repo scripts: gates.sh (every check below, the same CI runs),
                              check_docs.dart (wiki and parity drift guard),
@@ -70,9 +73,11 @@ preserving isolated Supabase projects and the existing HR/Careers exception.
 The verified production cutover is complete; the product repositories remain
 historical backend evidence and frontend/content inputs. `docs/devin/` holds
 reusable session orientation; `docs/devin/archive/` contains historical task
-briefs. Proposed backend architecture
-documentation is indexed in [`docs/backend/`](docs/archive/backend/README.md); it is
-not current operational truth.
+briefs. Backend target architecture lives in
+[`docs/architecture/backend/`](docs/architecture/backend/README.md), migration
+plans in [`docs/plans/`](docs/plans/README.md), and operator procedures in
+[`docs/operations/`](docs/operations/README.md); none is current operational
+truth until implemented and verified.
 
 ## Toolchain
 
@@ -165,7 +170,7 @@ ships arm64-v8a **and** x86_64 (Intel laptops), never requires a
 touchscreen, and runs in resizable windows. Every screen is adaptive
 (phone, tablet, laptop window: two panes from 840 px) and works with
 keyboard, mouse and trackpad. Watches and headsets get native clients over
-UniFFI (ADR-0001, section 6).
+UniFFI (ADR-0043).
 
 ## Commands
 
@@ -208,16 +213,16 @@ dart run tool/gen_tokens.dart                          # after editing packages/
 dart run tool/gen_strings.dart                         # after changing a string a native client uses (--check verifies)
 dart run tool/gen_pronunciation.dart                   # after editing core/dutiva-core/src/data/pronunciation.json: the server's export (--check verifies)
 dart run tool/fr_review.dart                           # after changing a string: the French review list (--check verifies)
-dart run tool/check_pwa.dart                           # each app's web/ is still an installable, offline web app (ADR-0008); every staged PNG is a real PNG
+dart run tool/check_pwa.dart                           # each app's web/ is still an installable, offline web app (ADR-0043); every staged PNG is a real PNG
 cd apps/invest && flutter run --dart-define=DUTIVA_PREVIEW=true   # the app on the preview book, no server
 cd packages/dutiva_bridge && flutter_rust_bridge_codegen generate && cd ../.. && dart run tool/frb_pool.dart && cargo fmt --all && (cd packages/dutiva_bridge && dart format lib)   # after changing rust/src/api/core.rs
-./tool/gen_library_bridge.sh   # after changing rust/src/api/library.rs: Library's product surface (ADR-0031)
-./tool/gen_careers_bridge.sh   # after changing rust/src/api/careers.rs: Careers' product surface (ADR-0031)
-./tool/gen_press_bridge.sh   # after changing rust/src/api/press.rs: Press' product surface (ADR-0031)
-./tool/gen_sentinel_bridge.sh   # after changing rust/src/api/sentinel.rs: Sentinel's product surface (ADR-0031)
-./tool/gen_ops_bridge.sh   # after changing rust/src/api/ops.rs: Ops' product surface (ADR-0031)
-./tool/gen_invest_bridge.sh   # after changing rust/src/api/invest.rs: Invest's product surface (ADR-0031)
-./tool/gen_wellness_bridge.sh   # after changing rust/src/api/wellness.rs: Wellness' product surface (ADR-0031)
+./tool/gen_library_bridge.sh   # after changing rust/src/api/library.rs: Library's product surface (ADR-0043)
+./tool/gen_careers_bridge.sh   # after changing rust/src/api/careers.rs: Careers' product surface (ADR-0043)
+./tool/gen_press_bridge.sh   # after changing rust/src/api/press.rs: Press' product surface (ADR-0043)
+./tool/gen_sentinel_bridge.sh   # after changing rust/src/api/sentinel.rs: Sentinel's product surface (ADR-0043)
+./tool/gen_ops_bridge.sh   # after changing rust/src/api/ops.rs: Ops' product surface (ADR-0043)
+./tool/gen_invest_bridge.sh   # after changing rust/src/api/invest.rs: Invest's product surface (ADR-0043)
+./tool/gen_wellness_bridge.sh   # after changing rust/src/api/wellness.rs: Wellness' product surface (ADR-0043)
 
 # Native clients (UniFFI). After changing bindings/uniffi/src, regenerate both languages:
 cargo build -p dutiva-uniffi

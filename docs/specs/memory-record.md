@@ -17,24 +17,27 @@ is mixed.
   housekeeping sweep, and `invest-ai` reads it in `backends/invest`;
   live deployment and native sync are not verified from this repository.
 
-**Implements:** [ADR-0001](../archive/adr/0001-native-platform.md), section 4.
-Implementation history and validation evidence are in
-[the ADR-0001 validation record](../validation/0001-native-platform-spike.md).
+**Decision frame:** [ADR-0045](../adr/0045-local-first-storage-backend.md)
+for storage/sync, [ADR-0046](../adr/0046-identity-privacy-security.md) for
+product isolation/carrying, and [ADR-0047](../adr/0047-ai-speech-autonomy.md)
+for assistant memory/consent. Implementation history and validation evidence
+are in [the archived ADR-0001 validation record](../validation/0001-native-platform-spike.md).
 **Schema:** the reference drafts [`memory/invest.sql`](memory/invest.sql)
 and [`memory/wellness.sql`](memory/wellness.sql); the authoritative
 implementations are the migrations in the product backend trees under
 `backends/`. The device's schema is in the core
 ([`0002_memory.sql`](../../core/dutiva-core/src/migrations/0002_memory.sql)).
 
-This spec turns the memory record sketched in ADR-0001 into exact
-fields, invariants and sync rules, and maps the two pre-vault memory
-tables onto it: Invest's `invest_memories` and Wellness's
+This spec turns the memory direction consolidated in the active decision
+records into exact fields, invariants and sync rules, and maps the two
+pre-vault memory tables onto it: Invest's `invest_memories` and Wellness's
 `portal_mira_memories` (plus Wellness's device-only store). Where it
-refines the ADR, it says so. ADR-0001 now records the existing divergence
-from [generic row replication](generic-replication.md): the following
-memory-specific contract uses field patches and the server's ordering.
-Its continued scope and consent replay semantics remain open for explicit
-reconciliation; this clarification does not change either implementation.
+refines those decisions, it says so. This spec records the existing
+divergence from [generic row replication](generic-replication.md): the
+following memory-specific contract uses field patches and the server's
+ordering. Its continued scope and consent replay semantics remain open for
+explicit reconciliation; this clarification does not change either
+implementation.
 
 ## 1. What the pre-vault tables looked like
 
@@ -61,7 +64,7 @@ Two facts shape the mapping:
    migrated row starts with assistant consent set, to keep today's
    behaviour.
 
-The pre-vault gaps against ADR-0001 rule 3 ("delete means gone on every
+The pre-vault gaps against ADR-0045 ("delete means gone on every
 device and on the server") were: Wellness's forget kept the text on the
 server, and Invest had no tombstone, so a deletion could not reach
 another device.
@@ -76,7 +79,7 @@ The same shape on both, and on the device.
 |---|---|---|
 | `id` | uuid | Made by the client (UUID v4), so a memory can be created offline. Migrated rows keep their old id. |
 | `user_id` | uuid | The owner. Row-level security scopes every row to it. |
-| `domain` | text | `invest` or `wellness`: which vault. Fixed per project today; carried so ADR-0002 can reason about crossing. |
+| `domain` | text | `invest` or `wellness`: which vault. Fixed per project today; carried so ADR-0046 can reason about crossing. |
 | `kind` | text | `fact`, `preference`, `goal`, `plan`, `philosophy`, `pattern` or `event`. In Wellness, the model never proposes a `pattern` (section 9). |
 | `subject_kind`, `subject_ref` | text, text | What the memory is about, when it is about one thing: `symbol` and `AAPL`, `account` and an id, `goal` and an id. Both null for a general memory. |
 | `text` | text | The memory, 1 to 4,000 characters after trimming. Null only on a tombstone. |
@@ -99,12 +102,12 @@ current device embedder is `blink-multilingual-64m-int8-v1`: Blink's
 trained static neural embedding table with mean pooling, loaded by
 `dutiva-core` through `model2vec-rs`. It runs entirely on the device with
 no network call at inference time. Its tokenizer and int8 weights are
-public pinned files in the shared model store (ADR-0030), downloaded only
+public pinned files in the shared model store (ADR-0047), downloaded only
 on the person's say; until they are installed, retrieval falls back to
 newest-first rather than pretending lexical matching is semantic
 similarity.
 
-### Refinements to ADR-0001
+### Refinements to the active decision frame
 
 - **`source` drops `member-confirmed`.** Who wrote a memory and whether
   the member confirmed it are separate facts. `confirmed_at` says the
@@ -145,7 +148,7 @@ enforces the same in `dutiva-core`.
 8. **A client cannot create an unconfirmed draft.** A client may insert
    a `member_entered` memory, an `imported` one (from the member's own
    export, or carried from another Dutiva app through the share sheet,
-   [ADR-0002](../archive/adr/0002-identity-and-cross-domain-memory.md)), or a
+   [ADR-0046](../adr/0046-identity-privacy-security.md)), or a
    `model_proposed` one it confirms in the same act (the member
    accepting a proposal card, as both web apps do today). A client's
    `imported` insert is confirmed by that act; a carried copy also
@@ -220,7 +223,7 @@ their evals plant an instruction in a memory to hold it.
 
 Device-only memories reach the assistant only when the member shares a
 specific one in a specific turn: the client adds it to that request, and
-the server never stores it (ADR-0001, the encryption boundary).
+the server never stores it (ADR-0045, the encryption boundary).
 
 ## 6. Sync rules
 
@@ -328,7 +331,7 @@ the old tables until the deliberate cutover step.
 
 The old forgotten rows still held their text before the vault. The
 cutover step deletes them from the old table too, so a forgotten memory
-is gone from the server as ADR-0001 rule 3 requires. That is safe: the web app lists
+is gone from the server as ADR-0045 requires. That is safe: the web app lists
 only unforgotten rows, and Mira memories are not among the collections
 Wellness's device sync replicates (`deviceSync.ts`), so nothing pushes
 them back. The step deletes live data, so it ships commented out and

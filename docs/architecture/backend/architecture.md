@@ -1,8 +1,8 @@
 # Backend target architecture
 
-**Status:** draft target architecture under accepted ADR-0040 (2026-12-26)
-**Package:** [Backend documentation index](../../archive/backend/README.md)
-**Decision record:** [ADR-0040](../../archive/adr/0040-local-first-bring-your-own-cloud.md)
+**Status:** draft target architecture under accepted ADR-0045 (consolidated 2026-12-29)
+**Package:** [Backend architecture index](README.md)
+**Decision record:** [ADR-0045](../../adr/0045-local-first-storage-backend.md) (successor to archived ADR-0040)
 **Migration:** [Supabase migration plan](../../plans/supabase-migration.md)
 **Audit:** [Supabase migration documentation audit](supabase-migration-audit.md)
 
@@ -23,8 +23,9 @@
 - [13. Decisions still needed](#13-decisions-still-needed)
 
 This document describes the target backend architecture after Dutiva moves
-away from Supabase as the structural center. ADR-0040 accepts the direction;
-this document's detailed shape remains implementation-planning material, not a
+away from Supabase as the structural center. ADR-0045 carries forward the
+direction originally accepted under archived ADR-0040; this document's detailed
+shape remains implementation-planning material, not a
 statement about the currently deployed backend. Today's live compatibility
 backend is still the product-scoped Supabase architecture documented in
 [the backend wiki](../../wiki/Backend.md).
@@ -109,8 +110,8 @@ These are deployment profiles, not vendor commitments.
 For large ciphertext artifacts: Library chunks, encrypted backups, sealed
 exports and content-addressed media.
 
-- S3-compatible API is the first portable shape because ADR-0028 already
-  uses it for member-owned Library storage.
+- S3-compatible API is the first portable shape because Library already
+  uses it for member-owned storage under the direction consolidated in ADR-0055.
 - Objects are encrypted before upload; object names avoid plaintext titles,
   filenames, notes and search terms.
 - Credentials live in the product vault and are endpoint-bound.
@@ -201,8 +202,10 @@ value without shared state. Sign-in is then a capability choice:
 - **member/organization-controlled identity** where they operate the backend;
 - **product-local managed identity** where hosted sync or a managed control
   plane needs one;
-- **optional cross-product identity** only under ADR-0035 or its successor,
-  never as a hidden consequence of backend consolidation.
+- **no standing central cross-product identity target**; any future
+  product-specific identity capability must satisfy ADR-0046's pairwise
+  identifier and no-data-consolidation safeguards and must never appear as a
+  hidden consequence of backend consolidation.
 
 Product-local identity data remains minimized: credential/authentication
 state, authorization role, audit times and recovery state. It must not become

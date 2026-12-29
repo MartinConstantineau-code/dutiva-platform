@@ -52,7 +52,7 @@ selection, and more than two people.
      as on the web.
 
    **I need:** yes to this order, or a different one. It goes into a
-   short ADR-0003 so it holds for every Dutiva app.
+   short ADR-0047 so it holds for every Dutiva app.
 
 2. **Two releases or one.** I propose:
    - **A: dictation, read aloud and voice replies.** Smaller, useful on
@@ -213,7 +213,7 @@ time the member taps a mic, never at launch.
 
 ## The order of work
 
-1. **ADR-0003,** on where voice is processed (decision 1), and the
+1. **ADR-0047,** on where voice is processed, and the
    decisions above recorded.
 2. **Core:** `spoken_text`, `wav`, the voice calls, `call.rs` with the
    web's tests ported; both bindings; the Swift and Kotlin checks.
@@ -244,7 +244,7 @@ Each release is its own commit (or a few), with every check in
 | **French Canadian voices vary** by device | Pick a local `fr-CA` voice, else `fr-FR`, else the system default, and say in the strip which language she speaks. |
 | **Her voice re-triggers the mic** through the speaker | Half-duplex in v1; barge-in only after testing echo cancellation on real phones. |
 | **Battery and heat** during long calls | No continuous recording outside a turn; the wake lock only while a call is live; nothing runs when the tab is left. |
-| **Law 25 and the stores' privacy labels** | Decision 1, ADR-0003, and one line for the privacy notices ("speech is processed on your device, or by Dutiva's own service; never stored") reviewed with the separate-accounts draft. The stores' privacy labels updated to match. |
+| **Law 25 and the stores' privacy labels** | ADR-0047, and one line for the privacy notices ("speech is processed on your device, or by Dutiva's own service; never stored") reviewed with the separate-accounts draft. The stores' privacy labels updated to match. |
 | **A crisis said aloud** | The same as typed: each turn goes through `mira-chat`, whose guards and 9-8-8 handling apply. The call strip keeps the standing disclaimer in view. |
 
 ## Rough size
@@ -257,5 +257,5 @@ plus the real-phone pass:
 
 ## What I need from you
 
-Your answers to decisions 1 to 5. With them, I write ADR-0003 and start
+Your answers to decisions 1 to 5. With them, I write ADR-0047 and start
 on step 2.

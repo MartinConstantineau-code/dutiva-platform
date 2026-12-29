@@ -6,7 +6,7 @@
 
 ## Press
 
-Dutiva Press's desk ([ADR-0022](../archive/adr/0022-press-native.md)),
+Dutiva Press's desk ([ADR-0052](../adr/0052-press.md)),
 `press_workspace`. Every member of an organization reads and writes its
 book; the server's row security decides (`backends/press`, `0002_press`).
 Internally, Press's crate-private implementation context borrows the shared

@@ -8,7 +8,7 @@ appears in the voice call, on Mira's tab, and in a new video call. C1 is
 built and reviewed in the repository, and not yet watched on a device;
 the player's clock moved from C1 to C2. C2's core half and app half
 are built in the repository (2026-11-12, not yet heard on a device): the
-voice sources of [ADR-0004](../archive/adr/0004-voice-sources.md) (proposed),
+voice sources now consolidated in [ADR-0047](../adr/0047-ai-speech-autonomy.md),
 the PCM player, the app on the plan, and the recorded pack's place; its
 server and recordings are not (see [Ready for June on the
 device](#ready-for-june-on-the-device)). The listening test is underway
@@ -46,14 +46,14 @@ Wellness's server, as today.
 
 ## Decided
 
-1. **Native, no web view** ([ADR-0001](../archive/adr/0001-native-platform.md)).
+1. **Native, no web view** ([ADR-0043](../adr/0043-platform-public-surface.md)).
    The rig is arithmetic that produces paths; the guide's tables are its
    whole specification. Flutter draws her with a `CustomPainter`; the
    rules (the track, the mouth curves, where to speak) go in the core.
 2. **June's voice, live, from a host in Canada**, through
    `portal-voice`; her recorded lines are bundled, and a June on the
-   device is reserved (`local`, ADR-0004). This changes ADR-0003's speaking order; the new order
-   is [ADR-0004](../archive/adr/0004-voice-sources.md) (proposed). The founder
+   device is reserved (`local`, ADR-0047). This speaking order is now consolidated in
+   [ADR-0047](../adr/0047-ai-speech-autonomy.md). The founder
    chose a GPU host; the listening test may show a CPU host is enough.
 3. **Three places:** her face beside the voice call's strip; a small
    figure on Mira's tab who listens and thinks while a reply is written;
@@ -61,12 +61,12 @@ Wellness's server, as today.
    the voice call with her figure in front: the same `Call` machine, the
    same turns in the thread.
 
-Defaults put to the founder on 2026-11-12 for C2, with no objection (in
-ADR-0004): one voice per call, and a line that fails finishes in
+Defaults put to the founder on 2026-11-12 for C2, with no objection (now
+consolidated in ADR-0047): one voice per call, and a line that fails finishes in
 captions; no espeak-ng in the product; a safety reply with no recording
 in the call's language is read by the platform voice, never by June or
-another cloned voice; ADR-0003 amended so the product's own voice packs
-may be kept on the device.
+another cloned voice; the product's own voice packs may be kept on the device
+under the consolidated voice-source rules.
 
 ## Rules carried over (from the brief, in this repo's terms)
 
@@ -77,17 +77,17 @@ may be kept on the device.
   sent to the voice server.** They are fixed, bilingual and recorded in
   the app; the server marks a safety reply on `mira-chat`'s stream
   (`"safety": true` on its `delta` and `replace` events), which the
-  core carries onto each sentence (ADR-0004's amendment); which line it
+  core carries onto each sentence (the speech contract now consolidated in ADR-0047); which line it
   is comes later (question 4).
 - **Lips follow the audio clock, never a timer.** The mouth is read from
   the time of the sound reaching the listener, every frame.
-- **Sound starts only from the member's tap** (ADR-0003, rule 4: the call
+- **Sound starts only from the member's tap** (ADR-0047: the call
   is already started by a tap).
 - **The member's camera is never opened.** A video call means Mira on
   video, not the member.
 - **Mira and her room are original artwork.** No third-party character
   art.
-- **Nothing is stored** beyond what ADR-0003 allows, as amended: the
+- **Nothing is stored** beyond what ADR-0047 allows: the
   member's audio and synthesized lines never; the product's own voice
   packs may be.
 
@@ -96,7 +96,7 @@ may be kept on the device.
 | Piece | Where | What |
 |---|---|---|
 | Speech track and mouth curves | `core/dutiva-core/src/lipsync.rs` (feature `lipsync`, in `voice`), both adapters | Read and check a track (version 1); `build_curves` ported from `voice-engine.js` and checked number for number against the bundle's `fixtures/curves.json`; the pose, spoken characters, accent and level at a time; an estimated track for the platform voice from the spelling, timed by its word starts (`DeviceClock`). Built in C1. |
-| Where to speak | `voice.rs` | C1: `speak_route` (a device voice, else the server). C2: `SpeakSource`, `speak_plan` and `line_source`, in the order of [ADR-0004](../archive/adr/0004-voice-sources.md): `recorded`, `local` (reserved), `server`, `platform`, `captions`. |
+| Where to speak | `voice.rs` | C1: `speak_route` (a device voice, else the server). C2: `SpeakSource`, `speak_plan` and `line_source`, in the order of [ADR-0047](../adr/0047-ai-speech-autonomy.md): `recorded`, `local` (reserved), `server`, `platform`, `captions`. |
 | The figure | new `packages/dutiva_mira` | `MiraFigure` (painter and rig: expressions, gestures, poses, views, breath, blinks, visemes), driven by a `MiraController` and the core's pose. Still shapes generated once by `tool/gen_mira.dart` (a Dart port of the three Python generators, with `--check`), never hand-edited. Her palette in `dutiva_design` tokens (`mira.*`), a day room and an evening room for the two themes. Reduced motion: she holds still and only the mouth moves (and she blinks): her hands start no gesture while she speaks, and a wave asked for is no wave; a gesture the app asks for (an expression's own, such as thinking's hand at her chin) lands at once. Built in C1. |
 | Sound with a clock | `packages/dutiva_voice` | C1: the platform voice reports word starts (`onRangeStart`). C2: one PCM player for every exact source, taking speech parts (PCM and a sample rate, never a URL), reporting the heard position from `AudioTrack` timestamps minus the route's output delay, so Bluetooth earbuds stay in sync. |
 | Recorded lines | a voice-assets place bundled with the app, not `dutiva_mira` (C2) | June's pack for the lines the app says itself: the greeting and her safety replies, in English and French, re-recorded from the `Msg` catalogue (the prototype's 44 lines are not the product's). Its index names the voice that recorded it. |
@@ -115,11 +115,11 @@ browser tests move there as TypeScript (permission given 2026-11-12).
   lips in both languages. Needs no server. Built and reviewed, not yet
   committed. Still to do: a frame-rate check on an older Android phone,
   and a call watched on a device. The player's clock moved to C2.
-- **C2, June.** The core's half is built (2026-11-12): ADR-0004's
+- **C2, June.** The core's half is built (2026-11-12): ADR-0047's
   sources and plan, speech parts and their stream, the exact line, and
   pronunciation as data ([Mira's voice](../wiki/Voice.md)). The app's
   half is built too (2026-11-12): the PCM player and its heard clock,
-  the app on ADR-0004's sources with lips from the player's clock, and
+  the app on ADR-0047's sources with lips from the player's clock, and
   the recorded pack's place and index. Reviewed and fixed 2026-11-13:
   the safety mark through the core, parts placed on their own
   sentences, the player's drain and heard time, a failed line's note,
@@ -140,7 +140,7 @@ ready for the future: June may one day run on the member's own device
 Linux laptops; not Wear OS). Nothing here is built. This section says
 what C2 must do so that a June on the device later plugs in, instead of
 forcing a rewrite. The decisions are
-[ADR-0004](../archive/adr/0004-voice-sources.md) (proposed).
+[ADR-0047](../adr/0047-ai-speech-autonomy.md).
 
 ### Two findings that change C2 before it starts
 
@@ -220,7 +220,7 @@ The route stops mixing up *which voice* with *where it runs*. C1's
   it costs one arm that is never produced.
 - **The same voice on the device before the server.** Where both can
   speak as `june@1`, the device wins: Mira's reply text then leaves the
-  device for nothing. This is ADR-0003's privacy reason, kept.
+  device for nothing. This is ADR-0047's privacy reason, kept.
 - **One voice per call.** A line that fails (no sound before the
   server's deadline, a part not ready in time) finishes in captions;
   Mira does not switch voice mid-call. Switching engine (device to
@@ -259,7 +259,7 @@ Each item is cheap now and costly after the server ships.
 | Change | Phase | Why now |
 |---|---|---|
 | **The listening test** (below) picks June's model | Before C2's server | The model decides the host (GPU or not), French, and whether the server and a device can share one model. |
-| **ADR-0004**: who speaks apart from where it runs; the order; one voice per call; the exact contract; the ADR-0003 amendment | Written 2026-11-12, proposed | Without it, "server before device" gets written down and a June on the device needs another reversal. |
+| **ADR-0047**: who speaks apart from where it runs; the order; one voice per call; the exact contract; the voice-source amendments | Consolidated and accepted 2026-12-29 | Without it, "server before device" gets written down and a June on the device needs another reversal. |
 | A test that a version 1 track with unknown keys (`voice`, `timing`) parses unchanged | C1, not done | The code ignores them today (`track_from_value`), but nothing pins it. The server will rely on it. |
 | The learned pace written back only when the platform voice spoke, keyed by language and platform voice | C2, built (keyed by language) | `mira_speaker.dart` writes it whenever the line was not silent (`if (!silent) _pace.k = ...`). An exact source would overwrite the platform voice's pace. |
 | `SpeakSource` (`recorded`, `local`, `server`, `platform`, `captions`), `SpeakFacts`, `speak_plan`, `line_source`, in both bindings | C2 | One caller today (`core_port.dart`). Stable names stop "device" meaning two things. |
@@ -315,7 +315,7 @@ Where it stands (2026-11-12; the kit is kept outside the repo):
   eight dash eight").
 - **Model, chosen 2026-11-13 by the founder:** Pocket TTS on the
   device first, Chatterbox on a server when one exists
-  ([ADR-0004, amendment of 2026-11-13](../archive/adr/0004-voice-sources.md#amendment-2026-11-13-the-engines-after-the-listening-test)).
+  ([archived ADR-0004, amendment of 2026-11-13](../archive/adr/0004-voice-sources.md#amendment-2026-11-13-the-engines-after-the-listening-test)).
   Endings must never be clipped (set by ear,
   `Downloads/june-french-and-endings`). June ships in English first;
   French follows on the same per-language foundation once a native
@@ -328,7 +328,7 @@ The Canada host, a Chromebook and first sound are not measured yet.
 
 Proposed 2026-11-14: the store's own delivery first, opt-in, and
 Dutiva's own host later
-([ADR-0004's amendment](../archive/adr/0004-voice-sources.md#amendment-2026-11-14-how-junes-files-reach-a-phone)).
+([archived ADR-0004 amendment](../archive/adr/0004-voice-sources.md#amendment-2026-11-14-how-junes-files-reach-a-phone)).
 If it is accepted, it replaces the order below.
 
 - **Never in the app itself.** Packs are tens to hundreds of MB
@@ -345,7 +345,7 @@ If it is accepted, it replaces the order below.
 - **Store transports later, optional:** Play's AI packs, and iOS
   Background Assets (an app group between Wellness and its own
   downloader extension, or a plain background download with none).
-- **Per product (ADR-0002).** Each app downloads and keeps its own copy.
+- **Per product (ADR-0046).** Each app downloads and keeps its own copy.
   No shared container, cache or identifier between Dutiva apps.
 - **Who chooses:** on by default when the device qualifies, or opt-in
   from Settings (question 8). The download size, Wi-Fi only, and Remove
@@ -364,7 +364,7 @@ If it is accepted, it replaces the order below.
 | Licences: Pocket TTS weights CC-BY-4.0, gated, with a consent clause; NeuTTS's own terms; espeak-ng GPLv3 inside an app; `ort` still a release candidate | Credit in the app; no espeak-ng in the product; legal review before a device build |
 | June's clip: CC0, but under Kyutai's Acceptable Use Policy, which could not be found published; the donor may withdraw; shipping it would likely make Dutiva a GDPR controller of a donor's voice data | A recurring withdrawal check; a manifest can retire a voice version; a privacy review (question 2) |
 | A watermark: Chatterbox adds Resemble's Perth (seen on every clip), and NeuTTS adds one; the Pocket TTS and Kokoro cards mention none | The disclosure never depends on a watermark; the founder decides whether one is required |
-| ADR-0003 said "No audio is written to disk"; a voice clip is audio | [Amended](../archive/adr/0003-voice-processing.md#amendment-2026-11-12-voice-packs-on-the-device): member audio and synthesized lines, never; the product's own voice assets, allowed |
+| Archived ADR-0004 said "No audio is written to disk"; a voice clip is audio | [Amended in archived ADR-0004](../archive/adr/0004-voice-sources.md#amendment-2026-11-12-voice-packs-on-the-device): member audio and synthesized lines, never; the product's own voice assets, allowed |
 | Two binding surfaces: every new type lands in both, with the Kotlin and Swift checks | Keep the C2 surface to what the list above needs; nothing for the device until the crate exists |
 
 ## Questions for you
@@ -415,14 +415,14 @@ If it is accepted, it replaces the order below.
    listening while the member types and thinking while she writes; the
    video call starts from a second button beside the voice call's. I
    need: yes, or another place.
-6. **ADR-0004.** The same voice on the device before the server, June
+6. **ADR-0047.** The same voice on the device before the server, June
    (server) before the platform voice, and `local` reserved now. I
    propose accepting it.
 7. **A watermark** on Mira's synthetic voice, or the visible disclosure
    alone.
 8. **Later, for a device June:** on by default when the device
    qualifies, or opt-in from Settings; a size ceiling; and, for iOS, a
-   Wellness-only app group written into ADR-0002, or a plain download
+   Wellness-only app group written into ADR-0046, or a plain download
    with none.
 
 ## What stays out

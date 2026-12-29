@@ -18,9 +18,10 @@ and authorization boundaries remain separate.
 1. `AGENTS.md` at the repository root, in full. Its rules are binding.
 2. `docs/wiki/Home.md`, then the wiki pages and ADRs named by the task.
    The wiki is current implementation truth; ADRs are decision truth.
-3. `docs/archive/backend/README.md` when the task touches backend architecture.
-   ADR-0040 is the accepted target direction, but its package is not current
-   operational truth unless and until implemented and verified.
+3. `docs/architecture/backend/README.md` when the task touches backend
+   target architecture. ADR-0045 is the accepted target direction, but its
+   package is not current operational truth unless and until implemented and
+   verified. The former mixed backend index is archived history only.
 4. `backends/README.md` and the relevant product backend tree for backend
    work.
 5. The code itself. Where the wiki and the code disagree, the code is right

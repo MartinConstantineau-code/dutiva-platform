@@ -51,13 +51,13 @@ The prototype intentionally includes noindex. Remove only when the release gates
 
 ## Pricing consistency
 
-The proposed platform tiers are Free, Plus and Teams; these names and any entitlements or prices are unapproved placeholders, not a replacement for [the accepted pricing ADR](../archive/adr/0033-pricing.md). The existing detailed feature tables remain accessible through the current plans page. No plan entitlement is changed by this proposal.
+The proposed platform tiers are Free, Plus and Teams; these names and any entitlements or prices are unapproved placeholders, not a replacement for [the active pricing decision record](../adr/0048-pricing-cost.md). The existing detailed feature tables remain accessible through the current plans page. No plan entitlement is changed by this proposal.
 
 Follow-up implementation must use one shared pricing template, a dedicated English and French pricing URL per product, a consistent compare-plans control, and a clear plan-difference summary derived from the complete feature tables. Preserve all feature rows, qualifiers, previews, limits and billing notes. Distinguish capacity-only changes from new capabilities; do not invent exclusions or paid features. Preserve old pricing links with redirects. Review any new three-tier packaging separately with the founder.
 
 ## Release gates
 
-- The current account and data architecture is governed by [ADR-0002](../archive/adr/0002-identity-and-cross-domain-memory.md) and [ADR-0035](../archive/adr/0035-sign-in-and-consolidation.md). The latter proposes shared sign-in while maintaining product boundaries. The single-store identity, access model and CRDT direction in the brief are target requirements, not verified production capabilities. Amend the ADRs with the founder before implementation. Do not join existing product databases or loosen wellness/personal isolation.
+- The current account and data architecture is governed by [ADR-0046](../adr/0046-identity-privacy-security.md), which rejects a standing central cross-product identity target while preserving strict pairwise/no-consolidation safeguards. The single-store identity, access model and CRDT direction in the brief are target requirements, not verified production capabilities. Amend the active ADRs with the founder before implementation. Do not join existing product databases or loosen wellness/personal isolation.
 - Validate data authorization, employer-blindness and individual export on every supported platform; prove offline core operation, optional synchronization, and the actual reconciliation protocol.
 - Verify provenance coverage for compliance documents, not unrelated personal records. Verify dual-language generated output. Review privacy-law language with evidence; technical design alone cannot establish legal compliance.
 - Keep current sign-in, plan status, data boundaries, and product readiness accurately stated until those gates pass. The prototype is not a sign-in flow; Start free demonstrates navigation to the draft pricing area. Links marked as current point to the current marketing pages, not the target system.

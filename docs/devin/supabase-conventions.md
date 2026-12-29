@@ -3,7 +3,7 @@
 Paste this after `shared-rules.md` in a session that changes one of the
 current Supabase compatibility backends. These conventions are scoped to the
 deployed Supabase architecture; they are not the post-Supabase target
-direction accepted in ADR-0040.
+direction accepted in ADR-0045.
 
 ---
 
@@ -77,11 +77,11 @@ and `backends/README.md` before you start.
 ## Auth
 
 - Email one-time codes. `redirect_to` lands on the product's app,
-  `https://<product>.dutiva.ca/app` (ADR-0027); every app address must be
+  `https://<product>.dutiva.ca/app` (ADR-0043); every app address must be
   on the project's redirect allow-list, which is a founder action.
 - Self-serve sign-up unless an accepted ADR says otherwise (Invest's
   sign-in is invite-only today; Wellness's cloud AI is invite-only,
-  decided on the server, ADR-0011).
+  decided on the server, ADR-0049).
 - The email templates are bilingual and carry no emoji.
 
 ## Every person can leave
