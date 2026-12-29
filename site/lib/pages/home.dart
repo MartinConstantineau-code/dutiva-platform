@@ -1,5 +1,5 @@
-// The corporate home. The shared store is the founder's direction, not a
-// claim that the current product identities or access boundaries have merged.
+// The corporate home. Product identities and access boundaries stay separate;
+// any connection between them must remain explicit and member-controlled.
 import 'dart:convert';
 
 import '../site.dart';
@@ -10,13 +10,15 @@ String _icon(String path) =>
     'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">$path</svg>';
 
 const _doc = '<path d="M6 3h9l3 3v15H6zM15 3v4h3M9 12h6M9 16h6"/>';
-const _store =
-    '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/>';
 const _language =
     '<path d="M3 5h12M9 3v2M5 5c0 6 4 9 8 11M13 5c0 6-4 9-8 11M14 21l4-10 4 10M16 17h4"/>';
 const _device =
     '<rect x="3" y="3" width="18" height="14" rx="2"/><path d="M8 21h8M12 17v4M8 10l3 3 5-5"/>';
 const _person = '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-8 8-8s8 3 8 8"/>';
+const _signInDirection = Msg(
+  'The direction: separate sign-ins, connected only by choice.',
+  'La direction : des connexions distinctes, reliées seulement si vous le choisissez.',
+); // [FR self-authored]
 const _check = '<path d="m5 12 4 4L19 6"/>';
 const _arrow = '<path d="M4 12h15m-6-6 6 6-6 6"/>';
 
@@ -111,7 +113,7 @@ Page homePage(Map<String, String> assets) => Page(
 <h2>${_t(l, const Msg('Different needs. One standard.', 'Des besoins différents. Une même exigence.'))}</h2></div>
 <p>${_t(l, const Msg('Purpose-built. Distinct identities. Designed in Canada.', 'Spécialisés. Des identités distinctes. Conçus au Canada.'))}</p></div>
 <div class="portfolio-grid">${_portfolioGroup(l, Side.organizations)}${_portfolioGroup(l, Side.you)}</div>
-<div class="platform-store">${_icon(_store)}<div><strong>${_t(l, const Msg('The direction: one sign-in, one store.', 'La direction : une connexion, un registre.'))}</strong><p>${_t(l, const Msg('Product accounts and records remain separate. Private records stay private.', 'Les comptes et les dossiers restent propres à chaque produit. Les dossiers privés restent privés.'))}</p></div></div>
+<div class="platform-store">${_icon(_person)}<div><strong>${_t(l, _signInDirection)}</strong><p>${_t(l, const Msg('Product accounts and records remain separate. Private records stay private.', 'Les comptes et les dossiers restent propres à chaque produit. Les dossiers privés restent privés.'))}</p></div></div>
 ${stageLine([...products, careers, library]) == null ? '' : '<p class="platform-stage fine">${_t(l, stageLine([...products, careers, library])!)}</p>'}
 </div></section>''',
     '''<section class="platform-durable"><div class="wrap">
