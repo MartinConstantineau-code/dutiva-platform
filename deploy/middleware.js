@@ -6,15 +6,9 @@
  * 1. www.dutiva.ca -> dutiva.ca, with the site's HSTS (a host redirect in
  *    vercel.json answers with Vercel's default HSTS, without
  *    includeSubDomains).
- * 2. invest. and wellness.dutiva.ca: every path answered from this
- *    deployment (ADR-0027, amended 2026-11-28; they had projects of their
- *    own until then): `/app` from the Flutter app's build (`/_<app>/`),
- *    every other path from the product's React site (`/_<app>_site/`),
- *    its pages from its one `index.html`; Wellness's retired addresses
- *    redirect to `/app/` as its project did. A rewrite in vercel.json comes
- *    after the filesystem, so the site's own files would answer those
- *    hosts' `/`: the routing is here, before it. Their headers are
- *    vercel.json's (deploy/hosted/), by host.
+ * 2. invest. and wellness.dutiva.ca: /app is the isolated Flutter app.
+ *    Known public landing/pricing paths redirect to the platform's static
+ *    site; absent legacy paths fail closed until explicitly replaced.
  * 3. careers.dutiva.ca's /.well-known app-link files from its Flutter build
  *    (the rest of that host still routes as the app host always has).
  * 4. 404 for the private prefixes each app's build sits under (reached
@@ -58,12 +52,16 @@ export const config = {
   matcher: '/:path*',
 }
 
-/** Where a hosted app's path is answered in this deployment. */
+/** The maintained static public destinations (no external repository). */
+const PUBLIC = {
+  invest: { '/': '/novera', '/fr': '/fr/novera', '/pricing': '/novera/pricing', '/fr/tarifs': '/fr/novera/tarifs' },
+  wellness: { '/': '/wellness', '/fr': '/fr/mieux-etre', '/pricing': '/wellness/pricing', '/fr/tarifs': '/fr/mieux-etre/tarifs' },
+}
+
 function hostedPath(app, path) {
   if (path === '/app' || path === '/app/') return `/_${app}`
   if (path.startsWith('/app/')) return FILE.test(path) ? `/_${app}${path.slice(4)}` : `/_${app}`
-  if (FILE.test(path) || path.startsWith('/.well-known/')) return `/_${app}_site${path}`
-  return `/_${app}_site`
+  return null
 }
 
 function notFound() {
@@ -92,7 +90,13 @@ export default function middleware(request) {
     if (RETIRED[app]?.test(url.pathname)) {
       return new Response(null, { status: 307, headers: { Location: '/app/' } })
     }
-    const to = new URL(hostedPath(app, url.pathname) + url.search, url)
+    const path = hostedPath(app, url.pathname)
+    if (path === null) {
+      const publicPath = PUBLIC[app][url.pathname.replace(/\/$/, '') || '/']
+      if (!publicPath) return notFound()
+      return new Response(null, { status: 307, headers: { Location: `https://dutiva.ca${publicPath}` } })
+    }
+    const to = new URL(path + url.search, url)
     return new Response(null, { headers: { 'x-middleware-rewrite': to.toString() } })
   }
 

@@ -4,11 +4,18 @@
 phase 5 (the same views in the web app, if still needed) remains pending.
 Implementation claims below are historical phase notes and must be read with
 their dates and evidence.
+**Next review:** Before implementing the conditional web-view follow-up or changing internal/external call authority; confirm whether the web view is still required.
 
 What to buy, where to hold it, when to enter and when to exit, for the
 holder's own book at Invest's internal tier. The decisions are in
 [ADR-0050](../adr/0050-invest.md). Each phase ships on its own and
 leaves the external tier untouched.
+
+## How to read this plan
+
+This is the dated delivery plan for internal-tier investment calls. It does not extend them to external holders or authorize trades. See [the product decision](../adr/0050-invest.md) and [the current app reference](../wiki/Invest-App.md); the remaining web-view question is [phase 5](#phase-5-the-web-app).
+
+## More technical details
 
 ## Phase 1: the engine and Tally's read
 

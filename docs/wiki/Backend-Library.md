@@ -2,6 +2,10 @@
 
 **Decision frame:** [ADR-0055](../adr/0055-library.md) is the current Library decision record. References below to archived ADR-0028/ADR-0029 describe historical implementation provenance or exact legacy format behavior, not independent current decision truth.
 
+Archive’s server-side code is designed to work with encrypted information. This page describes local source and its safeguards, not a live hosted service. See [Archive](Library-App.md) for current availability and recovery limits.
+
+## More technical details
+
 ## Contents
 
 - [Library's local hosted ciphertext path](#librarys-local-hosted-ciphertext-path)

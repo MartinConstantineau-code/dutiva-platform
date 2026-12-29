@@ -9,6 +9,8 @@ carrying a memory is built ([Carrying memories](../wiki/Carrying-Memories.md)).
 carried copy under Law 25) comes before any of this is published.
 **Next review:** before any notice text is published or treated as legally reviewed.
 
+**Reconciliation before publication (2026-12-29):** the sample notice text below is retained as a historical drafting input, not approved copy. Check current product names, actual notice locations, accountless modes, the Personnel/Carrières shared account boundary in [ADR-0051](../adr/0051-hr-careers.md), organization record retention, current share targets and the [public-model sharing exception](privacy-shared-models.md). In particular, “nothing moves” and account deletion statements must not imply no public model metadata crosses apps, immediate remote erasure, or deletion of an independently kept copy. Use the [current sharing implementation](../wiki/Carrying-Memories.md) for factual checks.
+
 The text goes into each product's own notice, in that product's repo. It
 promises only what the code and ADR-0002 hold today, and says decision 6
 plainly instead of implying more. French is [FR self-authored], hedge for

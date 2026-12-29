@@ -1,5 +1,9 @@
 # Sync: Sentinel
 
+Contrôle preserves the identity of formal risk decisions and checks shared changes against the service. Repeating the same request is not permission to create another decision. See [keeping information in sync](Sync.md).
+
+## More technical details
+
 ## Contents
 
 - [Sentinel risk accepts](#sentinel-risk-accepts)

@@ -45,9 +45,7 @@ bundles table it is said once in the section's heading, not on every row
 The site has two sides, as a bank has personal and business: **For you**
 (`/for-you`: Wellness, Invest, Careers, Library) and **For organizations**
 (`/for-organizations`: HR, Press, Ops, Sentinel; Wellness too, which an
-organization can offer). Library's page (`/library`) has no fact sheet
-behind it yet, so it claims only what `docs/wiki/Library-App.md` says is
-built (the founder asked for a page per product, 2026-11-27). Careers' page (`/careers`) carries HR's
+organization can offer). Library's page (`/library`) claims only what `docs/wiki/Library-App.md` and supporting evidence establish (the founder asked for a page per product, 2026-11-27). Careers' page (`/careers`) carries HR's
 own words for its job board. Each
 product sets its `side` in
 `lib/products.dart`; the header marks the page's side, and every product
@@ -62,19 +60,7 @@ its band, never in the footer.
 
 ## Rules
 
-1. **Each product's fact sheet governs its page.** HR:
-   `dutiva-canada/hr` `docs/CANONICAL_FACTS.md`; Invest:
-   `dutiva-canada/invest` `docs/FACTS.md`; Wellness:
-   `dutiva-canada/wellness` `docs/CANONICAL_FACTS.md`; Press, Ops,
-   Sentinel: `docs/FACTS.md` in `pr`, `ops`, `cyber-security`. These
-   repositories remain frontend/content inputs even though their backend
-   source has moved to this repository's `backends/` tree. Where an
-   accepted platform ADR is newer than a fact sheet, the ADR wins (Wellness
-   access, ADR-0049; Press, Ops and Sentinel self-serve, ADR-0052 through ADR-0054).
-   Claim only what is built; a product in development speaks in the future
-   tense, with no date and no price. `test/site_test.dart` holds each
-   page's required lines and forbidden words; add to it when a fact sheet
-   adds one.
+1. **Current product claims come from `dutiva-platform`.** Use the [product guides](../docs/README.md#our-products), current ADRs, implementation and dated verification; retired repositories are not sources of authority. Preserve approved legal wording, never upgrade an unverified claim, and keep `test/site_test.dart` aligned with the current contract.
    **Prices** live in `lib/pricing.dart` (ADR-0048) with a switch per app,
    `pricesLive`: an app's prices show only once it is switched on, and the
    tests hold that no other app's price appears anywhere. Since 2026-11-26
@@ -83,8 +69,7 @@ its band, never in the footer.
    page and each product's dedicated pricing page; a product page that is not open yet still
    states no price. Review the whole
    menu with `dart run tool/build.dart --preview` (writes `build/preview/`,
-   never `public/`). Switch an app on only with its fact sheet stating its
-   prices.
+   never `public/`). Switch an app on only with reviewed pricing and release evidence in this repository.
 2. **Bilingual everything.** Every string is a `Msg(en, fr)`. Where the
    product's own catalogue already says it, port the string as it is;
    mark new French `// [FR self-authored]`. EN and FR carry the same
@@ -109,17 +94,15 @@ its band, never in the footer.
 7. **Nothing joins one product's people with another's** (the platform's
    ADR-0046): this site links to each app; it never signs anyone in or
    shares anything between products.
-8. **HR's carried pages are data.** `content/hr/*.json` comes from the
-   HR repo's own modules through `tool/import_hr/import_hr.mjs` (run it
-   again, never edit the JSON by hand); `lib/hr_pages.dart` renders it.
-   A line a newer ADR overrides goes in the script's `FIXES`, with its
-   ADR. HR's contact, status, jurisdiction tool and job board are built
-   here (`lib/pages/support.dart`; ADR-0043) with no
-   form and no script: contact is addresses, status is what the team
-   reports (update `statusAsOf` with it), and the tool is two questions
-   answered by links. Signing, the demo and the job board's postings stay
-   on HR's React build; `redirects.json` lists the old doors for the
-   hosting config.
+8. **HR's carried pages are data.** Maintain `content/hr/*.json` here and
+   review both language versions against current decisions and legal gates;
+   `lib/hr_pages.dart` renders them. The old import script is historical and
+   not a maintenance workflow. HR's contact, status, jurisdiction tool and
+   job-board front page are built in `lib/pages/support.dart`, with no form
+   or script. Signing, workspace confirmation and public job-posting detail
+   routes need replacement verification; demos need explicit replacement or
+   retirement. The [cutover checklist](../docs/wiki/Roadmap.md#known-gaps)
+   controls readiness; do not fetch a retired repository to fill a gap.
 9. **No demo inside any app.** A product demo may live here, outside the
    apps (ADR-0043); none exists yet.
 

@@ -5,6 +5,12 @@
 **Consolidates:** ADR-0003, ADR-0004, ADR-0012, ADR-0014, ADR-0015, ADR-0016, ADR-0018, ADR-0030, ADR-0034, AI portions of ADR-0001, and product-specific assistant mechanics duplicated across product ADRs.
 **Implementation status:** decision truth only; see wiki and validation for current state
 
+## In plain language
+
+The approved direction is that the app’s rules, not the AI model, control what an assistant can access and do. Depending on the product and its supported options, AI may run on the device, through an explicitly enabled Dutiva service or through an endpoint the person controls. Not all modes are available in all products. The detailed decision governs consent, safety, speech and action limits; it does not establish current availability.
+
+The binding requirements follow. For current implementation, return to [Understanding Dutiva](../README.md).
+
 ## Decision
 
 ### 1. The core owns assistant rules

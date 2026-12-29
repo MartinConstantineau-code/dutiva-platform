@@ -1,7 +1,27 @@
 # Invest app
 
+[Lire le survol en français (à réviser)](../fr/Invest-App.md)
+
+## Overview
+
+**Dutiva Investissement** is the [current product name](../brand/product-names.md). The implementation reference below retains the earlier name, Invest, used by the code and existing app strings.
+
+**Purpose.** Investissement helps people understand their portfolio and record financial activity.
+
+**What you can do.** See holdings and changes, record cash and trades, check in about money, review investments, manage your Charter and use Tally’s suggestions. See [the screens](Invest-App-Screens.md#screens).
+
+**Your information and choices.** See [your data](Invest-App-Screens.md#your-data), [sign-in](Invest-App-Screens.md#sign-in) and [Tally](Invest-App-Screens.md#tally) for choices and limits.
+
+**Availability and limits.** It is informational tooling, not investment advice. Sign-in is invite-only. The app includes the later redesign features, not just the initial portfolio and check-in screens. Full parity with every former web feature and live release readiness are not established by this reference.
+
+For shared information boundaries, see [Privacy and security](../README.md#privacy-and-security). For other shared topics, return to [Understanding Dutiva](../README.md). For deeper product rules, see [the detailed product reference](Invest-App-Screens.md).
+
+## More technical details
+
 ## Contents
 
+- [Overview](#overview)
+- [More technical details](#more-technical-details)
 - [Files](#files)
 - [Boot](#boot)
 - [`CorePort` and `Book`](#coreport-and-book)
@@ -16,13 +36,7 @@
 Back to [Home](Home.md). Dutiva Invest's Flutter app (`apps/invest`,
 package `dutiva_invest`, application id `ca.dutiva.invest`). It runs on
 iOS, Android (also the Googlebook OS and Chromebook build) and Linux.
-It is being redesigned to reach the web app's features
-([plan](../archive/plans/invest-native.md)); phases 0 and 1 are built: five tabs (Today,
-Portfolio, Check-ups, Tally, Your plan), the money check-in and the
-steadying settings ([ADR-0050](../adr/0050-invest.md)), the
-portfolio's value, trend and holdings and what changed overnight, and,
-from before, sign-in, accounts, totals, recording cash, cancelling,
-memories and sync.
+The five-tab redesign (Today, Portfolio, Check-ups, Tally, Your plan) includes the money check-in and steadying settings ([ADR-0050](../adr/0050-invest.md)), portfolio, trades, check-ups, Charter, account forms and Tally. The [historical plan](../archive/plans/invest-native.md) records successive implementation phases, including phases 9 and 10. Use the [screen reference](Invest-App-Screens.md) for current feature detail, rather than the phase numbers as a release checklist.
 
 Detailed split pages:
 
@@ -222,9 +236,7 @@ It is for demos and device checks; nothing persists.
 ## On the web
 
 The same app in the browser, an installable progressive web app
-([ADR-0043](../adr/0043-platform-public-surface.md)); it replaces the Invest repo's
-web app once the plan's phases reach parity (phase 6, [plan](../archive/plans/invest-native.md)).
-Until then it is built and checked, not served.
+([ADR-0043](../adr/0043-platform-public-surface.md)). The historical redesign plan records the native app taking over the web address on 2026-11-22. The [December 23 deployment record](../validation/site-deploy-2026-12-23.md) records a successful HTTP response at Invest's `/app`, while retaining the existing app build and noting unresolved app-link credentials. Neither that response nor the archived plan proves current feature parity or a fresh deployment of this snapshot.
 
 - **`web/`** is Wellness's shell with Invest's names: the manifest
   ("Dutiva Invest", standalone, `floor` as the page and bar colour,

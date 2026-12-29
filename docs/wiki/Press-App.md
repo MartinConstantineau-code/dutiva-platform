@@ -1,5 +1,23 @@
 # Press app
 
+[Lire le survol en français (à réviser)](../fr/Press-App.md)
+
+## Overview
+
+**Dutiva Communication** is the [current product name](../brand/product-names.md). The implementation reference below retains the earlier name, Press, used by the code and existing app strings.
+
+**Purpose.** Communication helps an organization manage communications and media work.
+
+**What you can do.** Plan work, prepare content, manage media contacts and track coverage. The app records communications and opens external tools where needed; it does not send, post or publish on your behalf. See [what it shows](#what-it-shows).
+
+**Your information and choices.** Press has its own backend. Paige is its assistant; see [her suggestions](#paiges-suggestions-on-the-device).
+
+**Availability and limits.** A build without its server settings shows a configuration error. Tests can use a simulated core, which is not a usable service. See [build and test modes](Testing.md#build-and-test-modes).
+
+For shared information boundaries, see [Privacy and security](../README.md#privacy-and-security). For other shared topics, return to [Understanding Dutiva](../README.md). For deeper product rules, see [the detailed product reference](Core-Press.md).
+
+## More technical details
+
 Back to [Home](Home.md). Dutiva Press's Flutter app (`apps/press`,
 package `dutiva_press`), the native Press product of
 [ADR-0052](../adr/0052-press.md): phone first, a rail on wide
@@ -9,10 +27,7 @@ It reads and writes the desk through the core's `press_workspace`
 feature (`press.rs` and `press_desk.rs`); every rule is the core's, and the app shows its
 refusal codes in words (`PressRules.codes`).
 
-Its backend (its own Supabase project) lives in `backends/press`. Without
-the project's build settings, the app is built and tested over the
-in-memory fake (`apps/press/test/fake_core.dart`); a build with no server
-set says so.
+Its backend (its own Supabase project) lives in `backends/press`. The app requires its server settings to open. Without them it shows a configuration error; the in-memory fake is injected by tests (`apps/press/test/fake_core.dart`), not a fallback for an ordinary build. See [build and test modes](Testing.md#build-and-test-modes).
 
 ## What it shows
 
@@ -192,15 +207,8 @@ model is a fake (`FakeDeviceModels`). The mail app is swapped out (`media.openLi
 
 ## Android and iOS
 
-`android/` (store ID `ca.dutiva.press`, permanent once published; the
-build file follows Invest's: the NDK the Rust core is built with, Android
-8.0 and up, the upload key from `android/key.properties` or
-`DUTIVA_UPLOAD_*`, nothing backed up). The launcher and adaptive
-icons are the page (`tool/brand_icons.py press`), with a themed monochrome
-variant; the launch screen is the shared light or dark page with the app's
-mark. iOS carries the same mark and launch screen. Under the assistant's settings, "Sync while the
-app is closed" schedules the look about once an hour on Android and through BGTaskScheduler on iOS, which chooses when it runs (synced first), and "Tell me
-when a suggestion waits" a quiet notification, never what it is
-(`lib/background_look.dart`, `dutiva_notice`; [ADR-0047](../adr/0047-ai-speech-autonomy.md)).
-Off by default. Press's backend project is live; a server-backed closed
+Android store ID: `ca.dutiva.press`. Product mark: page
+(`tool/brand_icons.py press`). See [shared native packaging](Architecture.md#shared-native-packaging)
+for the common build, signing, backup, icon and launch-screen rules. See [shared background sync and suggestions](Sync.md#background-sync-and-suggestions)
+for the settings and privacy rules. Product-specific evidence follows. Press's backend project is live; a server-backed closed
 look still needs an end-to-end signed-in device run.

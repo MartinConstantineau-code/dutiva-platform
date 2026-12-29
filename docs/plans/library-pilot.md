@@ -1,6 +1,7 @@
 # Library pilot preparation
 
 **Status:** active; approved pilot profile, implemented in part; provider and production evidence pending (reconciled 2026-12-29)
+**Next review:** Before provider selection, production pilot activation, client release or migration beyond the approved pilot scope.
 **Package:** [Backend architecture index](../architecture/backend/README.md)
 **Decision records:** [ADR-0045](../adr/0045-local-first-storage-backend.md), [ADR-0055](../adr/0055-library.md#8-first-portable-backend-pilot), [ADR-0048](../adr/0048-pricing-cost.md)
 **Migration plan:** [Supabase migration plan](supabase-migration.md)
@@ -10,6 +11,12 @@
 This document prepares the ADR-0045 Library pilot. It is not
 production migration authorization, provider selection, protocol implementation
 or client-release approval.
+
+## How to read this plan
+
+Archive is the first pilot for making encrypted backups and synchronization less dependent on one server provider. It starts with backups, and does not authorize moving a live project or releasing the client. Start with [scope](#4-pilot-scope) and [required evidence](#5-required-pilot-evidence).
+
+## More technical details
 
 ## 1. Why Library is the pilot
 

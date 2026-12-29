@@ -1,5 +1,9 @@
 # Sync: Invest
 
+Investissement checks whether the saved Charter draft has changed before accepting another edit, rather than silently replacing a newer version. See [keeping information in sync](Sync.md).
+
+## More technical details
+
 ## Contents
 
 - [Invest Charter drafts](#invest-charter-drafts)

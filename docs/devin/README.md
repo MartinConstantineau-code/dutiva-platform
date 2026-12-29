@@ -1,18 +1,17 @@
 # Devin session documentation
 
-**Status:** transitional under [ADR-0057](../adr/0057-documentation-architecture.md); reusable agent guidance is directionally vendor-independent under a future engineering/ai-agents home, but no files have moved yet.
+The reusable guidance has been consolidated into the root contributor contract and backend reference. The directory name is retained for stable links and historical prompts; the provider-specific blueprint is separate from platform rules.
 
-This directory separates reusable session rules from historical task briefs.
+**Status:** active compatibility index under [ADR-0057](../adr/0057-documentation-architecture.md); reusable guidance has been consolidated without moving files. The future engineering/ai-agents taxonomy remains directional.
+
+This is now a compatibility index, not a required reading layer. Start with [AGENTS.md](../../AGENTS.md#session-orientation-and-finish-report) and [backend conventions](../../backends/README.md#supabase-compatibility-backend-conventions).
 
 ## Current reusable material
 
-- [shared-rules.md](shared-rules.md) — a short orientation checklist for any
-  Dutiva platform session. It deliberately points at the canonical rules
-  instead of copying them.
-- [supabase-conventions.md](supabase-conventions.md) — conventions for the
-  current Supabase compatibility backends under `backends/`. Its scope is
-  compatibility-backend work only, not the post-Supabase target direction
-  accepted in ADR-0045.
+These links preserve the older entry points; the maintained content is in the root and backend references.
+
+- [shared-rules.md](shared-rules.md) — compatibility links to the root contributor contract.
+- [supabase-conventions.md](supabase-conventions.md) — compatibility links to the maintained backend conventions, scoped to existing Supabase work.
 
 ## Historical briefs
 

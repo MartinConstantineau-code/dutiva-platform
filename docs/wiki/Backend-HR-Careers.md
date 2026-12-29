@@ -1,5 +1,9 @@
 # Backend: HR and Careers
 
+Personnel and Carrières use a common HR service boundary. This reference explains how the service handles assistant actions, signing invitations, account deletion and candidate-assistant requests, including how it avoids repeating an action after a lost response. Start with [Personnel](HR-App.md) or [Carrières](Careers-App.md).
+
+## More technical details
+
 ## Contents
 
 - [HR Advisor execution recovery](#hr-advisor-execution-recovery)

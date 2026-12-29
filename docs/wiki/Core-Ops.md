@@ -1,5 +1,9 @@
 # Core product rules: Ops
 
+Gestion applies rules for organizational work through its core and service. A simulated service used in tests is not proof that the hosted system is ready. See [Gestion](Ops-App.md).
+
+## More technical details
+
 ## Contents
 
 - [Ops](#ops)

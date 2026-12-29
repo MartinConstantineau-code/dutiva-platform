@@ -1,7 +1,27 @@
 # Wellness app: `apps/wellness`
 
+[Lire le survol en français (à réviser)](../fr/Wellness-App.md)
+
+## Overview
+
+**Dutiva Santé** is the [current product name](../brand/product-names.md). The implementation reference below retains the earlier name, Wellness, used by the code and existing app strings.
+
+**Purpose.** Santé brings together personal wellbeing, conversations and community.
+
+**What you can do.** Check in, take a pause, use guided practices, keep memories and talk to Mira. See [everyday features](Wellness-App-Experience.md).
+
+**Your information and choices.** Wellness has its own account and protected storage. See [your data](Wellness-App-Experience.md#your-data) and [how Mira works](Wellness-App-Experience.md#mira).
+
+**Availability and limits.** Santé is for adults. Account sign-up and access to cloud AI are different: cloud AI is invite-only. The quiet Held reaction is implemented; it needs an online community service. See [the social feed](Wellness-App-Experience.md#homes-social-feed), [what it is today](#what-it-is-today) and [voice limitations](Voice.md).
+
+For shared information boundaries, see [Privacy and security](../README.md#privacy-and-security). For other shared topics, return to [Understanding Dutiva](../README.md). For deeper product rules, see [the detailed product reference](Wellness-App-Experience.md).
+
+## More technical details
+
 ## Contents
 
+- [Overview](#overview)
+- [More technical details](#more-technical-details)
 - [What it is today](#what-it-is-today)
 - [The scan structure](#the-scan-structure)
 - [Structure (`lib/`)](#structure-lib)
@@ -20,8 +40,7 @@ project, its own encrypted database and key, and no cash ledger
 makes Wellness one therapeutic social product, organized in four places
 (Home, Talk, Story, You), designed in
 [the four places spec](../specs/wellness-four-places.md). The four
-places are built. Still to come from the spec: the "held" gesture,
-which waits on the server.
+places are built. The Held gesture is implemented in the app and core, with backend schema and access rules in the repository. It is an online action; the author alone can see the count. See [Home’s social feed](Wellness-App-Experience.md#homes-social-feed). Source implementation does not establish current live deployment.
 
 Detailed split pages:
 

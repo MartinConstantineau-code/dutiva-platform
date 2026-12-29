@@ -1,5 +1,9 @@
 # Backend: Press
 
+Communication has server functions for assistant actions, account and organization closure, and newsroom files. Only eligible visible newsroom files are public; the underlying storage remains private. See [Communication](Press-App.md).
+
+## More technical details
+
 ## Contents
 
 - [Press's edge functions and files](#presss-edge-functions-and-files)

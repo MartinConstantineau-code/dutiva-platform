@@ -12,6 +12,12 @@ accepted 2026-11-24; built in `shelf_pack.rs`, every new item written in
 it). This page is what the core implements;
 when it and the code disagree, fix one of them in the same change.
 
+## In plain language
+
+Archive uses these formats to protect and verify stored files. The exact formats must remain compatible so existing files can still be read. Hosted production verification is separate. See [Archive](../wiki/Library-App.md).
+
+## More technical details
+
 ## Keys
 
 | Key | What it is | Where it lives |

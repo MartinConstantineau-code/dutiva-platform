@@ -1,8 +1,15 @@
 # Plan: deep Invest expectation engine
 
 **Status:** active canonical research plan (2026-12-16). Input expansion, the first reverse-implied shadow model, the bank and insurer residual-income shadow models, the first deep-gap evidence-range shadow, conservative business-shape exclusions, citation-checked deterministic evidence atoms, versioned research snapshots, a shadow outcome harness, deterministic calibration reporting, and narrow SEC/cross-listed-SEC/GlobeNewswire official-guidance extraction slices are implemented for internal research review only. The shallow first-pass heuristic in [the port plan](invest-expectations.md) remains the only active expectation assessment in call gates; the shadow model, snapshots, outcomes and guidance atoms have no call effect.
+**Next review:** Before any promotion of research-only outputs into call gates, new data-source activation or claim of predictive performance.
 
 This canonical implementation stores shared market/research rows only. Guidance extraction currently covers US-reporting companies through official SEC EDGAR 8-K exhibits, verified cross-listed Canadian companies through SEC EDGAR 8-K/6-K exhibits, and other Canadian-listed companies through bounded GlobeNewswire release lookup. Canadian rows require exact ticker metadata or SEC filer identity plus an issuer-name match, a recent dated release/filing, and explicit numeric operating guidance; otherwise no row exists. Extraction is model-proposed but deterministically citation/shape/excerpt validated before use. Public document rows are also persisted in `invest_guidance_documents` with source, extractor version, canonical URL, publication time and excerpt as first-write-wins internal citation evidence; they contain no holder-private fact.
+
+## How to read this plan
+
+The deeper research explores what business results a price may already imply and what evidence could challenge those assumptions. It runs for internal research review only; the existing [first-pass assessment](invest-expectations.md) remains the active one for call gates. Start with [purpose](#purpose) and [non-goals](#non-goals).
+
+## More technical details
 
 ## Purpose
 

@@ -60,7 +60,7 @@ deploy-cron-contracts:
   stage: test
   image: node:22.16.0
   script:
-  - node --test deploy/test/invest-sweep.test.mjs
+  - node --test deploy/test/invest-sweep.test.mjs deploy/test/platform-preview.test.mjs
 
 # ADR and validation links, including heading anchors, and agent guidance.
 # Pure dart:io, no Flutter SDK or local runner required.
@@ -72,7 +72,8 @@ adr-links:
   - dart tool/check_docs.dart --adr-links-only
 
 # The acceptance matrix is historical evidence, but its independent anchor
-# identity must not be diluted by omitted or substituted rows. These checks are
+# identity must not be diluted by omitted or substituted rows. The full source
+# check also verifies reviewed archive mappings and recovered historical text. These checks are
 # seconds-long Python contracts and therefore run on shared runners rather than
 # waiting for the optional local gates runner.
 acceptance-index:
@@ -81,8 +82,10 @@ acceptance-index:
   image: python:3.13.5
   script:
   - python3 tool/gen_validation_index.py --check
-  - python3 tool/check_acceptance_index.py --matrix-only
+  - python3 tool/check_acceptance_index.py
   - python3 tool/test_acceptance_index.py
+  - python3 tool/check_doc_translations.py
+  - python3 -m unittest tool/test_doc_translations.py
 
 # Pure dart:io static/generated-file contracts. They are invoked directly
 # rather than through `dart run` because this image does not resolve the
@@ -907,31 +910,12 @@ deploy-immutability:
   - python3 -m unittest tool/test_vercel_deploy.py
   - python3 tool/test_invest_app_links.py
 
-# Production web deployment from committed source. It stays inert until the
-# project's protected CI/CD variables are set (docs/wiki/Build-and-Toolchain.md):
-# DUTIVA_WEB_DEPLOY=1 and DUTIVA_LOCAL_RUNNER=1 enable it on main;
-# DUTIVA_DEPLOY_GIT_TOKEN reads the
-# three sibling React repositories, VERCEL_TOKEN deploys the one Vercel
-# project, and every product's public SUPABASE_URL/ANON_KEY pair builds its
-# browser app. The local runner has Flutter, Rust, Node and the model-fetch
-# prerequisites. Manual is deliberate: merging main prepares the pipeline,
-# while the operator chooses the production cutover moment and can inspect
-# the assembled output first.
+# Production cutover is blocked: retired repositories are not deploy inputs.
+# Re-enable only after the missing routes, app links and rollback are verified.
 deploy-web-production:
   stage: deploy
-  # One production web deployment at a time: two manual runs may never race
-  # and let the older assembled output finish last.
   resource_group: production-web
-  tags: [dutiva-local]
   rules:
-  - if: '$CI_COMMIT_BRANCH == "main" && $DUTIVA_WEB_DEPLOY == "1" && $DUTIVA_LOCAL_RUNNER == "1"'
-    when: manual
-  # A shell runner can reuse its build directory; the sibling-source clones
-  # are generated inputs, so start them fresh.
+  - when: never
   script:
-  - rm -rf .deploy-src
-  - mkdir -p .deploy-src
-  - bash tool/checkout_pinned_source.sh hr "${DUTIVA_DEPLOY_HR_SHA:-}" "https://oauth2:${DUTIVA_DEPLOY_GIT_TOKEN}@gitlab.com/dutiva-canada/hr.git" ".deploy-src/hr"
-  - bash tool/checkout_pinned_source.sh wellness "${DUTIVA_DEPLOY_WELLNESS_SHA:-}" "https://oauth2:${DUTIVA_DEPLOY_GIT_TOKEN}@gitlab.com/dutiva-canada/wellness.git" ".deploy-src/wellness"
-  - bash tool/checkout_pinned_source.sh invest "${DUTIVA_DEPLOY_INVEST_SHA:-}" "https://oauth2:${DUTIVA_DEPLOY_GIT_TOKEN}@gitlab.com/dutiva-canada/invest.git" ".deploy-src/invest"
-  - tool/deploy_web.sh --build all --sites all --react .deploy-src/hr --wellness-site .deploy-src/wellness --invest-site .deploy-src/invest --prod
+  - tool/deploy_web.sh --prod

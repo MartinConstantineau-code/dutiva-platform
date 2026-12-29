@@ -5,6 +5,12 @@
 **Consolidates:** ADR-0005, ADR-0040, ADR-0041, storage/sync portions of ADR-0001, plus relevant backend-neutral capability constraints from ADR-0020/0022/0023/0024/0028.
 **Implementation status:** decision truth only; see wiki and validation for current state
 
+## In plain language
+
+Personal products should remain useful offline. Information should stay protected on the device, and services receive encrypted information or nothing unless a documented exception needs readable data. Shared decisions and external outcomes still require the responsible authority.
+
+The binding decision follows. See the [product and platform guides](../README.md) for current behavior and limitations.
+
 ## Decision
 
 ### 1. Local-first means offline-wholeness

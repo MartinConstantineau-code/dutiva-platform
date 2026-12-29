@@ -5,6 +5,12 @@
 **Consolidates:** ADR-0002, ADR-0032, ADR-0035, ADR-0039, plus security/privacy portions of product records and v0.4 SEC decisions.
 **Implementation status:** decision truth only; see wiki and validation for current state
 
+## In plain language
+
+The approved direction is to keep private information and permissions separate between products. Use an account only when the product needs one; prefer device-based use or pairing otherwise. A person may explicitly carry a copy of eligible content, but this does not connect the products or give the receiving assistant permission to read it. Personnel and Carrières are two apps inside the documented HR product/account boundary ([ADR-0051, section 5](0051-hr-careers.md#5-careers-is-the-candidate-facing-app-inside-the-hr-product-boundary)); this does not give employers access to private candidate records. Public model files may also be shared under [ADR-0047](0047-ai-speech-autonomy.md), not private information. The detailed decision defines exceptions and safeguards. This is approved policy, not proof that every part is built.
+
+The binding requirements follow. For current implementation, return to [Understanding Dutiva](../README.md).
+
 ## Decision
 
 ### 1. Product isolation is mandatory

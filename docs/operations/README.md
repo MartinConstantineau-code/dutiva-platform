@@ -3,6 +3,10 @@
 **Status:** active operations index
 **Authority:** operator procedures and machine-readable operational readiness data. This area is not decision truth, target architecture or validation evidence.
 
+These are instructions for operating or retiring services, not a list of
+features available to customers. Only run a production procedure with its
+required approval, prerequisites and evidence.
+
 ## Contents
 
 - [Hosted-Supabase decommission runbook](supabase-decommission-runbook.md) — human procedure for hosted-project retirement/deletion.

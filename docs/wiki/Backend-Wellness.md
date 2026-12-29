@@ -1,5 +1,9 @@
 # Backend: Wellness
 
+Santé uses server functions for features such as assistant processing, account deletion and the social feed. The reference below describes safeguards on those requests; it does not grant new consent or prove a provider is enabled. See [Santé](Wellness-App.md).
+
+## More technical details
+
 ## Contents
 
 - [Wellness's edge functions](#wellnesss-edge-functions)

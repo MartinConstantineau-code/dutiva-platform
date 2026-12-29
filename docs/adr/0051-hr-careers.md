@@ -5,6 +5,12 @@
 **Consolidates:** HR portions of ADR-0019, ADR-0020, ADR-0021, ADR-0026.
 **Implementation status:** decision truth only; see wiki and validation for current state
 
+## In plain language
+
+Personnel serves organizations and Carrières serves candidates within the HR product boundary. Shared organization decisions require authorized server actions, and personal candidate records stay distinct.
+
+The binding decision follows. See the [product and platform guides](../README.md) for current behavior and limitations.
+
 ## Decision
 
 ### 1. HR is a self-serve organization product

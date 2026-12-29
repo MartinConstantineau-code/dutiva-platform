@@ -5,6 +5,12 @@
 **Consolidates:** ADR-0001, ADR-0008, ADR-0031, ADR-0025, ADR-0027, and shared platform portions of ADR-0019.
 **Implementation status:** decision truth only; see wiki and validation for current state
 
+## In plain language
+
+Dutiva is a family of separate apps built on shared foundations. Apps on different devices should follow the same product rules, but their actual capabilities must be verified. Public pages and product information remain isolated where required.
+
+The binding decision follows. See the [product and platform guides](../README.md) for current behavior and limitations.
+
 ## Decision
 
 ### 1. Shared foundation, independently distributed products
@@ -42,6 +48,10 @@ The existing one-Vercel-project topology is current implementation history, not 
 ### 9. Source-control direction
 
 The approved direction is GitHub canonical and GitLab mirror. Until the migration is deliberately executed and verified, current operational source-control truth does not change merely because this record states the direction. Migration requires exact branch/tag synchronization, CI trust-boundary migration, secret protection, cutover/rollback evidence and documentation updates.
+
+### 10. Single maintained repository
+
+Founder direction, 2026-12-29: `dutiva-platform` is the sole maintained repository. Treat other Dutiva repositories as retired and unavailable, not as current sources of code, public claims or build inputs. This does not itself retire a public endpoint, erase data, authorize a production cutover or prove replacement parity. Rebuild or explicitly retire missing public functions in this repository, with the existing isolation, authorization, language and release gates. Preserve dated historical evidence. See [web cutover work](../wiki/Roadmap.md#known-gaps).
 
 ## Boundaries and non-goals
 

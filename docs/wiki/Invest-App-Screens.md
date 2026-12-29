@@ -1,5 +1,9 @@
 # Invest app screens
 
+This is a screen-by-screen reference for Investissement. It explains the app’s navigation, financial records, assistant and settings. For the overall purpose and availability, start with [Investissement](Invest-App.md).
+
+## More technical details
+
 ## Contents
 
 - [Screens](#screens)
@@ -646,9 +650,7 @@ screens only say it.
   percentages, the arrows and the trend's shape stay, and the low and
   high labels go.
 
-Holdings by check-up state wait for phase 2: without the check-ups,
-every holding would read "not checked yet", even one with a check-up on
-the web.
+Holdings by check-up state are implemented on Today (`HeldByStateCard` in `checkups_screen.dart`, used by `today_screen.dart`). See [Check-ups](#check-ups) for the status and review rules; an unchecked holding must not be described as checked.
 
 ### Memories
 

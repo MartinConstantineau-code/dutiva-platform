@@ -5,6 +5,12 @@
 **Consolidates:** ADR-0042 and the transitional-app portions of repository guidance.
 **Implementation status:** decision truth only; see wiki and validation for current state
 
+## In plain language
+
+Économie is the budgeting product and Intelligence is the personal assistant product. Existing KindBudget, Nova and GenAI source is being consolidated; importing it did not finish integration or authorize combining personal data.
+
+The binding decision follows. See the [product and platform guides](../README.md) for current behavior and limitations.
+
 ## Decision
 
 ### 1. Consolidation direction is approved

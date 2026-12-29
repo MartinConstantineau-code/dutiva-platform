@@ -5,6 +5,12 @@
 **Consolidates:** ADR-0013, ADR-0036, and Invest-specific portions of ADR-0015.
 **Implementation status:** decision truth only; see wiki and validation for current state
 
+## In plain language
+
+Investissement should help people understand their investments calmly, without amplifying panic. Tally has limited authority. Internal research calls need careful design and evidence; this decision does not make them generally available.
+
+The binding decision follows. See the [product and platform guides](../README.md) for current behavior and limitations.
+
 ## Decision
 
 ### 1. Invest is calm informational tooling

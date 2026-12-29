@@ -5,6 +5,12 @@
 **Consolidates:** documentation-system guidance in `docs/README.md`, the documentation migration cleanup rules, and the founder-supplied documentation-structure assessment of 2026-12-29.
 **Implementation status:** decision truth only; the physical documentation layout does not change in this record
 
+## In plain language
+
+Dutiva has one documentation system for everyone. Start by explaining what a person needs to understand, then give the exact rules and technical details. Decisions, current behavior, plans and dated tests answer different questions. Keep each rule in one maintained place, preserve historical evidence and update the relevant explanation when the software changes. This decision approves the writing and organization approach, not a new set of product features or a physical file move.
+
+Start with [Understanding Dutiva](../README.md); the binding documentation rules follow.
+
 ## Decision
 
 ### 1. Documentation is platform infrastructure
@@ -86,6 +92,22 @@ External links and merged-MR references are not guaranteed redirect behavior mer
 ### 7. Repository-level documentation has a distinct role
 
 Repository-wide contributor and security orientation belongs at the repository root when Git hosts and contributors expect it there: `AGENTS.md`, `README.md`, and future `CONTRIBUTING.md`, `SECURITY.md`, `LICENSE` or `CHANGELOG.md` where justified. Root files summarize and link; they do not duplicate detailed product, architecture or operational truth.
+
+### 8. One documentation system, written for people first
+
+**Amendment accepted:** 2026-12-29 (founder approval of the plain-language-first documentation approach).
+
+The default reading experience must explain Dutiva in plain language, without requiring engineering knowledge. The same documentation serves the founder, other non-technical readers, engineers and AI agents. Do not create parallel technical and non-technical sources of truth.
+
+- Organize navigation around the reader's questions and subjects, independently of the physical directory layout.
+- Start long-lived explanatory and product pages with purpose, intended reader, behavior, available capabilities, important limits and what is not yet built, as applicable. Explain necessary specialist terms at first use. Use short paragraphs and descriptive links.
+- Add progressively deeper sections for business rules, privacy boundaries, exceptions and implementation. Use a visible `More technical details` heading, with links to the authoritative contract, decision or evidence where appropriate. Short optional detail may use collapsible Markdown only after renderer and checker compatibility is verified; essential limitations must never be hidden.
+- Keep exact requirements, security boundaries, interface contracts, tests and evidence intact. A plain-language explanation must not expand permissions, weaken safeguards or turn a decision, local test or plan into a release claim.
+- Maintain a consistent vocabulary across products. Keep controlled lifecycle metadata as the single machine-readable status; use a plain-language explanation of its meaning, not a second independent status field.
+- Update the accessible explanation and affected technical detail in the same change. Summaries orient; they do not override the authoritative owner or reproduce independent requirements.
+- Technical reference, operational procedures and agent instructions remain precise; frozen evidence, archived material and generated content retain their existing integrity and generation rules. Plain language does not authorize public disclosure.
+
+The migration is incremental: update the main entry points and existing authoritative pages first, preserve paths and anchors, and apply the existing migration gates before any physical reorganization.
 
 ## Boundaries and non-goals
 

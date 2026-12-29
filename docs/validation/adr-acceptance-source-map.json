@@ -1,0 +1,309 @@
+{
+  "schema_version": 1,
+  "baseline_commit": "ec231fb30244698f57fa871fa454877360ba1bac",
+  "anchors": {
+    "ADR-0001-L85": {
+      "archive_line": 87
+    },
+    "ADR-0001-L102": {
+      "archive_line": 104
+    },
+    "ADR-0001-L110": {
+      "archive_line": 112
+    },
+    "ADR-0001-L114": {
+      "archive_line": 116
+    },
+    "ADR-0001-L116": {
+      "archive_line": 118
+    },
+    "ADR-0001-L119": {
+      "archive_line": 121
+    },
+    "ADR-0001-L120": {
+      "archive_line": 122
+    },
+    "ADR-0001-L131": {
+      "archive_line": 133
+    },
+    "ADR-0001-L170": {
+      "archive_line": 172
+    },
+    "ADR-0008-L56": {
+      "archive_line": 58
+    },
+    "ADR-0008-L60": {
+      "archive_line": 62
+    },
+    "ADR-0008-L67": {
+      "archive_line": 69
+    },
+    "ADR-0008-L81": {
+      "archive_line": 83
+    },
+    "ADR-0008-L91": {
+      "archive_line": 93
+    },
+    "ADR-0008-L114": {
+      "archive_line": 125
+    },
+    "ADR-0008-L136": {
+      "archive_line": 147
+    },
+    "ADR-0008-L168": {
+      "archive_line": 179
+    },
+    "ADR-0008-L171": {
+      "archive_line": 182
+    },
+    "ADR-0017-L45": {
+      "archive_line": 48
+    },
+    "ADR-0017-L59": {
+      "archive_line": 62
+    },
+    "ADR-0017-L65": {
+      "archive_line": 68
+    },
+    "ADR-0017-L73": {
+      "archive_line": 76
+    },
+    "ADR-0017-L76": {
+      "archive_line": 79
+    },
+    "ADR-0017-L80": {
+      "archive_line": 83
+    },
+    "ADR-0017-L90": {
+      "archive_line": 93
+    },
+    "ADR-0017-L99": {
+      "archive_line": 102
+    },
+    "ADR-0017-L104": {
+      "archive_line": 107
+    },
+    "ADR-0017-L109": {
+      "archive_line": 112
+    },
+    "ADR-0017-L117": {
+      "archive_line": 120
+    },
+    "ADR-0017-L127": {
+      "archive_line": 130
+    },
+    "ADR-0017-L130": {
+      "archive_line": 133
+    },
+    "ADR-0017-L134": {
+      "archive_line": 137
+    },
+    "ADR-0017-L139": {
+      "archive_line": 142
+    },
+    "ADR-0017-L148": {
+      "archive_line": 152
+    },
+    "ADR-0020-L43": {
+      "archive_line": 45
+    },
+    "ADR-0020-L55": {
+      "archive_line": 57
+    },
+    "ADR-0020-L67": {
+      "archive_line": 69
+    },
+    "ADR-0020-L71": {
+      "archive_line": 73
+    },
+    "ADR-0020-L80": {
+      "archive_line": 82
+    },
+    "ADR-0020-L85": {
+      "archive_line": 87
+    },
+    "ADR-0020-L89": {
+      "archive_line": 91
+    },
+    "ADR-0020-L97": {
+      "archive_line": 99,
+      "historical_snapshot": "docs/archive/adr/0020-acceptance-baseline.txt",
+      "historical_sha256": "5bb913a2b17f355cf14e08678ddf743b72eab1f2991c726852276e3eacbd0a4b",
+      "archive_text": "8. **Documents.** The 50 authored bilingual templates ship as data;"
+    },
+    "ADR-0020-L102": {
+      "archive_line": 104
+    },
+    "ADR-0020-L105": {
+      "archive_line": 107
+    },
+    "ADR-0022-L37": {
+      "archive_line": 38
+    },
+    "ADR-0022-L48": {
+      "archive_line": 49
+    },
+    "ADR-0022-L58": {
+      "archive_line": 59
+    },
+    "ADR-0022-L66": {
+      "archive_line": 67
+    },
+    "ADR-0022-L70": {
+      "archive_line": 71
+    },
+    "ADR-0022-L89": {
+      "archive_line": 90
+    },
+    "ADR-0022-L107": {
+      "archive_line": 108
+    },
+    "ADR-0025-L49": {
+      "archive_line": 65
+    },
+    "ADR-0025-L55": {
+      "archive_line": 71
+    },
+    "ADR-0025-L61": {
+      "archive_line": 77
+    },
+    "ADR-0025-L69": {
+      "archive_line": 85
+    },
+    "ADR-0025-L77": {
+      "archive_line": 93
+    },
+    "ADR-0025-L81": {
+      "archive_line": 97
+    },
+    "ADR-0025-L86": {
+      "archive_line": 102
+    },
+    "ADR-0025-L97": {
+      "archive_line": 113
+    },
+    "ADR-0025-L101": {
+      "archive_line": 117
+    },
+    "ADR-0025-L108": {
+      "archive_line": 124
+    },
+    "ADR-0025-L112": {
+      "archive_line": 128
+    },
+    "ADR-0025-L115": {
+      "archive_line": 131
+    },
+    "ADR-0028-L67": {
+      "archive_line": 75
+    },
+    "ADR-0028-L88": {
+      "archive_line": 96
+    },
+    "ADR-0028-L106": {
+      "archive_line": 114
+    },
+    "ADR-0028-L117": {
+      "archive_line": 125
+    },
+    "ADR-0028-L130": {
+      "archive_line": 138
+    },
+    "ADR-0028-L137": {
+      "archive_line": 145
+    },
+    "ADR-0028-L150": {
+      "archive_line": 158
+    },
+    "ADR-0028-L159": {
+      "archive_line": 167
+    },
+    "ADR-0028-L164": {
+      "archive_line": 172
+    },
+    "ADR-0028-L170": {
+      "archive_line": 178
+    },
+    "ADR-0028-L184": {
+      "archive_line": 192
+    },
+    "ADR-0028-L212": {
+      "archive_line": 220
+    },
+    "ADR-0028-L218": {
+      "archive_line": 226
+    },
+    "ADR-0028-L224": {
+      "archive_line": 232
+    },
+    "ADR-0028-L278": {
+      "archive_line": 286
+    },
+    "ADR-0028-L282": {
+      "archive_line": 290
+    },
+    "ADR-0028-L286": {
+      "archive_line": 294
+    },
+    "ADR-0028-L289": {
+      "archive_line": 297
+    },
+    "ADR-0028-L292": {
+      "archive_line": 300
+    },
+    "ADR-0028-L294": {
+      "archive_line": 302
+    },
+    "ADR-0028-L299": {
+      "archive_line": 307
+    },
+    "ADR-0028-L301": {
+      "archive_line": 309
+    },
+    "ADR-0028-L305": {
+      "archive_line": 313
+    },
+    "ADR-0028-L310": {
+      "archive_line": 318
+    },
+    "ADR-0028-L312": {
+      "archive_line": 320
+    },
+    "ADR-0033-L114": {
+      "archive_line": 124
+    },
+    "ADR-0033-L131": {
+      "archive_line": 141
+    },
+    "ADR-0034-L28": {
+      "archive_line": 31
+    },
+    "ADR-0034-L39": {
+      "archive_line": 42
+    },
+    "ADR-0034-L58": {
+      "archive_line": 61
+    },
+    "ADR-0034-L67": {
+      "archive_line": 74
+    },
+    "ADR-0034-L73": {
+      "archive_line": 80
+    },
+    "ADR-0034-L81": {
+      "archive_line": 88
+    },
+    "ADR-0034-L86": {
+      "archive_line": 93
+    },
+    "ADR-0034-L96": {
+      "archive_line": 103
+    },
+    "ADR-0034-L104": {
+      "archive_line": 113
+    },
+    "ADR-0034-L108": {
+      "archive_line": 117
+    }
+  }
+}

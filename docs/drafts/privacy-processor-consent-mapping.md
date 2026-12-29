@@ -3,12 +3,13 @@
 **Status:** draft for the founder's legal/privacy review (ADR-0001, open
 question 2: the Quebec Law 25 privacy-impact and legal review of cloud
 inference and cross-border processing). This document is the review input:
-every external processor and cross-border data flow in the platform today,
+a dated inventory of identified external processors and cross-border data flows for review, not a verified exhaustive list of current deployments,
 the consent artifact that governs it, where enforcement lives, and the
 validation evidence behind each claim. Nothing here is activated or
-authorized by this document; the staged cloud providers stay disabled until
-the review is done and the founder flips them on.
+authorized by this document; the source-controlled staged cloud-provider rows are disabled. Live configuration and activation must be verified separately; no activation is approved here.
 **Next review:** before external cloud inference/processing is activated or presented as approved.
+
+Current decision authority: [ADR-0046](../adr/0046-identity-privacy-security.md) and [ADR-0047](../adr/0047-ai-speech-autonomy.md). The earlier ADR numbers and migration sources below identify the original review inputs, not current independent decision authority. Review the [other privacy inputs](README.md#privacy-review-inputs) alongside this mapping.
 
 Sources: ADR-0001 (open questions), ADR-0005 (proposed rungs), ADR-0006,
 ADR-0011, ADR-0012, ADR-0014, ADR-0018, the wellness provider-chain
@@ -17,18 +18,27 @@ migrations (`20261101000000_puter_cloud_rung.sql`,
 `20261208000000_portal_voice_permits.sql`, and the validation corpus named
 per row.
 
+### Reconciliation notes (2026-12-29 repository review)
+
+Use [the privacy reading guide](../README.md#privacy-and-security) for ordinary explanations and the linked implementation pages for current behavior. This draft retains the original review questions. Before relying on the inventory, verify live configuration, actual recipients, contracts, regions, logs/retention, exact consent UI and withdrawal/erasure scope for each product. The migration defaults are not a live configuration audit.
+
+- HR and Careers share an approved product/account boundary; do not extend that exception to other products. Archive hosted sync is implemented in source, but the product page records no production Library project.
+- A public financial symbol or search query is not the same as a member identity, but a recipient may still observe network/request metadata or infer interests. Confirm the actual requests before making an absolute non-personal-data claim.
+- A generated-speech permit contains no reply text. The speech request and configured synthesis provider do receive the text transiently; distinguish payload from stored permit and do not infer provider retention from the permit design.
+- Product erasure evidence is scoped. A local deletion or withdrawal, particularly while offline, does not establish remote success; organization-owned records and independent copies require separate review.
+
 ## 1. What leaves the member's device at all
 
 | # | Flow | Data | Destination | Consent artifact | Enforcement | Evidence |
 |---|------|------|-------------|------------------|-------------|----------|
 | 1 | Product sync | The member's own product rows (memories confirmed for sync, journal, habits, portfolio rows) | The product's own Supabase project (hosted database; see §3 infrastructure) | Account creation + per-product terms; sync is the service itself | Row-level security, owner-only reads | validations 0097–0099, 0174–0183 |
 | 2 | Assistant context (Wellness) | Only memories the member both confirmed and consented to assistant use of | `mira-chat` edge function, then the route's provider rung | Per-memory `assistant_consent_at`, versioned by consent epoch/revision | Server reads `portal_memory_context` (consented rows only); positive authorization moves only through operation-identified, epoch- and revision-checked RPCs; legacy unversioned positive paths fail closed | `memory_consent_cutover_verify.sql`, validation 0220, rehearsal in `memory_consent_cutover_rehearsal.py` |
-| 3 | Generated server speech (June, platform voice) | The exact reply text's SHA-256 digest and routing metadata — never text or audio at rest | `portal-voice` edge function | One-use voice permit bound to the consent epoch; `stale_consent` after any withdrawal | Permits are service-role-only, carry no text/audio, expire, single-use, safety-verdict-bound | `20261208000000_portal_voice_permits.sql` |
+| 3 | Generated server speech (June, platform voice) | Reply text in the synthesis request; its SHA-256 digest and routing metadata in the authorization permit | `portal-voice` edge function | One-use voice permit bound to the consent epoch; `stale_consent` after any withdrawal | Permits are service-role-only, carry no text/audio, expire, single-use, safety-verdict-bound | `20261208000000_portal_voice_permits.sql` |
 | 4 | Member-owned speech (her voice / her ears) | What Mira says and what the member says aloud | The member's OWN provider endpoint (self-hosted or cloud under the member's own account and key) | Explicit bilingual disclosure before the switches turn on: "goes to {host}, under your account there. Dutiva doesn't see it, and that provider's terms apply." (ADR-0014 decision 3) | The core only speaks OpenAI-audio API shape; `http` allowed only at private addresses; key is vault-only, endpoint-bound, never synced | ADR-0014; `own_voice.rs`; validation 0025 speech-stream boundaries |
 | 5 | Member-owned models/endpoints | The member's prompts where the member pointed the product | The member's own endpoint (ADR-0012/ADR-0018) | Member's own configuration act | Vault-only, endpoint-bound keys; never synced | ADR-0018 |
 | 6 | Library shelf sync | Objects sealed client-side in XChaCha20-Poly1305 chunks | Library's own Supabase project storage | Account creation | Server stores ciphertext; keys never leave the device except member-carried device transfer | validations 0049–0090, 0148–0151 |
 | 7 | Web push notifications | Push payload through the browser vendor's push service | Member-supplied push endpoint (browser vendor) | Browser/OS-level push permission | Endpoint validated before any use (validation 0026) | validation 0026 |
-| 8 | Invest market data | No member data: public symbols/queries only | Public market-data endpoints (§2.B) | None needed — nothing personal leaves | Outbound request/response limits | validations 0016–0024, 0046 |
+| 8 | Invest market data | Public symbols/queries; assess request metadata and inference risk separately | Public market-data endpoints (§2.B) | Review actual data and disclosure; not a legal conclusion | Outbound request/response limits | validations 0016–0024, 0046 |
 | 9 | Erasure | Deletion of that product's account and data only | — | Self-serve erasure | Atomic erasure RPCs with receipts | validations 0084–0086, 0102–0103 |
 
 ## 2. External processors by relationship
@@ -46,10 +56,11 @@ processor; it is the default rung every consent-less member stays on.
 
 ### B. Public-data retrieval — no personal data leaves
 
+The original heading is retained for reference; this is a claim to review, not a verified conclusion.
+
 Yahoo Finance chart/quote endpoints, CoinGecko simple price, SEC EDGAR
 (`data.sec.gov`, `www.sec.gov`), GlobeNewswire RSS, Google News RSS, Brave
-Search. These receive only public symbols and search queries generated from
-them, never member identity or portfolio content. Evidence: validations
+Search. The recorded design sends public symbols and search queries rather than explicit member identity or portfolio rows. The request metadata and possible inferences remain review questions. Evidence: validations
 0016–0024 (response limits), 0046 (Invest provider endpoints), 0020
 (market web response limits).
 

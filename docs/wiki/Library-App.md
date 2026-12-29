@@ -1,7 +1,27 @@
 # Library app
 
+[Lire le survol en français (à réviser)](../fr/Library-App.md)
+
+## Overview
+
+**Dutiva Archive** is the [current product name](../brand/product-names.md). The implementation reference below retains the earlier name, Library, used by the code and existing app strings.
+
+**Purpose.** Archive is a private place for a person’s own documents, books, films, music and photos.
+
+**What you can do.** Keep real files and arrange them in the app. See [places](#places) and [help with tidying](#help-with-tidying).
+
+**Your information and choices.** The ordinary testing build keeps real files on the device and does not require sign-in. See [where the files and keys are](#the-keys-and-where-the-bytes-are).
+
+**Availability and limits.** An unconfigured build opens a real local vault, not sample data. A configured build can offer hosted encrypted sync, and a paired portable endpoint is another path. The repository does not establish a production Library project or public release. See [the portable backend pilot](../plans/library-pilot.md) and [build and test modes](Testing.md#build-and-test-modes).
+
+For shared information boundaries, see [Privacy and security](../README.md#privacy-and-security). For other shared topics, return to [Understanding Dutiva](../README.md). For deeper product rules, see [the detailed product reference](Core-Library.md).
+
+## More technical details
+
 ## Contents
 
+- [Overview](#overview)
+- [More technical details](#more-technical-details)
 - [A testing build that keeps real files](#a-testing-build-that-keeps-real-files)
 - [The keys, and where the bytes are](#the-keys-and-where-the-bytes-are)
 - [Places](#places)
@@ -24,16 +44,14 @@ exists.
 Library has no production Supabase project yet, so an ordinary build is
 still a testing build (ADR-0055): no sign-in, a standing notice
 on every screen (`TestingNotice`), and every item kept on this device only.
-Unlike Press, Ops and Sentinel's testing builds (ADR-0043), it
-runs the real core and keeps what is added: a vault that forgot its files
-on reload would test nothing. `LibraryCore::open` opens it with an
+Unlike an injected in-memory test core, it runs the real core and keeps what is added: a vault that forgot its files on reload would test nothing. Press, Ops and Sentinel ordinary builds without server configuration do not open a simulated workspace. See [build and test modes](Testing.md#build-and-test-modes). `LibraryCore::open` opens it with an
 always-offline backend ([Core](Core-Library.md#library)).
 
 A build given `SUPABASE_URL` and `SUPABASE_ANON_KEY` at compile time opens
 `LibraryCore::open_hosted` instead and drops the no-account testing notice:
 Settings then offers Dutiva sync. Because no production project exists, such
 a build is still local/disposable validation evidence, not a release. The
-compile-time values are build configuration, never member input.
+compile-time values are build configuration, never member input. If a portable endpoint has been chosen, it takes precedence over the hosted configuration (`apps/library/lib/main.dart`). Pairing and device registration remain separate steps.
 
 The browser build cannot run without cross-origin isolation: the WebAssembly
 core's worker pool uses shared memory. When a deployment or browser misses

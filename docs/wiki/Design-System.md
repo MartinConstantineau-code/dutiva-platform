@@ -1,7 +1,17 @@
 # Design system: `dutiva_design`
 
+## Overview
+
+The apps share design rules for color, text, spacing, navigation and accessibility. Each product can have its own identity while using familiar controls. The aim is to help people find what needs their attention without making them process everything at once.
+
+[Understanding Dutiva](../README.md) · [Detailed reference index](Home.md)
+
+## More technical details
+
 ## Contents
 
+- [Overview](#overview)
+- [More technical details](#more-technical-details)
 - [One token source, every client](#one-token-source-every-client)
 - [Rules](#rules)
 - [Cognitive accessibility](#cognitive-accessibility)

@@ -1,5 +1,9 @@
 # Core product rules: Invest
 
+Investissement applies shared rules to portfolio calculations, check-ins, the Charter and Tally. A check-in changes presentation, not investment rules or outcomes. See [Investissement](Invest-App.md).
+
+## More technical details
+
 ## Contents
 
 - [Steadying](#steadying)

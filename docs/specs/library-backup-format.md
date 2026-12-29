@@ -46,6 +46,12 @@ bytes the app already keeps locally or in ciphertext object storage.
 library key, normally brought to an empty replacement device through the
 existing recovery code or device-transfer flow.
 
+## In plain language
+
+Archive’s backup format packages encrypted information for later recovery. Backup and live synchronization are different operations; this contract does not authorize production deployment or interactive multi-device sync. See [Archive](../wiki/Library-App.md).
+
+## More technical details
+
 ## 1. Trust and privacy boundary
 
 The object store is transport and durable ciphertext storage, not a party. It

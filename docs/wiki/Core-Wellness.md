@@ -1,5 +1,9 @@
 # Core product rules: Wellness
 
+Santé applies rules to check-ins, habits, journaling, community and Mira. A person’s choices about what Mira can read are part of those rules. See [Santé](Wellness-App.md).
+
+## More technical details
+
 ## Contents
 
 - [Check-ins](#check-ins)

@@ -3,6 +3,9 @@
 **Status:** active explanatory architecture index
 **Authority:** explanatory architecture and design analysis. It is not operational truth until implemented and validated.
 
+For what exists today, start with [the backend wiki](../../wiki/Backend.md).
+This index leads to the intended server design and migration work.
+
 ## Contents
 
 - [Backend target architecture](architecture.md) — one entry point for the accepted backend direction.

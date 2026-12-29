@@ -5,14 +5,28 @@
 
 ## Current drafts
 
+Privacy-related drafts are grouped under [Privacy review inputs](#privacy-review-inputs) below. Other open decisions are routed by their subject; the reference inputs are not an additional implementation backlog.
+
 - [Invest expectation data sources](invest-expectation-data-sources.md) — draft licensed/authoritative data-source design; no vendor selected or ingestion authorized.
-- [Privacy review: June voice](privacy-june-voice.md) — draft privacy/legal review input, not legal advice.
-- [External-processor and consent mapping](privacy-processor-consent-mapping.md) — draft legal/privacy review input for external processing and cross-border flows.
-- [Separate accounts privacy notice](privacy-separate-accounts.md) — draft notice text awaiting legal/privacy review.
-- [Shared model files privacy notice](privacy-shared-models.md) — draft notice text awaiting legal/privacy review.
 - [Store-first landing concept](store-first-marketing-review.md) — founder-directed marketing design review, not approved launch architecture.
-- [Transitional apps audit](transitional-apps-audit.md) — static KindBudget/Nova/GenAI architecture audit informing the first migration slice; not product approval.
-- [HR cron URL portability](hr-cron-portability.md) — theoretical portability design for hardcoded HR cron URLs; no implementation or hosted-HR migration authorized.
+
+## Supporting research and contingent design
+
+- [Transitional apps audit](transitional-apps-audit.md) — static KindBudget/Nova/GenAI architecture audit; the [Économie plan](../plans/economie-slice-one.md) owns approved scope and sequencing. Revisit for subsequent consolidation design, not as an independent plan.
+- [HR cron URL portability](hr-cron-portability.md) — theoretical portability design; revisit only for a separately authorized HR migration conversation or scratch restore-safety review. The [decommission runbook](../operations/supabase-decommission-runbook.md) controls operational safeguards. No hosted-HR migration authorized.
+
+## Privacy review inputs
+
+For one review of privacy and external processing, use these four complementary inputs rather than treating any one draft as complete or approved. The controlling decisions are [identity and privacy](../adr/0046-identity-privacy-security.md) and [AI and speech](../adr/0047-ai-speech-autonomy.md).
+
+| Review question | Working input |
+|---|---|
+| What leaves the device, and under which consent? | [Processor and consent mapping](privacy-processor-consent-mapping.md) |
+| How should separate accounts and deliberate sharing be explained? | [Separate accounts notice](privacy-separate-accounts.md) |
+| What does sharing public model files disclose? | [Shared models notice](privacy-shared-models.md) |
+| What must be reviewed about Mira’s donated voice? | [June voice review](privacy-june-voice.md) |
+
+The [privacy and security guide](../README.md#privacy-and-security) is the single reading route for current product behavior. The four drafts retain dated review material and sample notices; their reconciliation notes identify claims to verify before publication. These are review inputs, not approved privacy notices. Check each dated claim against current implementation and evidence before relying on it; publication and activation gates remain separate.
 
 ## Rules
 

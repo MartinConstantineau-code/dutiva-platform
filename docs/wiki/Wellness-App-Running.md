@@ -1,5 +1,9 @@
 # Running the Wellness app
 
+This guide is for developers running or building Santé. Preview mode is for testing and is not a live service. For the product experience, see [Santé](Wellness-App.md).
+
+## More technical details
+
 ## Contents
 
 - [Running it](#running-it)
@@ -201,22 +205,7 @@ saved encrypted (no SQLite header), the same vault reopened after a
 reload, and a sign-in request from a browser worker answered offline
 by an unreachable test address.
 
-**Live (2026-11-18; unified hosting since 2026-11-28):**
-`wellness.dutiva.ca/app` serves this app from this repo's one Vercel
-project, replacing the old member app; the landing pages, the privacy
-policy and the staff console (`/community/review`) come from the
-Wellness repo's site in the same deployment, and `/fr/app` and the
-member community pages redirect here. How:
-
-1. In this repo, run `tool/deploy_web.sh --build wellness --sites
-   wellness --wellness-site <wellness repo> --prod` with the live
-   project's public address in `WELLNESS_SUPABASE_URL` and its
-   publishable key in `WELLNESS_SUPABASE_ANON_KEY`. The script rebuilds
-   the browser core, refreshes the pinned device-model runtimes, builds
-   and stamps the app, validates the hardened build marker and assets,
-   assembles the product site, and deploys.
-2. After a rollback, promote the known-good deployment by hand (`vercel
-   promote <url>`).
+**Historical deployment evidence (2026-11-18; unified hosting since 2026-11-28):** `wellness.dutiva.ca/app` served the platform app. The retired product repository also supplied landing pages, privacy policy and the staff console. Its source is no longer available for current builds. Assemble a platform-only preview with `tool/deploy_web.sh --build wellness --no-deploy`, using the product's public URL and publishable key. Production is blocked until [the cutover gaps](Roadmap.md#known-gaps) are addressed. Existing live services have not been modified.
 
 `/app` has its own headers there (`deploy/hosted/wellness.json` in this
 repo, applied on the Wellness host by `deploy/vercel.dart`):
@@ -238,8 +227,7 @@ streamed answers, so the core reads it in the browser as on a device.
 spec's draft): `portal_memory_items` and its functions answer, and a
 signed-in sync of memories has yet to be watched end to end. Mira's
 `mira-chat` reads the vault's `portal_memory_context` (live
-2026-11-20), so a memory kept in this app is in her context
-([Roadmap](Roadmap.md)). A project without the vault
+2026-11-20). An eligible, synchronized memory with assistant consent is expected to be available in her context; a real signed-in turn remains unverified. See [Memory and AI](Memory-and-AI.md#versioned-consent-and-reconciliation). A project without the vault
 leaves memories queued and still lands its sync
 ([Sync](Sync-Wellness.md#memories)). The check-in's table, `portal_checkins`,
 the field guide's tables and `mira-chat` are applied there and written
