@@ -174,7 +174,7 @@ Recommended implementation representation: signed integer minor units inside the
 
 Initial schema tables, subject to migration naming at implementation time:
 
-- `economie_accounts`: stable id, name, type, currency, signed balance minor units, credit limit minor units, default flag, reconciliation timestamp, created/updated/archive state;
+- `economie_accounts`: stable id, name, type, currency, signed balance minor units, credit limit minor units, inert legacy default-account provenance, reconciliation timestamp, created/updated/archive state;
 - `economie_categories`: stable id, name, icon/color keys, monthly limit minor units, created/updated/archive state;
 - `economie_transactions`: stable id, title, positive amount minor units, currency, category reference plus preserved category label, optional expense-scoped mood tag, note, civil occurred date plus exact occurred-at instant, entry type, account reference, exact account delta, transfer target, native recurring-occurrence provenance, tax/import provenance fields only where supported, created/updated state;
 - `economie_recurring_rules`: stable id, title, amount, currency, entry type, category/account references, cadence, civil next-due date, active state, last logged period, anchor day, created/updated state;
@@ -335,6 +335,7 @@ These batches should be sequential and separately reviewable. They are not autho
 
 - add the `economie` feature and schema migration;
 - implement exact-money parsing/storage/domain types;
+- complete the AES-GCM/PBKDF2 compatibility and native-backup cryptography crate review before backup implementation;
 - implement accounts, categories, transactions and recurring-rule operations;
 - add exhaustive unit tests and injected-failure rollback tests;
 - no UI and no generated public release claims.
@@ -343,6 +344,7 @@ These batches should be sequential and separately reviewable. They are not autho
 
 - add `EconomieCore`;
 - expose only local product methods needed by slice one;
+- implement native encrypted logical backup/export/restore in the core and facade before the shell can be treated as a usable ledger, because backup is the primary accountless recovery mechanism;
 - add Flutter bridge product surface and generated glue;
 - prepare product feature composition without prematurely registering app-surface guards that require scaffolding which does not exist yet;
 - add UniFFI surface only if a native client is actually part of the slice; otherwise explicitly defer it.
@@ -358,10 +360,10 @@ These batches should be sequential and separately reviewable. They are not autho
 - represent built-in categories/states by stable semantic keys localized through the EN/FR catalogue rather than hardcoded English database copy;
 - keep all rules behind the core facade and test screens against a fake core.
 
-### Batch 4 — backup and import
+### Batch 4 — KindBudget import
 
-- implement Économie encrypted backup/export/restore;
-- implement the KindBudget supported-subset importer;
+- implement the KindBudget supported-subset importer on top of the already validated native backup/restore path;
+- implement import preview/admission/receipts and post-import reconciliation guidance;
 - publish machine-readable vectors and validation evidence;
 - no automatic sync or network dependency.
 
