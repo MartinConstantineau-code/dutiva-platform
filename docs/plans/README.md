@@ -5,7 +5,7 @@
 
 ## Current plans
 
-- [Économie slice one](economie-slice-one.md) — accepted active local exact-money ledger migration plan; Batch 1 core-domain foundation is implemented.
+- [Économie slice one](economie-slice-one.md) — accepted active local exact-money ledger migration plan; Batch 1 core-domain foundation is implemented and Batch 2 facade/backup/export design is approved.
 - [Économie slice-one inventory](economie-slice-one-inventory.md) — exact source/platform implementation inventory companion for the active migration slice.
 - [Économie backup cryptography review](economie-backup-cryptography-review.md) — completed Batch 1 algorithm/crate selection review; backup implementation evidence remains pending.
 - [Invest calls](invest-calls.md) — active implementation plan; phases 1–4 recorded built, web-view phase pending.
