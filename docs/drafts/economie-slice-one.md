@@ -79,7 +79,7 @@ The first slice includes only these member-visible capabilities:
 5. **Recurring rules**
    - weekly, biweekly, semi-monthly and monthly schedules;
    - active/paused state;
-   - manual logging of a due occurrence;
+   - manual logging or skipping of a due occurrence;
    - exact period identity and compare-checks that prevent duplicate logging after a schedule changed;
    - no background auto-logging or notifications in slice one.
 
@@ -96,7 +96,7 @@ The first slice includes only these member-visible capabilities:
    - restore/import evidence is recorded locally.
 
 8. **KindBudget subset import**
-   - copy-only import from KindBudget's encrypted local backup format;
+   - copy-only import from KindBudget's encrypted local-document backup format and, where feasible, its encrypted signed-in record backup format;
    - supported collections: cash accounts, budget categories, transactions and recurring rules;
    - unsupported collections are counted and reported, never silently dropped or partially guessed;
    - the source app/backup remains unchanged, so rollback is simply not cutting over.
@@ -111,6 +111,7 @@ These are explicitly out of scope even when KindBudget already prototypes them:
 - bank/provider imports and external financial effects;
 - payday planning, forecasts, registered-account modeling, Canadian tax engine and document recognition;
 - debts, savings goals, impulse pauses, reminders, notifications, widgets and gamification/rewards;
+- arithmetic-expression amount entry and split/tax/tip quick helpers, unless the founder explicitly promotes that exact-input feature into slice one;
 - hosted Intelligence integration or cross-product memory;
 - production cutover, public release claims or migration of live user data without a separate approval.
 
@@ -256,7 +257,7 @@ They become inputs to later explicitly scoped slices.
 Slice one creates a new product vault and never writes back to KindBudget. Therefore:
 
 - KindBudget remains the authoritative source for any existing transitional data during slice one;
-- import is copy-only and repeatable only through explicit idempotent behavior;
+- import is copy-only, merge-only and repeatable only through explicit idempotent behavior: identical rows skip, conflicting keys refuse, and absent/tombstoned source rows never delete target rows;
 - import inserts historical rows without replaying account effects because source account balances are already current;
 - rollback means deleting or ignoring the new Économie vault, not reversing shared production state;
 - no transitional user is cut over by this slice;

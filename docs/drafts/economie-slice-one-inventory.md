@@ -25,6 +25,7 @@ Every other collection is unsupported in slice one, including `profile`, `saving
 ### 2.1 Common fields
 
 - Preserve source record identity through deterministic import ids, preferably a UUIDv5 or equivalent stable id derived from collection plus source document id. Do not use random ids for import: repeat imports must be idempotent.
+- Repeat-import semantics are merge-only: an identical existing imported row is skipped, the same key with different content is a conflict/refusal rather than an overwrite, and rows absent from a later backup are never deleted. Legacy import is not synchronization.
 - Drop the KindBudget `userId` owner value as an authorization/identity fact. The imported rows belong to the new local Économie owner. The source owner may be recorded only in an import receipt, not as a joinable cross-product identifier.
 - Preserve valid `createdAtMillis`/`updatedAtMillis`; invalid or missing timestamps may fall back to import time only when the import receipt records that repair.
 - Do not silently truncate overlong titles, notes, names or categories during import. Refuse or quarantine malformed rows with stable counts/codes.
@@ -163,7 +164,7 @@ The signed-in `FinanceBackup` format differs from the local document format in w
 
 - record ids are outside `fields`; there is no `userId` inside the row and no `payloadVersion`;
 - timestamps are millisecond numbers named `createdAt` and `updatedAt`, not payload fields named `createdAtMillis`/`updatedAtMillis`;
-- transaction `entryType` is optional; absent legacy rows mean the historical default, normally expense, only when validated as such by the format's compatibility rules;
+- transaction `entryType` is optional; rows written before entry types existed may omit it and should be interpreted as expense, while present values must exactly match a supported enum rather than relying on the transitional format's loose validation;
 - recurring `anchorDayOfMonth` is optional; recurring `entryType` validation excludes transfer;
 - tombstones, sync lineage and payload canonical hashes are absent;
 - unsupported slices still exist (`SAVINGS`, `DEBTS`, `REMINDERS`, registered finance and forecast events) and must be counted rather than imported partially;
@@ -179,7 +180,7 @@ Implementation constraints:
 4. Legacy `payloadVersion` 1 money fields may be decimal major units; payload v2 uses exact cents. Mixed exact/legacy conflicts must fail closed.
 5. Fractional cents are invalid, never rounded.
 6. Backup validation is stricter than stored-payload migration: `LocalBackupPayloadValidator` re-encodes each supported live payload and rejects noncanonical shape, including unexpected keys. Slice one should therefore reject unknown keys in backup financial records rather than treating them as forward-compatible. Unknown fields inside the older stored-payload migration path are a separate hash-preservation behavior, not importer permission.
-7. Tombstones in local backups are part of the source snapshot. Slice one should not import tombstones as live records; it may count them in evidence. Restoring deletion lineage is not meaningful without sync.
+7. Tombstones in local backups are part of the source snapshot. Slice one should not import tombstones as live records and must not use them to delete rows already imported into Économie; count them in evidence. Restoring deletion lineage is not meaningful without sync, and merge-only import is not synchronization.
 8. `local_mutations` are explicitly derived on restore in KindBudget's own format. Économie slice one has no sync outbox to reconstruct, so mutation lineage must not be represented as sync evidence.
 
 ## 5. Platform integration constraints discovered
@@ -464,6 +465,8 @@ Backup/import vectors:
 - fractional legacy cents;
 - conflicting legacy exact/inexact money fields;
 - repeated import idempotency;
+- same source key with changed content refuses rather than overwriting;
+- rows absent or tombstoned in a later backup never delete target rows;
 - imported current balances are not reduced/increased again by replaying historical transaction deltas;
 - unsupported collections counted;
 - debt-linked transaction policy;
@@ -483,4 +486,5 @@ These still need Batch 1 design review:
 - exact edit constraints for imported legacy one-sided transfers;
 - whether both KindBudget backup formats are in slice one or the signed-in/Firestore format is an explicitly deferred compatibility slice;
 - exact recurring catch-up/occurrence-date UX for missed manual occurrences;
-- whether slice one is CAD-only or includes a deliberately bounded multi-currency exponent design.
+- whether slice one is CAD-only or includes a deliberately bounded multi-currency exponent design;
+- whether arithmetic-expression amount entry is deferred or promoted into slice one with its own exact evaluator vectors.
