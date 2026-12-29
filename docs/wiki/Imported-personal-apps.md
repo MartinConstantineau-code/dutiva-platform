@@ -16,11 +16,18 @@ repository as exact tracked-file snapshots of their `main` branches:
 | `apps/nova/` | [`MartinConstantineau-code/genai-assistant`](https://github.com/MartinConstantineau-code/genai-assistant) | `4a2d4c499b96bb37d34572c22422fe9b37def7a1` | Transitional Nova web/PWA and Android assistant implementation |
 | `apps/genai/` | [`MartinConstantineau-code/GenAI`](https://github.com/MartinConstantineau-code/GenAI) | `44e882ceefb9ca2e01b367babee45884ef9609a4` | Standalone GenAI reference/prototype for the merged Dutiva Intelligence product, not a separate user-facing product |
 
-The transfer is a snapshot, not a Git-history import. Source branch/tag
-history and unmerged draft pull-request branches remain in the source
+The initial transfer was a snapshot, not a Git-history import. Source
+branch/tag history and draft pull-request branches remain in the source
 repositories. The manifest records the exact source commits, file counts,
-byte counts and the unmerged draft pull-request heads known at transfer
-time.
+byte counts and the draft pull-request heads known at transfer time.
+
+Current content is one step newer for two inputs: `apps/kindbudget/` now
+includes the consolidated KindBudget draft-sync stack through source head
+`2ee879292647e9e00dad3500eb54d614493f9ddb`, and `apps/genai/` now includes
+the consolidated SQLCipher/backup draft stack through source head
+`2e5e2ced00ad412c595944d32eaaada1ede49867`. Those are preservation ports in
+this repository, not merges of the original source-repository pull requests.
+Nova had no open unmerged draft pull-request heads at transfer time.
 
 ## Operating boundary
 
@@ -67,7 +74,8 @@ encrypted-local-storage and backup/sync boundaries as consolidation continues.
   are tracked source inputs in the original repositories. Their presence is
   preservation, not a decision that the same binary distribution method is
   correct for the platform.
-- KindBudget's open draft sync stack and standalone GenAI's open draft
-  encryption/backup pull requests were not merged by this transfer. The
-  manifest records their heads so the work can be ported or consciously
-  abandoned later.
+- KindBudget's draft sync stack and standalone GenAI's encryption/backup
+  draft stack have been ported here as consolidated preservation snapshots.
+  Their original source-repository pull requests remain unmerged review
+  evidence; do not treat the ported snapshots as revalidated production
+  behavior.
