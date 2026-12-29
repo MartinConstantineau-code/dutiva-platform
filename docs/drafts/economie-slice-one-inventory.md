@@ -68,6 +68,14 @@ Do not copy the adjustment-entry semantics blindly:
 
 The reconciliation cutoff itself remains essential regardless of the adjustment UX decision.
 
+A precision-aware target comparison needs more than one epoch integer:
+
+- real occurred-at instants can compare directly with the cutoff instant;
+- civil-date-only transactions can compare safely against the reconciliation civil date when the dates differ;
+- same-civil-date ordering is ambiguous unless the member or exact evidence resolves it;
+- native reconciliation should therefore store the member-intended reconciliation civil date alongside the exact cutoff instant, while legacy conversion of that civil date is import-time best-effort evidence rather than exact recovery;
+- traveling after reconciliation must not silently rewrite either the stored transaction civil date or the stored reconciliation civil date.
+
 ### 2.4 Budget categories
 
 Source fields:
@@ -414,12 +422,14 @@ CREATE TABLE economie_accounts (
   credit_limit_minor INTEGER NOT NULL CHECK (credit_limit_minor BETWEEN 0 AND 1000000000),
   legacy_default_account INTEGER NOT NULL DEFAULT 0 CHECK (legacy_default_account IN (0,1)),
   last_reconciled_at_ms INTEGER NOT NULL CHECK (last_reconciled_at_ms >= 0),
+  last_reconciled_on TEXT CHECK (last_reconciled_on IS NULL OR last_reconciled_on GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
   legacy_source TEXT,
   legacy_source_id TEXT,
   archived_at_ms INTEGER,
   created_at_ms INTEGER NOT NULL CHECK (created_at_ms > 0),
   updated_at_ms INTEGER NOT NULL CHECK (updated_at_ms >= created_at_ms),
   CHECK ((account_type = 'credit_card') OR credit_limit_minor = 0),
+  CHECK ((last_reconciled_at_ms = 0) = (last_reconciled_on IS NULL)),
   CHECK (archived_at_ms IS NULL OR archived_at_ms >= created_at_ms)
 ) STRICT;
 
@@ -521,7 +531,7 @@ Important schema-review caveats:
 - `transfer_to_account_delta_minor` is a design recommendation rather than a settled contract: a general two-account transfer can have opposite-side effects depending on account types, so one stored delta cannot safely describe both sides. Legacy linked card payments that satisfy the dedicated-payment invariants should have their destination effect normalized exactly at import rather than left ambiguous; rows that do not satisfy those invariants are quarantined. That card-payment coincidence must not become the general transfer model.
 - `legacy_default_account` is inert provenance because default-account selection is convenience state, not exact financial truth. Slice one defers active default-account behavior; any later feature needs explicit target-owned settings rather than treating imported flags as authoritative.
 - `last_reconciled_at_ms = 0` means never reconciled in the source model; requiring a positive timestamp would reject ordinary never-reconciled legacy accounts.
-- `occurred_at_ms` is nullable because exact time is not always member input. Native date-only rows use null; legacy rows may preserve a nonnull instant while import evidence treats it as potentially synthetic. Reconciliation logic must use the explicit same-day/precision policy rather than assuming every stored millisecond is real-world exact time.
+- `occurred_at_ms` is nullable because exact time is not always member input. Native date-only rows use null; legacy rows may preserve a nonnull instant while import evidence treats it as potentially synthetic. Reconciliation logic must use the explicit precision-aware policy above rather than assuming every stored millisecond is real-world exact time.
 - Recurring `account_id` must tolerate absent legacy linkage because accountless schedules are valid source behavior; blank source linkage means no account effect and must not become a fabricated account, while unresolved nonblank references are broken linkage. Recurring archive state exists so deleting/pausing an old schedule does not break native occurrence provenance; archived rules cannot log new occurrences.
 - Built-in categories are represented by `semantic_key` with no member-entered `name`; user-created categories are the inverse. Migration seeds the uncategorized semantic row, domain rules prevent renaming/archiving it, and display comes from the EN/FR catalogue. This avoids hardcoding English `General` as localization truth. The uncategorized built-in is classification, not automatically a budget envelope: null monthly limit means untracked, while zero remains an explicit zero allocation for imported/user categories. Budget totals must never conflate those two states.
 - Transaction and recurring `category_id`/`category_name` are nullable because income/transfer labels are not spending-bucket references. Domain validation still requires a real category for new expense/refund entries; imported blank expense/refund rows need the counted uncategorized fallback or refusal. `category_name` is optional denormalized legacy/fallback provenance, never required target truth and never authority over a resolved category id. Non-expense legacy `PLANNED` mood values must be explicitly normalized away before insertion because the schema correctly makes mood expense-only; that normalization belongs in preview repair counts.
