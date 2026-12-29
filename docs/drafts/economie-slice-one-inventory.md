@@ -661,7 +661,7 @@ These still need Batch 1 design review:
 - exact edit constraints for imported legacy one-sided transfers;
 - whether both KindBudget backup formats are in slice one or the signed-in/Firestore format is an explicitly deferred compatibility slice;
 - whether new future-dated ordinary transactions are rejected, imported only as legacy history, or deliberately affect balances immediately as KindBudget does;
-- exact recurring catch-up/occurrence-date UX for missed manual occurrences and the durable evidence model for skipped occurrences;
+- exact recurring catch-up/occurrence-date UX for missed manual occurrences;
 - final validation of the recommended civil-date transaction/recurrence representations and exact import-time epoch conversion, including the unavoidable missing-original-timezone limitation for legacy rows;
 - exact same-day ordering/refusal policy for civil-date-only transactions around reconciliation cutoffs, including legacy synthetic-noon instants;
 - whether recurring refund/income/expense support is enough for slice one and recurring transfer remains explicitly deferred;
