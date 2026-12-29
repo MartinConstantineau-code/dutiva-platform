@@ -181,8 +181,8 @@ Highest-value KindBudget tests and what slice one should preserve from them:
 | `wrong passphrase and tampering are rejected` | backup cryptography/authentication evidence |
 | `conflicting restore is refused atomically before any document is written` | restore preflight and transactionality |
 | `legacy exact cent payload migration preserves unknown fields and base hashes` | stored-payload migration may preserve unknown fields for hash continuity, but that is separate from backup acceptance; financial canonical fields must still be exact |
-| `advanceNextDueMillis supports weekly/biweekly/semi-monthly/monthly edge dates` | calendar recurrence vectors include month-end and DST cases |
-| `localDayDifference counts calendar days across DST` | date arithmetic is calendar-aware, not fixed 24-hour arithmetic |
+| `advanceNextDueMillis_supportsWeeklyBiweeklySemiMonthlyAndMonthlyEdgeDates` | calendar recurrence vectors include month-end and DST cases |
+| `localDayDifference_countsCalendarDaysAcrossDst` | date arithmetic is calendar-aware, not fixed 24-hour arithmetic |
 
 The target need not port unrelated tests for debts, savings goals, coach actions, impulse pauses or reminders in slice one. Those tests remain important for later slices.
 
