@@ -572,7 +572,7 @@ These still need Batch 1 design review:
 - whether recurring refund/income/expense support is enough for slice one and recurring transfer remains explicitly deferred;
 - whether budget-limit transfer between categories is included as a small core operation or explicitly deferred;
 - whether slice one is CAD-only or includes a deliberately bounded multi-currency exponent design;
-- whether arithmetic-expression amount entry is deferred or promoted into slice one with its own exact evaluator vectors;
+- whether arithmetic-expression amount entry is deferred or promoted into slice one. If promoted, its semantics need explicit design: plain KindBudget input rejects fractional cents, but division/expressions can produce fractional cents and are rounded half-up to cents. That is a deliberate member-visible approximation, not exact preservation, and must not be hidden behind the no-rounding rule;
 - exact presentation semantics for refund-heavy net credits in monthly budget use;
 - whether encrypted backup satisfies slice-one data-export expectations or a separate human-readable export format is required before release;
 - exact export receipt lifecycle across core byte generation and platform file-save confirmation.
