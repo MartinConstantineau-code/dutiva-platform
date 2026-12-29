@@ -295,7 +295,7 @@ Existing key infrastructure is already compatible with an accountless product in
 
 ### 6.7 Rust dependency consequences
 
-- Recurrence is calendar behavior, not fixed-duration arithmetic. `jiff` is already the repository's IANA-calendar dependency and is optional; `economie` will likely need `dep:jiff` rather than introducing another date/time ecosystem. The binding must pass the member/device timezone explicitly enough for deterministic tests; hidden local-time behavior is especially risky in browser/Wasm and edge cases.
+- Recurrence is calendar behavior, not fixed-duration arithmetic. `jiff` is already the repository's IANA-calendar dependency and is optional; `economie` will likely need `dep:jiff` rather than introducing another date/time ecosystem. The core already has `member_zone.rs` documenting device/IANA-zone resolution and date-line/DST behavior, plus zone-aware test patterns. Économie should reuse or extend that pattern rather than create parallel calendar utilities. Financial recurrence must not silently fall back to a fixed offset when an IANA zone is required for correct month/semimonthly behavior; lack of zone information should be an explicit degraded/refused state. Hidden local-time behavior remains risky in browser/Wasm, so bindings must make the zone visible to tests.
 - KindBudget-compatible backup decryption requires PBKDF2-HMAC-SHA256 and AES-256-GCM. Those algorithms are compatibility requirements; substituting XChaCha20-Poly1305 or another preferred primitive would simply fail to open legacy backups. The current core already uses optional `chacha20poly1305` for Shelf encryption and optional `sha2` elsewhere, but has no approved Économie AES-GCM/PBKDF2 composition. Native Économie backup cryptography must explicitly weigh reusing the importer composition against following the platform's existing authenticated-encryption convention. Exact crate selection is a Batch 1 cryptography review item and must pass the repository's dependency-security gate.
 - Random IDs can use the existing `uuid` dependency, including deterministic UUIDv5 for import ids.
 - Decimal-input exactness should build on the existing core `money.rs` primitives: shared English/French member-number normalization, strict decimal-text parsing and exact wire formatting already exist with tests. Do not write a second parser in the Économie adapter or Flutter UI. `parse_cash_amount` itself is not automatically the right entry point because its existing positivity/scale/ceiling contract serves current cash-entry callers and does not encode KindBudget's type-dependent minor-unit ceilings; reuse the shared normalization/exact-decimal conversion path while applying Économie's own checked minor-unit bounds.
@@ -515,7 +515,7 @@ Recurring vectors:
 - weekly/biweekly across DST boundaries;
 - semi-monthly from day 1 to 15 and day 15 to next month day 1;
 - monthly anchor day 31 across February and short months;
-- identical UTC instants produce correct different local period keys/month totals across at least Toronto, UTC-positive, UTC-negative and DST-transition zones;
+- identical UTC instants produce correct different local period keys/month totals across at least Toronto, UTC-positive, UTC-negative, Kiritimati/Pago_Pago date-line and DST-transition zones, extending existing `member_zone.rs` test patterns;
 - repeated logging of the same period fails;
 - logging after the rule changed fails;
 - missed occurrences do not silently create duplicates;
