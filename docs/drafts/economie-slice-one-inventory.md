@@ -1,8 +1,8 @@
 # Économie slice-one implementation inventory
 
-**Status:** draft research input, 2026-12-28; not implementation authorization  
-**Next review:** before Batch 1 of the Économie slice-one plan  
-**Parent plan:** [Économie slice one](economie-slice-one.md)  
+**Status:** draft research input, 2026-12-29; not implementation authorization
+**Next review:** before Batch 1 of the Économie slice-one plan
+**Parent plan:** [Économie slice one](economie-slice-one.md)
 **Audit input:** [transitional-app audit](transitional-apps-audit.md)
 
 This inventory makes the slice-one plan executable without turning the plan into implementation approval. It maps the exact KindBudget behavior worth porting, identifies import edge cases, and records the platform integration constraints found in the current repository.
