@@ -100,7 +100,7 @@ Mapping recommendations:
 
 Source fields:
 
-- `id`, `userId`, `title`, `amountCents` normally positive through write paths, but potentially zero/unbounded in signed-backup validation;
+- `id`, `userId`, `title`, `amountCents` normally positive through write paths, but potentially zero or above target ceilings in signed-backup validation;
 - `categoryId`, `categoryName`, `moodTag`, optional `note`, `occurredAtMillis`;
 - `entryType`: `EXPENSE`, `REFUND`, `INCOME`, `TRANSFER`; Target admission remains positive exact minor units: format-valid zero legacy rows must be counted/quarantined rather than coerced.
 - tax flags/category: `isPreTaxIncome`, `isTaxDeductible`, `taxCategory`;
