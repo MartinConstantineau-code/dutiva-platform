@@ -134,6 +134,15 @@ architectural decision.
   dated evidence/history.
 - A document that becomes wrong because of a merge is updated or marked
   superseded in that merge, not left for a later cleanup.
+- For any decision change or consolidation, update the controlling ADR first,
+  then reconcile its explanatory summaries, active plans, operator
+  prerequisites and agent guidance in the same change. Record completed
+  decisions once in active ADRs and link to them; never turn an implementation
+  detail, dated audit or remaining evidence gate into another founder decision.
+  Preserve archived sources and dated evidence; do not use them to override
+  active decisions. Use the [integrated target](architecture/target.md) and
+  [backend target](architecture/backend/architecture.md) as entry points,
+  not parallel rulebooks.
 - Generated indexes and review artifacts must be reproducible or checked by
   a tool.
 - `dart run tool/check_docs.dart` is the mechanical floor, not the whole

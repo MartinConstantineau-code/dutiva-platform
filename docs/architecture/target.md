@@ -1,16 +1,14 @@
 # Dutiva target architecture
 
-**Status:** living target/explanatory architecture
-**Authority:** explanatory target direction only. Active decision truth lives in `../adr/`; current implementation truth lives in `../wiki/`; dated proof lives in `../validation/`. This document must not upgrade aspiration into implementation truth.
-**Status:** founder-approved decision synthesis, 2026-12-28; BE-03 and SEC-02 evidence resolutions added 2026-12-29
-**Authority:** architecture direction only. This is not an ADR, does not supersede accepted ADRs, and does not modify implementation code.
+**Status:** active explanatory target architecture (reconciled 2026-12-29)
+**Authority:** active [ADRs](../adr/README.md) control; [wiki](../wiki/Home.md) describes current implementation and [validation](../validation/README.md) supplies dated proof. This synthesis neither supersedes decisions nor claims implementation.
 **Source:** the completed 44-decision v0.4 questionnaire and the reconciled v0.4 comparison.
 
 ## 1. Executive specification
 
 Dutiva is a family of independent product applications built on shared foundations. Personal structured data is local-first in encrypted device vaults. Product rules live in one portable shared core, while apps remain thin clients. Online services exist only where coordination, shared state, exact verdicts, external provider effects or controlled ownership genuinely require them. Those services are small, product-scoped, portable and evidence-tested rather than organized around a managed backend provider.
 
-Synchronization is an exact-operation protocol, not file copying or best-effort upload. Servers receive ciphertext or nothing unless plaintext is strictly necessary for a documented capability. Where shared or exact outcomes exist, devices draft locally and servers issue verdicts. Large files and backup chunks share one encrypted object layer, while live synchronization remains separate.
+Synchronization is an exact-operation protocol, not file copying or best-effort upload. Servers receive ciphertext or nothing unless plaintext is strictly necessary for a documented capability. For authoritative shared or external outcomes, devices draft locally and the named control plane issues verdicts; private local outcomes remain core-owned. Large files and backup chunks share one encrypted object layer, while live synchronization remains separate.
 
 Security is privacy-preserving by default: product-isolated identity, accountless/pairing modes where possible, no automatic cross-product correlation, standard authentication mechanisms, server/database authorization enforcement, proven encryption now, and careful hybrid post-quantum migration over time.
 
@@ -20,13 +18,15 @@ Delivery uses **GitHub as canonical source control and GitLab as mirror** as the
 
 ## 2. Binding architecture principles
 
+Binding force comes from the active ADRs; the principles below summarize them.
+
 1. **Shared foundation, separate products.** Products remain independently usable apps sharing one app foundation rather than becoming a super-app.
 2. **The core owns rules.** Important product rules are not rewritten separately in each app or service.
 3. **Local-first personal data.** Encrypted SQLite is the canonical structured local store.
 4. **Authority is explicit.** Data is classified by content ownership, ordering authority and verdict authority, not vague local/cloud labels.
 5. **Ciphertext-or-nothing by default.** Plaintext server visibility is a justified exception, never the default.
 6. **Exact synchronization.** Durable operation identifiers, outbox state, atomic acknowledgements and adversarial protocol evidence are required.
-7. **Servers write verdicts only where needed.** Devices own drafts; servers decide exact/shared outcomes.
+7. **Named control planes write shared/external verdicts.** Private records and local calculations stay core-owned (ADR-0045).
 8. **Product isolation.** Backend machinery may be shared, but private data, credentials and authorization boundaries are not merged.
 9. **Small portable operations.** Complexity is deferred until measured need, but design remains scale-conscious.
 10. **Evidence before claims.** Architecture claims require executable, dated validation appropriate to risk.
@@ -51,7 +51,7 @@ Delivery uses **GitHub as canonical source control and GitLab as mirror** as the
 | BE-02 | Approve | Use a few small, well-organized services rather than scattered hosted functions or many microservices. |
 | BE-03 | Resolved | Use Go as the default for new small control-plane services, with justified multi-language exceptions: Rust for the portable core/exact protocol-critical reuse and TypeScript for existing/transitional backends where migration is unjustified. |
 | BE-04 | Approve | Share backend machinery/templates/operations patterns, not private product data or authorization boundaries. |
-| BE-05 | Approve | Devices own local drafts; servers issue final verdicts for shared or exact outcomes. |
+| BE-05 | Approve | Devices own private content and drafts; named control planes issue authoritative shared/external verdicts (ADR-0045). |
 | BE-06 | Approve | Require durable, receipted background work and protection against duplicate external effects. |
 
 ### Data, storage, synchronization and recovery
@@ -80,7 +80,7 @@ Delivery uses **GitHub as canonical source control and GitLab as mirror** as the
 
 | Decision | Result | Architecture direction |
 |---|---|---|
-| SEC-01 | Approve | Product-isolated and accountless/pairing identity remain first-class; central sign-in is optional and privacy-preserving. |
+| SEC-01 | Approve | Product-isolated and accountless/pairing identity remain first-class; no standing central sign-in target (ADR-0046). |
 | SEC-02 | Resolved | Use a need-based posture: accountless/pairing first; choose managed sign-in, Keycloak or Ory per concrete cloud-backed account product need; avoid custom identity and central cross-product identity. |
 | SEC-03 | Approve | Use appropriate standards-based browser, native, passkey and device/pairing authentication mechanisms. |
 | SEC-04 | Approve | Use simple server-enforced permission rules plus database row-level protection for sensitive shared state. |
@@ -127,7 +127,7 @@ Each product is independently distributed and self-service, with shared design, 
 
 The portable shared core owns nontrivial product rules, memory behavior, synchronization logic and assistant constraints. Online functionality is organized into a few small, well-organized services per product/capability area rather than scattered hosted functions or a large microservice fleet. Go is the default for new small control-plane services, while Rust remains the portable core language and may fit exact protocol-critical reuse; TypeScript remains transitional where existing backend or deployment integration makes migration unjustified. Existing implementation patterns may transition gradually; target architecture does not require a rewrite merely to match the diagram.
 
-Servers issue final verdicts only where shared or exact state requires them. Examples include exact financial effects, organizational workflow state, moderation outcomes, signing state, ordering/admission of sync operations, lifecycle/erasure receipts and security-control verdicts. Local personal content does not become server-owned merely because a server participates in ordering or transport.
+Named control planes issue verdicts for authoritative shared or external outcomes such as shared settlement, organizational workflow state, moderation, signing and security-control actions. Sync admission and lifecycle receipts record their own operational outcomes, not the correctness of private records. The [backend authority model](backend/architecture.md#3-authority-model) explains this distinction under ADR-0045.
 
 ### Data and recovery
 
@@ -145,7 +145,7 @@ Retryable actions require stable request/operation identity, payload binding, ex
 
 ### Security and privacy
 
-Identity is product-isolated by default. Accountless/pairing operation is first-class where it fits. Central sign-in is optional and must not automatically correlate the same person across products. Browser, native, passkey and device/pairing authentication use appropriate standards-based mechanisms. Possession of a device registration or sync cursor is not authorization by itself.
+Identity is product-isolated by default. Accountless/pairing operation is first-class where it fits. There is no standing central sign-in target; any concrete future identity capability must follow ADR-0046’s pairwise/no-consolidation safeguards. Browser, native, passkey and device/pairing authentication use appropriate standards-based mechanisms. Possession of a device registration or sync cursor is not authorization by itself.
 
 Authorization is enforced server-side and, for sensitive PostgreSQL-backed shared state, reinforced by database row-level protection. Permissions remain simple and auditable rather than highly dynamic for its own sake. Cryptography uses proven mechanisms now, protected local vault keys, explicit device enrollment/rotation/revocation/recovery, and careful hybrid post-quantum migration without custom primitives or solo substitution.
 
@@ -155,7 +155,7 @@ Telemetry is minimized, product-scoped and opt-in where client-generated. Produc
 
 Runtime ownership follows capability need: local-only where possible, member/organization-controlled where ownership matters, and Dutiva-operated control planes only where coordination genuinely requires them. The initial operating model uses simple portable services and PostgreSQL-backed jobs. Kubernetes, service mesh, Redis and dedicated queue systems are deferred until objective measured triggers show which exact problem they solve.
 
-Background work uses one durable job model with fencing, retry ceilings, cancellation, dead-letter handling and reconciliation for external provider effects. Observability is high-signal, redacted, product-scoped and privacy-preserving. Cost, recovery and service-level targets are product/capability-specific and evidence-based rather than universal promises.
+Background work uses one durable job model with fencing, retry ceilings, cancellation, dead-letter handling and reconciliation for external provider effects. Observability is high-signal, redacted, product-scoped and privacy-preserving. Cost, recovery and service-level targets are product/capability-specific and evidence-based rather than universal promises. [ADR-0048](../adr/0048-pricing-cost.md) controls the durable zero-cost configuration and optional paid-substitution boundary; [backend architecture](backend/architecture.md) describes capability ownership.
 
 ### Delivery and validation
 

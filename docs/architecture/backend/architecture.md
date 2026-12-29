@@ -1,10 +1,10 @@
 # Backend target architecture
 
-**Status:** draft target architecture under accepted ADR-0045 (consolidated 2026-12-29)
+**Status:** active explanatory target architecture (reconciled 2026-12-29)
+**Authority:** [ADR-0045](../../adr/0045-local-first-storage-backend.md), [ADR-0046](../../adr/0046-identity-privacy-security.md), [ADR-0048](../../adr/0048-pricing-cost.md) and the product ADRs control. This is not operational or decision truth.
 **Package:** [Backend architecture index](README.md)
-**Decision record:** [ADR-0045](../../adr/0045-local-first-storage-backend.md) (successor to archived ADR-0040)
 **Migration:** [Supabase migration plan](../../plans/supabase-migration.md)
-**Audit:** [Supabase migration documentation audit](supabase-migration-audit.md)
+**Related:** [Integrated platform target](../target.md) · [Library pilot](../../plans/library-pilot.md) · [Historical migration audit](supabase-migration-audit.md)
 
 ## Contents
 
@@ -22,13 +22,13 @@
 - [12. Non-goals](#12-non-goals)
 - [13. Decisions still needed](#13-decisions-still-needed)
 
-This document describes the target backend architecture after Dutiva moves
-away from Supabase as the structural center. ADR-0045 carries forward the
-direction originally accepted under archived ADR-0040; this document's detailed
-shape remains implementation-planning material, not a
-statement about the currently deployed backend. Today's live compatibility
-backend is still the product-scoped Supabase architecture documented in
-[the backend wiki](../../wiki/Backend.md).
+This document explains the accepted backend direction: independent products,
+encrypted personal vaults, a portable Rust rulebook and replaceable backend
+capabilities. It is the reading entry point for the backend target, not
+another set of decisions. The [backend wiki](../../wiki/Backend.md) records
+current implementation, including Supabase compatibility projects and local
+portable preparation. [ADR-0045](../../adr/0045-local-first-storage-backend.md)
+supersedes archived ADR-0040; earlier audit recommendations are historical.
 
 ## 1. Architecture in one paragraph
 
@@ -41,9 +41,12 @@ notifications, billing and multi-user coordination. Members or organizations
 may bring those capabilities under their own cloud where the capability
 permits it. Dutiva-managed databases are small, constrained coordination
 services used only where a managed neutral control plane is genuinely
-required, within the managed provider's documented free tier. Supabase
-becomes one compatibility/managed adapter rather than the platform's backend
-architecture.
+required. [ADR-0048](../../adr/0048-pricing-cost.md) governs infrastructure
+cost: paid services are optional, replaceable convenience choices. Supabase
+is one compatibility/managed adapter, not the platform's architecture.
+PostgreSQL serves genuinely shared state and durable jobs; new small control
+planes default to Go, with Rust for protocol-critical reuse and existing
+TypeScript retained where migration is unjustified (ADR-0045).
 
 ## 2. Trust zones
 
@@ -69,20 +72,24 @@ architecture.
 ```
 
 The important boundary is not "cloud versus no cloud". It is **who can read,
-who can order, and who can decide**.
+who can order, and who can decide**. These planes are logical capability
+boundaries, not a mandatory network chain; local-only products may omit both
+remote planes. An organizational workflow may use its control plane directly.
 
 ## 3. Authority model
 
 | Authority | Meaning | May be held by | Must not do |
 |---|---|---|---|
-| Content authority | What plaintext says and means | The local vault/core, under the member's control | A ciphertext host must not infer plaintext meaning |
+| Content authority | What plaintext says and means | The local vault/core, under the member's control | A ciphertext host is not authorized to read or decide plaintext meaning |
 | Ordering authority | Which opaque write is admitted first and which revision it receives | A protocol-correct sync service | Ordering is not evidence of truth, legality, balance or consent |
-| Verdict authority | Who may write consequential state: balances, compliance outcomes, findings, entitlements, execution results | A reviewed Dutiva-managed or organization-controlled control plane | A client or ordinary sync transport must not write a verdict |
+| Verdict authority | Who may commit an authoritative shared or external outcome: settlement, compliance, findings, entitlements, execution results | A reviewed control plane operated by the responsible organization or Dutiva | A client or ordinary sync transport must not write these verdicts |
 
-This refines the existing "server writes verdicts" rule. It does not weaken
-it: verdicts still never come from client-side computation. It only recognizes
-that encrypted personal content can be synchronized without giving the sync
-host verdict authority over plaintext it cannot read.
+The distinction in ADR-0045 preserves server authority over consequential
+shared/external outcomes without making a server necessary to calculate or
+commit private local records. A deterministic personal ledger may calculate
+its own balance; a regulated or shared settlement remains a control-plane
+verdict. Ordering and receipts cannot certify the truth of encrypted content.
+Every shared capability names its authority and its failure/degraded behavior.
 
 ## 4. Backend capabilities
 
@@ -90,7 +97,7 @@ host verdict authority over plaintext it cannot read.
 |---|---|---|---|
 | Personal records and memory | Local vault; optional encrypted sync | Only ciphertext metadata if hosted sync is offered | Plaintext is never required for storage or sync |
 | Search, extraction, embeddings | Device | No | Server cannot search ciphertext it cannot read |
-| Inference | Device first; member-owned endpoint by choice | Dutiva gateway only if explicitly activated | Hosted AI remains operationally off until separately reenabled |
+| Inference | Device first; member-owned endpoint by choice | Minimal gateway state only if explicitly activated | Hosted AI remains operationally off under ADR-0047 |
 | Object/blob storage | Member-owned S3-compatible storage or local files | Optional managed encrypted-object ledger | Provider stores ciphertext only |
 | Multi-device sync | Member-controlled sync endpoint where possible | Small ordering/receipt service may be managed | Exact retry and revision semantics are mandatory |
 | Backup/restore | Export file, member storage, encrypted object storage | Optional ciphertext backup metadata | Recovery keys/codes never arrive unwrapped |
@@ -153,11 +160,11 @@ and operational record.
 For features that need Dutiva-operated neutrality or abuse control.
 
 - Uses the smallest managed service that satisfies the capability.
-- Operates only within a written provider free-tier ceiling; growth beyond it stops, moves or is redesigned rather than silently becoming paid database dependence.
+- Follows [ADR-0048](../../adr/0048-pricing-cost.md): documented quota and cost ceilings, a viable zero-cost product configuration, and an explicit choice before substituting paid convenience.
 - Stores the minimum plaintext metadata, or ciphertext-only envelopes where
   possible.
 - Has a documented degradation path when quota/cost is reached.
-- Has an export and retirement path; the free tier is never a moat.
+- Has an export and retirement path; no provider tier is a moat.
 
 ## 6. Synchronization contract
 
@@ -168,10 +175,14 @@ backend while removing Supabase-specific assumptions:
    one encrypted-store transaction before any network use.
 2. **Durable operation identity.** The operation id is generated before the
    first network call and survives crashes.
-3. **Exact retry.** Repeating byte-for-byte the same operation returns the
-   committed result without applying it twice.
-4. **Altered identity fails closed.** Same operation id with different facts
-   is `key_conflict`.
+3. **Exact retry.** The same canonical operation and durable identity never
+   apply twice. Return the recorded outcome when authorized; revocation,
+   rate limits or other protocol refusal boundaries may prevent retrieval,
+   not justify creating a replacement operation.
+4. **Altered identity fails closed.** Reusing an operation id with different
+   bound facts is a stable conflict. Use the product's specified refusal
+   code (for example, `key_conflict` in existing compatibility surfaces and
+   `operation_conflict` in DLS1).
 5. **Server/admission ordering.** A sync service assigns ordering evidence;
    device clocks are never authority.
 6. **Compare-write where shared mutable rows exist.** Stale base revisions
@@ -191,8 +202,10 @@ backend while removing Supabase-specific assumptions:
     repeat a consequential act or claim success.
 
 A Supabase implementation of these rules is an adapter. A member-controlled
-implementation is another adapter. Product rules consume the contract, not
-the adapter.
+implementation is another adapter. Product rules consume the applicable
+versioned contract, not the adapter. Each data class needs a deterministic
+conflict strategy, a user-visible unresolved state where needed, and a
+retention/resynchronization policy for stale or long-offline devices.
 
 ## 7. Identity and sign-in
 
@@ -227,7 +240,7 @@ a product analytics graph.
 
 | Product | First target shape | Hard backend questions |
 |---|---|---|
-| Library | Local vault + encrypted object storage + own/managed sync endpoint | Transactional ordering over object storage; hosted device registration; key rotation/revocation |
+| Library | Approved backup-first local vault + encrypted object storage + portable PostgreSQL/DLP1 endpoint | Credential custody, recovery/revocation, metadata/retention, provider and integration evidence |
 | Wellness | Local vault + device/own inference + optional encrypted sync | Community, listeners/moderation, push, paid hosted convenience |
 | Invest | Local vault + deterministic local evaluation + encrypted sync | Market-data distribution, audit/verdict requirements, portfolio shared state if any |
 | Careers | Local profile/applications where possible + organization/job-board control plane | Employer-facing application state, external application agent, anti-abuse |
@@ -235,9 +248,12 @@ a product analytics graph.
 | Press | Organization control plane/local drafts + public distribution | Shared newsroom workflow, public publishing, abuse control |
 | Ops | Organization control plane/local records | Multi-user finance/governance verdicts and audit |
 | Sentinel | Local/organization-controlled security estate data where possible | Managed scanning authority, evidence integrity, abuse prevention, customer deployment |
+| Économie (consolidation target) | Local exact-money ledger + encrypted logical backup/restore; slice one has no server or sync | Later provider/sync needs require separate evidence |
+| Intelligence (consolidation target) | Separate local-first assistant and memory vault; device/own execution under ADR-0047 | Migration, autonomy, consent and provider evidence; no hidden hosted dependency |
 
-This ordering is directional, not a commitment that every product can reach
-the same endpoint. Business products may remain control-plane-centric while
+The two consolidation targets follow [ADR-0056](../../adr/0056-product-consolidation.md);
+they do not imply the imported implementations already conform. The table is
+not migration order or a commitment that every product can reach the same endpoint. Business products may remain control-plane-centric while
 still becoming backend-neutral and less Supabase-dependent.
 
 ## 10. Engineering rules
@@ -254,12 +270,11 @@ still becoming backend-neutral and less Supabase-dependent.
    the vault, never syncs them and never sends them to another endpoint.
 6. No hidden fallback to Dutiva infrastructure. A fallback is a separate
    visible choice.
-7. Managed database services are constrained to provider free tiers and
-   replaceable; free-tier status is operational evidence, not a privacy or
-   availability claim.
-8. Every adapter passes the same protocol conformance suite, including crash
-   recovery, exact retry, corruption, conflict, tombstone, erasure and
-   redirect tests.
+7. Managed services are replaceable and follow ADR-0048. A provider tier is
+   an operational configuration, not a privacy or availability guarantee.
+8. Every adapter for a given protocol passes its applicable shared
+   conformance suite, including crash recovery, exact retry, corruption,
+   conflict, tombstone, erasure and redirect tests.
 9. Export and local deletion work without backend availability. Remote
    erasure is exact-retried and honestly reported when incomplete.
 10. Push notifications carry wake signals or fixed text only.
@@ -277,8 +292,9 @@ The conformance suite is the migration's safety rail:
 - **adapter contract tests:** exact retry, altered-operation conflict,
   admission ordering, tombstones, bounded bodies and redirect refusal;
 - **ordering-host adversarial drills:** withheld operations, rolled-back
-  revision evidence and forked device views are detected or fail closed
-  according to the profile's explicit threat model;
+  revision evidence and forked device views are tested against the
+  profile's explicit threat model, with detected failures, fail-closed
+  behavior and unresolved detection limits recorded separately;
 - **crash drills:** operation id written but network never attempted,
   request sent but response lost, response received but local acknowledgement
   crashed, partial object upload, interrupted rewrite;
@@ -287,8 +303,16 @@ The conformance suite is the migration's safety rail:
   isolation;
 - **data-rights tests:** export completeness, local wipe, remote erasure,
   receipt finish after sign-out, member/organization boundary;
-- **operational tests:** free-tier ceiling simulation, managed-service outage,
-  member endpoint outage, version skew and rollback.
+- **operational tests:** quota and budget ceiling simulation, managed-service
+  outage, member endpoint outage, version skew and rollback; recovery/service
+  objectives are product-specific.
+
+ADR-0046 owns the key-lifecycle, threat and browser-vault boundaries; test
+real native/browser recovery, credential revocation and supported fallback.
+Each product’s protocol and threat evidence must state detection limits and
+recovery behavior rather than claiming a malicious host can always be
+detected. [Library conformance](library-sync-conformance.md) records the
+scope and limits of current disposable endpoint evidence.
 
 No adapter is production-capable because it compiles; it is capable because
 it passes the shared evidence suite and the product's own domain gates.
@@ -306,7 +330,16 @@ it passes the shared evidence suite and the product's own domain gates.
 
 ## 13. Decisions still needed
 
-The ADR's open questions remain open here. In particular, the first supported
-bring-your-own-cloud profile, the transactional ordering mechanism, the exact
-free-tier circumstances and the product migration order must be decided before
-implementation begins.
+The first full bring-your-own-cloud profile is settled by
+[ADR-0055](../../adr/0055-library.md#8-first-portable-backend-pilot): Library
+backup/restore first, then immutable encrypted objects plus a small portable
+PostgreSQL sync endpoint with DLP1 pairing. The protocol and its conformance
+suite exist; local evidence does not prove production readiness.
+
+Do not reopen those decisions. Use the [Library pilot plan](../../plans/library-pilot.md)
+for outstanding credential-custody, metadata, retention, provider and
+integration work, and the [migration plan](../../plans/supabase-migration.md)
+for later capability/product sequencing. Product-specific control-plane
+authority, plaintext exceptions and recovery/service objectives must be
+established before their activation. Details and evidence belong to the
+respective contract, plan or validation record, not duplicated here.

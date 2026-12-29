@@ -1,8 +1,8 @@
 # Library pilot preparation
 
-**Status:** accepted pilot direction; endpoint/provider decisions remain open (2026-12-27)
+**Status:** active; approved pilot profile, implemented in part; provider and production evidence pending (reconciled 2026-12-29)
 **Package:** [Backend architecture index](../architecture/backend/README.md)
-**Decision record:** [ADR-0045](../adr/0045-local-first-storage-backend.md) (successor to archived ADR-0040)
+**Decision records:** [ADR-0045](../adr/0045-local-first-storage-backend.md), [ADR-0055](../adr/0055-library.md#8-first-portable-backend-pilot), [ADR-0048](../adr/0048-pricing-cost.md)
 **Migration plan:** [Supabase migration plan](supabase-migration.md)
 **Inventory:** [Library pilot hosted-capability inventory](../validation/library-pilot-inventory.md)
 **Implementation boundary:** [Library backend](../../backends/library/README.md)
@@ -83,9 +83,10 @@ interface and documentation rather than hidden.
 
 ## 4. Pilot scope
 
-The full target profile and first backup/export milestone are approved. The
-detailed endpoint ownership, identity/pairing, credential custody, provider and
-retention choices below remain open and gate endpoint/interactive-sync work.
+The full target profile, first backup/export milestone, self-hosted
+PostgreSQL endpoint and DLP1 device pairing are approved. Credential custody,
+provider/hosting operation, metadata and retention choices remain open and
+gate endpoint/interactive-sync work; see section 6.
 
 ### 4.1 Protocol extraction before refactoring
 
@@ -198,11 +199,9 @@ behavior.
 **Founder input recorded 2026-12-28** (decommission sequencing conversation,
 also recorded in the [decommission runbook](../operations/supabase-decommission-runbook.md)):
 
-- cost is a configuration choice, never an architectural requirement:
-  a complete zero-cost configuration must always exist for every product,
-  while paid convenience substitutions (adopted over time, coexisting with
-  the zero-cost mode) are legitimate along documented seams — refined later
-  the same day from an absolute zero-cost constraint;
+- cost follows [ADR-0048](../adr/0048-pricing-cost.md), which incorporates
+  the refined 2026-12-28 decision: zero-cost configuration with optional paid
+  convenience substitutions;
 - personal products move toward accountless local-first operation, endorsed
   subject to being designed well; the identity/pairing design in decision 3
   must treat accountless local use as the primary mode rather than a degraded
@@ -213,14 +212,11 @@ also recorded in the [decommission runbook](../operations/supabase-decommission-
   per-product once the product runs local-first (see the runbook for the
   full sequencing decision).
 
-This input constrains decisions 2, 3 and 5 below without closing them: it
-favors the local-only first increment and member-controlled or free-tier
-shapes, and it weighs against any Dutiva-hosted sync pilot with recurring
-cost.
-
-These decisions materially change privacy, cost or operational responsibility.
-The first is decided; the rest gate endpoint and interactive-sync
-implementation rather than the object-only backup/export milestone:
+The founder subsequently resolved items 1–3, now recorded in ADR-0055.
+Only items 4–8 remain open; they gate endpoint and interactive-sync
+implementation rather than the already approved backup/export milestone.
+A paid hosted convenience option remains possible under ADR-0048 but
+cannot be required and is not approved by this plan.
 
 1. **Done:** the founder approved object storage plus a small sync endpoint as
    the first full bring-your-own-cloud target, with object-only encrypted
