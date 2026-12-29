@@ -207,7 +207,7 @@ Use a versioned encrypted backup envelope. Recommended first implementation:
 
 - preserve compatibility with KindBudget's passphrase-envelope shape where practical: strong passphrase requirement, random salt/nonce, authenticated encryption, bounded file size and authenticated header;
 - use a distinct Économie magic/version so KindBudget and Économie backups are never confused;
-- export a logical versioned row-level snapshot with deterministic ordering/canonical serialization, never the live SQLCipher file;
+- export a logical versioned row-level snapshot from one consistent database snapshot/read transaction with deterministic ordering/canonical serialization, never the live SQLCipher file;
 - implement a separate KindBudget importer that understands both legacy magics/schemas where feasible: `KINDBUDGET-LOCAL-BACKUP-1` local-document backups and `KINDBUDGET-BACKUP-1` signed-in record backups, because the backup screen chooses by account mode and members may not know which they have;
 - keep plaintext validation in memory bounded and zeroized where practical;
 - reject wrong passphrase, truncation, unsupported version, oversized files, noncanonical financial values and tampering before any restore write;
