@@ -414,7 +414,7 @@ Design constraints:
 
 ## 9. Proposed schema shape
 
-Exact names may change during implementation review, but product prefixes and strict checks should remain.
+Exact names may change during implementation review, but product prefixes and strict checks should remain. The category table below sketches the simple mutable-scalar limit model only because that is KindBudget parity; if the founder chooses effective-dated or month-specific budget allocations, that decision must change this schema before the first migration rather than being retrofitted afterward.
 
 ```sql
 CREATE TABLE economie_accounts (
