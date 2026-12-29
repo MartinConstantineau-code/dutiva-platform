@@ -579,7 +579,7 @@ Recurring vectors:
 - monthly anchor day 31 across February and short months;
 - identical UTC instants produce correct different local period keys/month totals across at least Toronto, UTC-positive, UTC-negative, Kiritimati/Pago_Pago date-line and DST-transition zones, extending existing `member_zone.rs` test patterns;
 - quick “today/yesterday” choices resolve civil dates correctly across DST transitions rather than subtracting fixed 24-hour intervals;
-- stored civil transaction dates remain stable across member timezone changes even when their exact occurred-at instants do not;
+- stored civil transaction dates remain stable across member timezone changes even when optional real/legacy instants reinterpret differently;
 - recurring period keys are the exact due civil date across cadences, including when local and UTC calendar dates disagree;
 - recurrence due dates remain stable civil dates across member timezone changes while “today” is evaluated in the current explicit timezone;
 - repeated logging of the same period fails;
