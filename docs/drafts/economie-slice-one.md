@@ -84,7 +84,7 @@ The first slice includes only these member-visible capabilities:
 5. **Recurring rules**
    - weekly, biweekly, semi-monthly and monthly schedules;
    - active/paused state and archive behavior that preserves generated-occurrence provenance;
-   - manual logging or skipping of a due occurrence, with durable skip-outcome rows rather than occurrences silently indistinguishable from missed occurrences;
+   - manual logging or skipping of a due occurrence, with durable occurrence-outcome rows rather than occurrences silently indistinguishable from missed occurrences;
    - exact period identity, occurrence provenance and compare-checks that prevent duplicate logging after a schedule changed;
    - no background auto-logging, notifications or recurring transfers in slice one.
 
@@ -178,7 +178,7 @@ Initial schema tables, subject to migration naming at implementation time:
 - `economie_categories`: stable id, user-entered name or built-in semantic key, icon/color keys, nullable monthly limit minor units where no-limit classification is distinct from explicit zero, created/updated/archive state;
 - `economie_transactions`: stable id, title, positive amount minor units, currency, category reference plus preserved category label, optional expense-scoped mood tag, note, civil occurred date plus optional occurred-at instant, entry type, account reference, exact account delta, transfer target, native recurring-occurrence provenance, tax/import provenance fields only where supported, created/updated state;
 - `economie_recurring_rules`: stable id, title, amount, currency, entry type, category/account references, cadence, civil next-due date, active state, last logged period, anchor day, created/updated/archive state;
-- `economie_recurring_skips`: stable id, recurring rule reference, skipped civil period key and created state, with uniqueness per rule/period;
+- `economie_recurring_occurrences`: stable id, recurring rule reference, civil period key, logged/skipped outcome, transaction provenance/deletion state and created state, with uniqueness per rule/period;
 - `economie_operations` or equivalent local idempotency evidence for client operation ids, canonical payload hashes and original mutation results;
 - `economie_backup_receipts` or equivalent local evidence rows for export/restore/import outcomes.
 
