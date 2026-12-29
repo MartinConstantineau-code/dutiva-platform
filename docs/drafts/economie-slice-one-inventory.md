@@ -387,6 +387,7 @@ Design constraints:
 - calendar-sensitive inputs explicitly carry an IANA timezone or equivalent client-supplied timezone descriptor. Transactions can remain UTC epoch milliseconds, but recurring due dates should be civil local dates rather than instants; month boundaries, “today”, period keys and recurrence advancement must not depend on hidden ambient test/runtime timezone state;
 - all list/query APIs need bounded paging before large histories exist;
 - mutating methods use SQLite transactions internally and return stable ids/reports;
+- member-initiated mutations need idempotent client operation ids even before sync exists. A double-tap, binding retry or process retry must not create a second transaction/account/category/rule. Replaying the same operation id with the same canonical payload returns the original result; the same id with different payload refuses rather than overwriting;
 - no sign-in, sync, server verdict or assistant methods appear on this facade;
 - PATCH-style inputs need explicit presence semantics so “clear a note” is distinct from “leave unchanged”;
 - generated binding types may be simpler than internal Rust types, but no rule moves into the adapter;
@@ -479,6 +480,8 @@ CREATE TABLE economie_recurring_rules (
 ) STRICT;
 ```
 
+A small `economie_operations` table or equivalent is also recommended: unique client operation id, mutation kind, canonical payload hash, created timestamp and result row id. It is local idempotency evidence, not sync lineage; sync admission remains explicitly out of scope.
+
 Additional indexes should support at least transaction history by occurred-at, category/month totals, account linkage and recurring due order. A unique partial index can enforce at most one active default account. Durable receipt tables are required rather than optional because the plan makes backup/import evidence part of the slice. Their exact shape should distinguish export generated/saved, restore previewed/applied/refused and import previewed/applied/refused counts without storing backup plaintext or secrets.
 
 Important schema-review caveats:
@@ -543,6 +546,7 @@ Recurring vectors:
 - logging after the rule changed fails;
 - missed occurrences do not silently create duplicates;
 - occurrence date semantics are explicit: the target recommendation is the schedule due date, not silently copying KindBudget auto-log’s “time when the receiver happened to run” behavior.
+- retried member mutations with the same client operation id return the original result rather than duplicating rows, while same-id/different-payload retries refuse;
 
 Backup/import vectors:
 

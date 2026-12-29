@@ -189,6 +189,7 @@ Port these behaviors as core-owned invariants, not UI conventions:
 5. new account-to-account transfer entries atomically affect both participating accounts through one durable record, while imported legacy one-sided transfers use only their stored exact primary-account effect;
 6. recurring occurrence logging compares the expected schedule state and exact period identity before writing;
 7. category archive never invalidates historical transaction display;
+8. member-initiated mutations carry client operation ids so UI/binding retries are idempotent; same-payload retries return the original result and conflicting reuse refuses;
 8. account archive preserves history and prevents new writes;
 9. backup restore either commits a validated unit or rolls it back; partial external-effect-style batches are not acceptable for a local-only restore;
 10. every import produces deterministic counts, skipped/unsupported counts and stable refusal codes.
@@ -308,15 +309,16 @@ The slice is not complete merely because code compiles. Evidence must cover:
 3. account-balance effects for expense/refund/income/transfer on asset and liability accounts;
 4. edit/delete across reconciliation boundaries, including refusal rather than guessing;
 5. recurring duplicate prevention after retry and after schedule mutation;
-6. SQLite transaction rollback on injected failure;
-7. backup wrong-passphrase, non-ASCII passphrase compatibility, truncation, tamper, oversize and unsupported-version refusals;
-8. backup/restore round-trip equality for supported records;
-9. restore rollback on injected failure;
-10. import idempotency, no historical-balance replay, unsupported/malformed-row counting, atomic accepted-batch behavior and explicit currency attribution;
-11. vault isolation from other product namespaces;
-12. erase-all-local-data removes vault/key/browser artifacts rather than merely hiding rows;
-13. English/French copy parity, both themes, narrow/wide layouts and reduced-motion behavior;
-14. browser persistence/degraded-state evidence before any browser durability claim.
+6. client operation-id idempotency for double-tap/binding/process retries;
+7. SQLite transaction rollback on injected failure;
+8. backup wrong-passphrase, non-ASCII passphrase compatibility, truncation, tamper, oversize and unsupported-version refusals;
+9. backup/restore round-trip equality for supported records;
+10. restore rollback on injected failure;
+11. import idempotency, no historical-balance replay, unsupported/malformed-row counting, atomic accepted-batch behavior and explicit currency attribution;
+12. vault isolation from other product namespaces;
+13. erase-all-local-data removes vault/key/browser artifacts rather than merely hiding rows;
+14. English/French copy parity, both themes, narrow/wide layouts and reduced-motion behavior;
+15. browser persistence/degraded-state evidence before any browser durability claim.
 
 Evidence belongs in `docs/validation/economie-slice-one.md` once implementation exists, with machine-checkable vectors where practical.
 
@@ -443,6 +445,7 @@ This plan does not decide:
 - production migration/cutover for existing users;
 - bank/provider integration;
 - cross-device sync protocol or provider;
+- whether local client operation ids become part of a future sync protocol or remain local-only idempotency evidence;
 - assistant/model provider or autonomy behavior;
 - deployment topology or public marketing claims.
 
