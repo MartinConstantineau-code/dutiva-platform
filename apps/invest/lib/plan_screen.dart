@@ -1,6 +1,6 @@
 // Your plan: steadying first (ADR-0013), then the holder's preferences,
 // the app lock and their account. The Charter and the decision log come
-// in phase 5 of the plan (docs/plans/invest-native.md). In a browser
+// in phase 5 of the plan (docs/archive/plans/invest-native.md). In a browser
 // that can install the web app, Your plan offers it (ADR-0008).
 
 import 'package:dutiva_design/frame.dart';

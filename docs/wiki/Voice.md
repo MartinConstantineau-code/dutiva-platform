@@ -23,9 +23,9 @@ Back to [Home](Home.md). Talking with Mira in Wellness: dictation into
 the app's writing fields, her replies read aloud, the voice call, and
 the video call (her illustrated figure, lip-synced; [the
 plan](../plans/mira-avatar.md), release C1).
-[ADR-0003](../adr/0003-voice-processing.md) decides where speech is
+[ADR-0047](../adr/0047-ai-speech-autonomy.md) decides where speech is
 processed; [the plan](../plans/mira-voice.md) holds the founder's five
-decisions. [ADR-0004](../adr/0004-voice-sources.md) (proposed) consolidates the
+decisions. [ADR-0047](../adr/0047-ai-speech-autonomy.md) consolidates the
 speaking contract and individually approved amendments. The founder's
 November 21 decision selected local June (Pocket TTS), not deployment
 of a June voice server. The server speak interface is implemented but
@@ -68,7 +68,7 @@ advertise transcription or legacy speech without its configured key. Permit
 issuance uses the same validated provider configuration as consumption, so
 an unusable provider produces no permit.
 
-Speaking follows [ADR-0004](../adr/0004-voice-sources.md) (proposed).
+Speaking follows [ADR-0047](../adr/0047-ai-speech-autonomy.md).
 Wellness reports facts for the call's language (`SpeakFacts`, built in
 `Speech`: the recorded pack's voice when the pack has the language, the
 device has a player and the core's recipe check passes
@@ -173,10 +173,9 @@ her voice, getting ready, or "this phone can't run her voice smoothly
 right now". **Release builds don't carry the engine yet:** its CPU pins
 reach the whole bridge library (measured 2026-11-21: `serde_json` and the
 core's day arithmetic among them), so the engine needs a library of its
-own, loaded after the CPU check, first (ADR-0004, 2026-11-21).
+own, loaded after the CPU check, first (implementation evidence dated 2026-11-21; ADR-0047).
 
-**June in the browser** (since 2026-11-22, ADR-0004's amendment that
-day): the same engine and rules in a worker. `dutiva-speech`'s
+**June in the browser** (since 2026-11-22, within the voice direction now consolidated in ADR-0047): the same engine and rules in a worker. `dutiva-speech`'s
 `WebEngine` (feature `web-voice`) is `ptts`'s single-thread loop over
 the same model calls, stepped a few frames at a time; it shares the
 ending, track and checks (`part.rs`) and the budget gate (`gate.rs`)
@@ -333,7 +332,7 @@ emulator. arm64 device numbers remain the real test.
 | Her lips | `core/dutiva-core/src/lipsync.rs` (feature `lipsync`) | `LipsyncLine`: one sentence on her mouth, on the device voice (an estimated track run at the voice's learned pace), silent (captions at reading pace), or exact (`exact`: speech parts' tracks on the player's heard clock, `frame_heard`, each part placed on its own sentence of the line, `place_part`; Wellness's recorded and server lines); the mouth and how far the caption has got, per drawn frame ([Core](Core-Wellness.md#miras-voice)). |
 | Exact speech | `core/dutiva-core/src/speech.rs` (feature `voice`) | What every exact source (a recorded line, June on the server, later on the device) hands over: `SpeechPart`s, one per sentence (a version 1 track, 16-bit mono PCM, its sample rate, the voice), read from WAV (`read_wav`) and pulled from a `SpeechStream` fed `portal-voice`'s NDJSON answer or parts made on the device. Voices as data: `june@1` and its recipe (`recipe_problems`, `pack_voice`); `voices_match`. The wire format and its fixtures are below. |
 | How she says words | `core/dutiva-core/src/pronounce.rs`, `src/data/pronunciation.json` | `say_as`, respellings and a lexicon, in both languages; exported for the server ([below](#how-she-says-words)). |
-| The device | `packages/dutiva_voice` | `DeviceEar` (Android's recognizer), `ServerEar` (the microphone through `record`, a `Vad` to find the end of the phrase, then `transcribe`; a recorder that refuses 16 kHz, as a phone's browser may, is opened at 48 or 44.1 kHz and brought to 16 kHz by `Resampler`; a failure keeps what the platform said in `EarFailed.detail`, which the app offers under "Details" to copy and send, since the mic fails on devices we can't see. Only a microphone that can't start is `unavailable` (the mic stops being offered); a heard phrase the service didn't transcribe is `transcribe`, and one refused for want of cloud AI access is `invite-only` (ADR-0011): both keep the mic), `FallbackEar`, `DeviceVoice` (Android's `TextToSpeech`, local voices only, a Canadian voice first) and `DevicePlayer` (the PCM player, [below](#the-player)). `Voice.say(text, lang, onStart, onWord, onEnd)`: `onWord` reports each word's start from Android's `onRangeStart`. One channel, `ca.dutiva/voice`; `caps` says whether the device has a player. **In a browser** (ADR-0008) there is no channel: `src/browser_speech_web.dart` answers instead. `caps` reports a voice only when the browser has an on-device one for the language (`localService`, so her words never go to a third party's speech service), and one that can be Mira's: she is a woman, so `herVoice` (`dutiva_voice`) ranks a voice known by its name to be a woman's first ("Zira", "Samantha", "… Female"), then one whose name doesn't say, a Canadian one first within each, and never one known to be a man's ("David", "Thomas"): with only those, her words show as captions and a player wherever Web Audio exists; the browser's recognizer is never offered (it sends audio away); the ear on the device is a speech model instead ([below](#the-ear-in-a-browser)). `DeviceVoice` is `speechSynthesis`, word starts from its `boundary` events; `DevicePlayer` is Web Audio, one player for the page, lines in the order they were opened and heard time from the audio clock. Until 2026-11-21 the browser answered nothing, so every web call was captions only and the server's voice was never asked for. |
+| The device | `packages/dutiva_voice` | `DeviceEar` (Android's recognizer), `ServerEar` (the microphone through `record`, a `Vad` to find the end of the phrase, then `transcribe`; a recorder that refuses 16 kHz, as a phone's browser may, is opened at 48 or 44.1 kHz and brought to 16 kHz by `Resampler`; a failure keeps what the platform said in `EarFailed.detail`, which the app offers under "Details" to copy and send, since the mic fails on devices we can't see. Only a microphone that can't start is `unavailable` (the mic stops being offered); a heard phrase the service didn't transcribe is `transcribe`, and one refused for want of cloud AI access is `invite-only` (ADR-0049): both keep the mic), `FallbackEar`, `DeviceVoice` (Android's `TextToSpeech`, local voices only, a Canadian voice first) and `DevicePlayer` (the PCM player, [below](#the-player)). `Voice.say(text, lang, onStart, onWord, onEnd)`: `onWord` reports each word's start from Android's `onRangeStart`. One channel, `ca.dutiva/voice`; `caps` says whether the device has a player. **In a browser** (ADR-0043) there is no channel: `src/browser_speech_web.dart` answers instead. `caps` reports a voice only when the browser has an on-device one for the language (`localService`, so her words never go to a third party's speech service), and one that can be Mira's: she is a woman, so `herVoice` (`dutiva_voice`) ranks a voice known by its name to be a woman's first ("Zira", "Samantha", "… Female"), then one whose name doesn't say, a Canadian one first within each, and never one known to be a man's ("David", "Thomas"): with only those, her words show as captions and a player wherever Web Audio exists; the browser's recognizer is never offered (it sends audio away); the ear on the device is a speech model instead ([below](#the-ear-in-a-browser)). `DeviceVoice` is `speechSynthesis`, word starts from its `boundary` events; `DevicePlayer` is Web Audio, one player for the page, lines in the order they were opened and heard time from the audio clock. Until 2026-11-21 the browser answered nothing, so every web call was captions only and the server's voice was never asked for. |
 | Her figure | `packages/dutiva_mira` | `MiraFigure` (a widget whose painters draw through `MiraArtPainter`, driven by the rig: expressions, gestures, poses, views, breath, blinks, the mouth) and `MiraController`; her still art is generated by `tool/gen_mira.dart`. |
 | The app | `apps/wellness/lib/voice.dart` | `Speech` (per language: the listening route, the facts and the core's speaking plan, the ear, the platform voice and the player they give, what is being read aloud), `MicButton`, `CallController` (the machine, the ear, her voice and Mira's conversation joined; she speaks through a `MiraSpeaker`), `CallControls` and `CallStrip`. |
 | Her voice with her lips | `apps/wellness/lib/mira_speaker.dart` | `MiraSpeaker`: each sentence's source from the core (`line_source`), and a `LipsyncLine` for it: the platform voice's start, words and end, or a recorded or server line's parts through the player and its heard time, or captions; the line's frames go to every figure and the captions. A line ends when its sound does (her lips may stop first); an exact line that fails finishes in captions ([below](#exact-lines-in-the-app)). |
@@ -452,8 +451,7 @@ the app's own spacing rule.
 
 ## Safety replies: the server's mark
 
-A safety reply is never given to June or any generated voice (ADR-0004,
-decision 4). Which reply is one is the server's to say, and the mark
+A safety reply is never given to June or any generated voice (ADR-0047). Which reply is one is the server's to say, and the mark
 travels with the reply:
 
 1. **The wire.** `mira-chat`'s `delta` and `replace` events may carry
@@ -486,7 +484,7 @@ artifact. In unbuffered device/platform speech the call keeps its
 existing sentence-at-a-time behavior.
 
 The same `detectCrisis` also runs in the core now (`safety.rs`,
-ADR-0005, decision 3), a pure rule over `src/data/crisis.json` whose
+ADR-0047), a pure rule over `src/data/crisis.json` whose
 recall set is checked against the server's answers. The app asks it
 before the network, so a crisis turn never waits; online, the server's
 mark above still wins. `tool/gen_crisis.dart` exports the data for the
@@ -533,8 +531,8 @@ the next reply asks `line_source` again. A line fails when:
   for it, or the player ends it unheard.
 
 The platform voice's pace is learned only from a line it spoke, per
-language, and is left alone by an exact or silent line (ADR-0004,
-action item 2).
+language, and is left alone by an exact or silent line under the voice
+direction consolidated in ADR-0047.
 
 ## How she says words
 

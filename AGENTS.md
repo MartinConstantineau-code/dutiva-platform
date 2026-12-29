@@ -4,7 +4,7 @@ Instructions for AI coding agents working in this repository.
 
 ## What this repo is
 
-The native Dutiva platform ([ADR-0001](docs/adr/0001-native-platform.md)):
+The native Dutiva platform ([ADR-0043](docs/adr/0043-platform-public-surface.md)):
 the shared Rust core, its bindings, the shared Flutter packages, and the
 independently distributed product apps. The founder directed backend source
 consolidation on 2026-12-08: stage product-owned backends under `backends/`.
@@ -29,10 +29,11 @@ them belongs in this repository, not in the legacy source repositories.
   there is a defect.
 - `docs/adr/` holds the decisions. A change that departs from an ADR
   amends it or adds a new one.
-- `docs/backend/` is the durable backend-architecture documentation home,
-  including the target/migration package around accepted ADR-0040. It is
-  documentation, not the `backends/` implementation source; target architecture
-  is not operational truth unless and until implemented and verified.
+- `docs/architecture/` is the living target/explanatory architecture home;
+  `docs/plans/` holds active migration or research plans; `docs/operations/`
+  holds operator procedures. They are documentation, not the `backends/`
+  implementation source; target architecture is not operational truth unless
+  implemented and verified.
 - `dart run tool/check_docs.dart` guards links, the wiki index, the
   binding parity rule, documentation-system structure, and that every core
   module and error kind is documented.
@@ -40,7 +41,7 @@ them belongs in this repository, not in the legacy source repositories.
   evidence index and machine-readable register fresh.
 - `dart run tool/check_assistant.dart` keeps the assistant one product:
   every app draws the shared pieces and words every action the core can
-  propose (ADR-0034).
+  propose (ADR-0047).
 
 ## Architecture rules
 
@@ -54,27 +55,26 @@ them belongs in this repository, not in the legacy source repositories.
    never compute or write a verdict.
 4. **Memory records carry provenance, scope, consent and expiry.** A
    model-proposed memory stays a draft until the person confirms it.
-   [ADR-0034](docs/adr/0034-assistant-autonomy.md) records the narrow
-   Press memory exception, pending reconciliation with this rule; do not
-   generalize it. Vaults are per domain; nothing crosses between products
-   by default.
-5. **Dutiva provider credentials stay on the server.** On-device,
-   in-service/self-hosted and external inference are authorized under
-   [ADR-0001](docs/adr/0001-native-platform.md); Dutiva-managed external
-   calls use the product-owned gateway. [ADR-0018](docs/adr/0018-one-ai-pattern.md)
-   governs device execution and member-owned endpoints and records the
-   hosted-AI off decision. Member-owned keys follow its vault-only,
-   endpoint-bound, never-synced rules; speech has its separately
-   recorded rules in [ADR-0014](docs/adr/0014-wellness-own-voice.md).
-   The existing direct own-cloud and platform-cloud speech exceptions
-   remain a founder reconciliation item in ADR-0001; do not expand
-   them or activate hosted AI without authorization. Crisis handling
-   and the stricter context/action limits in each product ADR stand.
+   [ADR-0047](docs/adr/0047-ai-speech-autonomy.md) leaves Press memory
+   behavior an unresolved exception, not an active blanket permission; do
+   not generalize or activate it without explicit evidence and narrowing.
+   Vaults are per domain; nothing crosses between products by default.
+5. **Dutiva provider credentials stay on the server.**
+   [ADR-0047](docs/adr/0047-ai-speech-autonomy.md) governs execution modes,
+   device execution, member-owned endpoints, external inference and the
+   hosted-AI off decision; Dutiva-managed external calls use the
+   product-owned gateway. Member-owned keys follow its vault-only,
+   endpoint-bound, never-synced rules.
+   Legacy direct own-cloud and platform-cloud speech mechanisms are not
+   authorization to expand client-side credential use or activate hosted
+   AI; any activation requires explicit decision, evidence and product
+   narrowing. Crisis handling and the stricter context/action limits in
+   each product ADR stand.
 6. **Money is fixed-precision decimal**, never floating point, with one
    conversion path.
 7. **Every screen is adaptive.** Phone, tablet, a resizable laptop
    window (Googlebook OS, Chromebook, Linux desktop) and the browser, as
-   an installed web app ([ADR-0008](docs/adr/0008-web-apps.md)), are all
+   an installed web app ([ADR-0043](docs/adr/0043-platform-public-surface.md)), are all
    first-class;
    keyboard, mouse and trackpad work everywhere; nothing assumes touch.
    Android builds ship arm64-v8a and x86_64.
@@ -100,17 +100,19 @@ them belongs in this repository, not in the legacy source repositories.
    and structure, not a different palette. Check every screen on a device or emulator
    before calling it done. See the wiki's Design system page, Native feel.
 
-## Identity and cross-product data ([ADR-0002](docs/adr/0002-identity-and-cross-domain-memory.md))
+## Identity and cross-product data ([ADR-0046](docs/adr/0046-identity-privacy-security.md))
 
-- One account and Supabase project per product by default. The recorded
-  HR/Careers exception in [ADR-0026](docs/adr/0026-careers-native-app.md)
-  is not authorization for further consolidation. Shared sign-in remains
-  proposed under [ADR-0035](docs/adr/0035-sign-in-and-consolidation.md).
+- Transitional hosted products keep product-scoped accounts and backend projects. The recorded
+  HR/Careers exception in [ADR-0051](docs/adr/0051-hr-careers.md)
+  is not authorization for further consolidation. [ADR-0046](docs/adr/0046-identity-privacy-security.md)
+  is accountless/pairing first and rejects a standing central cross-product
+  identity target; any future product-specific identity provider choice
+  requires concrete need and preserves pairwise/no-consolidation safeguards.
 - Nothing joins one product's people with another's: no cross-project
   query, replication or shared service key, and no telemetry identifier
   stable across products (no shared device id or email hash).
 - No shared private keychain, session or data container between Dutiva
-  apps. [ADR-0030](docs/adr/0030-shared-model-store.md) permits a shared
+  apps. [ADR-0047](docs/adr/0047-ai-speech-autonomy.md) permits a shared
   store for pinned public model files and its minimal manifest only.
 - Memory crosses only as a member-carried copy through the OS share
   sheet, one item, shown in full and kept by the member in the receiving
@@ -202,10 +204,10 @@ workspace input keeps the full sweep. Keep the script and this list the same.
 
 ```bash
 cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
-tool/check_product_features.sh   # each product's umbrella core feature composes alone (ADR-0031)
+tool/check_product_features.sh   # each product's umbrella core feature composes alone (ADR-0043)
 cargo deny --workspace check advisories bans sources   # required dependency-security gate; a missing cargo-deny fails the environment, never passes by skipping
-cargo clippy -p dutiva-core --target wasm32-unknown-unknown --features preview -- -D warnings   # the core in the browser (ADR-0008)
-cargo clippy -p dutiva-jxl -p dutiva-core --features dutiva-core/shelf_jxl --all-targets -- -D warnings && cargo test -p dutiva-jxl -p dutiva-core --features dutiva-core/shelf_jxl   # Library's JPEG XL (ADR-0029), on Linux after tool/fetch_libjxl.sh; never skip when shelf or dutiva-jxl moved
+cargo clippy -p dutiva-core --target wasm32-unknown-unknown --features preview -- -D warnings   # the core in the browser (ADR-0043)
+cargo clippy -p dutiva-jxl -p dutiva-core --features dutiva-core/shelf_jxl --all-targets -- -D warnings && cargo test -p dutiva-jxl -p dutiva-core --features dutiva-core/shelf_jxl   # Library's JPEG XL (ADR-0055), on Linux after tool/fetch_libjxl.sh; never skip when shelf or dutiva-jxl moved
 cargo clippy -p dutiva-speech --features local-voice,dutiva-core/wellness --all-targets -- -D warnings && cargo test -p dutiva-speech --features local-voice,dutiva-core/wellness   # the on-device engine in its Wellness composition — never skip when local-voice code moved
 python3 tool/vault_snapshot_blockdevice_test.py   # disposable loop-mounted native-vault restore filesystem, disk-full and interruption regressions
 dart format --set-exit-if-changed lib test   # per app/package; width 100, set in analysis_options.yaml
@@ -249,10 +251,10 @@ dart run tool/gen_strings.dart --check
 dart run tool/gen_pronunciation.dart --check  # the core's pronunciation data, exported for the server
 dart run tool/gen_crisis.dart --check   # the core's crisis data, exported for the server (needs cargo)
 dart run tool/fr_review.dart --check  # the French review list (docs/review/french.md)
-dart run tool/check_pwa.dart   # each app's web/ stays an installable, offline web app (ADR-0008); every staged PNG starts with the PNG signature
-dart run tool/check_voice_builds.dart   # nothing of June's engine in a release/Wear/Invest build (ADR-0004)
-dart run tool/frb_pool.dart --check   # the web's worker pool starts small, after every frb codegen (ADR-0008)
-bash tool/library_browser_matrix.sh   # production-shaped release-WASM Library in Chromium, Firefox and WebKit (ADR-0008)
+dart run tool/check_pwa.dart   # each app's web/ stays an installable, offline web app (ADR-0043); every staged PNG starts with the PNG signature
+dart run tool/check_voice_builds.dart   # nothing of June's engine in a release/Wear/Invest build (ADR-0047)
+dart run tool/frb_pool.dart --check   # the web's worker pool starts small, after every frb codegen (ADR-0043)
+bash tool/library_browser_matrix.sh   # production-shaped release-WASM Library in Chromium, Firefox and WebKit (ADR-0043)
 bash tool/invest_browser_preview_matrix.sh   # debug-only Invest preview in Chromium, Firefox and WebKit, including browser-zone export evidence
 bash tool/cross_product_browser_recovery_matrix.sh   # production-shaped release-WASM confirmed browser-vault recovery, erasure-failure recovery, durable-save retry and unsupported-setup fail-closed behavior in all eight products, plus historical partial-vault handling, in Chromium, Firefox and WebKit
 bash tool/linux_native_runtime.sh   # real compiled Linux Invest/Wellness vault-key acquisition, malformed-key fail-closed behavior and missing-Secret-Service non-destructive recovery
@@ -262,12 +264,12 @@ bash tool/linux_native_runtime.sh   # real compiled Linux Invest/Wellness vault-
 
 The Flutter bridge (`packages/dutiva_bridge/rust`) and the UniFFI adapter
 (`bindings/uniffi`) expose the owning product's core surface under
-[ADR-0031](docs/adr/0031-per-product-cores.md). Each release builds only
+[ADR-0043](docs/adr/0043-platform-public-surface.md). Each release builds only
 its own product facade plus shared services; aggregate bindings are a
 check surface, not a production API. A change to the core's
 public API lands in both, in the same commit, with both sets of generated
 code regenerated (`README.md`, Commands). Neither adapter holds a rule.
-The one exception is what only a browser needs (ADR-0008: the vault's
+The one exception is what only a browser needs (ADR-0043: the vault's
 snapshot, `snapshot.rs`): it is in the Flutter bridge only, since no
 UniFFI client runs in a browser.
 

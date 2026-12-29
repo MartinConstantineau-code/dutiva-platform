@@ -1,6 +1,5 @@
 //! One assistant on this device, for every product
-//! ([ADR-0018](../../../docs/adr/0018-one-ai-pattern.md), amended
-//! 2026-11-22): Wellness's Mira and Invest's Tally work the same way.
+//! ([ADR-0047](../../../docs/adr/0047-ai-speech-autonomy.md)): Wellness's Mira and Invest's Tally work the same way.
 //!
 //! **Where the assistant thinks** is this device's choice
 //! ([`Core::assistant_brain`], one of [`BRAINS`]), never synced:
@@ -1053,7 +1052,7 @@ impl Core {
         Ok(text)
     }
 
-    /// One turn with the person's own model, streamed (ADR-0018: words show
+    /// One turn with the person's own model, streamed (ADR-0047: words show
     /// as they come, on every local mind). The events, in order: `Turn`
     /// (the turn as built, the person's words filed; a crisis turn ends
     /// there and reaches no model), then `Piece`s of the reply as the model
@@ -1146,7 +1145,7 @@ impl Core {
     }
 }
 
-// ── The assistant's chat proposals in the one queue (ADR-0034) ─────────
+// ── The assistant's chat proposals in the one queue (ADR-0047) ─────────
 
 /// A fact the assistant proposed in a conversation, to keep as a memory.
 pub const CHAT_KEEP_MEMORY: &str = "chat.keep_memory";

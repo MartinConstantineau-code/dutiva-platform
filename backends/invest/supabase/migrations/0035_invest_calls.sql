@@ -1,4 +1,4 @@
--- 0035 — calls (dutiva-platform docs/adr/0036-invest-calls.md): for the
+-- 0035 — calls (dutiva-platform docs/adr/0050-invest.md): for the
 -- holder's own book at the internal tier, each symbol's next move — buy,
 -- add, hold, wait, trim or exit — with its levels, size, account and
 -- reasons. The invest-bot sweep computes them (src/data/calls.ts) and
@@ -31,7 +31,7 @@ create table if not exists public.invest_calls (
 );
 
 comment on table public.invest_calls is
-  'Calls on the holder''s own book (internal tier only; dutiva-platform ADR-0036). Written by the invest-bot sweep; superseded rows are the history.';
+  'Calls on the holder''s own book (internal tier only; dutiva-platform ADR-0050). Written by the invest-bot sweep; superseded rows are the history.';
 
 create unique index if not exists invest_calls_live_idx
   on public.invest_calls (user_id, asset_class, symbol)

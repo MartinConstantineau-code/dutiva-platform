@@ -1,0 +1,20 @@
+# Architecture
+
+**Status:** permanent living architecture home
+**Authority:** explanatory target and adoption material. It is neither current implementation truth nor independent decision truth.
+
+## Reading order
+
+1. [Active ADRs](../adr/README.md) — controlling decision truth.
+2. [Target architecture](target.md) — explanatory unified target distilled from approved decisions.
+3. [Adoption state](adoption.md) — what has been adopted, migrated or merely approved as direction.
+4. [Backend architecture](backend/README.md) — backend target/design material.
+5. [Evidence index](evidence/README.md) — links to dated decision/validation evidence.
+6. [Wiki](../wiki/Home.md) — current implementation truth.
+
+## Rules
+
+- Do not use this area to announce implemented behavior; use the wiki for current implementation truth.
+- Do not use this area to change decisions; amend or add an ADR.
+- Keep target, adoption and evidence language distinct.
+- Link evidence rather than duplicating raw evidence here.

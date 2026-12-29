@@ -1,5 +1,5 @@
 //! The portfolio as the device sees it (Invest; phase 1 of
-//! `docs/plans/invest-native.md`): holdings marked at the last prices, the
+//! `docs/archive/plans/invest-native.md`): holdings marked at the last prices, the
 //! server's daily value of the whole book and its trend, the market index
 //! over the same days, and what changed overnight.
 //!

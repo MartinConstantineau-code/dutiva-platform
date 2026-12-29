@@ -15,7 +15,7 @@ expects?" The product answer is expectation-gap research with explicit
 evidence, assumptions and falsification — never certainty, a price
 target, fair-value claim, or a universal buy recommendation.
 
-ADR-0036 remains binding: calls are internal-tier only, the server writes
+ADR-0050 remains binding: calls are internal-tier only, the server writes
 every verdict, order proposals still wait for the holder, and external
 holders see nothing new.
 

@@ -1,5 +1,5 @@
 //! The Charter as the device sees it (Invest; phase 5 of
-//! `docs/plans/invest-native.md`): the holder's own investment policy,
+//! `docs/archive/plans/invest-native.md`): the holder's own investment policy,
 //! the server's read of it against the live portfolio, the decision log
 //! that asks "how did it go?" after an out-of-plan trade, and drop mode.
 //!

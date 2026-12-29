@@ -12,7 +12,7 @@ Back to [Home](Home.md). Two adapters expose the same core: one for the
 Flutter apps, one for native Swift and Kotlin clients. Neither holds a
 rule; each converts types and errors. Product facades still delegate
 internally to the crate-private `dutiva_core::Core` implementation seam
-during ADR-0031. In Flutter and UniFFI, every product uses a product object
+during ADR-0043. In Flutter and UniFFI, every product uses a product object
 over its owned core facade; the monolithic object is retired. Shared
 generated types remain while implementation ownership moves off `Core`.
 Stateless product helpers may be free functions in their owning product
@@ -26,7 +26,7 @@ same commit, with both sets of generated code regenerated
 ([`AGENTS.md`](../../AGENTS.md), Two binding surfaces). Neither adapter
 holds a rule. Browser-only vault snapshot/change/restore calls are the one
 exception: no UniFFI client runs in a browser, so they are Flutter-only
-([ADR-0008](../adr/0008-web-apps.md)).
+([ADR-0043](../adr/0043-platform-public-surface.md)).
 
 | Product | Flutter object | Kotlin / Swift object |
 |---|---|---|
@@ -234,7 +234,7 @@ server's mark of a safety reply, which the client passes to the call's
 `reply_delta`.
 
 **The crisis rule** crosses both bindings as free functions and plain
-data (feature `safety`, ADR-0005): `crisis_signal(text)` →
+data (feature `safety`, ADR-0047): `crisis_signal(text)` →
 `CrisisSignal` (`self_harm`, `others`), `crisis_window()` (the thread
 window, held in the data — 4 today), `thread_crisis(recent)` and
 `think_source(signal, device_ok, online)` → `ThinkSource` (`crisis`,

@@ -2,8 +2,8 @@
 
 **Status:** proposed backend-neutral protocol extraction (2026-12-27); no
 production endpoint, client migration or interactive-sync authorization.
-**Decision record:** [ADR-0040](../adr/0040-local-first-bring-your-own-cloud.md)
-**Pilot plan:** [Library pilot preparation](../backend/library-pilot-plan.md)
+**Decision record:** [ADR-0045](../adr/0045-local-first-storage-backend.md)
+**Pilot plan:** [Library pilot preparation](../plans/library-pilot.md)
 **Reference implementation:** [Library backend](../../backends/library/README.md)
 **Related format:** [Library object-only backup format `DLB1`](library-backup-format.md)
 
@@ -54,7 +54,7 @@ A profile must disclose and minimize this metadata. It must also state its
 rollback, withholding and fork behavior. `DLS1` itself requires correct server
 ordering and durable receipts but does not yet prove endpoint honesty to
 offline devices; signed transcripts or cross-device chain verification remain
-an open hardening question under ADR-0040.
+an open hardening question under ADR-0045.
 
 The member's device/core remains the only content authority. The endpoint's
 authority is limited to admission ordering, durable exact-retry receipts,

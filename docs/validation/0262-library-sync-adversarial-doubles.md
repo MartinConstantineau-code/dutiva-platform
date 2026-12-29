@@ -12,12 +12,12 @@ Status: passed — adversarial meta-evidence complete for the implemented
 double classes; rollback/fork, object resurrection and clock skew recorded as
 stated limits per the design, **not** as passes. **a conformance or
 adversarial pass is a gate for client integration, not production
-authorization** (docs/backend/library-sync-conformance.md section 8)
+authorization** (docs/architecture/backend/library-sync-conformance.md section 8)
 
 ## Scope
 
 Design section 5 of
-[library-sync-conformance.md](../backend/library-sync-conformance.md): the
+[library-sync-conformance.md](../architecture/backend/library-sync-conformance.md): the
 conformance corpus proves what correct endpoints do; this milestone proves
 the corpus and the client-visible invariants **detect incorrect behavior**,
 and that exact-retry semantics recover from transport loss. Deliverables:

@@ -4,6 +4,8 @@
 backend source (as of 2026-12-26); hosted production verification remains
 separate because Library has no hosted project yet.
 
+**Decision frame:** [ADR-0055](../adr/0055-library.md) is the current Library decision record. Detailed references below to archived ADR-0028/ADR-0029 decision numbers are format provenance, not independent current decision truth.
+
 Library's on-disk and on-server formats: `shelf@1` (ADR-0028, decision 2,
 built in `core/dutiva-core/src/shelf_crypt.rs`) and `shelf@2` (ADR-0029,
 accepted 2026-11-24; built in `shelf_pack.rs`, every new item written in

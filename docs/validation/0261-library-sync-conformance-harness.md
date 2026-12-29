@@ -11,7 +11,7 @@ Date: 2026-12-28
 Status: **superseded in part on merge (2026-12-28)** — see the note below;
 first-increment black-box conformance evidence passing as recorded.
 **a conformance pass is a gate for client integration, not production
-authorization** (docs/backend/library-sync-conformance.md section 8)
+authorization** (docs/architecture/backend/library-sync-conformance.md section 8)
 
 > **Merger note (same day).** A parallel session implemented a much broader
 > harness on `main` — a 26-case runner covering upload sessions,
@@ -58,10 +58,10 @@ authorization** (docs/backend/library-sync-conformance.md section 8)
 
 ## Scope
 
-Milestone 3 of the [Library pilot plan](../backend/library-pilot-plan.md):
+Milestone 3 of the [Library pilot plan](../plans/library-pilot.md):
 turn the reference-specific Library tests into a portable conformance suite,
 per the design in
-[library-sync-conformance.md](../backend/library-sync-conformance.md). This
+[library-sync-conformance.md](../architecture/backend/library-sync-conformance.md). This
 record covers the first implemented increment:
 
 - `tool/library_sync_reference_fixture.py` — the host-only disposable

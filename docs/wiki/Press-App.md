@@ -2,9 +2,9 @@
 
 Back to [Home](Home.md). Dutiva Press's Flutter app (`apps/press`,
 package `dutiva_press`), the native Press product of
-[ADR-0022](../adr/0022-press-native.md): phone first, a rail on wide
+[ADR-0052](../adr/0052-press.md): phone first, a rail on wide
 windows, and the same app installed from the browser
-([ADR-0008](../adr/0008-web-apps.md)). Self-serve for any organization.
+([ADR-0043](../adr/0043-platform-public-surface.md)). Self-serve for any organization.
 It reads and writes the desk through the core's `press_workspace`
 feature (`press.rs` and `press_desk.rs`); every rule is the core's, and the app shows its
 refusal codes in words (`PressRules.codes`).
@@ -24,7 +24,7 @@ set says so.
 - **Five destinations**: Desk, Plan, Studio, Media, Signal. A bottom bar
   on phones (the Cupertino tab bar on iOS), a navigation rail on wide
   windows; each tab keeps its own stack. **Paige** opens from the button
-  at the top of every page (ADR-0022, decision 5 as amended), in the
+  at the top of every page (ADR-0052), in the
   tab's own stack.
 - **On a computer**: each place has an address and a tab title
   (`/app/plan`, Settings at `/app/settings`); the rail carries the mark at the
@@ -108,7 +108,7 @@ set says so.
   in the reader's language with Open, and its press contact email
   (owners and admins set it; others read it). A release in the
   newsroom offers "Open it in the newsroom". The newsroom itself is
-  rendered by `backends/press/newsroom` (ADR-0022, decision 6); its
+  rendered by `backends/press/newsroom` (ADR-0052); its
   stored press-kit files are served by the public, row-checked
   `press-file` function, never by a public storage bucket.
 - **Settings**: switch organization; the organization's own website,
@@ -151,7 +151,7 @@ never sends, posts or publishes for anyone.
 
 ## Paige's suggestions on the device
 
-[ADR-0034](../adr/0034-assistant-autonomy.md), step 5; `assistant.dart`
+[ADR-0047](../adr/0047-ai-speech-autonomy.md); `assistant.dart`
 over the shared screens of `dutiva_assistant`, the core's `agent.rs` and
 `press_desk.rs` (see [Core](Core-Assistant-Autonomy.md#the-assistants-autonomy)). Once the
 desk has a record, the Desk asks once how much Paige should do (not in
@@ -201,6 +201,6 @@ variant; the launch screen is the shared light or dark page with the app's
 mark. iOS carries the same mark and launch screen. Under the assistant's settings, "Sync while the
 app is closed" schedules the look about once an hour on Android and through BGTaskScheduler on iOS, which chooses when it runs (synced first), and "Tell me
 when a suggestion waits" a quiet notification, never what it is
-(`lib/background_look.dart`, `dutiva_notice`; [ADR-0034](../adr/0034-assistant-autonomy.md)).
+(`lib/background_look.dart`, `dutiva_notice`; [ADR-0047](../adr/0047-ai-speech-autonomy.md)).
 Off by default. Press's backend project is live; a server-backed closed
 look still needs an end-to-end signed-in device run.

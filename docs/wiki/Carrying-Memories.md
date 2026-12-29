@@ -1,7 +1,7 @@
 # Carrying a memory between apps
 
 Dutiva's apps are separate products: separate accounts, servers, vaults
-and looks ([ADR-0002](../adr/0002-identity-and-cross-domain-memory.md)).
+and looks ([ADR-0046](../adr/0046-identity-privacy-security.md)).
 What makes them one family is that a member can carry their own words
 from one to another, one memory at a time, by their own hand, and that
 it feels the same in every app. This page is how that works.

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "status": "active",
-  "design": "docs/backend/library-sync-conformance.md section 5",
+  "design": "docs/architecture/backend/library-sync-conformance.md section 5",
   "description": "Expected-outcome matrix for adversarial doubles. The contract per rigged arrangement: the corpus must go red (corpusMustDetect), specific anchor cases must fail because their assertions structurally observe the violation (anchorDetections), and no failure may be a harness error — violations must surface as state/refusal mismatches or transport uncertainty, never as broken test machinery. Cases not listed as anchors are unconstrained individually: whether a given case observes the violation can depend on incidental row counts and case ordering, so the report records their outcomes as evidence without enforcement.",
   "misordering": {
     "reverse-feed-rows": {

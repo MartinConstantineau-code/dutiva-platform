@@ -1,5 +1,5 @@
 //! Trades as the device sees them (Invest; phase 3 of
-//! `docs/plans/invest-native.md`): every order from draft to done and how
+//! `docs/archive/plans/invest-native.md`): every order from draft to done and how
 //! it went through, the watchlist, recurring contributions, and "what if
 //! prices moved?".
 //!

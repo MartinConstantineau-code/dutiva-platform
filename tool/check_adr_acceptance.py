@@ -16,6 +16,17 @@ OUTCOMES = {
 }
 
 
+def current_source_path(root, source):
+    path = root / source
+    if path.is_file():
+        return path
+    if source.startswith('docs/adr/'):
+        archived = root / 'docs/archive/adr' / Path(source).name
+        if archived.is_file():
+            return archived
+    return path
+
+
 def audit(matrix, root=None):
     body = matrix.read_text(encoding='utf-8')
     errors, seen, sources = [], set(), {}
@@ -32,7 +43,7 @@ def audit(matrix, root=None):
         if key in seen:
             errors.append(f'Duplicate: {key}')
         seen.add(key)
-        if n != link_n or not source.startswith(f'docs/adr/{adr}-') or link != f'../adr/{Path(source).name}':
+        if n != link_n or not source.startswith(f'docs/adr/{adr}-') or link != f'../archive/adr/{Path(source).name}':
             errors.append(f'Source link mismatch: {key}')
         binding, outcome = cells[1], OUTCOMES.get(cells[8])
         bindings[binding] += 1
@@ -44,7 +55,7 @@ def audit(matrix, root=None):
                 errors.append(f'Binding/result mismatch: {key}')
         if root is not None:
             if source not in sources:
-                path = root / source
+                path = current_source_path(root, source)
                 sources[source] = path.read_text(encoding='utf-8').splitlines() if path.is_file() else []
             lines = sources[source]
             if not 0 < int(n) <= len(lines) or excerpt.replace(r'\|', '|').strip() not in lines[int(n)-1].strip():

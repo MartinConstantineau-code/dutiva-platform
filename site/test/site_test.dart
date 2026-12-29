@@ -172,8 +172,8 @@ void main() {
         mainText(fileFor(l.french ? '/fr' : '/')),
         contains(
           const Msg(
-            'The direction: one sign-in, one store.',
-            'La direction : une connexion, un registre.',
+            'The direction: separate sign-ins, connected only by choice.',
+            'La direction : des connexions distinctes, reliées seulement si vous le choisissez.',
           ).of(l),
         ),
       );

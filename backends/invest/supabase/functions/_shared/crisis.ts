@@ -2,7 +2,7 @@
  * Crisis lexicon — the server's half of the core's crisis data, the same
  * matcher Wellness runs, here for Tally (invest-ai `chat`): a crisis turn
  * gets fixed words and the 9-8-8 route and is never sent to a model
- * (dutiva-platform docs/plans/invest-native.md, phase 4). The native app
+ * (dutiva-platform docs/archive/plans/invest-native.md, phase 4). The native app
  * runs the core's own `crisis_signal` before a message leaves the
  * device; this is the server agreeing with it.
  *

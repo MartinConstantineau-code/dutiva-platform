@@ -1,6 +1,6 @@
 # Historical decision and implementation record: ADR-0034
 
-Preserved from the merged [baseline ADR](https://gitlab.com/martin.constantineau/dutiva-platform/-/blob/8a748e80f9498782a2a2fd7df6dd33d7efb47212/docs/adr/0034-assistant-autonomy.md). The current [ADR-0034](../adr/0034-assistant-autonomy.md) governs; this historical record is not a competing source of current requirements. Relative ADR links were adjusted for the new directory.
+Preserved from the merged [baseline ADR](https://gitlab.com/martin.constantineau/dutiva-platform/-/blob/8a748e80f9498782a2a2fd7df6dd33d7efb47212/docs/adr/0034-assistant-autonomy.md). The current [ADR-0034](../archive/adr/0034-assistant-autonomy.md) governs; this historical record is not a competing source of current requirements. Relative ADR links were adjusted for the new directory.
 
 # ADR-0034: How much each assistant may do, chosen by the person
 
@@ -18,9 +18,9 @@ amendment below.
 Invest's Tally, Wellness's Mira, Press's Paige, Ops's Helm, Sentinel's
 Vigil, Library's Alma), `core/dutiva-core`, both binding surfaces, every
 app's settings.
-**Builds on:** [ADR-0018](../adr/0018-one-ai-pattern.md) (one AI pattern:
+**Builds on:** [ADR-0018](../archive/adr/0018-one-ai-pattern.md) (one AI pattern:
 `dutiva`, `device` or `own`; the core builds every turn; safety before
-any model), [ADR-0002](../adr/0002-identity-and-cross-domain-memory.md)
+any model), [ADR-0002](../archive/adr/0002-identity-and-cross-domain-memory.md)
 (nothing crosses between products), AGENTS.md's architecture rules 1, 3
 and 4 (the core holds the rules; the server writes verdicts; a
 model-proposed memory stays a draft until the person confirms it).
