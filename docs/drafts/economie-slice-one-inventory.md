@@ -225,7 +225,8 @@ Implementation constraints:
 6. Fractional cents are invalid, never rounded.
 7. Backup validation is stricter than stored-payload migration: `LocalBackupPayloadValidator` re-encodes each supported live payload and rejects noncanonical shape, including unexpected keys. Slice one should therefore make unknown-key/noncanonical financial records ineligible for import rather than treating them as forward-compatible. Unknown fields inside the older stored-payload migration path are a separate hash-preservation behavior, not importer permission. Whether one bad record quarantines only that record or fails the entire legacy import is governed by the preview/admission policy above.
 8. Tombstones in local backups are part of the source snapshot. Slice one should not import tombstones as live records and must not use them to delete rows already imported into Économie; count them in evidence. Restoring deletion lineage is not meaningful without sync, and merge-only import is not synchronization.
-9. `local_mutations` are explicitly derived on restore in KindBudget's own format. Économie slice one has no sync outbox to reconstruct, so mutation lineage must not be represented as sync evidence.
+9. Direct database migration is not the slice-one path. KindBudget's local database is app-private and protected by an Android Keystore-wrapped random database passphrase; Économie neither can nor should read another app's sandbox. The member-visible encrypted backup file is therefore the only portable migration artifact, which means import UX must explain that the member first exports a current backup from KindBudget.
+10. `local_mutations` are explicitly derived on restore in KindBudget's own format. Économie slice one has no sync outbox to reconstruct, so mutation lineage must not be represented as sync evidence.
 
 ## 6. Platform integration constraints discovered
 
