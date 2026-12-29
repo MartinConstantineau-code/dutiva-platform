@@ -387,6 +387,7 @@ Design constraints:
 - calendar-sensitive inputs explicitly carry an IANA timezone or equivalent client-supplied timezone descriptor. Transactions can remain UTC epoch milliseconds, but recurring due dates should be civil local dates rather than instants; month boundaries, “today”, period keys and recurrence advancement must not depend on hidden ambient test/runtime timezone state;
 - all list/query APIs need bounded paging before large histories exist;
 - mutating methods use SQLite transactions internally and return stable ids/reports;
+- writes must be serialized inside the core/store layer. Flutter may call methods concurrently, but Économie must not depend on UI ordering or expose `SQLITE_BUSY` as a normal member-facing failure;
 - member-initiated mutations need idempotent client operation ids even before sync exists. A double-tap, binding retry or process retry must not create a second transaction/account/category/rule. Replaying the same operation id with the same canonical payload returns the original result; the same id with different payload refuses rather than overwriting;
 - no sign-in, sync, server verdict or assistant methods appear on this facade;
 - PATCH-style inputs need explicit presence semantics so “clear a note” is distinct from “leave unchanged”;
