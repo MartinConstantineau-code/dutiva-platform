@@ -74,7 +74,7 @@ The first slice includes only these member-visible capabilities:
 
 4. **Transactions**
    - expense, refund, income and transfer entries;
-   - exact positive amount, currency, category where applicable, optional account, optional note, member-intended civil date plus exact occurred-at instant, and calm mood tag;
+   - exact positive amount, currency, category where applicable, optional account, optional note, and member-intended civil date plus exact occurred-at instant; mood input is excluded unless separately promoted from import-provenance preservation;
    - transfer linkage without duplicate independent rows;
    - edit and delete behavior that reverses only known exact account effects;
    - no inferred legacy account effect except through an explicit reviewed import rule.
