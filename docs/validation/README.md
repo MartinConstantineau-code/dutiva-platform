@@ -28,7 +28,7 @@ of the same metadata.
 
 ## Metadata coverage
 
-- 11 of 286 records carry explicit `evidence-metadata` blocks.
+- 14 of 294 records carry explicit `evidence-metadata` blocks.
 - Older records remain indexed with inferred date/product/environment signals so
   they are machine-discoverable without pretending the inference is proof.
 
@@ -316,9 +316,17 @@ of the same metadata.
 | [backend-cutover-verification.md](backend-cutover-verification.md) | Backend import verification and cutover gates (2026-12-08) | backend consolidation | 2026-12-08 | production | passed | hr, careers, invest, wellness, press, ops, sentinel |
 | [backend-monorepo-consolidation.md](backend-monorepo-consolidation.md) | Backend source consolidation — implementation decision and cutover checklist | backend consolidation | 2026-12-08 | unspecified | see-record | library |
 | [backend-no-ci-verification.md](backend-no-ci-verification.md) | No-CI backend verification — 2026-12-08 | backend consolidation | 2026-12-15 | local | passed | hr, careers, invest, wellness, press, ops, sentinel, library |
+| [be03-server-language-comparison.md](be03-server-language-comparison.md) | BE-03 server-language evidence report | review/history | 2026-12-29 | disposable | see-record | — |
 | [brand-editorial-refinement.md](brand-editorial-refinement.md) | Brand and editorial refinement — December 2026 | review/history | 2026-12-23 | unspecified | see-record | — |
 | [cloud-off-review.md](cloud-off-review.md) | Cloud-off review: server calls that still reach outside | review/history | 2026-11-28 | unspecified | see-record | wellness |
+| [cost-audit-2026-12-28.md](cost-audit-2026-12-28.md) | Cost audit — 2026-12-28 | review/history | 2026-12-28 | unspecified | see-record | — |
+| [documentation-migration-cleanup.md](documentation-migration-cleanup.md) | Documentation migration and cleanup evidence | review/history | 2026-12-29 | local | see-record | — |
 | [implementation-log.md](implementation-log.md) | Implementation log | implementation history | 2026-12-26 | unspecified | informational | hr, careers, invest, wellness, press, ops, sentinel, library |
+| [library-pilot-inventory.md](library-pilot-inventory.md) | Library pilot hosted-capability inventory | review/history | 2026-12-27 | local | see-record | library |
+| [library-provider-evidence.md](library-provider-evidence.md) | Library object-provider evidence and first-validation decision support | review/history | 2026-12-27 | local | see-record | library |
+| [library-sync-alternatives.md](library-sync-alternatives.md) | Library synchronization alternatives evaluation | review/history | 2026-12-27 | disposable | see-record | library |
 | [personal-ai-reuse-review.md](personal-ai-reuse-review.md) | Personal AI reuse review — 2026-12-08 | review/history | 2026-12-08 | unspecified | see-record | hr |
 | [personal-app-source-import.md](personal-app-source-import.md) | Validation: personal app source import | review/history | 2026-12-27 | local | informational | — |
+| [phase0-managed-backend-inventory.md](phase0-managed-backend-inventory.md) | Phase 0 managed-backend capability and verdict inventory | review/history | 2026-12-27 | unspecified | see-record | hr |
+| [sec02-identity-provider-comparison.md](sec02-identity-provider-comparison.md) | SEC-02 identity-provider evidence report | review/history | 2026-12-29 | local | see-record | — |
 | [site-deploy-2026-12-23.md](site-deploy-2026-12-23.md) | Surgical site deployment — 2026-12-23 (verification record) | deployment evidence | 2026-12-26 | production | passed | hr, careers, invest, wellness, press, ops, sentinel, library |

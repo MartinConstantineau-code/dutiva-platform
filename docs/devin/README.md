@@ -10,11 +10,11 @@ This directory separates reusable session rules from historical task briefs.
 - [supabase-conventions.md](supabase-conventions.md) — conventions for the
   current Supabase compatibility backends under `backends/`. Its scope is
   compatibility-backend work only, not the post-Supabase target direction
-  accepted in ADR-0040.
+  accepted in ADR-0045.
 
 ## Historical briefs
 
-[archive/](archive/) contains the point-in-time task prompts written before
+[archive/](archive) contains the point-in-time task prompts written before
 the backend-source consolidation. They are evidence of how the work was
 decomposed, not current operational instructions. Do not paste them into a
 new session without checking every repository, backend, deployment and

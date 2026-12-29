@@ -17,9 +17,9 @@ Back to [Home](Home.md). Dutiva Invest's Flutter app (`apps/invest`,
 package `dutiva_invest`, application id `ca.dutiva.invest`). It runs on
 iOS, Android (also the Googlebook OS and Chromebook build) and Linux.
 It is being redesigned to reach the web app's features
-([plan](../plans/invest-native.md)); phases 0 and 1 are built: five tabs (Today,
+([plan](../archive/plans/invest-native.md)); phases 0 and 1 are built: five tabs (Today,
 Portfolio, Check-ups, Tally, Your plan), the money check-in and the
-steadying settings ([ADR-0013](../adr/0013-invest-steadying.md)), the
+steadying settings ([ADR-0050](../adr/0050-invest.md)), the
 portfolio's value, trend and holdings and what changed overnight, and,
 from before, sign-in, accounts, totals, recording cash, cancelling,
 memories and sync.
@@ -36,14 +36,14 @@ Detailed split pages:
 | `lib/core_port.dart` | `CorePort`, the app's whole view of the core, and `RustCore`, the real one. |
 | `lib/book.dart` | `Book`, the one `ChangeNotifier` every screen reads. |
 | `lib/home_shell.dart` | The signed-in app: Today, Portfolio, Check-ups, Tally and Your plan, as a bottom bar (Cupertino on iOS) or a rail on wide windows, each tab with its own stack. Tally's tab carries the count waiting for the holder unless counts are hidden. |
-| `lib/assistant.dart` | Tally's suggestions in Invest's words (`investLook`) for the shared screens of `dutiva_assistant` (ADR-0034): an approved reminder opens Check-ups or the Charter, an approved draft sale opens Trades. |
+| `lib/assistant.dart` | Tally's suggestions in Invest's words (`investLook`) for the shared screens of `dutiva_assistant` (ADR-0047): an approved reminder opens Check-ups or the Charter, an approved draft sale opens Trades. |
 | `lib/today_screen.dart` | Today: the money check-in ("How do you feel about money today?") and its answer, the one next step and one check-up question at a time inside the day's budget, then the portfolio's value, what changed overnight and the reference cards; focus mode keeps the tab to what needs an answer. |
 | `lib/portfolio_view.dart` | The portfolio as both tabs draw it: Today's value card, Portfolio's top (value, against what was paid, cash apart, the trend with the index in words), the self-contained holding cards and their density-controlled detail, what changed overnight, and the trend chart. |
 | `lib/amounts.dart` | `shownMoney`: an amount, or "Amount hidden" when the core says to hide amounts today. Every amount on Today and in Portfolio goes through it. |
 | `lib/your_data.dart` | Your data on Your plan: a copy of everything handed to the share sheet as a dated JSON file, and erasing the account after the platform's question. |
 | `lib/charter_builder.dart` | Writing the Charter: the ten articles (a list on phones, beside the article on wide windows), each article's fields bound to the core's draft by path, the figures under them, what each part becomes, what is left (`lintLine`), and Tally's interview on an article. |
 | `lib/charter_screen.dart` | The Charter: its state, drop lines, rules, the annual review, a waiting risk edit, signing a draft and the decision log; Your plan's `CharterCard` and Today's `DropCard`. |
-| `lib/tally_thinks.dart` | Where Tally thinks: the shared screen (`dutiva_device_ai`'s `WhereItThinks`) in Invest's words, over the book (ADR-0015, ADR-0018). |
+| `lib/tally_thinks.dart` | Where Tally thinks: the shared screen (`dutiva_device_ai`'s `WhereItThinks`) in Invest's words, over the book (ADR-0047 and ADR-0050). |
 | `lib/tally_screen.dart` | Tally: the review inbox and memories, conversations, a conversation with the composer (reactions, undo, proposals), the crisis card (`CrisisCard`), and the inbox to accept or dismiss proposals. |
 | `lib/idea_details.dart` | Curated detail rows for idea and extraction cards, including expectation inputs, the rough price-implied shadow and dated evidence inputs. |
 | `lib/calibration_report.dart` | The internal Calls screen's expectation-calibration inspection card: it renders the server's opaque research-only report envelope bilingually and never recomputes or activates it. |
@@ -153,7 +153,7 @@ app returns to the foreground, and every 15 minutes while open.
 
 ## Tally's suggestions
 
-[ADR-0034](../adr/0034-assistant-autonomy.md); the core's `agent.rs` and
+[ADR-0047](../adr/0047-ai-speech-autonomy.md); the core's `agent.rs` and
 `trades.rs` (see [Core](Core-Assistant-Autonomy.md#the-assistants-autonomy)). Once there is
 a portfolio, Today asks once how much Tally should do (never in drop
 mode, nor in the preview). At "Do the legwork for me" Tally prepares, on
@@ -222,8 +222,8 @@ It is for demos and device checks; nothing persists.
 ## On the web
 
 The same app in the browser, an installable progressive web app
-([ADR-0008](../adr/0008-web-apps.md)); it replaces the Invest repo's
-web app once the plan's phases reach parity (phase 6, [plan](../plans/invest-native.md)).
+([ADR-0043](../adr/0043-platform-public-surface.md)); it replaces the Invest repo's
+web app once the plan's phases reach parity (phase 6, [plan](../archive/plans/invest-native.md)).
 Until then it is built and checked, not served.
 
 - **`web/`** is Wellness's shell with Invest's names: the manifest
@@ -244,7 +244,7 @@ Until then it is built and checked, not served.
   vault makes one best-effort final save (up to 750 ms), then saves
   nothing more and reloads to wait. If the vault itself cannot open, the startup
   error offers the confirmed "Start fresh on this device" recovery above.
-- **Passkey vault preview** ([ADR-0032](../adr/0032-web-vault-key-on-the-passkey.md)).
+- **Passkey vault preview** ([ADR-0046](../adr/0046-identity-privacy-security.md)).
   On a test origin, Invest can use two successful passkey unlocks to
   change the wrapping of the vault's existing key. The encrypted
   portfolio stays in place. Once the key is protected by the passkey,

@@ -3,7 +3,7 @@
 **Status:** Engineering reference contracts plus an inert backend authority
 boundary, not a released managed-protection capability. Platform MR !146 was
 the original foundation; canonical decision
-[ADR-0037](../adr/0037-sentinel-managed-protection.md). See the
+[ADR-0037](../archive/adr/0037-sentinel-managed-protection.md). See the
 [validation history](0037-sentinel-management-foundation.md). Do not enable
 managed execution from this boundary.
 

@@ -1,5 +1,7 @@
 # Backend: Library
 
+**Decision frame:** [ADR-0055](../adr/0055-library.md) is the current Library decision record. References below to archived ADR-0028/ADR-0029 describe historical implementation provenance or exact legacy format behavior, not independent current decision truth.
+
 ## Contents
 
 - [Library's local hosted ciphertext path](#librarys-local-hosted-ciphertext-path)

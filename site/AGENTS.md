@@ -9,7 +9,7 @@ The Dutiva marketing site (dutiva.ca): static pages presenting every
 Dutiva product, and HR's public pages (legal hub and policies, help,
 guides, blog, FAQ, about, pricing, templates, known limitations,
 changelog, comparisons), built by a small Dart generator into `public/`.
-Decided in the platform's ADR-0025, moved here by ADR-0027. Each app is on
+The site and hosting decisions are now consolidated in the platform's ADR-0043. Each app is on
 its own subdomain at `/app` (`hr.`, `careers.`, `invest.`, `wellness.`).
 Every app is in development (the founder, 2026-11-29), and the pages are
 written to stay true when one launches: an app's status lives only in its
@@ -30,7 +30,7 @@ save to the organization's account; Library keeps files on the device). Write
 the words around them so they read the same either way: no "today", "early
 build" or "coming" in prose; flip `stage` to `Stage.live` and nothing else
 needs editing. Plans and bundles not on sale yet carry **Early preview**
-(`earlyPreview`, ADR-0033), which is about the price, not the app — on the
+(`earlyPreview`, ADR-0048), which is about the price, not the app — on the
 bundles table it is said once in the section's heading, not on every row
 (the founder, 2026-12-23).
 
@@ -38,7 +38,7 @@ bundles table it is said once in the section's heading, not on every row
 
 **What's new** (`/whats-new`, `lib/pages/changes.dart`) is every app's dated log for people: add each change a person can see or use at the top, in plain words, with the apps it touches, and never rewrite a published entry. The security and trust page says only what is so; each app's band links to it.
 
-**Editorial product previews** (`lib/pages/product_previews.dart`) open all ten product pages and the founder-approved corporate home is text-led and value-first, with ten peer product cards and a prominent Personal section. The shared identity/store is a target, not a live claim; use explicit direction wording until the architecture gates pass. Use static semantic HTML with bilingual, fictional example data; never misrepresent an illustration as live app output. The two audience pages may retain inline SVG drawings (`mockPair`). One cached stylesheet has a 58 KB budget (`test/site_test.dart`), increased for the distinct responsive previews. Preserve the complete plan and feature comparison matrices in both languages.
+**Editorial product previews** (`lib/pages/product_previews.dart`) open all ten product pages and the founder-approved corporate home is text-led and value-first, with ten peer product cards and a prominent Personal section. The shared-store/local-first direction is a target, not a live claim; use explicit direction wording until the architecture gates pass. Do not claim a central cross-product identity or one sign-in. Use static semantic HTML with bilingual, fictional example data; never misrepresent an illustration as live app output. The two audience pages may retain inline SVG drawings (`mockPair`). One cached stylesheet has a 58 KB budget (`test/site_test.dart`), increased for the distinct responsive previews. Preserve the complete plan and feature comparison matrices in both languages.
 
 ## Structure
 
@@ -70,12 +70,12 @@ its band, never in the footer.
    repositories remain frontend/content inputs even though their backend
    source has moved to this repository's `backends/` tree. Where an
    accepted platform ADR is newer than a fact sheet, the ADR wins (Wellness
-   access, ADR-0011; Press, Ops and Sentinel self-serve, ADR-0022 to 0024).
+   access, ADR-0049; Press, Ops and Sentinel self-serve, ADR-0052 through ADR-0054).
    Claim only what is built; a product in development speaks in the future
    tense, with no date and no price. `test/site_test.dart` holds each
    page's required lines and forbidden words; add to it when a fact sheet
    adds one.
-   **Prices** live in `lib/pricing.dart` (ADR-0033) with a switch per app,
+   **Prices** live in `lib/pricing.dart` (ADR-0048) with a switch per app,
    `pricesLive`: an app's prices show only once it is switched on, and the
    tests hold that no other app's price appears anywhere. Since 2026-11-26
    every app and the bundles are on, each plan and bundle marked **Early
@@ -100,28 +100,28 @@ its band, never in the footer.
    font.
 5. **Design tokens, not literals.** Colours, radii, sizes and spacing come
    from `assets/tokens.css`, generated from the platform's shared base
-   (`packages/dutiva_design/tokens/dutiva.json`, ADR-0017), read
+   (`packages/dutiva_design/tokens/dutiva.json`, ADR-0044), read
    directly. Rerun `dart run tool/gen_tokens.dart`; never edit it by hand.
    Both themes (light and dark) follow the visitor's system setting; check
    both, and phone and laptop widths.
 6. **Fast.** No JavaScript beyond the theme switch, one stylesheet, locally served subset fonts (Lora for calm product titles; Manrope regular and bold for the corporate home), hashed assets cached forever.
    The tests hold the size budget.
 7. **Nothing joins one product's people with another's** (the platform's
-   ADR-0002): this site links to each app; it never signs anyone in or
+   ADR-0046): this site links to each app; it never signs anyone in or
    shares anything between products.
 8. **HR's carried pages are data.** `content/hr/*.json` comes from the
    HR repo's own modules through `tool/import_hr/import_hr.mjs` (run it
    again, never edit the JSON by hand); `lib/hr_pages.dart` renders it.
    A line a newer ADR overrides goes in the script's `FIXES`, with its
    ADR. HR's contact, status, jurisdiction tool and job board are built
-   here (`lib/pages/support.dart`; ADR-0027, Amended 2026-11-26) with no
+   here (`lib/pages/support.dart`; ADR-0043) with no
    form and no script: contact is addresses, status is what the team
    reports (update `statusAsOf` with it), and the tool is two questions
    answered by links. Signing, the demo and the job board's postings stay
    on HR's React build; `redirects.json` lists the old doors for the
    hosting config.
 9. **No demo inside any app.** A product demo may live here, outside the
-   apps (ADR-0019, decision 5); none exists yet.
+   apps (ADR-0043); none exists yet.
 
 ## Before committing
 
@@ -152,11 +152,11 @@ commit it with the change that caused it.
 The founder approved the ecosystem landing and Personal as a first-class
 scope, then directed the editorial repositioning the same day: the brand
 promise is **Everything that matters, in good order.** / **L’essentiel,
-en bon ordre.** — the value; the shared store, one sign-in and the rest
-of the architecture are its evidence, worded as direction, never as the
-promise itself. The current production copy must qualify future-state
-claims until ADR-0002 / ADR-0035 and the implementation support a shared
-store, one identity and the promised access/sync/output behavior. The
+en bon ordre.** — the value; the shared store and the rest of the architecture are its evidence, worded
+as direction, never as the promise itself. The current production copy must
+qualify future-state claims until ADR-0046 and the implementation support
+the promised access/sync/output behavior. A central cross-product identity
+or one-sign-in claim is not approved direction. The
 product cards carry the canonical names of docs/brand/product-names.md
 (Ops, never a hybrid); keep every current route. Every page that shows
 the apps uses a single compact shared development notice derived from the

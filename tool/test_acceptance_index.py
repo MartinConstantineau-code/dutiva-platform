@@ -6,6 +6,7 @@ from pathlib import Path
 import tempfile
 import unittest
 from check_acceptance_index import RANGES, compare_index
+from check_adr_acceptance import audit, current_source_path
 
 
 class TestCoverage(unittest.TestCase):
@@ -107,6 +108,41 @@ class TestCoverage(unittest.TestCase):
         data['schema_version'] = 2
         self.save(1, 12, data)
         self.assert_error('invalid index')
+
+
+class TestArchivedSourceResolution(unittest.TestCase):
+    def matrix_row(self, link):
+        row = (
+            '| ADR-0001-L5 — [docs/adr/0001-test.md#L5]('
+            + link
+            + '): test | binding | all products | core | evidence | tests | env | commits | PASS in cited local/disposable suites | none |\n'
+        )
+        return (
+            row
+            + '\n| Binding classification | Count |\n|---|---|\n| binding | 1 |\n'
+            + '\n| Verification outcome | Count |\n|---|---|\n| verified_local_synthetic | 1 |\n'
+        )
+
+    def test_logical_baseline_source_resolves_to_archive(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            archived = root / 'docs/archive/adr'
+            archived.mkdir(parents=True)
+            (archived / '0001-test.md').write_text('one\ntwo\nthree\nfour\ntest\n')
+            self.assertEqual(current_source_path(root, 'docs/adr/0001-test.md'), archived / '0001-test.md')
+            matrix = root / 'matrix.md'
+            matrix.write_text(self.matrix_row('../archive/adr/0001-test.md'))
+            self.assertTrue(audit(matrix, root))
+
+    def test_unarchived_hyperlink_target_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            archived = root / 'docs/archive/adr'
+            archived.mkdir(parents=True)
+            (archived / '0001-test.md').write_text('one\ntwo\nthree\nfour\ntest\n')
+            matrix = root / 'matrix.md'
+            matrix.write_text(self.matrix_row('../adr/0001-test.md'))
+            self.assertFalse(audit(matrix, root))
 
 
 if __name__ == '__main__':

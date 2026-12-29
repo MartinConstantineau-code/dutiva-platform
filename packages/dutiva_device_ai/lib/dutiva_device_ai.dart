@@ -1,13 +1,13 @@
 /// A model on this device for an app's assistant
-/// ([ADR-0018](../../../docs/adr/0018-one-ai-pattern.md), amended
-/// 2026-11-22): the only package that runs models on a device.
+/// ([ADR-0047](../../../docs/adr/0047-ai-speech-autonomy.md)):
+/// the only package that runs models on a device.
 ///
 /// - **The platform's model first:** Gemini Nano through ML Kit's Prompt
 ///   API on Android, Apple Foundation Models on iOS 26, Chrome's built-in
 ///   model (the Prompt API) in a desktop browser. Nothing to download from
 ///   us; the platform may fetch its model the first time.
 /// - **Gemma 4 as the fallback**, on Android and in the browser only:
-///   one file pinned by revision and SHA-256 (ADR-0016), downloaded on the
+///   one file pinned by revision and SHA-256 (ADR-0047), downloaded on the
 ///   person's say with its size shown first, checked before use, freed
 ///   when idle, removable; run by LiteRT-LM (on WebGPU in the browser's
 ///   worker, `web/gemma_worker.js`). No Gemma on iOS.

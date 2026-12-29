@@ -1,6 +1,6 @@
 # Sentinel managed protection: engineering foundation
 
-Governing decision: [ADR-0037](../adr/0037-sentinel-managed-protection.md).
+Governing decision: [ADR-0037](../archive/adr/0037-sentinel-managed-protection.md).
 
 ## This tranche
 

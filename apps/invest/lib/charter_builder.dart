@@ -1,4 +1,4 @@
-// Writing the Charter (phase 8 of docs/plans/invest-native.md): the
+// Writing the Charter (phase 8 of docs/archive/plans/invest-native.md): the
 // draft's ten articles, as the web's builder has them. Every edit goes
 // through the core (`Book.editDraft`), which keeps each field's rule, the
 // lint, the figures under the fields and what each answer becomes; the

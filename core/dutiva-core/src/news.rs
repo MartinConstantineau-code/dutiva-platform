@@ -1,4 +1,4 @@
-//! Headlines (Invest; phase 7 of `docs/plans/invest-native.md`): the
+//! Headlines (Invest; phase 7 of `docs/archive/plans/invest-native.md`): the
 //! third-party stories about what the holder owns, as the web app shows
 //! them, ported from the Invest repo (`src/data/newsDedupe.ts`,
 //! `listNews` in `src/data/provider.ts`, `src/components/NewsList.tsx`).

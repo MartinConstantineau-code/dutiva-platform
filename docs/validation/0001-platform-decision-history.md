@@ -1,6 +1,6 @@
 # Historical decision record: ADR-0001
 
-Preserved from the [round 3 baseline](https://gitlab.com/martin.constantineau/dutiva-platform/-/blob/4e1712f3100c9c5b3196462fc0167bf7f845920d/docs/adr/0001-native-platform.md). The current [ADR-0001](../adr/0001-native-platform.md) governs; this record preserves original rationale, schema sketches, identifiers and comparisons. Relative ADR links are adjusted for this directory.
+Preserved from the [round 3 baseline](https://gitlab.com/martin.constantineau/dutiva-platform/-/blob/4e1712f3100c9c5b3196462fc0167bf7f845920d/docs/adr/0001-native-platform.md). The current [ADR-0001](../archive/adr/0001-native-platform.md) governs; this record preserves original rationale, schema sketches, identifiers and comparisons. Relative ADR links are adjusted for this directory.
 
 # ADR-0001: Native-first Dutiva platform — shared Rust core, Flutter clients, and governed inference
 
@@ -127,14 +127,14 @@ and indexable. Legacy routes must not duplicate member functionality.
 
 One shared Rust library owns application state and domain logic across all
 products and platforms. Flutter uses `flutter_rust_bridge`; native
-Swift/Kotlin clients use UniFFI. [ADR-0031](../adr/0031-per-product-cores.md)
+Swift/Kotlin clients use UniFFI. [ADR-0031](../archive/adr/0031-per-product-cores.md)
 keeps one crate while slicing features and facades so each product
 distribution builds only its own surface.
 
 - **Store** — SQLCipher-encrypted SQLite; native keys reside in platform
   secure storage. Browser vault key storage is governed by
-  [ADR-0008](../adr/0008-web-apps.md); passkey-bound wrapping is proposed in
-  [ADR-0032](../adr/0032-web-vault-key-on-the-passkey.md), not a general production
+  [ADR-0008](../archive/adr/0008-web-apps.md); passkey-bound wrapping is proposed in
+  [ADR-0032](../archive/adr/0032-web-vault-key-on-the-passkey.md), not a general production
   guarantee.
 - **Memory** — typed records, provenance, consent, lifecycle and retrieval
   (section 4).
@@ -143,7 +143,7 @@ distribution builds only its own surface.
   ties. Clients cannot write server-owned verdicts.
 - **On-device AI** — embeddings and capability-appropriate local models
   for retrieval, ambient tasks, conversation and reasoning, subject to
-  the shared assistant pattern ([ADR-0018](../adr/0018-one-ai-pattern.md)).
+  the shared assistant pattern ([ADR-0018](../archive/adr/0018-one-ai-pattern.md)).
 - **Domain rules** — one implementation of shared client/server logic,
   including fixed-precision money and FX calculations.
 
@@ -164,10 +164,10 @@ migrations, RLS, consent columns, edge functions and eval harnesses.
 Product identities, databases and memory vaults are isolated, subject to
 ADR-0026's recorded HR/Careers backend and account exception. Cross-product
 memory requires explicit member-carried copies
-([ADR-0002](../adr/0002-identity-and-cross-domain-memory.md)). The proposed unified
-sign-in in [ADR-0035](../adr/0035-sign-in-and-consolidation.md) does not supersede
+([ADR-0002](../archive/adr/0002-identity-and-cross-domain-memory.md)). The proposed unified
+sign-in in [ADR-0035](../archive/adr/0035-sign-in-and-consolidation.md) does not supersede
 ADR-0002. Public model files alone may be shared under
-[ADR-0030](../adr/0030-shared-model-store.md); accounts, credentials and member
+[ADR-0030](../archive/adr/0030-shared-model-store.md); accounts, credentials and member
 records must not enter that store.
 
 ### 4. Memory layer
@@ -193,7 +193,7 @@ Rules:
    memories remain drafts.
 2. **Isolation.** Product-specific vaults. Cross-product transfers
    require explicit member-carried copies
-   ([ADR-0002](../adr/0002-identity-and-cross-domain-memory.md)).
+   ([ADR-0002](../archive/adr/0002-identity-and-cross-domain-memory.md)).
 3. **Member control.** Memories are visible, traceable, editable and
    deletable. Deletion erases content immediately, with tombstones
    propagating across devices and servers.

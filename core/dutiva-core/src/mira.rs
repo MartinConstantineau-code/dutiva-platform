@@ -28,7 +28,7 @@
 //! not: a crisis turn whose send never reached the server is held in
 //! the encrypted vault ([`MiraUnsent`], store migration 9), so a restart
 //! loses neither the member's words nor the route the turn took, and the
-//! turn can go when the network returns (ADR-0005, decision 3).
+//! turn can go when the network returns (ADR-0047).
 
 use rusqlite::{OptionalExtension, params};
 use serde::Deserialize;
@@ -198,8 +198,8 @@ pub enum MiraEvent {
         /// The server marked it part of a safety reply (the event's
         /// optional `"safety": true`): from this piece on, the reply is
         /// never given to a generated voice
-        /// ([ADR-0004](../../../docs/adr/0004-voice-sources.md),
-        /// decision 4). Absent, false.
+        /// ([ADR-0047](../../../docs/adr/0047-ai-speech-autonomy.md)).
+        /// Absent, false.
         safety: bool,
     },
     /// Mira is looking something up.
@@ -975,7 +975,7 @@ impl WellnessCoreRef<'_> {
     }
 
     /// Holds a crisis turn in the vault before its send is tried
-    /// (ADR-0005, decision 3): the member's words survive a restart, and
+    /// (ADR-0045): the member's words survive a restart, and
     /// the turn goes when the network returns. One hold per thread; a new
     /// one replaces the old. Local only — nothing reaches the server.
     /// `thread_id` may be [`UNSENT_NO_THREAD`] when Mira opened offline
@@ -1512,7 +1512,7 @@ impl Store {
 
 // ── Mira on this device or the member's own model ─────────────────────
 //
-// The one assistant (assistant.rs; ADR-0018) does the work: these are
+// The one assistant (assistant.rs; ADR-0047) does the work: these are
 // Mira's own parts (her rules, the fixed reply, her greeting's ask) and
 // the views of her conversations kept here.
 
@@ -1681,7 +1681,7 @@ impl WellnessCoreRef<'_> {
     // The server's functions (`rpc`) come with `practice`; a voice-only
     // build has no server to ask.
     /// Whether the product's server lets this member use its cloud AI
-    /// (ADR-0011: invite-only for now). The server decides; the app shows.
+    /// (ADR-0049: invite-only for now). The server decides; the app shows.
     ///
     /// # Errors
     /// The online errors.
@@ -2114,7 +2114,7 @@ mod tests {
         );
     }
 
-    // ── the held crisis turn (ADR-0005, decision 3) ──────────────────
+    // ── the held crisis turn (ADR-0047) ──────────────────
 
     /// What the fake conversation serves and records: the newest-first
     /// rows `mira_messages` answers, the `mira_send` count, and whether

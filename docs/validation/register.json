@@ -29,7 +29,7 @@
     ]
   },
   "generated_by": "python3 tool/gen_validation_index.py",
-  "record_count": 286,
+  "record_count": 294,
   "records": [
     {
       "commit": null,
@@ -4651,6 +4651,25 @@
     },
     {
       "commit": null,
+      "date": "2026-12-29",
+      "environment": "disposable",
+      "explicit_fields": [
+        "date",
+        "environment",
+        "products",
+        "result"
+      ],
+      "kind": "review/history",
+      "metadata_source": "explicit",
+      "path": "be03-server-language-comparison.md",
+      "products": [],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "BE-03 server-language evidence report"
+    },
+    {
+      "commit": null,
       "date": "2026-12-23",
       "environment": "unspecified",
       "explicit_fields": [],
@@ -4678,6 +4697,39 @@
       "superseded_by": null,
       "supersedes": null,
       "title": "Cloud-off review: server calls that still reach outside"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-28",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "review/history",
+      "metadata_source": "inferred",
+      "path": "cost-audit-2026-12-28.md",
+      "products": [],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Cost audit \u2014 2026-12-28"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-29",
+      "environment": "local",
+      "explicit_fields": [
+        "date",
+        "environment",
+        "products",
+        "result"
+      ],
+      "kind": "review/history",
+      "metadata_source": "explicit",
+      "path": "documentation-migration-cleanup.md",
+      "products": [],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Documentation migration and cleanup evidence"
     },
     {
       "commit": null,
@@ -4709,6 +4761,54 @@
     },
     {
       "commit": null,
+      "date": "2026-12-27",
+      "environment": "local",
+      "explicit_fields": [],
+      "kind": "review/history",
+      "metadata_source": "inferred",
+      "path": "library-pilot-inventory.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Library pilot hosted-capability inventory"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-27",
+      "environment": "local",
+      "explicit_fields": [],
+      "kind": "review/history",
+      "metadata_source": "inferred",
+      "path": "library-provider-evidence.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Library object-provider evidence and first-validation decision support"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-27",
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "review/history",
+      "metadata_source": "inferred",
+      "path": "library-sync-alternatives.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Library synchronization alternatives evaluation"
+    },
+    {
+      "commit": null,
       "date": "2026-12-08",
       "environment": "unspecified",
       "explicit_fields": [],
@@ -4736,6 +4836,41 @@
       "superseded_by": null,
       "supersedes": null,
       "title": "Validation: personal app source import"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-27",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "review/history",
+      "metadata_source": "inferred",
+      "path": "phase0-managed-backend-inventory.md",
+      "products": [
+        "hr"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Phase 0 managed-backend capability and verdict inventory"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-29",
+      "environment": "local",
+      "explicit_fields": [
+        "date",
+        "environment",
+        "products",
+        "result"
+      ],
+      "kind": "review/history",
+      "metadata_source": "explicit",
+      "path": "sec02-identity-provider-comparison.md",
+      "products": [],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "SEC-02 identity-provider evidence report"
     },
     {
       "commit": null,

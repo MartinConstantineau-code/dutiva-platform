@@ -10,7 +10,7 @@
 
 ## Invest internal-tier confirmed identity
 
-Invest's ADR-0036 call and research-idea surfaces are internal-tier only.
+Invest's ADR-0050 call and research-idea surfaces are internal-tier only.
 Migration `0069_internal_tier_confirmed_identity.sql` makes the database
 predicate use the current server-side auth identity: either the caller has
 the deliberate admin grant, or its current `auth.users` address is a

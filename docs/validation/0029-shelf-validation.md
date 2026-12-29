@@ -1,6 +1,6 @@
 # Shelf compression and reconstruction validation
 
-Source: [ADR-0029](../adr/0029-shelf-compression-dedup.md). Dated evidence and implementation history preserved from the ADR; not a new decision. Where the record contains a founder-approved condition it remains applicable as referenced by the ADR.
+Source: [ADR-0029](../archive/adr/0029-shelf-compression-dedup.md). Dated evidence and implementation history preserved from the ADR; not a new decision. Where the record contains a founder-approved condition it remains applicable as referenced by the ADR.
 
 . Step 1
 done the same day: the founder's files and a public set measured

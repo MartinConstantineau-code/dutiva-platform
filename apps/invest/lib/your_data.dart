@@ -1,4 +1,4 @@
-// Your data (phase 6 of docs/plans/invest-native.md): a copy of
+// Your data (phase 6 of docs/archive/plans/invest-native.md): a copy of
 // everything, handed to the platform's share sheet as a JSON file (the
 // web's export plus the check-up answers, a check-up's history and chat
 // attachments' records it misses), and erasing the account, asked first

@@ -58,10 +58,10 @@ authorization** (docs/backend/library-sync-conformance.md section 8)
 
 ## Scope
 
-Milestone 3 of the [Library pilot plan](../backend/library-pilot-plan.md):
+Milestone 3 of the [Library pilot plan](../plans/library-pilot.md):
 turn the reference-specific Library tests into a portable conformance suite,
 per the design in
-[library-sync-conformance.md](../backend/library-sync-conformance.md). This
+[library-sync-conformance.md](../architecture/backend/library-sync-conformance.md). This
 record covers the first implemented increment:
 
 - `tool/library_sync_reference_fixture.py` — the host-only disposable

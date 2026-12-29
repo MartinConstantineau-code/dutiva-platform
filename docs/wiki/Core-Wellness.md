@@ -302,7 +302,7 @@ edge function, as the web does.
 the web does. The server holds the conversation
 (`portal_chat_threads`, `portal_chat_messages`), the model keys, the
 safety guard and the crisis routing. One part of safety no longer
-waits on it (ADR-0005, decision 3): `safety.rs` detects a crisis in
+waits on it (ADR-0047): `safety.rs` detects a crisis in
 the member's words on the device, before the network is asked. Online,
 the server's reply and its safety mark still win.
 
@@ -410,7 +410,7 @@ the server's reply and its safety mark still win.
 `voice.rs` and `call.rs` hold the rules of [Mira's voice](Voice.md);
 the apps only listen and speak.
 
-- **The member's own provider** (`own_voice.rs`, ADR-0014). Its
+- **The member's own provider** (`own_voice.rs`, ADR-0047). Its
   address uses the same authority rule as an own model: no embedded
   userinfo, empty host, invalid port or unbracketed IPv6 host. While its
   voice switch is on, `voice_caps` says the service speaks and
@@ -419,7 +419,7 @@ the apps only listen and speak.
   PCM (read at 24 kHz, the `OpenAI` audio API's rate) or a WAV, and
   estimates each one's lip track from its words. While its ears switch
   is on, `transcribe` sends the phrase there instead of `portal-voice`.
-  It needs no Dutiva cloud AI (ADR-0011's invite list doesn't apply);
+  It needs no Dutiva cloud AI (ADR-0049's invite list doesn't apply);
   a safety reply never plays in it (the plan's safety sources never
   list the service).
 
@@ -428,7 +428,7 @@ the apps only listen and speak.
   outside Canada, otherwise nowhere. C1's `speak_route` is gone (no app
   asked it once Wellness moved to the plan below), from the core and
   both bindings.
-- **The speaking plan** (ADR-0004; Wellness asks it for every call). The
+- **The speaking plan** (ADR-0047; Wellness asks it for every call). The
   app reports `SpeakFacts` for the call's language (the pack's voice,
   the voice `portal-voice` speaks now, a platform voice; the device
   engine's installed voice and its device check) and `speak_plan` gives the call's

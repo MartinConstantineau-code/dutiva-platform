@@ -48,21 +48,19 @@ code in this repository.
 Read [the ADR index](../adr/README.md) for every decision. The usual entry
 points are:
 
-- [ADR-0001](../adr/0001-native-platform.md): the shared native platform
-  shape and the options it rejected.
-- [ADR-0002](../adr/0002-identity-and-cross-domain-memory.md): product
-  isolation and member-carried memory.
-- [ADR-0005](../adr/0005-local-first.md): the proposed local-first product
-  direction.
-- [ADR-0018](../adr/0018-one-ai-pattern.md): one assistant pattern across
-  device, member-owned and Dutiva-managed execution.
-- [ADR-0031](../adr/0031-per-product-cores.md): per-product core surfaces.
-- [ADR-0040](../adr/0040-local-first-bring-your-own-cloud.md): the accepted
-  post-Supabase backend direction and its target/migration documentation
-  package.
-- [ADR-0041](../adr/0041-personal-data-storage.md): encrypted SQLite as the
-  personal-data store, with live database-file synchronization prohibited and
-  backup/recovery before interactive bring-your-own-cloud sync.
+- [ADR-0043](../adr/0043-platform-public-surface.md): platform shape,
+  client/core boundaries and public web surface.
+- [ADR-0044](../adr/0044-experience-accessibility.md): shared design,
+  bilingual experience and cognitive accessibility.
+- [ADR-0045](../adr/0045-local-first-storage-backend.md): encrypted local-first
+  storage, exact synchronization and portable backend capabilities.
+- [ADR-0046](../adr/0046-identity-privacy-security.md): product isolation,
+  accountless/pairing-first identity, privacy and security boundaries.
+- [ADR-0047](../adr/0047-ai-speech-autonomy.md): AI execution, speech,
+  models and deterministic action authority.
+- Product decision records [ADR-0049](../adr/0049-wellness.md) through
+  [ADR-0056](../adr/0056-product-consolidation.md): product-specific scope,
+  exceptions and consolidation boundaries.
 
 An ADR's status is a decision status only. Implementation and production
 verification belong in the wiki and validation evidence, not in compressed
@@ -82,19 +80,19 @@ change. `dart run tool/check_docs.dart` catches the drift it can detect
 | [Sync](Sync.md) | Shared sync invariants: the outbox, ordering, idempotency, cancelling, sessions, the error contract; product behavior split into detailed pages |
 | [Bindings](Bindings.md) | flutter_rust_bridge and UniFFI: the two surfaces, type mapping, regeneration |
 | [Invest app](Invest-App.md) | The Flutter app: boot, `Book`, `CorePort`, preview mode, settings; screen detail is split out |
-| [HR app](HR-App.md) | The HR Flutter app (ADR-0019): the shell, the empty workspace, the statutory estimates from the core, the web app with no share target |
-| [Press app](Press-App.md) | The Press Flutter app (ADR-0022): the five destinations, the newsroom's own act, pitches sent from the person's mail |
-| [Ops app](Ops-App.md) | The Ops Flutter app (ADR-0023): the five destinations, reach from the membership, the one record form, drafts and invitations handed to the person's mail |
-| [Sentinel app](Sentinel-App.md) | The Sentinel Flutter app (ADR-0024): the five destinations, proving ownership, probe policies an admin widens, triage that never resolves |
-| [Library app](Library-App.md) | The Library Flutter app (ADR-0028): a testing build that keeps every file on this device, or a compile-time-configured hosted build with encrypted sign-in/device activation and explicit per-item Dutiva sync; the shelf, collections, search, viewers and players, Recently deleted, where the sealed bytes live |
-| [Careers app](Careers-App.md) | The Careers Flutter app (ADR-0026): the candidate's board, applications, Claire and profile, the résumé read on the device, the agent set up here and run on the server |
+| [HR app](HR-App.md) | The HR Flutter app (ADR-0051): the shell, the empty workspace, the statutory estimates from the core, the web app with no share target |
+| [Press app](Press-App.md) | The Press Flutter app (ADR-0052): the five destinations, the newsroom's own act, pitches sent from the person's mail |
+| [Ops app](Ops-App.md) | The Ops Flutter app (ADR-0053): the five destinations, reach from the membership, the one record form, drafts and invitations handed to the person's mail |
+| [Sentinel app](Sentinel-App.md) | The Sentinel Flutter app (ADR-0054): the five destinations, proving ownership, probe policies an admin widens, triage that never resolves |
+| [Library app](Library-App.md) | The Library Flutter app (ADR-0055): a testing build that keeps every file on this device, or a compile-time-configured hosted build with encrypted sign-in/device activation and explicit per-item Dutiva sync; the shelf, collections, search, viewers and players, Recently deleted, where the sealed bytes live |
+| [Careers app](Careers-App.md) | The Careers Flutter app (ADR-0051): the candidate's board, applications, Claire and profile, the résumé read on the device, the agent set up here and run on the server |
 | [Wellness app](Wellness-App.md) | The Wellness Flutter app: its own account and vault, shell/structure, the preview vault; experience and run detail are split out |
 | [Wear OS](Wear-OS.md) | The native watch client over UniFFI, and the JVM and Swift checks |
 | [Imported personal apps](Imported-personal-apps.md) | The transferred KindBudget, Nova and standalone GenAI source snapshots, their exact pins, operating boundary and unmerged draft-pull-request caveats |
 | [Design system](Design-System.md) | `dutiva_design`: tokens, themes, spacing, layout rules |
-| [Unifying the look](Unifying-the-Look.md) | The brief for redesigning any app to the shared look (ADR-0017): what to read, what is decided, what is open, the rules, what done means |
+| [Unifying the look](Unifying-the-Look.md) | The brief for redesigning any app to the shared look (ADR-0044): what to read, what is decided, what is open, the rules, what done means |
 | [Internationalization](Internationalization.md) | `dutiva_l10n`: en/fr pairs, placeholders, money and date formats |
-| [Mira's voice](Voice.md) | Dictation, read aloud, the voice call and the video call (her lip-synced figure) in Wellness: where speech goes (ADR-0003), the core's rules, `dutiva_voice`, `dutiva_mira`, the app |
+| [Mira's voice](Voice.md) | Dictation, read aloud, the voice call and the video call (her lip-synced figure) in Wellness: where speech goes (ADR-0047), the core's rules, `dutiva_voice`, `dutiva_mira`, the app |
 | [Carrying memories](Carrying-Memories.md) | One memory from one Dutiva app to another, by the member's hand: the core's rules, `dutiva_carry`, the shared words, each app's screens |
 | [Memory and AI](Memory-and-AI.md) | The memory record and cloud inference: device/core and backend implementations, with live rollout verification mixed |
 | [Backend](Backend.md) | Shared current Supabase backend truth and validation/deployment boundaries; product backend behavior is split into detailed pages |

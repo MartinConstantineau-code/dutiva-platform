@@ -1,6 +1,6 @@
 # Validation and migration history: ADR-0031
 
-Source: [ADR-0031](../adr/0031-per-product-cores.md), implementation notes as of the audit baseline. This record preserves the dated evidence, measurements and transitional states verbatim; it is not a second architectural decision.
+Source: [ADR-0031](../archive/adr/0031-per-product-cores.md), implementation notes as of the audit baseline. This record preserves the dated evidence, measurements and transitional states verbatim; it is not a second architectural decision.
 
 ## Implementation notes
 

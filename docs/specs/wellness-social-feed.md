@@ -1,8 +1,7 @@
 # Wellness: the social feed, design spec
 
 **Status:** proposed design spec awaiting the founder's sign-off
-([ADR-0009](../adr/0009-wellness-feels-social.md); ADR-0007,
-decision 8: designed before built).
+([ADR-0049](../adr/0049-wellness.md); ADR-0049: designed before built).
 **Covers:** Home as a social feed:
 - the check-in row and the two tabs;
 - the composer and the post card;
@@ -97,7 +96,7 @@ Top to bottom:
 Tapping the card opens the thread as a page in Home's stack. Tapping
 the handle or mark opens the profile.
 
-### Private moments (ADR-0009, decision 3)
+### Private moments (ADR-0049)
 
 They're drawn on the device from the vault, and look unlike any post:
 
@@ -132,7 +131,7 @@ lock is on, the lock covers all of it, as now.
   - chips under the tabs filter by room (All, then each room), as the
     stream's chips do now.
 - **For you:**
-  - chosen on the device by ADR-0009, decision 2: the member's topics,
+  - chosen on the device by ADR-0049: the member's topics,
     then how recent, with variety;
   - no chips;
   - a post shows why it's here in its header, in `text2`: "Because you
@@ -205,7 +204,7 @@ she never makes or posts one.
   working on". It holds chips the member picks from a fixed, moderated
   list, in both languages, and can be empty.
 - **Where topics come from:** each topic has a source, the member's own
-  pick or a suggestion from Mira they confirmed (ADR-0007's memory
+  pick or a suggestion from Mira they confirmed (ADR-0049's memory
   rule). The vault keeps it, and it's never sent.
 - **The shelf says what topics do:** "For you shows posts about these.
   They stay on this device."
@@ -324,7 +323,7 @@ default.
    keyword, so a member can't look someone's history up by subject.
 3. **"About" lines:** off until the member writes one; moderated like
    posts.
-4. **Video:** not in this build (ADR-0007: after text and photos, once
+4. **Video:** not in this build (ADR-0049: after text and photos, once
    moderation can carry it). Its card is designed (a poster, tap to
    play, never autoplay), so it fits later.
 5. **Quoting or reposting:** none. Quote-posts drive pile-ons; "Talk to

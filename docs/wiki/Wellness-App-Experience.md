@@ -67,7 +67,7 @@ commit `c04af9f`), over the core's `mira_*` calls:
 - **A failure** says so in the web's words (rate limited, not set up, or
   not reachable) and puts the member's text back in the composer; the
   core has taken their message back.
-- **A crisis turn never waits on the network** (ADR-0005): before the
+- **A crisis turn never waits on the network** (ADR-0047): before the
   words go out, the core's `crisis_signal` checks them — and
   `thread_crisis` the thread's last four messages — on the device. On a
   signal the fixed route line and the 9-8-8 support card show at once,
@@ -190,7 +190,7 @@ commit `c04af9f`), over the core's `mira_*` calls:
 
 ## Home's social feed
 
-[ADR-0009](../adr/0009-wellness-feels-social.md) and
+[ADR-0049](../adr/0049-wellness.md) and
 [the feed spec](../specs/wellness-social-feed.md), Home (`feed_screen.dart`).
 The older grove stream is on Circles (`community_stream.dart`).
 
@@ -298,8 +298,7 @@ The web's `/community`, in its words (`WellnessCommunity`):
   unreviewed photo note expires closed rather than reaching the peer.
 - **The support card** dials 9-8-8 (it opens the dialer; the member
   calls).
-- **The crisis check in every composer** ([ADR-0007](../adr/0007-wellness-social-first.md),
-  decision 5): a post, a reply, an edit, a private note, a note request
+- **The crisis check in every composer** ([ADR-0049](../adr/0049-wellness.md)): a post, a reply, an edit, a private note, a note request
   and a check-in shared to the square ask the core's `crisis_signal`
   on the device before the words leave (`wordsInCrisis`), and on a
   signal the support card shows at once, whatever the network says.
@@ -342,7 +341,7 @@ The web's `/community`, in its words (`WellnessCommunity`):
 
 ## Mira's suggestions
 
-[ADR-0034](../adr/0034-assistant-autonomy.md); `lib/assistant.dart` over
+[ADR-0047](../adr/0047-ai-speech-autonomy.md); `lib/assistant.dart` over
 the shared screens of `dutiva_assistant` (`MiraHost`, since a memory's
 `decline` is already the vault's), the core's `agent.rs` and
 `journal.rs` (see [Core](Core-Assistant-Autonomy.md#the-assistants-autonomy)). Once the

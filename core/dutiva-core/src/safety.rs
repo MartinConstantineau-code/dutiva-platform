@@ -1,10 +1,10 @@
 //! Crisis detection on the member's words: the rule the Wellness server
 //! runs (`supabase/functions/_shared/crisis.ts`), as core data and code
-//! ([ADR-0005](../../../docs/adr/0005-local-first.md), decision 3). A
+//! ([ADR-0047](../../../docs/adr/0047-ai-speech-autonomy.md)). A
 //! crisis turn never waits on the network and never reaches a generative
 //! model: the app asks before sending, and on a signal the fixed route
 //! line and help card show at once. Online, the server's mark still wins
-//! (ADR-0004, amendment of 2026-11-13).
+//! (ADR-0047).
 //!
 //! The data is `src/data/crisis.json`, read once: the normalization
 //! tables, the patterns, the thread window and the recall set (input +
@@ -68,7 +68,7 @@ impl CrisisSignal {
     }
 }
 
-/// Where a turn of Mira's goes (ADR-0005): this is the seam a future
+/// Where a turn of Mira's goes (ADR-0047): this is the seam a future
 /// device model enters through. A crisis turn is never a model's.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ThinkSource {
@@ -83,7 +83,7 @@ pub enum ThinkSource {
 }
 
 /// The turn's source: `crisis` wins over the device model, the model
-/// over the server (ADR-0005, Phase 2 — `device` is for a build that
+/// over the server (ADR-0047: `device` is for a build that
 /// carries one; today nothing passes it as available), the server over
 /// plain words when nothing is reachable.
 #[must_use]

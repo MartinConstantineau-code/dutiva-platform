@@ -14,9 +14,9 @@ Android, Googlebook OS and Chromebook through the Android build, Linux),
 over the same core as Invest. It is Wellness's own app: its own store
 identity (`ca.dutiva.wellness`), its own account on Wellness's Supabase
 project, its own encrypted database and key, and no cash ledger
-([ADR-0002](../adr/0002-identity-and-cross-domain-memory.md)).
+([ADR-0046](../adr/0046-identity-privacy-security.md)).
 
-[ADR-0007](../adr/0007-wellness-social-first.md) (accepted 2026-11-17)
+[ADR-0049](../adr/0049-wellness.md)
 makes Wellness one therapeutic social product, organized in four places
 (Home, Talk, Story, You), designed in
 [the four places spec](../specs/wellness-four-places.md). The four
@@ -38,8 +38,8 @@ memories.
 
 | Screen | What it shows |
 |---|---|
-| Sign-in | Open sign-up (ADR-0011): any email, then the emailed code; the same code signs in or makes the account (the core asks with `create_user` on, for Wellness only, and the database gives a new account its member row). The cloud AI stays invite-only, decided by the server (`mira_ai_access`): without it Mira's chat answers with her fixed invite-only words, the greeting keeps the app's own line, there is no weekly letter, and voice stays on the device. Drawn as the web portal drew it (the founder's direction, 2026-11-18): a bar with the leaf mark (on the web, back to the home page; the brand's name beside it from 640 wide), the theme switch and the language switch, then one soft card on the page colour with the mark, the title, the field (its label for screen readers, `you@example.com` as its placeholder), the adult declaration (Wellness is for people 18 and over; the declaration is kept with its version in the new account's user metadata and the database stamps its date server-side, never a birth date; the database refuses a new auth user without the declaration or with a different declaration version) and the pill button. Send stays unavailable until the declaration is made, and Verify stays dimmed until the code is whole. Problems read in clay, as on the web. The standing disclaimer isn't on this card (it is the site footer's and the hard-day card's), as on the web. |
-| Home | Today, then people ([ADR-0010](../adr/0010-wellness-home-grove.md), proposed, draws it). The shared brand header opens You; what waits on the member is a quiet line ("2 waiting for you"), then "Needs you": the private moments asking for a yes or a tick, ahead of the check-in row and reading. The social feed's For you and Following tabs follow (see [Home's social feed](Wellness-App-Experience.md#homes-social-feed)), each capped at the first three posts behind "Show all" and ending at "You're caught up" with a quiet way on. A failed sync shows as a chip. |
+| Sign-in | Open sign-up (ADR-0049): any email, then the emailed code; the same code signs in or makes the account (the core asks with `create_user` on, for Wellness only, and the database gives a new account its member row). The cloud AI stays invite-only, decided by the server (`mira_ai_access`): without it Mira's chat answers with her fixed invite-only words, the greeting keeps the app's own line, there is no weekly letter, and voice stays on the device. Drawn as the web portal drew it (the founder's direction, 2026-11-18): a bar with the leaf mark (on the web, back to the home page; the brand's name beside it from 640 wide), the theme switch and the language switch, then one soft card on the page colour with the mark, the title, the field (its label for screen readers, `you@example.com` as its placeholder), the adult declaration (Wellness is for people 18 and over; the declaration is kept with its version in the new account's user metadata and the database stamps its date server-side, never a birth date; the database refuses a new auth user without the declaration or with a different declaration version) and the pill button. Send stays unavailable until the declaration is made, and Verify stays dimmed until the code is whole. Problems read in clay, as on the web. The standing disclaimer isn't on this card (it is the site footer's and the hard-day card's), as on the web. |
+| Home | Today, then people ([ADR-0049](../adr/0049-wellness.md) draws it). The shared brand header opens You; what waits on the member is a quiet line ("2 waiting for you"), then "Needs you": the private moments asking for a yes or a tick, ahead of the check-in row and reading. The social feed's For you and Following tabs follow (see [Home's social feed](Wellness-App-Experience.md#homes-social-feed)), each capped at the first three posts behind "Show all" and ending at "You're caught up" with a quiet way on. A failed sync shows as a chip. |
 | Talk | Every conversation in one inbox: Mira pinned first, then note requests open because they wait on the member. Sent requests, conversations and blocks are counted collapsible groups; each growing group shows three rows behind "Show all". Before the member has a community name, Mira alone, with a line saying where notes come from. From 1200 wide (`wellnessTwoPanes`, a desktop window or browser) the inbox and the open conversation sit side by side: Mira until a note thread is opened, and Mira again whenever she's asked for from anywhere. |
 | Story | "Only you see this. Mira reads what you let her." (its eye opens Your data). Add (a filled button, not in the preview) asks what: a page (Your days' composer, brought into view), something for the record, or a line for the field guide. "Needs you" answers first, then the shelves (What Mira knows, the field guide, Your record, the hard-day card once it has a line, the library). Your days follow the shelves, three day groups behind "Show all"; reference — the privacy card, the week at a glance, the mood chart, Mira's patterns, the milestones and paths — sit after them in one counted disclosure, closed until asked for. |
 | What Mira knows | "Still true?" for memories past their review date (Yes, Not anymore); Mira's proposals (Remember this, No thanks); everything kept, with who said it ("you told her", "suggested by Mira"), where it lives ("on this device") and whether Mira may read it (an eye to change it); send to another app; Forget; and Teach Mira. Each of the due, draft and kept groups shows three rows behind "Show all". |
@@ -72,7 +72,7 @@ conversations still are.
 | `main.dart` | Boot: preferences, `RustLib.init`, the vault (`DutivaCore.openWellness` with a key from the secure store under `dutiva.wellness.db_key.v1`, or `DutivaCore.wellnessPreview()`), the theme, locales, sign-in or the shell. The server is the build's or the member's own ([below](Wellness-App-Mira-Data.md#own-server-at-boot)); a connect link in the web app's address is offered once. |
 | `core_port.dart` | `CorePort`: sign-in, sync and the memory calls the app uses; `RustCore` over the bridge. No ledger calls. |
 | `vault.dart` | `Vault`, the app's `ChangeNotifier`: email, memories split into drafts, due and kept, `waiting`, sync with its failure. |
-| `home_shell.dart` | Five places since [ADR-0010](../adr/0010-wellness-home-grove.md) (Home, Journey, Mira, Messages (named Listeners until 2026-12-01), Circles; You opens from Home's header; Mira opens in her own place, Ctrl+1 to Ctrl+5), where the rest of this row says four: a bottom bar on phones (the Cupertino tab bar on iOS), a rail from 840, labels always shown and no badges. Each place has its own stack; Back pops within a place first, then goes Home. Mira opens on Talk's stack, or in Talk's second pane from 1200 wide (the shell holds which conversation is open there). Switching fades over `WellnessMotion.fast` (instant with reduced motion, as are pages, sheets and dialogs: see the Design system page), and Ctrl+1 to Ctrl+5 switch places inside a focus scope that keeps them working (in the browser, which keeps Ctrl+1 to Ctrl+8 for its own tabs, Alt+1 to Alt+5 too). The ambient light sits behind all five. Each place and You have an address (`/app/journey`, `/app/you`, Mira's conversation `/app/mira/talk`) and a tab title; Escape goes back and Ctrl+K finds a place ([On a computer](Design-System.md#on-a-computer)). |
+| `home_shell.dart` | Five places since [ADR-0049](../adr/0049-wellness.md) (Home, Journey, Mira, Messages (named Listeners until 2026-12-01), Circles; You opens from Home's header; Mira opens in her own place, Ctrl+1 to Ctrl+5), where the rest of this row says four: a bottom bar on phones (the Cupertino tab bar on iOS), a rail from 840, labels always shown and no badges. Each place has its own stack; Back pops within a place first, then goes Home. Mira opens on Talk's stack, or in Talk's second pane from 1200 wide (the shell holds which conversation is open there). Switching fades over `WellnessMotion.fast` (instant with reduced motion, as are pages, sheets and dialogs: see the Design system page), and Ctrl+1 to Ctrl+5 switch places inside a focus scope that keeps them working (in the browser, which keeps Ctrl+1 to Ctrl+8 for its own tabs, Alt+1 to Alt+5 too). The ambient light sits behind all five. Each place and You have an address (`/app/journey`, `/app/you`, Mira's conversation `/app/mira/talk`) and a tab title; Escape goes back and Ctrl+K finds a place ([On a computer](Design-System.md#on-a-computer)). |
 | `atmosphere.dart` | `dayPhase` and the greeting; `Atmosphere`, the web's three pools of warm light (`glow1`-`glow3`) on the page. Still: motion is for content. |
 | `home_screen.dart`, `talk_screen.dart`, `story_screen.dart`, `you_screen.dart` | The four places; `SyncChip` and `QuietLine` (one quiet line, the whole line the target) in `home_screen.dart`. |
 | `feed_screen.dart` | Home's social feed (`WellnessFeed`): the attention row, tabs, private moments, the check-in row, capped post lists, profiles, milestones and paging. |
@@ -106,7 +106,7 @@ The theme is `wellnessTheme` from `package:dutiva_design/wellness.dart`
 ([Design system](Design-System.md#wellness)): the shared base's palette,
 roles, controls, shapes, motion and platform text, with Lora only for
 titles and Wellness's hero, mood and painting tint as feature colours
-(ADR-0017, build-order step 2).
+(ADR-0044).
 
 ## The app lock
 
@@ -154,14 +154,14 @@ asset on iOS. Seen on the Android 17 emulator.
   streaming in and a memory she proposes kept on the device; a failure
   in her words (French, dark) with the text given back; "Tell Mira
   instead"; the preview with no Mira.
-- A crisis turn (ADR-0005): offline, the fixed line and the 9-8-8 card
+- A crisis turn (ADR-0047): offline, the fixed line and the 9-8-8 card
   at once and the member's words unsent, then going when the network
   returns; online, the card at once and her reply after; the line and
   card in the member's language, an others-only signal's 911 line; a
   benign turn unmarked, and a crisis three messages back still marked;
   the 911 variant where no call can be placed; the dial button dialling
   9-8-8.
-- A held crisis turn (ADR-0005, decision 3): a restarted app showing
+- A held crisis turn (ADR-0047): a restarted app showing
   the bubble and the card before any network call; the network's
   return, the foreground and the connectivity stream each sending it
   once, with connectivity return also starting the vault's coalesced sync;

@@ -8,11 +8,11 @@
 
 ## Mira & your data
 
-Mira's own voice (June on the phone from Google Play's packs, ADR-0004,
+Mira's own voice (June on the phone from Google Play's packs, ADR-0047,
 `june_setup.dart`), added 2026-11-21, is offered only where the phone can
 run it, downloads once with its size shown, and has Remove.
 
-[ADR-0012](../adr/0012-wellness-own-model-own-storage.md). One row on You
+[ADR-0047](../adr/0047-ai-speech-autonomy.md). One row on You
 ("Mira & your data", under the preferences, above Your data; not in the
 preview) opens a calm screen of two choices, each a set of large
 selectable cards (`ChoiceCard`: an icon in a soft circle, a title, one
@@ -21,10 +21,10 @@ check, so the choice reads without colour). Nothing technical shows on
 it: addresses, tokens and keys sit under "Advanced" on the pages it
 opens.
 
-- **Where Mira thinks** ([ADR-0018](../adr/0018-one-ai-pattern.md)).
+- **Where Mira thinks** ([ADR-0047](../adr/0047-ai-speech-autonomy.md)).
   One card names where she thinks now ("Dutiva's cloud", "Mira thinks on
   this device", or "Your own model" with its name) with "On", or "Invite
-  only" when the server's `cloud_ai_access` says no (ADR-0011), with a
+  only" when the server's `cloud_ai_access` says no (ADR-0049), with a
   gentle line that a model of the member's own still works; unknown
   (offline) shows nothing rather than guess. It opens the shared "Where
   Mira thinks" screen (`mira_thinks.dart`: `dutiva_device_ai`'s
@@ -77,7 +77,7 @@ opens.
 ### Her voice: the member's own provider
 
 A third section on Mira & your data, **Her voice**
-([ADR-0014](../adr/0014-wellness-own-voice.md)), with one card that opens
+([ADR-0047](../adr/0047-ai-speech-autonomy.md)), with one card that opens
 `OwnVoiceScreen` (`own_voice_setup.dart`): presets for OpenRouter,
 OpenAI and "On my computer" (Kokoro's usual address, which speaks but
 doesn't listen) fill the address and models; the member's key is typed

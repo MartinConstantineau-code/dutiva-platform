@@ -2,16 +2,15 @@
 
 The Dutiva marketing site at **dutiva.ca**: one static site for the whole
 ecosystem and HR's public pages, in English (no prefix) and French
-(`/fr`). The decisions behind it are ADR-0025
-(`docs/adr/0025-one-marketing-site.md`) and ADR-0027 (it lives here, in
-the platform's Dart workspace).
+(`/fr`). The public-site, browser-app and hosting decisions behind it are
+consolidated in ADR-0043 (`docs/adr/0043-platform-public-surface.md`).
 
 ```
 lib/site.dart          Lang, Msg (en/fr pairs), the page layout and components
 lib/products.dart      The ten products, their paths, status and marks
 lib/money.dart         formatMoney, a port of the platform's (never a bare $)
 lib/pricing.dart       Every app's plans and the bundles, each app's prices switched on
-                       one at a time (pricesLive; ADR-0033)
+                       one at a time (pricesLive; ADR-0048)
 lib/pages/             One file per page: home and privacy, sides (For you, For
                        organizations), hr, invest, wellness, coming (Press, Ops,
                        Sentinel: in development); parts.dart, the shared cards
@@ -93,9 +92,9 @@ script allowed, the site's own theme switch). The site sets no cookies and
 loads nothing from another origin; the theme choice stays in the visitor's
 browser.
 
-One Vercel project serves this site with every app (ADR-0027); the
+One Vercel project serves this site with every app (ADR-0043); the
 hosting config in `deploy/` reads this folder's `vercel.json` headers and
 `redirects.json`. HR's old interactive pages (contact, status, the
 jurisdiction tool, the job board) are built here now, in `lib/pages/support.dart`
-(ADR-0027, Amended 2026-11-26); its React build keeps only its shell routes
+(now consolidated in ADR-0043); its React build keeps only its shell routes
 (signing, the demo, the job board's postings, the workspace confirmation).

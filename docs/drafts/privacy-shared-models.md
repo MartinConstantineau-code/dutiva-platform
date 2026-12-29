@@ -1,7 +1,8 @@
 # Draft: shared model files, in each product's privacy notice
 
 **Status:** draft for the founder and for legal review, 2026-11-25.
-**For:** [ADR-0030](../adr/0030-shared-model-store.md) — one copy of each
+**For:** [ADR-0047](../adr/0047-ai-speech-autonomy.md), succeeding
+[archived ADR-0030](../archive/adr/0030-shared-model-store.md) — one copy of each
 model on a device, shared by every Dutiva app. The privacy consequence
 the ADR names: an app can learn that another Dutiva app downloaded a
 model on this device. The notice should say that plainly, say what never
@@ -9,6 +10,7 @@ moves, and point to the switch.
 **Not legal advice.** Legal review of the carried copy under Law 25
 ([privacy-separate-accounts](privacy-separate-accounts.md)) covers this
 in the same pass before any of it is published.
+**Next review:** before any notice text is published or treated as legally reviewed.
 
 The text goes into each product's own notice, in that product's repo. It
 promises only what the code holds today: the store carries pinned public

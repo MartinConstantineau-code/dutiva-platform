@@ -221,6 +221,7 @@ void checkDocumentationSystem() {
   for (final required in [
     'docs/README.md',
     'docs/adr/README.md',
+    'docs/archive/adr/README.md',
     'docs/validation/README.md',
     'docs/validation/register.json',
   ]) {
@@ -307,6 +308,31 @@ void checkDocumentationSystem() {
     }
   }
 
+  final archiveIndex = read('docs/archive/adr/README.md');
+  final archivedAdrFiles =
+      Directory('docs/archive/adr')
+          .listSync()
+          .whereType<File>()
+          .where((f) => RegExp(r'^\d{4}-.+\.md$').hasMatch(f.uri.pathSegments.last))
+          .toList();
+  for (final file in archivedAdrFiles) {
+    final name = file.uri.pathSegments.last;
+    final num = name.substring(0, 4);
+    if (!archiveIndex.contains(']($name)')) {
+      fail('docs/archive/adr/README.md', 'archived ADR-$num is not linked in the archive index');
+    }
+    final source = file.readAsStringSync();
+    if (!source.toLowerCase().contains('**status:** superseded')) {
+      fail('docs/archive/adr/$name', 'archived ADR is not marked superseded');
+    }
+  }
+  for (final file in adrFiles) {
+    final number = int.parse(file.uri.pathSegments.last.substring(0, 4));
+    if (number < 43) {
+      fail('docs/adr/${file.uri.pathSegments.last}', 'superseded ADR remains in the active decision directory');
+    }
+  }
+
   for (final file in Directory('docs/wiki').listSync().whereType<File>()) {
     final name = file.uri.pathSegments.last;
     if (!name.endsWith('.md')) continue;
@@ -319,7 +345,8 @@ void checkDocumentationSystem() {
   const metadataDirs = {
     'docs/plans': false,
     'docs/specs': false,
-    'docs/backend': false,
+    'docs/architecture/backend': false,
+    'docs/operations': false,
     'docs/brand': false,
     'docs/design': true,
   };

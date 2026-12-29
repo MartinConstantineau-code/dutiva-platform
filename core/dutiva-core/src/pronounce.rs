@@ -1,5 +1,5 @@
 //! How Mira says words, in English and French: data the core owns
-//! ([ADR-0004](../../../docs/adr/0004-voice-sources.md), decision 7), so
+//! ([ADR-0047](../../../docs/adr/0047-ai-speech-autonomy.md)), so
 //! the platform voice, the server's June and a later June on the device
 //! say "Mira" and 9-8-8 the same way.
 //!
@@ -215,7 +215,7 @@ fn folded(s: &str) -> Vec<u16> {
 /// after the match. No whitespace is normalized, no phonemizer runs, and
 /// an unknown word stays as written. The output is bounded to
 /// [`MAX_SPEAK_CHARS`] characters. Nothing is logged or stored
-/// (ADR-0003): the text exists for the call alone.
+/// (ADR-0047): the text exists for the call alone.
 #[must_use]
 pub fn respell_text(text: &str, lang: &str) -> String {
     respell_full(text, lang)

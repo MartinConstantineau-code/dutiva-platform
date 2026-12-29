@@ -61,7 +61,7 @@ implement the still-separate expired-reservation reconciliation decision.
 
 ## HR/Careers personal erasure
 
-HR and Careers share one account in the HR project (ADR-0026). Personal
+HR and Careers share one account in the HR project (ADR-0051). Personal
 erasure is the authenticated `POST /functions/v1/delete-personal-account`
 edge function. It reads the caller from their bearer token, refuses 409
 `last_owner` while they are the only active owner of an organization that

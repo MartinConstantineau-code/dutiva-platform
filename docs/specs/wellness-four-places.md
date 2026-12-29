@@ -2,7 +2,7 @@
 
 **Status:** accepted design spec, signed off by the founder (2026-11-17),
 with the open questions taken at their defaults (section 10)
-([ADR-0007](../adr/0007-wellness-social-first.md), decision 8).
+([ADR-0049](../adr/0049-wellness.md)).
 **Covers:** the structure of the whole product. That is the four places
 (Home, Talk, Story, You), the components they share, and the flows
 between them, on phone first, then wide.
@@ -50,7 +50,7 @@ the spaces). It uses no literal colour or size.
 ### Home: "today, then people"
 
 > Proposed to be replaced by [Wellness: the social feed](wellness-social-feed.md)
-> ([ADR-0009](../adr/0009-wellness-feels-social.md)), once signed off.
+> ([ADR-0049](../adr/0049-wellness.md)), once signed off.
 
 From top to bottom, in one scroll:
 
@@ -63,7 +63,7 @@ From top to bottom, in one scroll:
 3. **What's waiting**, only when something is: a reply to the member's
    post, a note request, a "Still true?". One quiet line each, opening
    where it belongs.
-> **Moved 2026-11-29** ([ADR-0010](../adr/0010-wellness-home-grove.md),
+> **Moved 2026-11-29** ([ADR-0049](../adr/0049-wellness.md),
 > amended): items 4 and 5, and the stream's states below, are Circles'
 > now, above its rooms directory. Home ends with the pauses and a read.
 
