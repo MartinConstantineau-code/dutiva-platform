@@ -317,7 +317,7 @@ The slice is not complete merely because code compiles. Evidence must cover:
 8. backup wrong-passphrase, non-ASCII passphrase compatibility, truncation, tamper, oversize and unsupported-version refusals;
 9. backup/restore round-trip equality for supported records;
 10. restore rollback on injected failure;
-11. import idempotency, no historical-balance replay, unsupported/malformed-row counting, atomic accepted-batch behavior and explicit currency attribution;
+11. import idempotency, no historical-balance replay, unsupported/malformed-row counting, stale-preview protection, atomic accepted-batch behavior and explicit currency attribution;
 12. vault isolation from other product namespaces;
 13. erase-all-local-data removes vault/key/browser artifacts rather than merely hiding rows;
 14. English/French copy parity, both themes, narrow/wide layouts and reduced-motion behavior;

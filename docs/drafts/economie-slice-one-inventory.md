@@ -389,6 +389,7 @@ Design constraints:
 - calendar-sensitive inputs explicitly carry an IANA timezone or equivalent client-supplied timezone descriptor. Transactions should carry both a member-intended civil date and a UTC occurred-at instant: the civil date is authoritative for display/month totals, while the instant remains useful for ordering and reconciliation-cutoff comparisons. Recurring due dates should be civil local dates rather than instants; “today”, period keys and recurrence advancement must not depend on hidden ambient test/runtime timezone state;
 - all list/query APIs need bounded paging before large histories exist;
 - mutating methods use SQLite transactions internally and return stable ids/reports;
+- import/restore apply must not blindly trust a stale preview. Either the apply call revalidates under the write transaction and refuses when the outcome differs from the member-confirmed preview, or preview returns a compare token that apply checks; silent stale-count application is not acceptable;
 - writes must be serialized inside the core/store layer. Flutter may call methods concurrently, but Économie must not depend on UI ordering or expose `SQLITE_BUSY` as a normal member-facing failure;
 - member-initiated mutations need idempotent client operation ids even before sync exists. A double-tap, binding retry or process retry must not create a second transaction/account/category/rule. Replaying the same operation id with the same canonical payload returns the original result; the same id with different payload refuses rather than overwriting;
 - no sign-in, sync, server verdict or assistant methods appear on this facade;
@@ -576,6 +577,7 @@ Backup/import vectors:
 - conflicting legacy exact/inexact money fields;
 - preview exposes backup snapshot time/staleness before commit;
 - legacy card-payment sentinel `transfer` category is not inserted as a spending-category reference;
+- apply refuses or re-previews when vault contents changed between preview and confirmation;
 - repeated import idempotency;
 - same source key with changed content refuses rather than overwriting;
 - rows absent or tombstoned in a later backup never delete target rows;
