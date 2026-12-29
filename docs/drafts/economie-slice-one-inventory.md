@@ -409,7 +409,7 @@ CREATE TABLE economie_accounts (
   currency TEXT NOT NULL CHECK (currency = 'CAD'),
   balance_minor INTEGER NOT NULL CHECK (abs(balance_minor) <= 1000000000),
   credit_limit_minor INTEGER NOT NULL CHECK (credit_limit_minor BETWEEN 0 AND 1000000000),
-  default_account INTEGER NOT NULL DEFAULT 0 CHECK (default_account IN (0,1)),
+  legacy_default_account INTEGER NOT NULL DEFAULT 0 CHECK (legacy_default_account IN (0,1)),
   last_reconciled_at_ms INTEGER NOT NULL CHECK (last_reconciled_at_ms >= 0),
   legacy_source TEXT,
   legacy_source_id TEXT,
@@ -492,7 +492,7 @@ CREATE TABLE economie_recurring_rules (
 
 A small `economie_operations` table or equivalent is also recommended: unique client operation id, mutation kind, canonical payload hash, created timestamp and result row id. It is local idempotency evidence, not sync lineage; sync admission remains explicitly out of scope.
 
-Additional indexes should support at least transaction history by occurred civil date/instant, category/month totals, account linkage and recurring due order. A unique partial index can enforce at most one active default account. Durable receipt tables are required rather than optional because the plan makes backup/import evidence part of the slice. Their exact shape should distinguish export generated/saved, restore previewed/applied/refused and import previewed/applied/refused counts without storing backup plaintext or secrets.
+Additional indexes should support at least transaction history by occurred civil date/instant, category/month totals, account linkage and recurring due order. If a default-account feature is later approved, it needs an explicit target-owned setting rather than treating the legacy flag as authoritative. Durable receipt tables are required rather than optional because the plan makes backup/import evidence part of the slice. Their exact shape should distinguish export generated/saved, restore previewed/applied/refused and import previewed/applied/refused counts without storing backup plaintext or secrets.
 
 Important schema-review caveats:
 
@@ -596,7 +596,7 @@ These still need Batch 1 design review:
 - whether mood selection is part of slice-one UI or imported only as expense-scoped provenance;
 - whether debt-linked transactions are inert-provenance imports or unsupported rows;
 - whether reconciliation can create a member-reviewed adjustment entry in slice one or only updates the balance/cutoff;
-- whether default-account selection is core-owned vault settings, device-local presentation preference or out of slice one;
+- whether default-account selection is deferred entirely as recommended or later added as core-owned vault settings/device-local presentation preference;
 - exact treatment of archived accounts/categories in current summaries, historical month views, pickers and backup/export;
 - exact ordinary-entry versus transfer/card-payment amount ceilings, including valid legacy rows above the ordinary-entry ceiling;
 - implementation review of the proposed destination-delta storage model, while preserving the recommended asset/liability transfer matrix above;
