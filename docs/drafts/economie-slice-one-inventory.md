@@ -203,7 +203,7 @@ The signed-in `FinanceBackup` format differs from the local document format in w
 
 - record ids are outside `fields`; there is no `userId` inside the row and no `payloadVersion`;
 - timestamps are millisecond numbers named `createdAt` and `updatedAt`, not payload fields named `createdAtMillis`/`updatedAtMillis`;
-- transaction `entryType` is optional; rows written before entry types existed may omit it and should be interpreted as expense, while present values must exactly match a supported enum rather than relying on the transitional format's loose validation;
+- transaction `entryType` is optional; rows written before entry types existed may omit it. Treating absence as expense is a migration inference, not explicit evidence, so it must be counted/shown in preview or the rows quarantined; present values must exactly match a supported enum rather than relying on the transitional format's loose validation;
 - recurring `anchorDayOfMonth` is optional; recurring `entryType` validation excludes transfer;
 - tombstones, sync lineage and payload canonical hashes are absent;
 - unsupported slices still exist (`SAVINGS`, `DEBTS`, `REMINDERS`, registered finance and forecast events) and must be counted rather than imported partially; Profile, payday-plan, coach-message and impulse-item state is not represented in this format at all, so its absence is format incompleteness rather than evidence that the member had none; import copy must never claim a complete KindBudget migration from this format;
