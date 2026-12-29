@@ -345,7 +345,8 @@ void checkDocumentationSystem() {
   const metadataDirs = {
     'docs/plans': false,
     'docs/specs': false,
-    'docs/backend': false,
+    'docs/architecture/backend': false,
+    'docs/operations': false,
     'docs/brand': false,
     'docs/design': true,
   };

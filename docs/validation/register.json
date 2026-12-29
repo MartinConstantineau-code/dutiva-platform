@@ -29,7 +29,7 @@
     ]
   },
   "generated_by": "python3 tool/gen_validation_index.py",
-  "record_count": 288,
+  "record_count": 293,
   "records": [
     {
       "commit": null,
@@ -4700,6 +4700,20 @@
     },
     {
       "commit": null,
+      "date": "2026-12-28",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "review/history",
+      "metadata_source": "inferred",
+      "path": "cost-audit-2026-12-28.md",
+      "products": [],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Cost audit \u2014 2026-12-28"
+    },
+    {
+      "commit": null,
       "date": "2026-12-26",
       "environment": "unspecified",
       "explicit_fields": [
@@ -4725,6 +4739,54 @@
       "superseded_by": null,
       "supersedes": null,
       "title": "Implementation log"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-27",
+      "environment": "local",
+      "explicit_fields": [],
+      "kind": "review/history",
+      "metadata_source": "inferred",
+      "path": "library-pilot-inventory.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Library pilot hosted-capability inventory"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-27",
+      "environment": "local",
+      "explicit_fields": [],
+      "kind": "review/history",
+      "metadata_source": "inferred",
+      "path": "library-provider-evidence.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Library object-provider evidence and first-validation decision support"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-27",
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "review/history",
+      "metadata_source": "inferred",
+      "path": "library-sync-alternatives.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Library synchronization alternatives evaluation"
     },
     {
       "commit": null,
@@ -4755,6 +4817,22 @@
       "superseded_by": null,
       "supersedes": null,
       "title": "Validation: personal app source import"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-27",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "review/history",
+      "metadata_source": "inferred",
+      "path": "phase0-managed-backend-inventory.md",
+      "products": [
+        "hr"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Phase 0 managed-backend capability and verdict inventory"
     },
     {
       "commit": null,

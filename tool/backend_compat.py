@@ -30,7 +30,7 @@ from backend_compat_render import (
     rendered_readme,
 )
 
-MATRIX_PATH = Path(__file__).resolve().parents[1] / "docs" / "backend" / "supabase-decommission-matrix.json"
+MATRIX_PATH = Path(__file__).resolve().parents[1] / "docs" / "operations" / "supabase-decommission-matrix.json"
 
 SCRIPT_NAMES = [
     "migrate.sh", "configure_runtime.sh", "realtime-entrypoint.sh", "smoke.py",
