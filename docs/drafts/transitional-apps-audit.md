@@ -9,6 +9,8 @@
 
 **Start with Dutiva Économie, but only as a narrow vertical slice.** Do not attempt a whole-app KindBudget rewrite first. The safest first slice is the exact-money budgeting ledger: encrypted local storage, backup/restore, product isolation, shared design/l10n and a thin Flutter client over a Rust core. Leave AI coach, cloud sync, Google/Firebase continuity, receipt/media capture and provider integrations out of the first slice.
 
+Post-audit founder review broadened the approved slice-one scope to include the seven optional member-facing input/export/platform conveniences described in the Économie plan. This audit remains the sequencing rationale and risk analysis; the plan’s amended scope and batch gates govern implementation review.
+
 **Do not start with Intelligence as the first implementation migration.** Nova contains more product breadth, but its current server/sync/model-action architecture is much further from ADR-0045/0046/0047 and would force several hard platform decisions at once. Intelligence should be the second major migration track after the Économie slice proves the common local-first migration pattern.
 
 **Do not migrate standalone GenAI as a product.** Treat it as reference/prototype code for local inference, encrypted backup and Android implementation details only. ADR-0056 already rules out a separate shipping GenAI product.
