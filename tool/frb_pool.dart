@@ -24,6 +24,7 @@ const _paths = [
   'packages/dutiva_bridge/rust/src/frb_generated_press.rs',
   'packages/dutiva_bridge/rust/src/frb_generated_sentinel.rs',
   'packages/dutiva_bridge/rust/src/frb_generated_wellness.rs',
+  'packages/dutiva_bridge/rust/src/frb_generated_economie.rs',
 ];
 const _stock = 'flutter_rust_bridge::frb_generated_default_handler!();\n';
 const _mark = '// frb_pool: the web worker pool starts small';

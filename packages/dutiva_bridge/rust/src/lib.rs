@@ -15,7 +15,8 @@ mod web_transport;
         feature = "ops",
         feature = "hr",
         feature = "invest",
-        feature = "wellness"
+        feature = "wellness",
+        feature = "economie"
     ))
 ))]
 mod frb_generated;
@@ -108,4 +109,15 @@ mod frb_generated {
     // path; whether items are also named locally depends on the feature.
     #[allow(unused_imports)]
     pub use crate::frb_generated_ops::*;
+}
+
+// Économie's product-only build carries only its generated surface (ADR-0031).
+#[cfg(all(feature = "economie", not(feature = "all-products")))]
+mod frb_generated_economie;
+#[cfg(all(feature = "economie", not(feature = "all-products")))]
+mod frb_generated {
+    // The product facade reaches this glue through the monolithic module
+    // path; whether items are also named locally depends on the feature.
+    #[allow(unused_imports)]
+    pub use crate::frb_generated_economie::*;
 }

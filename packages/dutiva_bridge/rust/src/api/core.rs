@@ -23,10 +23,15 @@ use dutiva_core::CoreError;
 /// data-only: the monolith no longer exposes product behavior.
 #[doc(hidden)]
 pub struct PersonalTypeCodecSeam {
+    #[cfg(feature = "assistant-shared")]
     pub agent_cap: Option<AgentCap>,
+    #[cfg(feature = "assistant-shared")]
     pub agent_proposal: Option<AgentProposal>,
+    #[cfg(feature = "assistant-shared")]
     pub agent_run: Option<AgentRun>,
+    #[cfg(feature = "assistant-shared")]
     pub agent_settings: Option<AgentSettings>,
+    #[cfg(feature = "assistant-shared")]
     pub agent_step: Option<AgentStep>,
     pub assistant_event: Option<AssistantEvent>,
     pub assistant_reply: Option<AssistantReply>,
@@ -117,6 +122,11 @@ pub enum FailureKind {
     /// (`unsupported_lang`, `safety`, `nothing_to_say`, `too_long`,
     /// `missing_asset`, `asset_hash`, `busy`, `cancelled`, `model`).
     LocalVoice,
+    /// An Économie change its rules refuse; `code` names the exact validation,
+    /// idempotency, calendar, recurrence, backup or ledger rule. Appended last
+    /// so existing wire ordinals remain stable.
+    #[cfg(feature = "economie")]
+    InvalidEconomie,
 }
 
 /// Why a call failed: thrown as an exception in Dart.
@@ -189,6 +199,11 @@ impl From<CoreError> for Failure {
             },
             CoreError::InvalidSentinel(code) => Self {
                 kind: FailureKind::InvalidSentinel,
+                code,
+            },
+            #[cfg(feature = "economie")]
+            CoreError::InvalidEconomie(code) => Self {
+                kind: FailureKind::InvalidEconomie,
                 code,
             },
             CoreError::StoreLocked => Self::of(FailureKind::StoreLocked),
@@ -380,12 +395,14 @@ pub struct SyncResult {
 
 // ── How much the assistant may do (ADR-0034; agent.rs) ───────────────
 
+#[cfg(feature = "assistant-shared")]
 pub use dutiva_core::agent::{AgentCap, AgentProposal, AgentRun, AgentSettings, AgentStep};
 
 // flutter_rust_bridge's mirrors compile-check these shared assistant
 // records and let every product surface pass the facade's own types.
 
 /// The person's choices, as the settings screen shows them.
+#[cfg(feature = "assistant-shared")]
 #[frb(mirror(AgentSettings))]
 pub struct _AgentSettings {
     /// `off`, `suggest` or `prepare`.
@@ -417,6 +434,7 @@ pub struct _AgentSettings {
 /// How far an organization lets one kind of action go for its members:
 /// `off`, `suggest`, `prepare` or `act`. Only a kind it lowers below the
 /// kind's own `ceiling` is listed.
+#[cfg(feature = "assistant-shared")]
 #[frb(mirror(AgentCap))]
 pub struct _AgentCap {
     /// One of `KINDS`.
@@ -426,6 +444,7 @@ pub struct _AgentCap {
 }
 
 /// One proposal, pending or decided.
+#[cfg(feature = "assistant-shared")]
 #[frb(mirror(AgentProposal))]
 pub struct _AgentProposal {
     /// Its id.
@@ -469,6 +488,7 @@ pub struct _AgentProposal {
 
 /// One step of a grouped proposal, worded by the app as an action of its
 /// own (`hr.task`: a task's title and due day).
+#[cfg(feature = "assistant-shared")]
 #[frb(mirror(AgentStep))]
 pub struct _AgentStep {
     /// What the step does, a code the app words.
@@ -478,6 +498,7 @@ pub struct _AgentStep {
 }
 
 /// What one run did.
+#[cfg(feature = "assistant-shared")]
 #[frb(mirror(AgentRun))]
 pub struct _AgentRun {
     /// Proposals made and left for the person.

@@ -83,8 +83,14 @@ class GateScopeTest(unittest.TestCase):
 
     def test_rust_product_scope_conservatively_shares_core_inputs(self):
         files = ['core/dutiva-core/src/store.rs']
-        for shard in ('shared',) + gate_scope.PRODUCTS:
+        for shard in ('shared',) + gate_scope.RUST_PRODUCTS:
             self.assertTrue(gate_scope.affects_rust_product(shard, files)[0], shard)
+
+    def test_rust_product_scope_maps_economie_without_creating_app_gates(self):
+        files = ['packages/dutiva_bridge/rust/src/api/economie.rs']
+        self.assertTrue(gate_scope.affects_rust_product('economie', files)[0])
+        self.assertFalse(gate_scope.affects_rust_product('invest', files)[0])
+        self.assertFalse(gate_scope.affects_browser('invest', files)[0])
 
     def test_rust_product_scope_maps_product_generated_and_voice_files(self):
         invest_files = ['packages/dutiva_bridge/rust/src/frb_generated_invest.rs']

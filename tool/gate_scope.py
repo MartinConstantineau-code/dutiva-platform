@@ -16,6 +16,9 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 PRODUCTS = ("invest", "wellness", "hr", "careers", "press", "ops", "sentinel", "library")
+# Économie is a Rust/Flutter product feature shard before its app shell exists.
+# It is deliberately not a browser, Linux-app or backend product gate yet.
+RUST_PRODUCTS = PRODUCTS + ("economie",)
 ZEROES = "0000000000000000000000000000000000000000"
 
 
@@ -203,7 +206,7 @@ def affects_browser(product: str, files: list[str]) -> tuple[bool, str]:
             return True, f"{path} is shared core/binding input"
         if path.startswith("packages/dutiva_bridge/"):
             other_product = next(
-                (candidate for candidate in PRODUCTS if candidate != product and bridge_product_path(path, candidate)),
+                (candidate for candidate in RUST_PRODUCTS if candidate != product and bridge_product_path(path, candidate)),
                 None,
             )
             if not other_product:
@@ -248,7 +251,7 @@ def affects_linux(product: str, files: list[str]) -> tuple[bool, str]:
             return True, f"{path} is shared core/binding input"
         if path.startswith("packages/dutiva_bridge/"):
             other_product = next(
-                (candidate for candidate in PRODUCTS if candidate != product and bridge_product_path(path, candidate)),
+                (candidate for candidate in RUST_PRODUCTS if candidate != product and bridge_product_path(path, candidate)),
                 None,
             )
             if not other_product:
@@ -282,7 +285,7 @@ def is_rust_workspace_input(path: str) -> bool:
     }
     return (
         path in exact
-        or any(path == f"tool/gen_{product}_bridge.sh" for product in PRODUCTS)
+        or any(path == f"tool/gen_{product}_bridge.sh" for product in RUST_PRODUCTS)
         or path.startswith((
             ".cargo/",
             "core/",
@@ -325,7 +328,7 @@ def affects_rust_product(shard: str, files: list[str]) -> tuple[bool, str]:
             saw_product_input = True
             continue
         other_product = next(
-            (candidate for candidate in PRODUCTS if candidate != shard and rust_product_path(path, candidate)),
+            (candidate for candidate in RUST_PRODUCTS if candidate != shard and rust_product_path(path, candidate)),
             None,
         )
         if other_product:
@@ -386,7 +389,7 @@ def main() -> int:
     elif kind == "rust":
         affected, reason = affects_rust(files)
     elif kind == "rust-product":
-        if name != "shared" and name not in PRODUCTS:
+        if name != "shared" and name not in RUST_PRODUCTS:
             print(f"scope: unknown Rust feature shard {name}", file=sys.stderr)
             return 64
         affected, reason = affects_rust_product(name, files)

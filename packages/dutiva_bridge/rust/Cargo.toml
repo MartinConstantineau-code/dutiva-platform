@@ -11,8 +11,8 @@ crate-type = ["cdylib", "staticlib"]
 
 [features]
 # Product builds name their feature explicitly (ADR-0031). The empty default
-# is the shared codec surface only; `all-products` remains an explicit
-# aggregate check surface while implementation ownership finishes moving.
+# is the shared codec surface only; `all-products` remains the legacy aggregate
+# check surface. Économie is product-only from inception and stays outside it.
 default = []
 all-products = [
   "invest",
@@ -25,14 +25,18 @@ all-products = [
   "library",
   "dutiva-core/all-products",
 ]
-invest = ["dutiva-core/invest"]
-wellness = ["dutiva-core/wellness"]
-hr = ["dutiva-core/hr"]
-careers = ["dutiva-core/careers"]
-press = ["dutiva-core/press"]
-ops = ["dutiva-core/ops"]
-sentinel = ["dutiva-core/sentinel"]
-library = ["dutiva-core/library"]
+# Shared assistant/codec records exist only for assistant-bearing products;
+# Économie deliberately stays outside that surface.
+assistant-shared = []
+invest = ["assistant-shared", "dutiva-core/invest"]
+wellness = ["assistant-shared", "dutiva-core/wellness"]
+hr = ["assistant-shared", "dutiva-core/hr"]
+careers = ["assistant-shared", "dutiva-core/careers"]
+press = ["assistant-shared", "dutiva-core/press"]
+ops = ["assistant-shared", "dutiva-core/ops"]
+sentinel = ["assistant-shared", "dutiva-core/sentinel"]
+library = ["assistant-shared", "dutiva-core/library"]
+economie = ["dutiva-core/economie", "dep:zeroize"]
 preview = ["dutiva-core/preview"]
 # June on the device: the Pocket TTS engine's surface, off by default so
 # a watch or laptop build never compiles the model runtime (ADR-0004).
@@ -54,6 +58,8 @@ dutiva-types = { path = "../../../core/dutiva-types" }
 dutiva-speech = { path = "../../../core/dutiva-speech", optional = true }
 # Pinned exactly: the Dart package must match the Rust crate's version.
 flutter_rust_bridge = "=2.13.0"
+# Économie passphrases/vault keys crossing the adapter are cleared after use.
+zeroize = { version = "1.9.2", optional = true }
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }

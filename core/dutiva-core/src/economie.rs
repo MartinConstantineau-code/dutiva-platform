@@ -5,7 +5,7 @@
 //! operation receipts, recurring automation and exact amount-entry helpers.
 //! It has no sign-in, sync, server verdict or assistant authority.
 
-use rusqlite::{OptionalExtension, Transaction, params};
+use rusqlite::{OptionalExtension, ToSql, Transaction, params, params_from_iter};
 use serde::{Deserialize, Serialize};
 use sha2::Digest;
 
@@ -13,17 +13,31 @@ use crate::error::{CoreError, Result};
 use crate::store::{ScopedMigration, Store, hex};
 
 const NAMESPACE: &str = "economie";
+const WIPE_SEED_SQL: &str = "INSERT INTO economie_categories (
+  id, name, semantic_key, icon_key, color_key, currency, created_at_ms, updated_at_ms
+) VALUES (
+  'semantic-uncategorized', NULL, 'uncategorized', 'uncategorized', 'neutral', 'CAD', 1, 1
+)";
+
 const CAD: &str = "CAD";
 const MAX_BALANCE_MINOR: i64 = 1_000_000_000;
 const MAX_TRANSFER_MINOR: i64 = 1_000_000_000;
 const MAX_ORDINARY_MINOR: i64 = 100_000_000;
 const RECURRING_SAFETY_BOUND: u32 = 1024;
+const REFERENCE_LIST_LIMIT: usize = 1_000;
 
-const ECONOMIE_MIGRATIONS: &[ScopedMigration] = &[ScopedMigration {
-    version: 1,
-    name: "initial",
-    sql: include_str!("migrations/economie/0001_initial.sql"),
-}];
+const ECONOMIE_MIGRATIONS: &[ScopedMigration] = &[
+    ScopedMigration {
+        version: 1,
+        name: "initial",
+        sql: include_str!("migrations/economie/0001_initial.sql"),
+    },
+    ScopedMigration {
+        version: 2,
+        name: "artifact_receipts",
+        sql: include_str!("migrations/economie/0002_artifact_receipts.sql"),
+    },
+];
 
 /// Économie's account kinds. Only a credit card is a liability in slice one.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -159,6 +173,34 @@ impl Cadence {
     }
 }
 
+/// Whether bounded reference-data lists show active rows, archived rows or both.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ArchiveVisibility {
+    /// Rows available for new entry.
+    Active,
+    /// Rows hidden from new entry but retained for history and recovery.
+    Archived,
+    /// Active and archived rows together.
+    All,
+}
+
+/// One archived account with a nonzero balance. These rows are excluded from
+/// primary totals but disclosed separately so archiving cannot hide money or debt.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct ArchivedAccountBalance {
+    /// Stable account id.
+    pub account_id: String,
+    /// Member-visible account name.
+    pub name: String,
+    /// Account kind.
+    pub account_type: AccountType,
+    /// ISO 4217 currency.
+    pub currency: String,
+    /// Signed exact balance in minor units.
+    pub balance_minor: i64,
+}
+
 /// Core-owned current account summary. Balances are member-maintained ledger
 /// facts, not live institutional balances or advice.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -175,6 +217,8 @@ pub struct AccountSummary {
     pub shortfall_minor: i64,
     /// Signed liquid cash minus positive card debt.
     pub net_spendable_cash_minor: i64,
+    /// Archived nonzero balances disclosed separately, never netted or mixed.
+    pub archived_nonzero_balances: Vec<ArchivedAccountBalance>,
 }
 
 /// Input for creating an account. The opening balance is the member-confirmed
@@ -473,6 +517,37 @@ pub struct TransactionRow {
     pub recurring_rule_id: Option<String>,
     /// Native recurring-period provenance.
     pub recurring_period_key: Option<String>,
+    /// Creation instant used as a stable paging tie-breaker.
+    pub created_at_ms: i64,
+}
+
+/// Stable cursor/keyset input for transaction history. Newest rows come first;
+/// the cursor is opaque to callers and must be passed back unchanged.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TransactionPageInput {
+    /// Maximum rows to return, clamped by the core to its bounded page size.
+    pub page_size: u32,
+    /// Cursor returned by the previous page, or none for the first page.
+    pub cursor: Option<String>,
+    /// Optional inclusive civil-date lower bound.
+    pub start_on: Option<String>,
+    /// Optional inclusive civil-date upper bound.
+    pub end_on: Option<String>,
+    /// Optional primary-or-transfer-destination account filter.
+    pub account_id: Option<String>,
+    /// Optional category filter.
+    pub category_id: Option<String>,
+    /// Optional entry-kind filter.
+    pub entry_type: Option<EntryType>,
+}
+
+/// One stable transaction-history page.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct TransactionPage {
+    /// Rows in newest-first stable order.
+    pub rows: Vec<TransactionRow>,
+    /// Cursor for the next page; absent at the end.
+    pub next_cursor: Option<String>,
 }
 
 /// Input for deleting a transaction as a reversal.
@@ -690,6 +765,8 @@ pub struct RecurringRuleRow {
     pub anchor_day_of_month: i64,
     /// Last rule-update instant used for optimistic stale-term checks.
     pub updated_at_ms: i64,
+    /// Archive instant, when archived.
+    pub archived_at_ms: Option<i64>,
 }
 
 /// Input for manually logging one exact due or review-required occurrence.
@@ -766,20 +843,27 @@ pub struct AmountEvaluation {
 }
 
 #[derive(Debug)]
-struct OperationReceipt {
+pub(crate) struct OperationReceipt {
     result_id: Option<String>,
     result_summary: Option<String>,
 }
 
-fn invalid(code: &str) -> CoreError {
+pub(crate) fn invalid(code: &str) -> CoreError {
     CoreError::InvalidEconomie(code.to_owned())
 }
 
-fn sha256_hex(bytes: &[u8]) -> String {
+pub(crate) fn sha256_hex(bytes: &[u8]) -> String {
     hex(&sha2::Sha256::digest(bytes))
 }
 
-fn payload_hash<T: Serialize>(payload: &T) -> Result<String> {
+fn bounded_reference_rows<T>(rows: Vec<T>) -> Result<Vec<T>> {
+    if rows.len() > REFERENCE_LIST_LIMIT {
+        return Err(invalid("too_many_reference_rows"));
+    }
+    Ok(rows)
+}
+
+pub(crate) fn payload_hash<T: Serialize>(payload: &T) -> Result<String> {
     Ok(sha256_hex(serde_json::to_string(payload)?.as_bytes()))
 }
 
@@ -795,7 +879,7 @@ fn validate_text(value: &str, min: usize, max: usize, code: &'static str) -> Res
     Ok(())
 }
 
-fn validate_operation_id(value: &str) -> Result<()> {
+pub(crate) fn validate_operation_id(value: &str) -> Result<()> {
     if value.is_empty()
         || value.len() > 128
         || !value
@@ -817,14 +901,14 @@ fn validate_currency(value: &str) -> Result<()> {
     Ok(())
 }
 
-fn validate_now(now_ms: i64) -> Result<()> {
+pub(crate) fn validate_now(now_ms: i64) -> Result<()> {
     if now_ms <= 0 {
         return Err(invalid("bad_time"));
     }
     Ok(())
 }
 
-fn parse_date(value: &str) -> Result<jiff::civil::Date> {
+pub(crate) fn parse_date(value: &str) -> Result<jiff::civil::Date> {
     if value.len() != 10 {
         return Err(invalid("bad_date"));
     }
@@ -857,7 +941,7 @@ fn civil_today(now_ms: i64, timezone: &str) -> Result<String> {
     Ok(instant.to_zoned_datetime(zone).date().to_string())
 }
 
-fn begin_operation(
+pub(crate) fn begin_operation(
     tx: &Transaction<'_>,
     operation_id: &str,
     kind: &str,
@@ -898,7 +982,7 @@ fn begin_operation(
     Ok(None)
 }
 
-fn finish_operation(
+pub(crate) fn finish_operation(
     tx: &Transaction<'_>,
     operation_id: &str,
     result_table: Option<&str>,
@@ -921,7 +1005,7 @@ fn replay_id(receipt: OperationReceipt) -> Result<String> {
         .ok_or_else(|| invalid("operation_incomplete"))
 }
 
-fn replay_report<T: for<'de> Deserialize<'de>>(receipt: OperationReceipt) -> Result<T> {
+pub(crate) fn replay_report<T: for<'de> Deserialize<'de>>(receipt: OperationReceipt) -> Result<T> {
     let summary = receipt
         .result_summary
         .ok_or_else(|| invalid("operation_incomplete"))?;
@@ -1547,7 +1631,25 @@ fn read_transaction(row: &rusqlite::Row<'_>) -> rusqlite::Result<TransactionRow>
         reconciliation_account_id: row.get(15)?,
         recurring_rule_id: row.get(16)?,
         recurring_period_key: row.get(17)?,
+        created_at_ms: row.get(18)?,
     })
+}
+
+fn parse_transaction_cursor(cursor: &str) -> Result<(String, i64, i64, String)> {
+    let parts: Vec<&str> = cursor.split('|').collect();
+    if parts.len() != 5 || parts[0] != "v1" {
+        return Err(invalid("bad_cursor"));
+    }
+    let occurred_on = parts[1].to_owned();
+    parse_date(&occurred_on)?;
+    let occurred_key: i64 = parts[2].parse().map_err(|_| invalid("bad_cursor"))?;
+    let created_at_ms: i64 = parts[3].parse().map_err(|_| invalid("bad_cursor"))?;
+    let id = parts[4].to_owned();
+    validate_text(&id, 16, 128, "bad_cursor")?;
+    if occurred_key != -1 && occurred_key <= 0 || created_at_ms <= 0 {
+        return Err(invalid("bad_cursor"));
+    }
+    Ok((occurred_on, occurred_key, created_at_ms, id))
 }
 
 #[derive(Debug)]
@@ -1572,7 +1674,13 @@ impl Store {
     /// # Errors
     /// Any store or migration failure.
     pub fn open_economie(path: &std::path::Path, key: &[u8; 32]) -> Result<Self> {
-        let store = Self::open_scoped(path, key, NAMESPACE, ECONOMIE_MIGRATIONS)?;
+        let store = Self::open_scoped(
+            path,
+            key,
+            NAMESPACE,
+            ECONOMIE_MIGRATIONS,
+            Some(WIPE_SEED_SQL),
+        )?;
         store.ensure_economie_vault_identity()?;
         Ok(store)
     }
@@ -1582,7 +1690,8 @@ impl Store {
     /// # Errors
     /// Any store or migration failure.
     pub fn open_economie_in_memory(key: &[u8; 32]) -> Result<Self> {
-        let store = Self::open_scoped_in_memory(key, NAMESPACE, ECONOMIE_MIGRATIONS)?;
+        let store =
+            Self::open_scoped_in_memory(key, NAMESPACE, ECONOMIE_MIGRATIONS, Some(WIPE_SEED_SQL))?;
         store.ensure_economie_vault_identity()?;
         Ok(store)
     }
@@ -1690,11 +1799,28 @@ impl Store {
     /// # Errors
     /// Any store failure.
     pub fn economie_list_accounts(&self) -> Result<Vec<Account>> {
-        let mut statement = self.conn.prepare(
+        self.economie_list_accounts_visible(ArchiveVisibility::Active)
+    }
+
+    /// Lists accounts with explicit active/archived visibility for management screens.
+    ///
+    /// # Errors
+    /// Any store failure.
+    pub fn economie_list_accounts_visible(
+        &self,
+        visibility: ArchiveVisibility,
+    ) -> Result<Vec<Account>> {
+        let filter = match visibility {
+            ArchiveVisibility::Active => "WHERE archived_at_ms IS NULL",
+            ArchiveVisibility::Archived => "WHERE archived_at_ms IS NOT NULL",
+            ArchiveVisibility::All => "",
+        };
+        let mut statement = self.conn.prepare(&format!(
             "SELECT id, name, account_type, currency, balance_minor, credit_limit_minor,
                     archived_at_ms, created_at_ms, updated_at_ms
-             FROM economie_accounts WHERE archived_at_ms IS NULL ORDER BY created_at_ms, id",
-        )?;
+             FROM economie_accounts {filter} ORDER BY created_at_ms, id LIMIT {}",
+            REFERENCE_LIST_LIMIT + 1,
+        ))?;
         let rows = statement
             .query_map([], |row| {
                 Ok((
@@ -1710,6 +1836,7 @@ impl Store {
                 ))
             })?
             .collect::<std::result::Result<Vec<_>, _>>()?;
+        let rows = bounded_reference_rows(rows)?;
         rows.into_iter()
             .map(
                 |(id, name, kind, currency, balance, limit, archived, created, updated)| {
@@ -1759,6 +1886,18 @@ impl Store {
         }
         let positive_liquid = liquid.max(0);
         let payoff_reserve = positive_liquid.min(owed);
+        let archived_nonzero_balances = self
+            .economie_list_accounts_visible(ArchiveVisibility::Archived)?
+            .into_iter()
+            .filter(|account| account.balance_minor != 0)
+            .map(|account| ArchivedAccountBalance {
+                account_id: account.id,
+                name: account.name,
+                account_type: account.account_type,
+                currency: account.currency,
+                balance_minor: account.balance_minor,
+            })
+            .collect();
         Ok(AccountSummary {
             liquid_cash_minor: liquid,
             savings_minor: savings,
@@ -1768,6 +1907,7 @@ impl Store {
             net_spendable_cash_minor: liquid
                 .checked_sub(owed)
                 .ok_or_else(|| invalid("balance_out_of_bounds"))?,
+            archived_nonzero_balances,
         })
     }
 
@@ -2145,10 +2285,27 @@ impl Store {
     /// # Errors
     /// Any store failure.
     pub fn economie_list_categories(&self) -> Result<Vec<Category>> {
-        let mut statement = self.conn.prepare(
+        self.economie_list_categories_visible(ArchiveVisibility::Active)
+    }
+
+    /// Lists categories with explicit active/archived visibility for management screens.
+    ///
+    /// # Errors
+    /// Any store failure.
+    pub fn economie_list_categories_visible(
+        &self,
+        visibility: ArchiveVisibility,
+    ) -> Result<Vec<Category>> {
+        let filter = match visibility {
+            ArchiveVisibility::Active => "WHERE archived_at_ms IS NULL",
+            ArchiveVisibility::Archived => "WHERE archived_at_ms IS NOT NULL",
+            ArchiveVisibility::All => "",
+        };
+        let mut statement = self.conn.prepare(&format!(
             "SELECT id, name, semantic_key, icon_key, color_key, currency, archived_at_ms
-             FROM economie_categories WHERE archived_at_ms IS NULL ORDER BY created_at_ms, id",
-        )?;
+             FROM economie_categories {filter} ORDER BY created_at_ms, id LIMIT {}",
+            REFERENCE_LIST_LIMIT + 1,
+        ))?;
         let rows = statement
             .query_map([], |row| {
                 Ok(Category {
@@ -2162,7 +2319,7 @@ impl Store {
                 })
             })?
             .collect::<std::result::Result<Vec<_>, _>>()?;
-        Ok(rows)
+        bounded_reference_rows(rows)
     }
 
     /// Sets or corrects an effective-dated allocation.
@@ -2431,7 +2588,7 @@ impl Store {
                         occurred_at_ms,entry_type,account_id,account_delta_minor,
                         transfer_to_account_id,transfer_to_account_delta_minor,
                         reconciliation_adjustment,reconciliation_account_id,
-                        recurring_rule_id,recurring_period_key
+                        recurring_rule_id,recurring_period_key,created_at_ms
                  FROM economie_transactions WHERE id = ?1",
                 [&input.transaction_id],
                 read_transaction,
@@ -2637,7 +2794,7 @@ impl Store {
                     occurred_at_ms,entry_type,account_id,account_delta_minor,
                     transfer_to_account_id,transfer_to_account_delta_minor,
                     reconciliation_adjustment,reconciliation_account_id,
-                    recurring_rule_id,recurring_period_key
+                    recurring_rule_id,recurring_period_key,created_at_ms
              FROM economie_transactions
              ORDER BY occurred_on DESC, occurred_at_ms DESC, created_at_ms DESC, id
              LIMIT ?1",
@@ -2646,6 +2803,103 @@ impl Store {
             .query_map([limit], read_transaction)?
             .collect::<std::result::Result<Vec<_>, _>>()?;
         Ok(rows)
+    }
+
+    /// Reads one stable cursor/keyset page of transaction history.
+    ///
+    /// # Errors
+    /// Validation or store failures; a malformed cursor refuses as `bad_cursor`.
+    pub fn economie_transaction_page(
+        &self,
+        input: TransactionPageInput,
+    ) -> Result<TransactionPage> {
+        let page_size = input.page_size.clamp(1, 200);
+        if let Some(start) = &input.start_on {
+            parse_date(start)?;
+        }
+        if let Some(end) = &input.end_on {
+            parse_date(end)?;
+        }
+        if let (Some(start), Some(end)) = (&input.start_on, &input.end_on)
+            && start > end
+        {
+            return Err(invalid("date_range_inverted"));
+        }
+
+        let mut filters = Vec::new();
+        let mut values: Vec<Box<dyn ToSql>> = Vec::new();
+        if let Some(start) = input.start_on {
+            filters.push("occurred_on >= ?");
+            values.push(Box::new(start));
+        }
+        if let Some(end) = input.end_on {
+            filters.push("occurred_on <= ?");
+            values.push(Box::new(end));
+        }
+        if let Some(account) = input.account_id {
+            validate_text(&account, 16, 128, "bad_account_id")?;
+            filters.push("(account_id = ? OR transfer_to_account_id = ?)");
+            values.push(Box::new(account.clone()));
+            values.push(Box::new(account));
+        }
+        if let Some(category) = input.category_id {
+            validate_text(&category, 16, 128, "bad_category_id")?;
+            filters.push("category_id = ?");
+            values.push(Box::new(category));
+        }
+        if let Some(entry_type) = input.entry_type {
+            filters.push("entry_type = ?");
+            values.push(Box::new(entry_type.as_str()));
+        }
+        if let Some(cursor) = input.cursor {
+            let (occurred_on, occurred_key, created_at_ms, id) = parse_transaction_cursor(&cursor)?;
+            filters.push(
+                "(occurred_on, COALESCE(occurred_at_ms, -1), created_at_ms, id) < (?, ?, ?, ?)",
+            );
+            values.push(Box::new(occurred_on));
+            values.push(Box::new(occurred_key));
+            values.push(Box::new(created_at_ms));
+            values.push(Box::new(id));
+        }
+        let where_sql = if filters.is_empty() {
+            String::new()
+        } else {
+            format!("WHERE {}", filters.join(" AND "))
+        };
+        values.push(Box::new(i64::from(page_size) + 1));
+        let sql = format!(
+            "SELECT id,title,amount_minor,currency,category_id,mood_tag,note,occurred_on,
+                    occurred_at_ms,entry_type,account_id,account_delta_minor,
+                    transfer_to_account_id,transfer_to_account_delta_minor,
+                    reconciliation_adjustment,reconciliation_account_id,
+                    recurring_rule_id,recurring_period_key,created_at_ms
+             FROM economie_transactions
+             {where_sql}
+             ORDER BY occurred_on DESC, COALESCE(occurred_at_ms, -1) DESC, created_at_ms DESC, id DESC
+             LIMIT ?"
+        );
+        let mut statement = self.conn.prepare(&sql)?;
+        let mut rows = statement
+            .query_map(params_from_iter(values), read_transaction)?
+            .collect::<std::result::Result<Vec<_>, _>>()?;
+        let has_more = rows.len() > usize::try_from(page_size).unwrap_or(200);
+        if has_more {
+            rows.pop();
+        }
+        let next_cursor = if has_more {
+            rows.last().map(|row| {
+                format!(
+                    "v1|{}|{}|{}|{}",
+                    row.occurred_on,
+                    row.occurred_at_ms.unwrap_or(-1),
+                    row.created_at_ms,
+                    row.id
+                )
+            })
+        } else {
+            None
+        };
+        Ok(TransactionPage { rows, next_cursor })
     }
 
     /// Deletes a transaction through exact reversal audit rows and a minimal tombstone.
@@ -2676,7 +2930,7 @@ impl Store {
                         occurred_at_ms,entry_type,account_id,account_delta_minor,
                         transfer_to_account_id,transfer_to_account_delta_minor,
                         reconciliation_adjustment,reconciliation_account_id,
-                        recurring_rule_id,recurring_period_key
+                        recurring_rule_id,recurring_period_key,created_at_ms
                  FROM economie_transactions WHERE id = ?1",
                 [&input.transaction_id],
                 read_transaction,
@@ -3300,13 +3554,30 @@ impl Store {
     /// # Errors
     /// Any store failure.
     pub fn economie_list_recurring_rules(&self) -> Result<Vec<RecurringRuleRow>> {
-        let mut statement = self.conn.prepare(
+        self.economie_list_recurring_rules_visible(ArchiveVisibility::Active)
+    }
+
+    /// Lists recurring rules with explicit active/archived visibility for management screens.
+    ///
+    /// # Errors
+    /// Any store failure.
+    pub fn economie_list_recurring_rules_visible(
+        &self,
+        visibility: ArchiveVisibility,
+    ) -> Result<Vec<RecurringRuleRow>> {
+        let filter = match visibility {
+            ArchiveVisibility::Active => "WHERE archived_at_ms IS NULL",
+            ArchiveVisibility::Archived => "WHERE archived_at_ms IS NOT NULL",
+            ArchiveVisibility::All => "",
+        };
+        let mut statement = self.conn.prepare(&format!(
             "SELECT id,title,amount_minor,currency,entry_type,category_id,account_id,cadence,
-                    next_due_on,active,automation_enabled,anchor_day_of_month,updated_at_ms
+                    next_due_on,active,automation_enabled,anchor_day_of_month,updated_at_ms,archived_at_ms
              FROM economie_recurring_rules
-             WHERE archived_at_ms IS NULL
-             ORDER BY created_at_ms, id",
-        )?;
+             {filter}
+             ORDER BY created_at_ms, id LIMIT {}",
+            REFERENCE_LIST_LIMIT + 1,
+        ))?;
         let rows = statement
             .query_map([], |row| {
                 Ok((
@@ -3323,9 +3594,11 @@ impl Store {
                     row.get::<_, bool>(10)?,
                     row.get::<_, i64>(11)?,
                     row.get::<_, i64>(12)?,
+                    row.get::<_, Option<i64>>(13)?,
                 ))
             })?
             .collect::<std::result::Result<Vec<_>, _>>()?;
+        let rows = bounded_reference_rows(rows)?;
         rows.into_iter()
             .map(
                 |(
@@ -3342,6 +3615,7 @@ impl Store {
                     automation,
                     anchor,
                     updated,
+                    archived,
                 )| {
                     Ok(RecurringRuleRow {
                         id,
@@ -3357,6 +3631,7 @@ impl Store {
                         automation_enabled: automation,
                         anchor_day_of_month: anchor,
                         updated_at_ms: updated,
+                        archived_at_ms: archived,
                     })
                 },
             )
@@ -3372,10 +3647,11 @@ impl Store {
             "SELECT recurring_rule_id, period_key, review_reason
              FROM economie_recurring_occurrences
              WHERE outcome = 'review_required'
-             ORDER BY period_key, recurring_rule_id",
+             ORDER BY period_key, recurring_rule_id LIMIT ?1",
         )?;
+        let review_limit = i64::try_from(REFERENCE_LIST_LIMIT + 1).unwrap_or(i64::MAX);
         let rows = statement
-            .query_map([], |row| {
+            .query_map([review_limit], |row| {
                 Ok(RecurringReviewItem {
                     rule_id: row.get(0)?,
                     period_key: row.get(1)?,
@@ -3385,7 +3661,7 @@ impl Store {
                 })
             })?
             .collect::<std::result::Result<Vec<_>, _>>()?;
-        Ok(rows)
+        bounded_reference_rows(rows)
     }
 
     /// Archives a recurring rule without deleting logged occurrence provenance.
@@ -4054,6 +4330,36 @@ fn amount_evaluation(value: Rational, minor_unit_exponent: u32) -> Result<Amount
     })
 }
 
+/// Parses plain member-entered amount text into exact minor units through
+/// the shared English/French decimal conversion path. Arithmetic expressions
+/// are separately evaluated by [`economie_evaluate_amount_expression`].
+///
+/// # Errors
+/// [`CoreError::InvalidEconomie`] for malformed, non-positive, fractional
+/// minor-unit or out-of-range input.
+pub fn economie_parse_amount_minor(input: &str, minor_unit_exponent: u32) -> Result<i64> {
+    if minor_unit_exponent > 6 {
+        return Err(invalid("bad_currency_exponent"));
+    }
+    let decimal = crate::money::parse_member_decimal(input).ok_or_else(|| invalid("bad_amount"))?;
+    if decimal.is_sign_negative() || decimal.is_zero() || decimal.scale() > minor_unit_exponent {
+        return Err(invalid("bad_amount"));
+    }
+    let scale_difference = minor_unit_exponent - decimal.scale();
+    let multiplier = 10_i128
+        .checked_pow(scale_difference)
+        .ok_or_else(|| invalid("bad_currency_exponent"))?;
+    let minor = decimal
+        .mantissa()
+        .checked_mul(multiplier)
+        .ok_or_else(|| invalid("amount_out_of_bounds"))?;
+    let minor = i64::try_from(minor).map_err(|_| invalid("amount_out_of_bounds"))?;
+    if minor > MAX_ORDINARY_MINOR {
+        return Err(invalid("amount_too_large"));
+    }
+    Ok(minor)
+}
+
 /// Evaluates an amount-entry arithmetic expression exactly.
 ///
 /// Supported operators are `+`, `-`, `*`/`×`/`x` and `/`/`÷`, with ordinary
@@ -4398,7 +4704,10 @@ mod tests {
                 |r| r.get(0),
             )
             .unwrap();
-        assert_eq!(migrations, 1);
+        assert_eq!(
+            migrations,
+            i64::try_from(ECONOMIE_MIGRATIONS.len()).unwrap()
+        );
         assert!(
             reopened
                 .economie_list_categories()
@@ -4774,8 +5083,18 @@ mod tests {
                 |r| r.get(0),
             )
             .unwrap();
-        assert_eq!(migrations, 1);
-        assert_eq!(s.economie_list_categories().unwrap().len(), 0);
+        assert_eq!(
+            migrations,
+            i64::try_from(ECONOMIE_MIGRATIONS.len()).unwrap()
+        );
+        let categories = s.economie_list_categories().unwrap();
+        assert_eq!(categories.len(), 1);
+        assert_eq!(categories[0].id, "semantic-uncategorized");
+        assert_eq!(categories[0].name, None);
+        assert_eq!(categories[0].semantic_key.as_deref(), Some("uncategorized"));
+        assert_eq!(categories[0].icon_key, "uncategorized");
+        assert_eq!(categories[0].color_key, "neutral");
+        assert_eq!(categories[0].currency, CAD);
     }
 
     #[test]
@@ -5921,5 +6240,112 @@ mod tests {
         let zero_row = rows.iter().find(|row| row.category_id == zero).unwrap();
         assert!(zero_row.allocation_present);
         assert_eq!(zero_row.allocation_minor, Some(0));
+    }
+
+    #[test]
+    fn reference_lists_refuse_beyond_their_explicit_bound() {
+        assert!(bounded_reference_rows(vec![0_usize; REFERENCE_LIST_LIMIT]).is_ok());
+        let error = bounded_reference_rows(vec![0_usize; REFERENCE_LIST_LIMIT + 1]).unwrap_err();
+        assert!(
+            matches!(error, CoreError::InvalidEconomie(code) if code == "too_many_reference_rows")
+        );
+    }
+
+    #[test]
+    fn transaction_pages_are_stable_keysets_with_filters() {
+        let s = store();
+        let account = account(&s, "op-page-account", 10_000);
+        let category = category(&s, "op-page-category");
+        let mut first_input = transaction_input("op-page-1", &account, &category, 100);
+        first_input.now_ms = 1_767_000_100_000;
+        let first = s.economie_create_transaction(first_input).unwrap();
+        let mut second_input = transaction_input("op-page-2", &account, &category, 200);
+        second_input.now_ms = 1_767_000_101_000;
+        let second = s.economie_create_transaction(second_input).unwrap();
+        let first_page = s
+            .economie_transaction_page(TransactionPageInput {
+                page_size: 1,
+                cursor: None,
+                start_on: None,
+                end_on: None,
+                account_id: Some(account.clone()),
+                category_id: Some(category.clone()),
+                entry_type: Some(EntryType::Expense),
+            })
+            .unwrap();
+        assert_eq!(first_page.rows.len(), 1);
+        assert!(first_page.next_cursor.is_some());
+        let first_seen = first_page.rows[0].id.clone();
+        assert_eq!(first_seen, second);
+
+        let mut newer_input = transaction_input("op-page-newer", &account, &category, 300);
+        newer_input.now_ms = 1_767_000_102_000;
+        let newer = s.economie_create_transaction(newer_input).unwrap();
+        let second_page = s
+            .economie_transaction_page(TransactionPageInput {
+                page_size: 10,
+                cursor: first_page.next_cursor,
+                start_on: None,
+                end_on: None,
+                account_id: Some(account),
+                category_id: Some(category),
+                entry_type: Some(EntryType::Expense),
+            })
+            .unwrap();
+        let ids: Vec<&str> = second_page.rows.iter().map(|row| row.id.as_str()).collect();
+        assert_eq!(ids, vec![first.as_str()]);
+        assert!(!ids.contains(&first_seen.as_str()));
+        assert!(!ids.contains(&newer.as_str()));
+        assert_eq!(second_page.rows.len(), 1);
+        let error = s
+            .economie_transaction_page(TransactionPageInput {
+                page_size: 10,
+                cursor: Some("not-a-cursor".into()),
+                start_on: None,
+                end_on: None,
+                account_id: None,
+                category_id: None,
+                entry_type: None,
+            })
+            .unwrap_err();
+        assert!(matches!(error, CoreError::InvalidEconomie(code) if code == "bad_cursor"));
+    }
+
+    #[test]
+    fn archived_rows_are_visible_for_management_and_disclosed_not_totalled() {
+        let s = store();
+        let account_id = account(&s, "op-archive-summary-account", 12_345);
+        s.economie_archive_account(ArchiveAccount {
+            operation_id: "op-archive-summary".into(),
+            account_id: account_id.clone(),
+            now_ms: 1_767_000_100_000,
+        })
+        .unwrap();
+        assert_eq!(s.economie_list_accounts().unwrap(), Vec::new());
+        let archived = s
+            .economie_list_accounts_visible(ArchiveVisibility::Archived)
+            .unwrap();
+        assert_eq!(archived.len(), 1);
+        assert_eq!(archived[0].id, account_id);
+        let summary = s.economie_account_summary().unwrap();
+        assert_eq!(summary.liquid_cash_minor, 0);
+        assert_eq!(summary.archived_nonzero_balances.len(), 1);
+        assert_eq!(summary.archived_nonzero_balances[0].balance_minor, 12_345);
+
+        let category_id = category(&s, "op-archive-visible-category");
+        s.economie_archive_category(ArchiveCategory {
+            operation_id: "op-archive-visible-category-archive".into(),
+            category_id,
+            now_ms: 1_767_000_200_000,
+        })
+        .unwrap();
+        assert_eq!(
+            s.economie_list_categories_visible(ArchiveVisibility::Archived)
+                .unwrap()
+                .iter()
+                .filter(|row| row.name.as_deref() == Some("Groceries"))
+                .count(),
+            1
+        );
     }
 }
