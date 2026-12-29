@@ -101,7 +101,8 @@ The first slice includes only these member-visible capabilities:
 8. **KindBudget subset import**
    - copy-only import from KindBudget's encrypted local-document backup format and, where feasible, its encrypted signed-in record backup format;
    - supported collections: cash accounts, budget categories, transactions and recurring rules;
-   - unsupported collections are counted and reported, never silently dropped or partially guessed;
+   - unsupported collections and ineligible malformed rows are counted/previewed and reported, never silently dropped or partially guessed;
+   - accepted rows commit as one atomic import batch after explicit confirmation;
    - the source app/backup remains unchanged, so rollback is simply not cutting over.
 
 ### 3.2 Excluded from slice one
@@ -308,7 +309,7 @@ The slice is not complete merely because code compiles. Evidence must cover:
 7. backup wrong-passphrase, non-ASCII passphrase compatibility, truncation, tamper, oversize and unsupported-version refusals;
 8. backup/restore round-trip equality for supported records;
 9. restore rollback on injected failure;
-10. import idempotency, no historical-balance replay, unsupported-collection counting and explicit currency attribution;
+10. import idempotency, no historical-balance replay, unsupported/malformed-row counting, atomic accepted-batch behavior and explicit currency attribution;
 11. vault isolation from other product namespaces;
 12. English/French copy parity, both themes, narrow/wide layouts and reduced-motion behavior;
 13. browser persistence/degraded-state evidence before any browser durability claim.

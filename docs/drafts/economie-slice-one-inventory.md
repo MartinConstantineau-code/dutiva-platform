@@ -26,6 +26,7 @@ Every other collection is unsupported in slice one, including `profile`, `saving
 
 - Preserve source record identity through deterministic import ids, preferably a UUIDv5 or equivalent stable id derived from collection plus source document id. Do not use random ids for import: repeat imports must be idempotent.
 - Repeat-import semantics are merge-only: an identical existing imported row is skipped, the same key with different content is a conflict/refusal rather than an overwrite, and rows absent from a later backup are never deleted. Legacy import is not synchronization.
+- Duplicate source collection/id keys inside one backup are malformed input. They must be counted/refused before import; never let a later row overwrite an earlier row while parsing.
 - Drop the KindBudget `userId` owner value as an authorization/identity fact. The imported rows belong to the new local Économie owner. The source owner may be recorded only in an import receipt, not as a joinable cross-product identifier.
 - Preserve valid `createdAtMillis`/`updatedAtMillis`; invalid or missing timestamps may fall back to import time only when the import receipt records that repair.
 - Do not silently truncate overlong titles, notes, names or categories during import. Refuse or quarantine malformed rows with stable counts/codes.
@@ -203,6 +204,14 @@ The signed-in `FinanceBackup` format differs from the local document format in w
 
 Recommended implementation shape: decrypt and validate each format separately, then normalize only the supported rows into one explicitly versioned intermediate import representation. Do not treat the flattened signed-in format as if it were the local canonical payload format.
 
+Import admission needs a different failure policy from native restore:
+
+- envelope, passphrase, authentication, size, version and top-level JSON failures refuse the whole file;
+- per-record canonical-shape, unknown-key, malformed-value, duplicate-key or unsupported-linkage failures make those records ineligible rather than silently repaired;
+- preview must show exact importable/repairable/quarantined/unsupported counts before commit;
+- if the member proceeds after preview, accepted rows commit as one atomic import batch or not at all; quarantined rows remain outside Économie and the original backup remains their recovery artifact;
+- native Économie restore can remain stricter because its purpose is exact recovery, not migration triage.
+
 Implementation constraints:
 
 1. Native Économie restore should follow the same additive recovery discipline as KindBudget's local restore unless a different native format decision is explicitly approved: validate the whole backup first, skip identical rows, refuse conflicting keys without overwrite, create only missing rows and never delete target rows merely because they are absent from the backup. A fresh/empty vault therefore recovers the full snapshot, while restore into a non-empty vault is merge-only recovery rather than time travel.
@@ -211,7 +220,7 @@ Implementation constraints:
 4. Legacy JSON numeric values must be parsed as decimal text or arbitrary-precision JSON numbers. Parsing them through binary floating point and then converting can violate the exact-money rule. This is stricter than the transitional Kotlin/JSON path, which can already have converted a JSON number before exact decimal conversion; do not copy that weakness.
 5. Legacy `payloadVersion` 1 money fields may be decimal major units; payload v2 uses exact cents. Mixed exact/legacy conflicts must fail closed.
 6. Fractional cents are invalid, never rounded.
-7. Backup validation is stricter than stored-payload migration: `LocalBackupPayloadValidator` re-encodes each supported live payload and rejects noncanonical shape, including unexpected keys. Slice one should therefore reject unknown keys in backup financial records rather than treating them as forward-compatible. Unknown fields inside the older stored-payload migration path are a separate hash-preservation behavior, not importer permission.
+7. Backup validation is stricter than stored-payload migration: `LocalBackupPayloadValidator` re-encodes each supported live payload and rejects noncanonical shape, including unexpected keys. Slice one should therefore make unknown-key/noncanonical financial records ineligible for import rather than treating them as forward-compatible. Unknown fields inside the older stored-payload migration path are a separate hash-preservation behavior, not importer permission. Whether one bad record quarantines only that record or fails the entire legacy import is governed by the preview/admission policy above.
 8. Tombstones in local backups are part of the source snapshot. Slice one should not import tombstones as live records and must not use them to delete rows already imported into Économie; count them in evidence. Restoring deletion lineage is not meaningful without sync, and merge-only import is not synchronization.
 9. `local_mutations` are explicitly derived on restore in KindBudget's own format. Économie slice one has no sync outbox to reconstruct, so mutation lineage must not be represented as sync evidence.
 
@@ -512,6 +521,7 @@ Recurring vectors:
 Backup/import vectors:
 
 - valid round-trip;
+- canonical legacy payload equivalence for Unicode strings, escaped characters, key ordering, numeric exponent forms and trailing zeros;
 - restore into a non-empty vault is additive, conflict-refusing and never time-travel deletion;
 - wrong passphrase;
 - truncated file;
