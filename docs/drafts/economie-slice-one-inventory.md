@@ -152,6 +152,8 @@ KindBudget currently computes monthly budget state in the Android view model. É
 
 The target should improve one ambiguous behavior explicitly: KindBudget clamps net category/month spending at zero, so a month with more refunds than expenses displays no negative/net-credit state. Recommended slice-one behavior is to keep exact signed net arithmetic internally, while the presentation layer may floor “budget used” at zero only if copy can separately surface a net credit. Do not let presentation flooring corrupt stored or exported arithmetic.
 
+Account summary calculations must also be core-owned if shown. KindBudget's useful semantics are: chequing plus cash is liquid cash, savings is separate, credit-card “owed” sums positive card balances without letting a negative issuer credit on one card pay another card, payoff reserve is positive liquid cash capped at owed, shortfall is the uncovered remainder, and net spendable cash is signed liquid cash minus owed. This is deterministic presentation support, not advice; if slice one omits the summary, the UI must not reimplement it locally.
+
 ## 4. Behavioral test corpus to port
 
 Highest-value KindBudget tests and what slice one should preserve from them:
@@ -284,7 +286,7 @@ Existing key infrastructure is already compatible with an accountless product in
 
 ### 6.7 Rust dependency consequences
 
-- Recurrence is calendar behavior, not fixed-duration arithmetic. `jiff` is already the repository's IANA-calendar dependency and is optional; `economie` will likely need `dep:jiff` rather than introducing another date/time ecosystem.
+- Recurrence is calendar behavior, not fixed-duration arithmetic. `jiff` is already the repository's IANA-calendar dependency and is optional; `economie` will likely need `dep:jiff` rather than introducing another date/time ecosystem. The binding must pass the member/device timezone explicitly enough for deterministic tests; hidden local-time behavior is especially risky in browser/Wasm and edge cases.
 - KindBudget-compatible backup decryption requires PBKDF2-HMAC-SHA256 and AES-256-GCM. The current core already has optional `sha2` and `chacha20poly1305`, but not an approved Économie AES-GCM/PBKDF2 composition. Exact crate selection is a Batch 1 cryptography review item and must pass the repository's dependency-security gate.
 - Random IDs can use the existing `uuid` dependency, including deterministic UUIDv5 for import ids.
 - Decimal-input exactness can use existing `rust_decimal` or a stricter integer-minor-unit parser, but only one conversion path may exist.
@@ -316,11 +318,13 @@ impl EconomieCore {
     pub fn update_account(&self, id: &str, input: EconomieAccountPatch) -> Result<()>;
     pub fn reconcile_account(&self, id: &str, actual_balance_minor: i64, at_ms: i64) -> Result<i64>;
     pub fn archive_account(&self, id: &str) -> Result<()>;
+    pub fn account_summary(&self, at_ms: i64) -> Result<EconomieAccountSummary>;
 
     pub fn categories(&self) -> Result<Vec<EconomieCategory>>;
     pub fn add_category(&self, input: NewEconomieCategory) -> Result<String>;
     pub fn update_category(&self, id: &str, input: EconomieCategoryPatch) -> Result<()>;
     pub fn archive_category(&self, id: &str) -> Result<()>;
+    pub fn budget_month(&self, query: EconomieBudgetMonthQuery) -> Result<EconomieBudgetMonth>;
 
     pub fn transactions(&self, query: EconomieTransactionQuery) -> Result<Vec<EconomieTransaction>>;
     pub fn add_transaction(&self, input: NewEconomieTransaction) -> Result<String>;
@@ -355,6 +359,7 @@ impl EconomieCore {
 Design constraints:
 
 - member-entered amounts arrive as text, never as binary floating-point numbers;
+- calendar-sensitive inputs explicitly carry an IANA timezone or equivalent client-supplied timezone descriptor. Stored timestamps remain UTC epoch milliseconds, but month boundaries, due dates, period keys and recurrence advancement must not depend on hidden ambient test/runtime timezone state;
 - all list/query APIs need bounded paging before large histories exist;
 - mutating methods use SQLite transactions internally and return stable ids/reports;
 - no sign-in, sync, server verdict or assistant methods appear on this facade;
@@ -475,6 +480,7 @@ Money/input vectors:
 
 Account-effect vectors:
 
+- account summary separates liquid cash, savings and positive credit-card owed without cross-card issuer-credit netting;
 - asset account + expense decreases balance;
 - asset account + refund/income increases balance;
 - credit-card account + expense increases amount owed;
@@ -497,6 +503,7 @@ Recurring vectors:
 - weekly/biweekly across DST boundaries;
 - semi-monthly from day 1 to 15 and day 15 to next month day 1;
 - monthly anchor day 31 across February and short months;
+- identical UTC instants produce correct different local period keys/month totals across at least Toronto, UTC-positive, UTC-negative and DST-transition zones;
 - repeated logging of the same period fails;
 - logging after the rule changed fails;
 - missed occurrences do not silently create duplicates;

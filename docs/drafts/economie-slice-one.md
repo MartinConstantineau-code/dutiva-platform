@@ -62,7 +62,8 @@ The first slice includes only these member-visible capabilities:
    - exact signed balances in minor units;
    - credit-limit and liability semantics;
    - reconciliation timestamp behavior needed for edit/delete correctness;
-   - account archiving rather than destructive deletion when history exists.
+   - account archiving rather than destructive deletion when history exists;
+   - core-owned exact account summaries where shown, never UI-local financial arithmetic;
 
 3. **Budget categories**
    - category creation, rename, monthly exact limit, archive behavior;
@@ -153,6 +154,7 @@ Money rules must be stricter than “use decimal somewhere in the UI”:
 
 - public core input accepts member-entered decimal text through one shared parsing path;
 - canonical arithmetic uses exact minor units or exact fixed-precision decimal without binary floating point;
+- calendar behavior is explicit-timezone behavior: month boundaries, due dates, period keys and recurrence advancement use the member/device timezone supplied across the binding rather than hidden ambient timezone state;
 - stored amounts are exact integer minor units or exact decimal text, with one documented conversion boundary;
 - no `f32`, `f64`, JavaScript `number` arithmetic or model-produced numeric type participates in money calculation;
 - every currency is explicit at the account/transaction boundary;
