@@ -34,6 +34,11 @@ them belongs in this repository, not in the legacy source repositories.
   holds operator procedures. They are documentation, not the `backends/`
   implementation source; target architecture is not operational truth unless
   implemented and verified.
+- [ADR-0057](docs/adr/0057-documentation-architecture.md) and
+  `docs/architecture/documentation-system.md` govern documentation authority,
+  lifecycle metadata and any future taxonomy migration. Physical file moves
+  require the evidence gates stated there; do not create empty taxonomy
+  directories.
 - `dart run tool/check_docs.dart` guards links, the wiki index, the
   binding parity rule, documentation-system structure, and that every core
   module and error kind is documented.

@@ -1,5 +1,7 @@
 # Devin session documentation
 
+**Status:** transitional under [ADR-0057](../adr/0057-documentation-architecture.md); reusable agent guidance is directionally vendor-independent under a future engineering/ai-agents home, but no files have moved yet.
+
 This directory separates reusable session rules from historical task briefs.
 
 ## Current reusable material

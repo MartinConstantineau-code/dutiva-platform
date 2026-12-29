@@ -5,7 +5,7 @@
 
 ## Current state
 
-The v0.4 unified architecture and the consolidated ADR set ADR-0043 through ADR-0056 are approved decision direction. The documentation migration reorganizes decision truth, architecture explanation, current implementation truth, contracts, plans, operations, evidence, drafts and archive material. It does not itself migrate product implementation or prove compliance.
+The v0.4 unified architecture and the consolidated ADR set ADR-0043 through ADR-0057 are approved decision direction. The documentation migration reorganizes decision truth, architecture explanation, current implementation truth, contracts, plans, operations, evidence, drafts and archive material. ADR-0057 approves the documentation authority-plane and lifecycle architecture, while explicitly deferring physical taxonomy moves. None of this itself migrates product implementation or proves compliance.
 
 ## Adoption boundaries
 
