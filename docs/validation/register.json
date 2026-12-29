@@ -29,7 +29,7 @@
     ]
   },
   "generated_by": "python3 tool/gen_validation_index.py",
-  "record_count": 286,
+  "record_count": 288,
   "records": [
     {
       "commit": null,
@@ -4651,6 +4651,25 @@
     },
     {
       "commit": null,
+      "date": "2026-12-29",
+      "environment": "disposable",
+      "explicit_fields": [
+        "date",
+        "environment",
+        "products",
+        "result"
+      ],
+      "kind": "review/history",
+      "metadata_source": "explicit",
+      "path": "be03-server-language-comparison.md",
+      "products": [],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "BE-03 server-language evidence report"
+    },
+    {
+      "commit": null,
       "date": "2026-12-23",
       "environment": "unspecified",
       "explicit_fields": [],
@@ -4736,6 +4755,25 @@
       "superseded_by": null,
       "supersedes": null,
       "title": "Validation: personal app source import"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-29",
+      "environment": "local",
+      "explicit_fields": [
+        "date",
+        "environment",
+        "products",
+        "result"
+      ],
+      "kind": "review/history",
+      "metadata_source": "explicit",
+      "path": "sec02-identity-provider-comparison.md",
+      "products": [],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "SEC-02 identity-provider evidence report"
     },
     {
       "commit": null,
