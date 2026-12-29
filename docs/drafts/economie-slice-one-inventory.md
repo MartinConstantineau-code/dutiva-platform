@@ -87,14 +87,14 @@ Source fields:
 Mapping recommendations:
 
 1. Treat these as Économie budget categories.
-2. Preserve monthly limit exactly.
+2. Preserve monthly limit exactly as source evidence, but do not treat it as effective for all historical months: KindBudget stores only the mutable current scalar. Import the value as an effective-dated allocation beginning in the backup snapshot month, count/show that inference and leave earlier months without reconstructed budget-limit truth.
 3. Preserve icon/color keys verbatim as presentation metadata. The target design system should render unknown legacy keys through a neutral token fallback without rewriting the stored value; replacing them during import would lose source evidence. New target writes must use valid design-system keys.
 4. Use archive semantics in the target rather than destructive deletion when transaction history exists.
 5. Treat budget categories as spending buckets, not as required labels for every transaction type. Income and transfer rows may carry a source label, but they do not need a spending-bucket reference.
 6. Provide a built-in uncategorized/`General` spending category for blank/uncategorized expense/refund transactions. It must be a stable semantic built-in whose display name comes from bilingual catalogue strings, not an English word hardcoded as localization truth; user-created category names remain member-entered free text. Legacy `general`/`General` is usually this virtual fallback rather than proof that a user-created category row exists. If source rows reference a missing spending category, map only after explicit import policy records the fallback; never invent transaction amounts.
 7. New KindBudget category writes require positive monthly limits up to 100,000,000 cents and names up to 40 characters. Local-backup validation admits nonnegative limits up to 1,000,000,000 cents, while signed-backup validation has only a nonnegative integral check and no collection-specific upper ceiling. Import must not treat either format validation as target admission; zero/oversized legacy rows need explicit admission, counted repair or quarantine rather than silent tightening. New target writes need an explicit stricter bound. KindBudget starter categories are localized once from the device locale and then stored as ordinary free-text budget rows; they do not continue localizing when the member changes language. If Économie offers starters, it must decide whether they are semantic built-ins or one-time localized user rows, and seeding must be idempotent rather than duplicating templates.
 8. New Économie writes should use exact category ids and should refuse duplicate case-insensitive names among active user categories to avoid ambiguous member choice; imported duplicate legacy categories may coexist as exact-id rows rather than being merged. Rename/reactivation operations must not silently recreate ambiguity.
-9. KindBudget has an atomic “transfer budget between buckets” operation that moves monthly limit from one category to another while leaving at least one cent in the source. This is a budget-allocation adjustment, not an account/money transfer. The feature is promoted into slice one as a core-owned idempotent operation. Recommended target improvement: allow the full source limit to move down to explicit zero, because Économie already distinguishes explicit zero from null/no-limit; preserving KindBudget’s one-cent residue would be arbitrary. Both categories must be active and same-currency, the moved amount must be positive exact minor units not exceeding the source scalar, and the operation must commit atomically. If the founder later chooses effective-dated/month-specific allocations instead of one mutable scalar, this operation’s history/evidence semantics must be redesigned with that model before implementation.
+9. KindBudget has an atomic “transfer budget between buckets” operation that moves monthly limit from one category to another while leaving at least one cent in the source. This is a budget-allocation adjustment, not an account/money transfer. The feature is promoted into slice one as a core-owned idempotent operation over effective-dated allocations: the member chooses the effective month, the core resolves both allocations in effect for that month, requires explicit non-null source and destination limits, moves positive exact minor units without exceeding the source allocation, writes replacement allocations effective that month forward, and commits atomically. Full transfer down to explicit zero is allowed because zero is meaningful; KindBudget’s one-cent residue is arbitrary parity. Transfers into a null/no-limit category are refused unless a separate member-confirmed “make this an envelope” flow first sets an explicit allocation. Copy must say the change applies forward; a one-month-only adjustment requires an explicit later reversion allocation.
 10. KindBudget destructively deletes categories even when history references them. The target archive behavior is an intentional improvement, not source parity. Recommended dependency rule: refuse to archive a category while active expense/refund recurring rules still reference it; historical transactions remain valid either way. If pausing a rule is allowed as the escape hatch, reactivating it while the dependency remains archived must also refuse rather than resurrecting writes into an archived account/category. Archive semantics still need exact presentation rules: archived categories/accounts should be unavailable for new entries by default, while historical rows and backups must remain intact; whether current-month/account summaries include or separately disclose archived balances is a deliberate product decision, not an implementation detail.
 
 ### 2.5 Transactions
@@ -178,9 +178,9 @@ KindBudget currently computes monthly budget state in the Android view model. É
 - expenses contribute positively and refunds negatively; income and transfers do not affect budget use;
 - category matching is primarily by exact category id. KindBudget has a compatibility fallback by unique case-insensitive category name when the row's id is blank or unresolved; it refuses inference when duplicate names make the match ambiguous. The importer may need the same narrowly bounded fallback, but new target writes should always carry exact ids. The import repair policy still needs explicit approval: ambiguous legacy rows can be quarantined, or mapped to a clearly labeled uncategorized/General bucket while preserving the original label as provenance and counting the repair. They must not be silently attributed to one duplicate. Uncategorized `general` rows are not automatically a budget envelope in KindBudget merely because they carry that fallback label; Économie must represent uncategorized spend distinctly from an explicit zero-limit bucket.
 
-KindBudget stores one current `monthlyLimitCents` scalar per category, not month-specific or effective-dated budget allocations. Editing it therefore changes the room/overspend interpretation of historical months as well as the current month. Économie must decide explicitly whether slice one preserves that simple scalar model or introduces effective-dated/monthly budget allocations; it must not accidentally claim historical budget truth from a mutable current setting.
+KindBudget stores one current `monthlyLimitCents` scalar per category, not month-specific or effective-dated budget allocations. Editing it therefore changes the room/overspend interpretation of historical months as well as the current month. Économie instead uses effective-dated allocations: each allocation row has a category, `YYYY-MM` effective month and either null/no-limit or an explicit nonnegative exact minor-unit limit. The allocation in effect for a month is the latest row whose effective month is on or before that month. This preserves historical interpretation when a limit changes, while still allowing explicit correction of an allocation row when the member is correcting recorded truth rather than changing policy. Imported legacy scalars seed only the backup snapshot month forward; they must not fabricate older effective history.
 
-The target should improve one ambiguous behavior explicitly: KindBudget clamps net category/month spending at zero, so a month with more refunds than expenses displays no negative/net-credit state. Recommended slice-one behavior is to keep exact signed net arithmetic internally, while the presentation layer may floor “budget used” at zero only if copy can separately surface a net credit. Do not let presentation flooring corrupt stored or exported arithmetic. KindBudget also sums only positive remaining room per bucket: overspending one bucket does not create negative room that offsets unused room in another. Its aggregate unspent-room figure is then capped by the nonnegative whole-month plan remainder, but that plan remainder depends on profile/monthly-income features outside slice one. Économie must either omit the whole-plan cap explicitly or design the missing income-plan dependency; it must not copy half of the formula accidentally. Per-bucket presentation must not hide exact overspending in the category/month facts.
+The target improves ambiguous presentation explicitly: keep exact signed net arithmetic internally and in core facts. A month with more refunds than expenses is a net credit and must be surfaced as such; presentation may floor a narrow “budget used” meter at zero only when separate copy exposes the net credit. Never let flooring corrupt stored, exported or aggregate arithmetic. Positive-room aggregation means unused room in one bucket does not cancel overspending in another. Économie omits KindBudget’s whole-month-plan cap because that depends on profile/monthly-income features outside the slice; it must not copy half of the formula accidentally. Per-bucket presentation must show exact overspending and distinguish null/no-limit classification from explicit zero allocation.
 
 Account summary calculations must also be core-owned if shown. KindBudget's useful semantics are: chequing plus cash is liquid cash, savings is separate, credit-card “owed” sums positive card balances without letting a negative issuer credit on one card pay another card, payoff reserve is positive liquid cash capped at owed, shortfall is the uncovered remainder, and net spendable cash is signed liquid cash minus owed. This is deterministic presentation support, not advice or live institutional truth; copy must describe member-maintained ledger balances rather than bank/issuer balances. If slice one omits the summary, the UI must not reimplement it locally.
 
@@ -374,6 +374,7 @@ impl EconomieCore {
     pub fn update_category(&self, id: &str, input: EconomieCategoryPatch) -> Result<()>;
     pub fn archive_category(&self, id: &str) -> Result<()>;
     pub fn budget_month(&self, query: EconomieBudgetMonthQuery) -> Result<EconomieBudgetMonth>;
+    pub fn set_budget_allocation(&self, input: SetBudgetAllocation) -> Result<String>;
     pub fn transfer_budget_limit(&self, input: TransferBudgetLimit) -> Result<()>;
 
     pub fn transactions(&self, query: EconomieTransactionQuery) -> Result<Vec<EconomieTransaction>>;
@@ -430,7 +431,7 @@ Design constraints:
 
 ## 9. Proposed schema shape
 
-Exact names may change during implementation review, but product prefixes and strict checks should remain. The category table below sketches the simple mutable-scalar limit model only because that is KindBudget parity; if the founder chooses effective-dated or month-specific budget allocations, that decision must change this schema before the first migration rather than being retrofitted afterward.
+Exact names may change during implementation review, but product prefixes and strict checks should remain. The approved budget model is effective-dated rather than KindBudget's mutable scalar: category rows classify the bucket, while separate allocation rows carry the exact limit or explicit no-limit state from a `YYYY-MM` effective month forward.
 
 ```sql
 CREATE TABLE economie_accounts (
@@ -463,7 +464,6 @@ CREATE TABLE economie_categories (
   icon_key TEXT NOT NULL CHECK (length(icon_key) BETWEEN 1 AND 30),
   color_key TEXT NOT NULL CHECK (length(color_key) BETWEEN 1 AND 20),
   currency TEXT NOT NULL CHECK (currency GLOB '[A-Z][A-Z][A-Z]'),
-  monthly_limit_minor INTEGER CHECK (monthly_limit_minor IS NULL OR monthly_limit_minor BETWEEN 0 AND 1000000000),
   legacy_source TEXT,
   legacy_source_id TEXT,
   archived_at_ms INTEGER,
@@ -474,6 +474,21 @@ CREATE TABLE economie_categories (
   CHECK (legacy_source_id IS NULL OR length(legacy_source_id) BETWEEN 1 AND 128),
   CHECK ((semantic_key IS NULL AND name IS NOT NULL) OR (semantic_key IS NOT NULL AND name IS NULL)),
   CHECK (archived_at_ms IS NULL OR archived_at_ms >= created_at_ms)
+) STRICT;
+
+CREATE TABLE economie_budget_allocations (
+  id TEXT PRIMARY KEY,
+  category_id TEXT NOT NULL REFERENCES economie_categories(id),
+  effective_month TEXT NOT NULL CHECK (effective_month GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]'),
+  limit_minor INTEGER CHECK (limit_minor IS NULL OR limit_minor BETWEEN 0 AND 1000000000),
+  legacy_source TEXT,
+  legacy_source_id TEXT,
+  created_at_ms INTEGER NOT NULL CHECK (created_at_ms > 0),
+  updated_at_ms INTEGER NOT NULL CHECK (updated_at_ms >= created_at_ms),
+  UNIQUE (category_id, effective_month),
+  CHECK (legacy_source IS NULL OR legacy_source IN ('kindbudget-local-backup-1','kindbudget-backup-1')),
+  CHECK ((legacy_source IS NULL) = (legacy_source_id IS NULL)),
+  CHECK (legacy_source_id IS NULL OR length(legacy_source_id) BETWEEN 1 AND 128)
 ) STRICT;
 
 CREATE TABLE economie_transactions (
@@ -592,9 +607,9 @@ Important schema-review caveats:
 - `last_reconciled_at_ms = 0` means never reconciled in the source model; requiring a positive timestamp would reject ordinary never-reconciled legacy accounts.
 - `occurred_at_ms` is nullable because exact time is not always member input. Native date-only rows use null; legacy rows may preserve a nonnull instant while import evidence treats it as potentially synthetic. Reconciliation logic must use the explicit precision-aware policy above rather than assuming every stored millisecond is real-world exact time.
 - Recurring `account_id` must tolerate absent legacy linkage because accountless schedules are valid source behavior; blank source linkage means no account effect and must not become a fabricated account, while unresolved nonblank references are broken linkage. Recurring archive state exists so deleting/pausing an old schedule does not break native occurrence provenance; archived rules cannot log new occurrences.
-- Built-in categories are represented by `semantic_key` with no member-entered `name`; user-created categories are the inverse. Migration seeds the uncategorized semantic row, domain rules prevent renaming/archiving it, and display comes from the EN/FR catalogue. Null monthly limits are valid for user-created classification-only categories as well as the uncategorized built-in; they are distinct from explicit zero limits. This avoids hardcoding English `General` as localization truth. The uncategorized built-in is classification, not automatically a budget envelope: null monthly limit means untracked, while zero remains an explicit zero allocation for imported/user categories. Budget totals must never conflate those two states.
+- Built-in categories are represented by `semantic_key` with no member-entered `name`; user-created categories are the inverse. Migration seeds the uncategorized semantic row, domain rules prevent renaming/archiving it, and display comes from the EN/FR catalogue. A category with no effective allocation row is classification-only/no-limit; an effective allocation row with null `limit_minor` deliberately ends a prior limit from that month forward; explicit zero remains a zero allocation. This avoids hardcoding English `General` as localization truth. The uncategorized built-in is classification, not automatically a budget envelope. Budget totals must never conflate no-limit, null-allocation termination and explicit zero.
 - Transaction and recurring `category_id`/`category_name` are nullable because income/transfer labels are not spending-bucket references. Domain validation still requires a real category for new expense/refund entries; imported blank expense/refund rows need the counted uncategorized fallback or refusal. `category_name` is optional denormalized legacy/fallback provenance, never required target truth and never authority over a resolved category id. Non-expense legacy `PLANNED` mood values must be explicitly normalized away before insertion because the schema correctly makes mood expense-only; that normalization belongs in preview repair counts.
-- Category schema bounds are import/admission bounds, not necessarily new-write product bounds: legacy backups may admit zero or larger monthly limits than the ordinary new-category path. Domain validation must make that distinction explicit.
+- Category/allocation schema bounds are import/admission bounds, not necessarily new-write product bounds: legacy backups may admit zero or larger monthly limits than the ordinary new-allocation path. Domain validation must make that distinction explicit.
 - Schema currency checks intentionally permit any uppercase three-letter code so storage is multi-currency-safe, but slice-one Rust domain validation must still admit only CAD. Activation of additional currencies requires an explicit ISO-4217-style currency/exponent registry, same-currency consistency rules, currency-grouped budget/account totals and a separately reviewed cross-currency transfer/conversion model; no automatic exchange-rate arithmetic is part of slice one.
 
 ## 10. First golden vectors
@@ -621,7 +636,8 @@ Account-effect vectors:
 - imported linked card-payment transfer preserves exact source/destination behavior;
 - imported unlinked legacy transfer is never treated as a guessed two-account transfer;
 - a transaction/transfer that would push either account outside explicit balance bounds fails atomically;
-- budget-limit transfer moves exact minor units atomically between active same-currency categories, permits reaching explicit zero, refuses cross-currency/archived/oversource moves and is idempotent under operation retry;
+- effective-dated budget allocations resolve the latest allocation on/before each query month, preserve historical limits after later changes, distinguish absent/null/zero states and handle month boundaries across explicit timezones;
+- budget-limit transfer resolves allocations in the member-chosen effective month, moves exact minor units atomically between active same-currency categories, permits reaching explicit zero, refuses null-destination/cross-currency/archived/oversource moves and is idempotent under operation retry;
 
 Reconciliation vectors:
 
@@ -713,11 +729,11 @@ These still need Batch 1 design review:
 - final validation of the recommended civil-date transaction/recurrence representations and exact import-time epoch conversion, including the unavoidable missing-original-timezone limitation for legacy rows;
 - exact same-day ordering/refusal policy for civil-date-only transactions around reconciliation cutoffs, including legacy synthetic-noon instants;
 - whether recurring refund/income/expense support is enough for slice one and recurring transfer remains explicitly deferred;
-- exact budget-limit transfer evidence/history semantics once the mutable-scalar versus effective-dated budget-limit decision is resolved;
+- exact effective-dated allocation correction UX, including whether editing a past effective month requires additional warning/audit evidence and how one-month-only temporary adjustments are represented;
 - the later multi-currency activation design: supported currency registry/exponents, currency-grouped budget presentation and exact cross-currency transfer/conversion representation;
 - exact arithmetic-expression grammar/rounding-confirmation UX and the precise Rust exact-rational or decimal representation used before final minor-unit admission;
 - exact presentation semantics for refund-heavy net credits in monthly budget use and uncategorized/no-limit versus explicit-zero budget display;
-- whether starter categories are semantic built-ins or one-time localized user rows, and how starter seeding remains idempotent across restore/import; the same decision must state whether budget limits remain one mutable scalar or become effective-dated/month-specific allocations;
+- whether starter categories are semantic built-ins or one-time localized user rows, how starter seeding remains idempotent across restore/import and whether starter templates create effective allocations or classification-only categories;
 - exact human-readable CSV column set/period selection, plaintext warning copy and aggregate labels for active/imported tax-review metadata;
 - exact export receipt lifecycle across core byte generation and platform file-save confirmation;
 - native Économie backup size/row limits and whether they should exceed KindBudget's 8/16 MiB and 5,000-record compatibility caps after measurement;
