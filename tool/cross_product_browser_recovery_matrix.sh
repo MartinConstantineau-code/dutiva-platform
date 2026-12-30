@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the selected products' current release-WASM browser shells (all eight by default)
+# Builds the selected products' current release-WASM browser shells (all nine by default)
 # with synthetic unreachable-loopback Supabase configuration, then runs the cross-product confirmed
 # browser-vault recovery matrix in Chromium, Firefox and WebKit. The builds
 # are deliberate: a green run is evidence for this tree, not stale artifacts.
@@ -8,7 +8,7 @@ set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root"
 
-apps=(careers hr invest library ops press sentinel wellness)
+apps=(careers economie hr invest library ops press sentinel wellness)
 while (($#)); do
   case "$1" in
     --apps)
@@ -23,7 +23,7 @@ done
 
 for app in "${apps[@]}"; do
   case "$app" in
-    careers|hr|invest|library|ops|press|sentinel|wellness) ;;
+    careers|economie|hr|invest|library|ops|press|sentinel|wellness) ;;
     *) echo "cross_product_browser_recovery_matrix: unsupported app $app" >&2; exit 64 ;;
   esac
 done

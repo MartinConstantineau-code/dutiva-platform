@@ -22,7 +22,7 @@ while (($#)); do
 done
 
 case "$product" in
-  invest|wellness|hr|careers|press|ops|sentinel|library) ;;
+  invest|wellness|hr|careers|press|ops|sentinel|library|economie) ;;
   *) echo "gates_app: unknown product $product" >&2; exit 64 ;;
 esac
 

@@ -1,0 +1,5 @@
+{
+  "$comment": "Dutiva Économie's product token source, over the shared base. Wave R1 scaffolding intentionally uses the shared palette unchanged; the approved controlled accent-palette system will add narrow token-driven choices here in the appearance slice. Edit here, then run `dart run tool/gen_tokens.dart`; never edit generated files.",
+  "product": "economie",
+  "base": "dutiva"
+}

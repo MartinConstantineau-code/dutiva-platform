@@ -9,7 +9,7 @@ from pathlib import Path
 import argparse
 import shlex
 
-PRODUCTS = ('invest', 'wellness', 'hr', 'careers', 'press', 'ops', 'sentinel', 'library')
+PRODUCTS = ('invest', 'wellness', 'hr', 'careers', 'press', 'ops', 'sentinel', 'library', 'economie')
 PROFILES = ('debug', 'profile', 'release')
 DEBUG_EXTRAS = {'invest': {'preview'}, 'wellness': {'preview', 'local-voice', 'voice-tuning'}}
 PREFIX = 'dutivaBridgeCargoFlags.'
@@ -61,7 +61,7 @@ def main() -> int:
     for error in errors:
         print(error)
     if not errors:
-        print('All eight native product configurations match the expected feature sets.')
+        print('All nine native product configurations match the expected feature sets.')
     return int(bool(errors))
 
 

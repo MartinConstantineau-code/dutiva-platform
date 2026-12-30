@@ -426,6 +426,7 @@ gates-dart-member:
       - apps/careers
       - apps/library
       - apps/wellness
+      - apps/economie
       - packages/dutiva_design
       - packages/dutiva_l10n
       - packages/dutiva_bridge
@@ -547,7 +548,7 @@ gates-browser-recovery:
   - if: '$DUTIVA_LOCAL_RUNNER == "1" && $CI_COMMIT_TAG'
   parallel:
     matrix:
-    - PRODUCT: [careers, hr, invest, library, ops, press, sentinel, wellness]
+    - PRODUCT: [careers, economie, hr, invest, library, ops, press, sentinel, wellness]
   script:
   - tool/run_scoped.sh browser "$PRODUCT" bash tool/cross_product_browser_recovery_matrix.sh --apps "$PRODUCT"
 

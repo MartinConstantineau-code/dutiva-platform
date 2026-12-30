@@ -68,7 +68,7 @@ class RustLibEconomie
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -215945469;
+  int get rustContentHash => -773748183;
 
   static const kDefaultExternalLibraryLoaderConfig = ExternalLibraryLoaderConfig(
     stem: 'dutiva_bridge',
@@ -258,6 +258,11 @@ abstract class RustLibEconomieApi extends BaseApi {
     required RestoreRecurringRule input,
   });
 
+  Future<void> crateApiEconomieEconomieCoreRestoreVaultSnapshot({
+    required String dbPath,
+    required List<int> bytes,
+  });
+
   Future<String> crateApiEconomieEconomieCoreSetBudgetAllocation({
     required EconomieCore that,
     required SetBudgetAllocation input,
@@ -287,6 +292,10 @@ abstract class RustLibEconomieApi extends BaseApi {
     required EconomieCore that,
     required TransferBudgetLimit input,
   });
+
+  Future<int> crateApiEconomieEconomieCoreVaultChanges({required EconomieCore that});
+
+  Future<Uint8List> crateApiEconomieEconomieCoreVaultSnapshot({required EconomieCore that});
 
   RustArcIncrementStrongCountFnType get rust_arc_increment_strong_count_EconomieCore;
 
@@ -1409,6 +1418,33 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
       );
 
   @override
+  Future<void> crateApiEconomieEconomieCoreRestoreVaultSnapshot({
+    required String dbPath,
+    required List<int> bytes,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(dbPath, serializer);
+          sse_encode_list_prim_u_8_loose(bytes, serializer);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 39, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
+        constMeta: kCrateApiEconomieEconomieCoreRestoreVaultSnapshotConstMeta,
+        argValues: [dbPath, bytes],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiEconomieEconomieCoreRestoreVaultSnapshotConstMeta =>
+      const TaskConstMeta(
+        debugName: "EconomieCore_restore_vault_snapshot",
+        argNames: ["dbPath", "bytes"],
+      );
+
+  @override
   Future<String> crateApiEconomieEconomieCoreSetBudgetAllocation({
     required EconomieCore that,
     required SetBudgetAllocation input,
@@ -1422,7 +1458,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
             serializer,
           );
           sse_encode_box_autoadd_set_budget_allocation(input, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 39, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 40, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiEconomieEconomieCoreSetBudgetAllocationConstMeta,
@@ -1452,7 +1488,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
             serializer,
           );
           sse_encode_box_autoadd_set_recurring_active(input, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 40, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 41, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiEconomieEconomieCoreSetRecurringActiveConstMeta,
@@ -1481,7 +1517,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
             serializer,
           );
           sse_encode_box_autoadd_set_recurring_automation(input, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 41, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 42, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiEconomieEconomieCoreSetRecurringAutomationConstMeta,
@@ -1511,7 +1547,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
             serializer,
           );
           sse_encode_box_autoadd_skip_recurring_occurrence(input, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 42, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 43, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiEconomieEconomieCoreSkipRecurringOccurrenceConstMeta,
@@ -1541,7 +1577,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
             serializer,
           );
           sse_encode_box_autoadd_transaction_page_input(input, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 43, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 44, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_transaction_page,
@@ -1571,7 +1607,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
             serializer,
           );
           sse_encode_box_autoadd_transfer_budget_limit(input, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 44, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 45, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_budget_transfer_report,
@@ -1589,6 +1625,55 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
         debugName: "EconomieCore_transfer_budget_limit",
         argNames: ["that", "input"],
       );
+
+  @override
+  Future<int> crateApiEconomieEconomieCoreVaultChanges({required EconomieCore that}) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerEconomieCore(
+            that,
+            serializer,
+          );
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 46, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_CastedPrimitive_u_64, decodeErrorData: null),
+        constMeta: kCrateApiEconomieEconomieCoreVaultChangesConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiEconomieEconomieCoreVaultChangesConstMeta =>
+      const TaskConstMeta(debugName: "EconomieCore_vault_changes", argNames: ["that"]);
+
+  @override
+  Future<Uint8List> crateApiEconomieEconomieCoreVaultSnapshot({required EconomieCore that}) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerEconomieCore(
+            that,
+            serializer,
+          );
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 47, port: port_);
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_prim_u_8_strict,
+          decodeErrorData: sse_decode_failure,
+        ),
+        constMeta: kCrateApiEconomieEconomieCoreVaultSnapshotConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiEconomieEconomieCoreVaultSnapshotConstMeta =>
+      const TaskConstMeta(debugName: "EconomieCore_vault_snapshot", argNames: ["that"]);
 
   RustArcIncrementStrongCountFnType get rust_arc_increment_strong_count_EconomieCore => wire
       .rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerEconomieCore;
@@ -5260,4 +5345,12 @@ class EconomieCoreImpl extends RustOpaque implements EconomieCore {
         that: this,
         input: input,
       );
+
+  /// How many changes the vault has taken since it opened.
+  Future<int> vaultChanges() =>
+      RustLibEconomie.instance.api.crateApiEconomieEconomieCoreVaultChanges(that: this);
+
+  /// The vault's bytes at rest, still encrypted, for the browser to keep.
+  Future<Uint8List> vaultSnapshot() =>
+      RustLibEconomie.instance.api.crateApiEconomieEconomieCoreVaultSnapshot(that: this);
 }

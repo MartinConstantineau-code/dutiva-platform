@@ -13,6 +13,7 @@ workspace:
   - apps/ops
   - apps/sentinel
   - apps/careers
+  - apps/economie
   - apps/library
   - apps/wellness
   - packages/dutiva_design

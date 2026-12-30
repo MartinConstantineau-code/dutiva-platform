@@ -21,7 +21,7 @@ from playwright.sync_api import sync_playwright
 from browser_test_support import launch_persistent_context
 
 ROOT = Path(__file__).resolve().parents[1]
-ALL_PRODUCTS = ("careers", "hr", "invest", "library", "ops", "press", "sentinel", "wellness")
+ALL_PRODUCTS = ("careers", "economie", "hr", "invest", "library", "ops", "press", "sentinel", "wellness")
 _selected_products = tuple(
     product.strip()
     for product in os.environ.get("DUTIVA_BROWSER_PRODUCTS", "").split(",")
@@ -54,6 +54,7 @@ EN = {
     ),
     "ready": {
         "careers": "Candidate account",
+        "economie": "Private and local-first",
         "hr": "Sign in to Dutiva HR",
         "invest": "Dutiva Invest",
         "library": "Before you add anything",
@@ -84,6 +85,7 @@ FR = {
     ),
     "ready": {
         "careers": "Compte candidat",
+        "economie": "Privé et local d’abord",
         "hr": "Connectez-vous à Dutiva RH",
         "invest": "Dutiva Placements",
         "library": "Avant d’ajouter quoi que ce soit",
