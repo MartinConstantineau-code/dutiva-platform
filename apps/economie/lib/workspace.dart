@@ -1,6 +1,5 @@
-// The product state the shell renders. Wave R1 scaffolding only reads the
-// already-owned exact ledger; entry, management and intelligence slices add
-// their own narrow methods rather than moving rules into Flutter.
+// The product state the shell renders. Screens read the core's exact records
+// through this one reload point; they never calculate ledger rules locally.
 
 import 'package:dutiva_bridge/economie.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,12 +18,48 @@ class Workspace extends ChangeNotifier {
 
   final EconomieCorePort core;
   List<Account> accounts = const [];
+  List<Category> categories = const [];
+  List<TransactionRow> recentTransactions = const [];
   AccountSummary? summary;
 
+  List<Account> get activeAccounts => [
+    for (final account in accounts)
+      if (account.archivedAtMs == null) account,
+  ];
+  List<Account> get archivedAccounts => [
+    for (final account in accounts)
+      if (account.archivedAtMs != null) account,
+  ];
+  List<Category> get activeCategories => [
+    for (final category in categories)
+      if (category.archivedAtMs == null) category,
+  ];
+  List<Category> get archivedCategories => [
+    for (final category in categories)
+      if (category.archivedAtMs != null) category,
+  ];
+  List<Category> get manageableActiveCategories => [
+    for (final category in activeCategories)
+      if (category.semanticKey == null) category,
+  ];
+  List<Category> get manageableArchivedCategories => [
+    for (final category in archivedCategories)
+      if (category.semanticKey == null) category,
+  ];
+
+  Account? accountById(String? id) =>
+      id == null ? null : accounts.where((account) => account.id == id).firstOrNull;
+  Category? categoryById(String? id) =>
+      id == null ? null : categories.where((category) => category.id == id).firstOrNull;
+
   Future<void> reload() async {
-    final nextAccounts = await core.accounts();
+    final nextAccounts = await core.accountsVisible(ArchiveVisibility.all);
+    final nextCategories = await core.categoriesVisible(ArchiveVisibility.all);
+    final nextTransactions = await core.recentTransactions(30);
     final nextSummary = await core.accountSummary();
     accounts = nextAccounts;
+    categories = nextCategories;
+    recentTransactions = nextTransactions;
     summary = nextSummary;
     notifyListeners();
   }

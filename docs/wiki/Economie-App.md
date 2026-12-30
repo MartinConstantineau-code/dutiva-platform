@@ -2,11 +2,11 @@
 
 ## Overview
 
-**Dutiva Économie** is Dutiva's private budgeting product. Wave R1 implementation has begun: the app now has real product scaffolding, the four restored KindBudget destinations — Today, Activity, Goals and Coach — and a short first-run setup over the exact local ledger. It is not yet the full polished ledger experience: transaction entry, management, backup/restore screens, Activity intelligence and Coach are implementation slices that follow.
+**Dutiva Économie** is Dutiva's private budgeting product. Wave R1 implementation has begun: the app now has real product scaffolding, the four restored KindBudget destinations — Today, Activity, Goals and Coach — a short first-run setup and ledger essentials over the exact local ledger. It is not yet the full polished ledger experience: effective-dated budget management, recurring/reconciliation screens, stable history paging, backup/restore screens, Activity intelligence and Coach are implementation slices that follow.
 
 **Your information and choices.** Économie is accountless and local-first. It does not connect to a bank, use a Dutiva account or sync in Wave R1. The encrypted ledger is kept on the device; the browser adapter is wired to the shared product-scoped vault machinery, but compiled browser persistence is not yet evidenced for this product.
 
-**Availability and limits.** Goals and Coach are explicit non-functional previews. They do not calculate, store, use AI or claim availability. The shell's Activity destination explains that transaction screens are still being built rather than hiding missing capability.
+**Availability and limits.** Goals and Coach are explicit non-functional previews. They do not calculate, store, use AI or claim availability. Activity currently uses the core's bounded recent-entry compatibility list; stable paging, search and intelligence are later Wave R1 slices, not hidden capability.
 
 For deeper money rules, see [Core: Dutiva Économie](Core-Economie.md). For the governing implementation plan, see [Wave R1 polished ledger shell](../plans/economie-wave-r1-shell.md).
 
@@ -16,11 +16,13 @@ Back to [Home](Home.md).
 
 `apps/economie` is the Flutter product app (`package:dutiva_economie`). Its shell restores KindBudget's exact four top-level destinations inside Dutiva's adaptive design system: bottom navigation on phones, Cupertino tab behavior on Apple platforms, a navigation rail on wide windows, per-destination navigation stacks, browser places, keyboard shortcuts and quick find. Today owns the quiet Settings and data entry point.
 
-The app composition opens the real Rust `EconomieCore` through `package:dutiva_bridge/economie.dart`; screens use a narrow `EconomieCorePort` seam and widget tests use a fake core. No ledger rule is reimplemented in Flutter. The first shell reads accounts and the exact account summary only. It labels tracked cash as member-maintained manual ledger cash, never live bank truth or safe-to-spend.
+The app composition opens the real Rust `EconomieCore` through `package:dutiva_bridge/economie.dart`; screens use a narrow `EconomieCorePort` seam and widget tests use a fake core. No ledger rule is reimplemented in Flutter. The shell reads accounts, buckets, bounded recent entries and the exact account summary. It labels tracked cash as member-maintained manual ledger cash, never live bank truth or safe-to-spend.
 
 First-run setup is short and reviewable: it explains local-first operation; offers language, theme, one of four controlled calm accent palettes and low-stimulation/reduce-motion choices; creates one real account with an exact signed opening position; offers KindBudget's five starter buckets as visible editable choices with monthly limits; and can create one optional monthly income rule. It never creates fake accounts, balances or hidden categories, can be skipped without creating money state and does not prompt for backup creation. Skipping leaves a real Open setup path in Today. During one wizard session, unchanged retries use deterministic operation identifiers so the core's receipts can prevent duplicate partial writes; changed input intentionally becomes a new operation. Dated writes use the device IANA timezone exposed by the core, and current month/first monthly due dates come from core calendar helpers rather than Flutter reimplementing financial calendar rules. If the platform cannot identify a timezone, setup refuses rather than inventing calendar context.
 
 Settings has the same real device-local language, theme, palette and shared accessibility controls, including explicit low-stimulation and reduce-motion switches. Backup, restore, export and erase are honestly marked as pending Wave R1 screens; they are not fake controls.
+
+Ledger essentials are real core-backed screens. Today has the quick-entry action plus contextual account management: accounts can be created, renamed, credit-limit edited, archived and restored. Activity lists bounded recent entries and contextual bucket management: buckets can be created, renamed, icon/color edited, archived and restored. Quick entry is a bottom sheet for expense, refund, income and transfer records. It uses exact amount expressions and helper factors through the core; when arithmetic does not fit Canadian cents exactly, the member sees the exact rational consequence and must explicitly accept the proposed half-up rounded amount. Mood stays visible for expenses, while notes, exact time and tax-review metadata sit behind More details. Transfers collect source and destination accounts, but the core's exact liability matrix owns the balance deltas. New same-day entries capture the real current exact timestamp by default because an account's opening position is a same-day reconciliation cutoff; backdating switches to date-only unless the member explicitly chooses an exact time, so the app does not invent time precision for older entries. Editing keeps account, entry type and transfer direction fixed, applies only exact corrections through the core, preserves an existing exact timestamp unless the member explicitly changes it, and preserves pre-tax/tax-review metadata. Deletion requires confirmation and uses the core's audited reversal/tombstone behavior.
 
 Android, iOS, Linux and browser scaffolding exist. Android uses `ca.dutiva.economie`; iOS uses `ca.dutiva.dutivaEconomie`; browser vault and service-worker namespaces use `economie`/`dutiva-economie` only. The product has no shared keychain, application group, Android shared user id or cross-product browser vault.
 
@@ -37,6 +39,11 @@ The first shell has widget evidence for:
 - honest non-functional Coach preview wording;
 - French catalogue rendering;
 - quiet Settings entry, real language/theme/palette controls and real low-stimulation/reduce-motion controls;
-- first-run setup presentation and creation of the reviewed account, five starter buckets, five monthly allocations and optional monthly income rule through the core port.
+- first-run setup presentation and creation of the reviewed account, five starter buckets, five monthly allocations and optional monthly income rule through the core port;
+- quick expense creation with exact amount parsing, mood selection, bucket/account linkage and live Activity refresh through the core port;
+- explicit confirmation before a fractional-cent helper result is rounded;
+- contextual account and bucket edit, archive and restore behavior;
+- transfer source/destination capture through the core contract;
+- transaction correction preserving tax-review metadata and confirmed deletion through the core port.
 
 These are shell tests, not device, browser-persistence or complete Wave R1 evidence.

@@ -298,6 +298,17 @@ impl EconomieCore {
         crate::economie::economie_parse_amount_minor(text, minor_unit_exponent)
     }
 
+    /// Evaluates a member-entered amount expression exactly.
+    ///
+    /// # Errors
+    /// `invalid_economie` for a malformed expression, fractional input minor units or overflow.
+    pub fn evaluate_amount_expression(
+        expression: &str,
+        minor_unit_exponent: u32,
+    ) -> Result<AmountEvaluation> {
+        crate::economie::economie_evaluate_amount_expression(expression, minor_unit_exponent)
+    }
+
     /// Evaluates an amount-entry helper exactly.
     ///
     /// # Errors
