@@ -173,4 +173,4 @@ Architecture notes:
 
 ## Founder sequencing amendment
 
-The founder chose sensory/Coach interface first even if early advice is less informed. This means the sensory/Coach interface is the product priority after the necessary shell foundation, but correctness still requires Coach to disclose missing context and avoid affordability/safe-to-spend claims until the needed exact facts exist.
+The founder chose sensory/Coach interface first even if early advice is less informed, then refined Wave R1 into a fully polished offline ledger shell before the sensory/Coach suite. The founder also amended the strict no-guessing boundary: bounded AI-generated provisional affordability/safe-to-spend estimates may appear in Wave R1 only with strong uncertainty disclosure and the detailed safeguards in [the Wave R1 plan](economie-wave-r1-shell.md). Exact deterministic safe-to-spend remains Wave R3 scope, and provisional interpretation must not cause automatic actions or appear certain.

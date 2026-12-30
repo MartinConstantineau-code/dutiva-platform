@@ -36,19 +36,21 @@ The restoration is large and must remain evidence-gated. The approved wave order
 
 ### Wave R1 — shell foundation
 
-Build the real `apps/economie/` product scaffolding and connect the implemented Batch 1/2 core surface.
+Build the real `apps/economie/` product scaffolding and connect the implemented Batch 1/2 core surface. The detailed execution scope is [Wave R1: polished offline ledger shell](economie-wave-r1-shell.md).
 
 Included:
 
 - adaptive KindBudget-style shell with Today, Activity, Goals and Coach destinations;
 - quiet settings/data entry on Today rather than a fifth top-level destination;
 - backup, restore, exact CSV export and erase-local-data controls using the implemented Batch 2 surface;
-- quick bottom-sheet transaction entry with advanced fields tucked away;
-- accounts, categories, effective-dated budget allocations, recurring rules, reconciliation and transaction history;
-- bilingual/dark/light/adaptive/accessibility foundations through shared packages;
+- quick bottom-sheet transaction entry with mood visible and advanced fields tucked away;
+- accounts, member-facing buckets/categories, effective-dated budget allocations, recurring rules, reconciliation and transaction history;
+- a polished offline ledger experience before the sensory/Coach suite begins;
+- factual Activity summaries plus bounded deterministic and AI-generated pattern interpretation under the detailed Wave R1 evidence gates;
+- bilingual/dark/light/adaptive/accessibility foundations through shared packages, including controlled calm accent palettes and explicit low-stimulation controls;
 - Goals and Coach initially visible only as honest previews where their real functionality is not yet implemented.
 
-This wave is necessary plumbing, not a competing feature priority. It should stay narrow enough to create a testable product quickly.
+This wave is necessary product foundation, not a minimal throwaway skeleton. It should be complete enough to make the already-built exact ledger feel reliable and polished before sensory/Coach implementation begins.
 
 ### Wave R2 — full sensory and Coach suite
 
@@ -74,7 +76,7 @@ Coach execution follows ADR-0047:
 - no reuse of KindBudget's Firebase AI path;
 - model proposes, deterministic code disposes.
 
-Early Coach may have thinner financial context before Wave R3. It must disclose that missing context and must not infer affordability or safe-to-spend when the necessary facts do not exist.
+Early Coach and AI-generated insight may have thinner financial context before Wave R3. They must disclose that missing context. The founder has amended the earlier strict no-guessing rule for Wave R1: bounded provisional affordability/safe-to-spend estimates may be shown only under the uncertainty, grounding and no-automatic-action safeguards in [the Wave R1 plan](economie-wave-r1-shell.md). Exact deterministic safe-to-spend remains Wave R3 scope.
 
 ### Wave R3 — everyday accuracy
 

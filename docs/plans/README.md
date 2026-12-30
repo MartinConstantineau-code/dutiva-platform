@@ -9,7 +9,7 @@ Start with the main plan for the product or capability. Each plan owns its statu
 
 | Subject | Main plan and supporting detail |
 |---|---|
-| Dutiva Économie | [Restoration programme](economie-restoration-plan.md) for active product scope; [first ledger migration](economie-slice-one.md) for the implemented Batch 1/2 foundation and still-valid ledger constraints. |
+| Dutiva Économie | [Restoration programme](economie-restoration-plan.md) for active product scope; [Wave R1 polished ledger shell](economie-wave-r1-shell.md) for the first implementation wave; [first ledger migration](economie-slice-one.md) for the implemented Batch 1/2 foundation and still-valid ledger constraints. |
 | Dutiva Investissement — calls and research | [Calls](invest-calls.md) (conditional web-view follow-up); [deeper research engine](invest-expectations-deep.md). |
 | Dutiva Investissement — Tally | [Device and member-owned models](invest-tally-local.md). |
 | Dutiva Santé — Mira | [Avatar and video call](mira-avatar.md); current speech limits and verification in [Voice](../wiki/Voice.md). |
