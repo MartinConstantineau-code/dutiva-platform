@@ -573,6 +573,49 @@ impl EconomieCore {
         self.0.vault_changes()
     }
 
+    /// The device zone's IANA name, when the platform exposes one.
+    pub fn device_timezone() -> Option<String> {
+        DutivaEconomieCore::device_timezone()
+    }
+
+    /// The member-local civil date for an instant in an explicit IANA timezone.
+    pub fn civil_date(now_ms: i64, timezone: String) -> Result<String, Failure> {
+        Ok(DutivaEconomieCore::civil_date(now_ms, &timezone)?)
+    }
+
+    /// The first monthly due date on or after the member-local current civil date.
+    pub fn next_monthly_due_on(
+        now_ms: i64,
+        timezone: String,
+        anchor_day: i64,
+    ) -> Result<String, Failure> {
+        Ok(DutivaEconomieCore::next_monthly_due_on(
+            now_ms, &timezone, anchor_day,
+        )?)
+    }
+
+    /// Parses signed member-entered decimal text into exact minor units.
+    pub fn parse_signed_amount_minor(
+        text: String,
+        minor_unit_exponent: u32,
+    ) -> Result<i64, Failure> {
+        Ok(DutivaEconomieCore::parse_signed_amount_minor(
+            &text,
+            minor_unit_exponent,
+        )?)
+    }
+
+    /// Parses non-negative member-entered decimal text into exact minor units.
+    pub fn parse_nonnegative_amount_minor(
+        text: String,
+        minor_unit_exponent: u32,
+    ) -> Result<i64, Failure> {
+        Ok(DutivaEconomieCore::parse_nonnegative_amount_minor(
+            &text,
+            minor_unit_exponent,
+        )?)
+    }
+
     /// Parses plain member-entered amount text into exact minor units.
     pub fn parse_amount_minor(text: String, minor_unit_exponent: u32) -> Result<i64, Failure> {
         Ok(DutivaEconomieCore::parse_amount_minor(

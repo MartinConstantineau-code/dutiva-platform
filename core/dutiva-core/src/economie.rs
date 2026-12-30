@@ -941,6 +941,45 @@ fn civil_today(now_ms: i64, timezone: &str) -> Result<String> {
     Ok(instant.to_zoned_datetime(zone).date().to_string())
 }
 
+/// The member-local civil date for an instant in an explicit IANA timezone.
+///
+/// # Errors
+/// `invalid_economie: bad_timezone` or `bad_time` when the inputs cannot form a
+/// calendar date.
+pub fn economie_civil_date(now_ms: i64, timezone: &str) -> Result<String> {
+    civil_today(now_ms, timezone)
+}
+
+/// The first monthly due date on or after the member-local current civil date,
+/// clamped to short months just like recurring monthly advancement.
+///
+/// # Errors
+/// `invalid_economie` when the timezone, instant or anchor day is invalid.
+pub fn economie_next_monthly_due_on(
+    now_ms: i64,
+    timezone: &str,
+    anchor_day: i64,
+) -> Result<String> {
+    if !(1..=31).contains(&anchor_day) {
+        return Err(invalid("bad_anchor_day"));
+    }
+    let today = parse_date(&civil_today(now_ms, timezone)?)?;
+    let first = jiff::civil::date(today.year(), today.month(), 1);
+    let anchor = i8::try_from(anchor_day).map_err(|_| invalid("bad_anchor_day"))?;
+    let mut year = today.year();
+    let mut month = today.month();
+    if today.day() > anchor.min(first.days_in_month()) {
+        if month == 12 {
+            year += 1;
+            month = 1;
+        } else {
+            month += 1;
+        }
+    }
+    let first = jiff::civil::date(year, month, 1);
+    Ok(jiff::civil::date(year, month, anchor.min(first.days_in_month())).to_string())
+}
+
 pub(crate) fn begin_operation(
     tx: &Transaction<'_>,
     operation_id: &str,
@@ -4330,6 +4369,53 @@ fn amount_evaluation(value: Rational, minor_unit_exponent: u32) -> Result<Amount
     })
 }
 
+/// Parses member-entered signed decimal text — an account's confirmed
+/// position may be zero or negative — into exact minor units through the
+/// single member-number conversion path.
+///
+/// # Errors
+/// `invalid_economie: bad_amount` when the text is not exact for the exponent.
+pub fn economie_parse_signed_amount_minor(input: &str, minor_unit_exponent: u32) -> Result<i64> {
+    if minor_unit_exponent > 6 {
+        return Err(invalid("bad_currency_exponent"));
+    }
+    let decimal = crate::money::parse_member_decimal(input).ok_or_else(|| invalid("bad_amount"))?;
+    if decimal.scale() > minor_unit_exponent {
+        return Err(invalid("bad_amount"));
+    }
+    let scale_difference = minor_unit_exponent - decimal.scale();
+    let multiplier = 10_i128
+        .checked_pow(scale_difference)
+        .ok_or_else(|| invalid("bad_currency_exponent"))?;
+    let minor = decimal
+        .mantissa()
+        .checked_mul(multiplier)
+        .ok_or_else(|| invalid("amount_out_of_bounds"))?;
+    let minor = i64::try_from(minor).map_err(|_| invalid("amount_out_of_bounds"))?;
+    if minor.unsigned_abs() > MAX_ORDINARY_MINOR as u64 {
+        return Err(invalid("amount_too_large"));
+    }
+    Ok(minor)
+}
+
+/// Parses member-entered decimal text for a value that may be zero but never
+/// negative — such as a monthly bucket limit — into exact minor units through
+/// the single member-number conversion path.
+///
+/// # Errors
+/// `invalid_economie: bad_amount` when the text is negative or not exact for
+/// the exponent.
+pub fn economie_parse_nonnegative_amount_minor(
+    input: &str,
+    minor_unit_exponent: u32,
+) -> Result<i64> {
+    let minor = economie_parse_signed_amount_minor(input, minor_unit_exponent)?;
+    if minor < 0 {
+        return Err(invalid("bad_amount"));
+    }
+    Ok(minor)
+}
+
 /// Parses plain member-entered amount text into exact minor units through
 /// the shared English/French decimal conversion path. Arithmetic expressions
 /// are separately evaluated by [`economie_evaluate_amount_expression`].
@@ -6309,6 +6395,40 @@ mod tests {
             })
             .unwrap_err();
         assert!(matches!(error, CoreError::InvalidEconomie(code) if code == "bad_cursor"));
+    }
+
+    #[test]
+    fn signed_member_amounts_are_exact_for_opening_positions() {
+        assert_eq!(economie_parse_signed_amount_minor("0", 2).unwrap(), 0);
+        assert_eq!(
+            economie_parse_signed_amount_minor("1 234,56", 2).unwrap(),
+            123_456
+        );
+        assert_eq!(
+            economie_parse_signed_amount_minor("-25.50", 2).unwrap(),
+            -2_550
+        );
+        assert!(economie_parse_signed_amount_minor("1.234", 2).is_err());
+        assert!(economie_parse_signed_amount_minor("abc", 2).is_err());
+    }
+
+    #[test]
+    fn monthly_due_dates_use_the_member_calendar_and_clamp_short_months() {
+        let jan_31_utc = 1_769_817_600_000; // 2026-01-31T00:00:00Z
+        assert_eq!(
+            economie_civil_date(jan_31_utc, "UTC").unwrap(),
+            "2026-01-31"
+        );
+        assert_eq!(
+            economie_next_monthly_due_on(jan_31_utc, "UTC", 31).unwrap(),
+            "2026-01-31"
+        );
+        let feb_1_utc = 1_769_904_000_000; // 2026-02-01T00:00:00Z
+        assert_eq!(
+            economie_next_monthly_due_on(feb_1_utc, "UTC", 31).unwrap(),
+            "2026-02-28"
+        );
+        assert!(economie_next_monthly_due_on(feb_1_utc, "UTC", 32).is_err());
     }
 
     #[test]

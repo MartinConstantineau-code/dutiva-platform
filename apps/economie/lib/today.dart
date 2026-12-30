@@ -37,7 +37,7 @@ class TodayScreen extends StatelessWidget {
     ],
     children: [
       const SizedBox(height: Space.md),
-      _CashHero(workspace: workspace),
+      _CashHero(workspace: workspace, prefs: prefs),
       const SizedBox(height: Space.xl),
       EconomieCard(
         title: context.t(EconomieCommon.localFirstTitle),
@@ -48,9 +48,10 @@ class TodayScreen extends StatelessWidget {
 }
 
 class _CashHero extends StatelessWidget {
-  const _CashHero({required this.workspace});
+  const _CashHero({required this.workspace, required this.prefs});
 
   final Workspace workspace;
+  final Prefs prefs;
 
   @override
   Widget build(BuildContext context) {
@@ -58,6 +59,11 @@ class _CashHero extends StatelessWidget {
       return EconomieCard(
         title: context.t(EconomieCommon.trackedCash),
         body: context.t(EconomieCommon.noAccountsYet),
+        child: FilledButton.tonal(
+          key: const ValueKey('open-setup'),
+          onPressed: prefs.reopenSetup,
+          child: Text(context.t(EconomieCommon.openSetup)),
+        ),
       );
     }
     final summary = workspace.summary;

@@ -54,7 +54,7 @@ EN = {
     ),
     "ready": {
         "careers": "Candidate account",
-        "economie": "Private and local-first",
+        "economie": "First setup",
         "hr": "Sign in to Dutiva HR",
         "invest": "Dutiva Invest",
         "library": "Before you add anything",
@@ -85,7 +85,7 @@ FR = {
     ),
     "ready": {
         "careers": "Compte candidat",
-        "economie": "Privé et local d’abord",
+        "economie": "Première configuration",
         "hr": "Connectez-vous à Dutiva RH",
         "invest": "Dutiva Placements",
         "library": "Avant d’ajouter quoi que ce soit",

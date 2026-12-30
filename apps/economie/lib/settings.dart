@@ -59,6 +59,11 @@ class SettingsScreen extends StatelessWidget {
       ),
       const SizedBox(height: Space.lg),
       EconomieCard(
+        title: context.t(EconomieCommon.palette),
+        child: PalettePicker(value: prefs.palette, onChanged: prefs.setPalette),
+      ),
+      const SizedBox(height: Space.lg),
+      EconomieCard(
         title: context.t(EconomieCommon.access),
         child: AccessPanel(
           settings: prefs.access,

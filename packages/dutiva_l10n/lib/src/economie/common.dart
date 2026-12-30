@@ -46,9 +46,10 @@ abstract final class EconomieCommon {
     'Voici la position de comptant que vous avez vous-même inscrite. Ce n’est ni la vérité bancaire en direct ni une réponse sur ce que vous pouvez dépenser sans risque.',
   ); // [FR self-authored]
   static const noAccountsYet = Msg(
-    'No accounts yet. Account setup arrives in the next implementation step.',
-    'Aucun compte encore. La configuration des comptes arrive à la prochaine étape de mise en œuvre.',
+    'No accounts yet. Open setup when you are ready to add one.',
+    'Aucun compte encore. Ouvrez la configuration quand vous serez prêt à en ajouter un.',
   ); // [FR self-authored]
+  static const openSetup = Msg('Open setup', 'Ouvrir la configuration'); // [FR self-authored]
   static const cashUnavailable = Msg(
     'Tracked cash is not available yet.',
     'Le comptant suivi n’est pas encore disponible.',
@@ -104,6 +105,123 @@ abstract final class EconomieCommon {
   static const dark = Msg('Dark', 'Sombre'); // [FR self-authored]
   static const language = Msg('Language', 'Langue'); // [FR self-authored]
   static const theme = Msg('Theme', 'Thème'); // [FR self-authored]
+
+  // Calm accent palettes.
+  static const palette = Msg('Accent colour', 'Couleur d’accent'); // [FR self-authored]
+  static const paletteForest = Msg('Soft Sage', 'Sauge douce'); // [FR self-authored]
+  static const paletteNavy = Msg('Cool Mist', 'Brume froide'); // [FR self-authored]
+  static const paletteGold = Msg('Warm Sand', 'Sable chaud'); // [FR self-authored]
+  static const paletteClay = Msg('Sunset Clay', 'Argile chaude'); // [FR self-authored]
+
+  // First-run setup.
+  static const setupTitle = Msg('First setup', 'Première configuration'); // [FR self-authored]
+  static const setupStep = Msg('Step {step} of 3', 'Étape {step} de 3'); // [FR self-authored]
+  static const skipSetup = Msg('Skip setup', 'Sauter la configuration'); // [FR self-authored]
+  static const continueButton = Msg('Continue', 'Continuer'); // [FR self-authored]
+  static const back = Msg('Back', 'Retour'); // [FR self-authored]
+  static const finishSetup = Msg('Finish setup', 'Terminer la configuration'); // [FR self-authored]
+  static const setupWelcomeTitle = Msg(
+    'A calm money record that stays with you',
+    'Un registre d’argent calme qui reste avec vous',
+  ); // [FR self-authored]
+  static const setupWelcomeBody = Msg(
+    'Économie keeps your money record on this device. It does not connect to your bank, and it does not need a Dutiva account.',
+    'Économie conserve votre registre d’argent sur cet appareil. Il ne se connecte pas à votre banque et n’a pas besoin d’un compte Dutiva.',
+  ); // [FR self-authored]
+  static const setupAppearanceBody = Msg(
+    'Choose the look that feels easiest right now. You can change every choice later.',
+    'Choisissez l’apparence qui semble la plus facile en ce moment. Vous pourrez changer chaque choix plus tard.',
+  ); // [FR self-authored]
+  static const lowStimulation = Msg(
+    'Low-stimulation mode',
+    'Mode peu stimulant',
+  ); // [FR self-authored]
+  static const reduceMotion = Msg('Reduce motion', 'Réduire le mouvement'); // [FR self-authored]
+  static const accountStepTitle = Msg(
+    'Your first account',
+    'Votre premier compte',
+  ); // [FR self-authored]
+  static const accountStepBody = Msg(
+    'Add one real account and the balance you have confirmed yourself. You can add more later.',
+    'Ajoutez un vrai compte et le solde que vous avez vous-même confirmé. Vous pourrez en ajouter d’autres plus tard.',
+  ); // [FR self-authored]
+  static const accountName = Msg('Account name', 'Nom du compte'); // [FR self-authored]
+  static const accountNameHint = Msg('Everyday account', 'Compte quotidien'); // [FR self-authored]
+  static const openingBalance = Msg('Current balance', 'Solde actuel'); // [FR self-authored]
+  static const creditLimit = Msg('Credit limit', 'Limite de crédit'); // [FR self-authored]
+  static const creditCardBalanceHint = Msg(
+    'For a credit card, enter the amount you owe as a positive number.',
+    'Pour une carte de crédit, inscrivez le montant dû comme un nombre positif.',
+  ); // [FR self-authored]
+  static const amountHint = Msg('0.00', '0,00'); // [FR self-authored]
+  static const accountType = Msg('Account type', 'Type de compte'); // [FR self-authored]
+  static const cadFirstHint = Msg(
+    'Amounts are in Canadian dollars in this first version.',
+    'Les montants sont en dollars canadiens dans cette première version.',
+  ); // [FR self-authored]
+  static const typeChequing = Msg('Chequing', 'Compte chèques'); // [FR self-authored]
+  static const typeSavings = Msg('Savings', 'Épargne'); // [FR self-authored]
+  static const typeCash = Msg('Cash', 'Comptant'); // [FR self-authored]
+  static const typeCreditCard = Msg('Credit card', 'Carte de crédit'); // [FR self-authored]
+  static const bucketsStepTitle = Msg(
+    'Buckets and income',
+    'Enveloppes et revenu',
+  ); // [FR self-authored]
+  static const starterBuckets = Msg(
+    'Starter buckets',
+    'Enveloppes de départ',
+  ); // [FR self-authored]
+  static const bucketsStepBody = Msg(
+    'These starter buckets are only suggestions. Keep the ones you want, change their monthly limits, or leave them out.',
+    'Ces enveloppes de départ sont seulement des suggestions. Gardez celles que vous voulez, changez leurs limites mensuelles ou laissez-les de côté.',
+  ); // [FR self-authored]
+  static const monthlyLimit = Msg('Monthly limit', 'Limite mensuelle'); // [FR self-authored]
+  static const bucketEssentials = Msg(
+    'Essentials & Bills',
+    'Essentiels et factures',
+  ); // [FR self-authored]
+  static const bucketGroceries = Msg(
+    'Groceries & Food',
+    'Épicerie et alimentation',
+  ); // [FR self-authored]
+  static const bucketFun = Msg('Fun & Dopamine', 'Plaisir et dopamine'); // [FR self-authored]
+  static const bucketHealth = Msg('Health & Care', 'Santé et soins'); // [FR self-authored]
+  static const bucketBuffer = Msg('Flexible Buffer', 'Réserve flexible'); // [FR self-authored]
+  static const incomeTitle = Msg(
+    'Optional monthly income',
+    'Revenu mensuel facultatif',
+  ); // [FR self-authored]
+  static const incomeBody = Msg(
+    'If money usually arrives monthly, Économie can remember it as a repeating income rule. Leave this empty if that does not fit.',
+    'Si l’argent arrive habituellement chaque mois, Économie peut s’en souvenir comme une règle de revenu répétée. Laissez vide si cela ne convient pas.',
+  ); // [FR self-authored]
+  static const incomeAmount = Msg(
+    'Monthly income amount',
+    'Montant du revenu mensuel',
+  ); // [FR self-authored]
+  static const incomeDay = Msg('Payday day of month', 'Jour de paie du mois'); // [FR self-authored]
+  static const incomeDayHint = Msg('1', '1'); // [FR self-authored]
+  static const defaultIncomeTitle = Msg('Income', 'Revenu'); // [FR self-authored]
+  static const invalidAccountName = Msg(
+    'Enter an account name.',
+    'Inscrivez le nom du compte.',
+  ); // [FR self-authored]
+  static const invalidAmount = Msg(
+    'Enter an exact amount, like 1200.50.',
+    'Inscrivez un montant exact, comme 1200,50.',
+  ); // [FR self-authored]
+  static const invalidDay = Msg(
+    'Enter a day from 1 to 31.',
+    'Inscrivez un jour de 1 à 31.',
+  ); // [FR self-authored]
+  static const setupFailed = Msg(
+    'Setup could not finish. Review the information and try again.',
+    'La configuration n’a pas pu aboutir. Vérifiez les renseignements et réessayez.',
+  ); // [FR self-authored]
+  static const timezoneUnavailable = Msg(
+    'Économie could not identify this device’s calendar timezone, so it cannot safely save dated money records yet.',
+    'Économie n’a pas pu reconnaître le fuseau horaire de cet appareil : elle ne peut pas encore conserver des opérations datées de façon sûre.',
+  ); // [FR self-authored]
 
   static const failed = Msg(
     'Something went wrong. Try again.',

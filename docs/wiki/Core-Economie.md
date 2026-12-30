@@ -212,8 +212,10 @@ confirmation; the core never rounds silently.
 `economie_facade.rs` owns `EconomieCore`, the thread-safe object product
 adapters hold. It opens only the accountless scoped encrypted vault and exposes
 Économie's local methods: accounts, categories, budgets, transactions,
-reconciliation, recurring automation, backup/CSV artifacts, local erasure and
-encrypted at-rest vault snapshot/change/restore methods used by the browser
+reconciliation, recurring automation, backup/CSV artifacts, local erasure,
+device IANA timezone lookup, member-local civil-date/initial monthly-due
+helpers, exact signed/non-negative/positive member amount parsing and encrypted
+at-rest vault snapshot/change/restore methods used by the browser
 persistence seam. It deliberately exposes no sign-in, synchronization, server
 verdict or assistant method. Writes are serialized through the facade's store mutex.
 

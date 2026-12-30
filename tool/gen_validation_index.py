@@ -24,6 +24,7 @@ PRODUCTS = [
     "ops",
     "sentinel",
     "library",
+    "economie",
 ]
 ENVIRONMENTS = {
     "production",

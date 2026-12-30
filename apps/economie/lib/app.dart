@@ -18,6 +18,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'core_port.dart';
+import 'setup.dart';
 import 'shell.dart';
 import 'ui.dart';
 import 'web_core.dart';
@@ -28,6 +29,8 @@ import 'workspace.dart';
 const prefsApp = 'economie';
 const themeKey = '$prefsApp.theme';
 const languageKey = '$prefsApp.language';
+const paletteKey = '$prefsApp.palette';
+const setupDoneKey = '$prefsApp.setup.done';
 
 /// Native vault key names stay product-scoped.
 const nativeVaultKeyName = 'dutiva.economie.db_key.v1';
@@ -57,6 +60,8 @@ class Prefs extends ChangeNotifier {
   Prefs({
     this.locale,
     this.themeMode = ThemeMode.system,
+    this.palette = EconomiePaletteChoice.forest,
+    this.setupDone = false,
     this.access = const AccessSettings(),
     this.write = _keepNothing,
   });
@@ -65,10 +70,16 @@ class Prefs extends ChangeNotifier {
   factory Prefs.fromStored({
     String? theme,
     String? language,
+    String? palette,
+    bool setupDone = false,
     AccessSettings access = const AccessSettings(),
     required PrefWriter write,
   }) => Prefs(
     access: access,
+    setupDone: setupDone,
+    palette:
+        EconomiePaletteChoice.values.where((choice) => choice.name == palette).firstOrNull ??
+        EconomiePaletteChoice.forest,
     themeMode: ThemeMode.values.where((mode) => mode.name == theme).firstOrNull ?? ThemeMode.system,
     locale: switch (language) {
       'fr' => supportedLocales.last,
@@ -83,6 +94,8 @@ class Prefs extends ChangeNotifier {
   /// Null follows the system.
   Locale? locale;
   ThemeMode themeMode;
+  EconomiePaletteChoice palette;
+  bool setupDone;
   AccessSettings access;
 
   Future<void> setAccess(AccessSetting setting, bool on) async {
@@ -101,6 +114,24 @@ class Prefs extends ChangeNotifier {
     themeMode = value;
     notifyListeners();
     await write(themeKey, value == ThemeMode.system ? null : value.name);
+  }
+
+  Future<void> setPalette(EconomiePaletteChoice value) async {
+    palette = value;
+    notifyListeners();
+    await write(paletteKey, value == EconomiePaletteChoice.forest ? null : value.name);
+  }
+
+  Future<void> markSetupDone() async {
+    setupDone = true;
+    notifyListeners();
+    await write(setupDoneKey, 'done');
+  }
+
+  Future<void> reopenSetup() async {
+    setupDone = false;
+    notifyListeners();
+    await write(setupDoneKey, null);
   }
 }
 
@@ -134,10 +165,7 @@ class _EconomieAppState extends State<EconomieApp> {
 
   ThemeData _theme(Brightness brightness) {
     final base = accessTheme(
-      economieTheme(
-        brightness == Brightness.dark ? EconomieTokens.dark : EconomieTokens.light,
-        brightness,
-      ),
+      economieTheme(economiePaletteTokens(prefs.palette, brightness), brightness),
       prefs.access,
     );
     if (!prefs.access.lowStimulation) return base;
@@ -154,8 +182,8 @@ class _EconomieAppState extends State<EconomieApp> {
     builder: (context, _) {
       paintBrowserBar(
         prefs.themeMode,
-        light: EconomieTokens.light.floor,
-        dark: EconomieTokens.dark.floor,
+        light: economiePaletteTokens(prefs.palette, Brightness.light).floor,
+        dark: economiePaletteTokens(prefs.palette, Brightness.dark).floor,
       );
       return MaterialApp.router(
         onGenerateTitle: (context) {
@@ -207,6 +235,9 @@ class _EconomieAppState extends State<EconomieApp> {
       final workspace = snap.data;
       if (workspace == null) {
         return const Scaffold(body: Center(child: CircularProgressIndicator.adaptive()));
+      }
+      if (workspace.accounts.isEmpty && !prefs.setupDone) {
+        return SetupScreen(prefs: prefs, workspace: workspace);
       }
       return Shell(places: _places, prefs: prefs, workspace: workspace);
     },
