@@ -91,6 +91,7 @@ pub fn private_endpoint(url: &str) -> Result<String> {
 
 /// What a member's message and the thread's recent turns signal, as the
 /// app's own check does: the words alone, or the window's merged flags.
+#[allow(dead_code)] // Économie's bounded insight path has no conversational turn history
 pub(crate) fn turn_signal(message: &str, recent: &[String]) -> CrisisSignal {
     let own = crisis_signal(message);
     if own.any() {
@@ -110,6 +111,7 @@ pub(crate) fn turn_signal(message: &str, recent: &[String]) -> CrisisSignal {
 
 /// Model names from an `OpenAI` listing (`data[].id`) or Ollama's
 /// (`models[].name`), sorted, without duplicates.
+#[allow(dead_code)] // selected products can configure a model without offering probe listing
 pub(crate) fn model_names(v: &Value) -> Vec<String> {
     let mut names: Vec<String> = v["data"]
         .as_array()
@@ -225,7 +227,8 @@ pub(crate) fn strip_thinking(text: &str) -> String {
     feature = "press_workspace",
     feature = "ops_workspace",
     feature = "sentinel_workspace",
-    feature = "careers_core"
+    feature = "careers_core",
+    feature = "economie"
 ))]
 pub fn chat_base(url: &str) -> Result<(String, bool)> {
     let u = url.trim().trim_end_matches('/');

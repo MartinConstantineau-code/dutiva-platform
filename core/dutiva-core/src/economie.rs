@@ -37,6 +37,11 @@ const ECONOMIE_MIGRATIONS: &[ScopedMigration] = &[
         name: "artifact_receipts",
         sql: include_str!("migrations/economie/0002_artifact_receipts.sql"),
     },
+    ScopedMigration {
+        version: 3,
+        name: "ai_insights",
+        sql: include_str!("migrations/economie/0003_ai_insights.sql"),
+    },
 ];
 
 /// Économie's account kinds. Only a credit card is a liability in slice one.

@@ -21,11 +21,18 @@ import 'ui.dart';
 import 'workspace.dart';
 
 class Shell extends StatefulWidget {
-  const Shell({super.key, required this.prefs, required this.workspace, required this.places});
+  const Shell({
+    super.key,
+    required this.prefs,
+    required this.workspace,
+    required this.places,
+    required this.aiSurfaceEnabled,
+  });
 
   final Prefs prefs;
   final Workspace workspace;
   final Places places;
+  final bool aiSurfaceEnabled;
 
   @override
   State<Shell> createState() => _ShellState();
@@ -74,7 +81,11 @@ class _ShellState extends State<Shell> with PlacesShell<Shell> {
           placeRoute<void>(
             path: '/settings',
             label: PlaceLabel((context) => context.t(EconomieCommon.settings)),
-            builder: (_) => SettingsScreen(prefs: widget.prefs, workspace: widget.workspace),
+            builder: (_) => SettingsScreen(
+              prefs: widget.prefs,
+              workspace: widget.workspace,
+              aiSurfaceEnabled: widget.aiSurfaceEnabled,
+            ),
           ),
         ])
       : null;
@@ -132,8 +143,18 @@ class _ShellState extends State<Shell> with PlacesShell<Shell> {
     final pages = IndexedStack(
       index: _tab,
       children: [
-        _stack(0, (_) => TodayScreen(workspace: workspace, prefs: widget.prefs)),
-        _stack(1, (_) => ActivityScreen(workspace: workspace)),
+        _stack(
+          0,
+          (_) => TodayScreen(
+            workspace: workspace,
+            prefs: widget.prefs,
+            aiSurfaceEnabled: widget.aiSurfaceEnabled,
+          ),
+        ),
+        _stack(
+          1,
+          (_) => ActivityScreen(workspace: workspace, aiSurfaceEnabled: widget.aiSurfaceEnabled),
+        ),
         _stack(2, (_) => const PreviewScreen(kind: PreviewKind.goals)),
         _stack(3, (_) => const PreviewScreen(kind: PreviewKind.coach)),
       ],

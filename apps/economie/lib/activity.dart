@@ -11,6 +11,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'activity_filters.dart';
+import 'ai_insight.dart';
 import 'activity_intelligence.dart';
 import 'ledger.dart';
 import 'planning.dart';
@@ -18,9 +19,10 @@ import 'ui.dart';
 import 'workspace.dart';
 
 class ActivityScreen extends StatelessWidget {
-  const ActivityScreen({super.key, required this.workspace});
+  const ActivityScreen({super.key, required this.workspace, required this.aiSurfaceEnabled});
 
   final Workspace workspace;
+  final bool aiSurfaceEnabled;
 
   @override
   Widget build(BuildContext context) => EconomiePage(
@@ -47,6 +49,10 @@ class ActivityScreen extends StatelessWidget {
       _BucketsCard(workspace: workspace),
       const SizedBox(height: Space.xl),
       RecurringCard(workspace: workspace),
+      if (aiSurfaceEnabled) ...[
+        const SizedBox(height: Space.xl),
+        AiInsightCard(workspace: workspace),
+      ],
     ],
   );
 }

@@ -35,8 +35,16 @@ class EconomiePage extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) =>
-      DutivaPage(title: context.t(title), actions: actions, footer: footer, children: children);
+  Widget build(BuildContext context) {
+    final bottom = isWideWindow(context) ? Space.xxl : minTarget * 2 + Space.lg;
+    return DutivaPage(
+      title: context.t(title),
+      actions: actions,
+      footer: footer,
+      padding: EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, bottom),
+      children: children,
+    );
+  }
 }
 
 /// Secondary words.

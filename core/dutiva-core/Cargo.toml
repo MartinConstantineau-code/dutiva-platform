@@ -46,6 +46,11 @@ path = "examples/invest_export_probe.rs"
 required-features = ["invest"]
 
 [[example]]
+name = "economie-ai-eval"
+path = "examples/economie_ai_eval.rs"
+required-features = ["economie"]
+
+[[example]]
 name = "careers-paging-probe"
 path = "examples/careers_paging_probe.rs"
 required-features = ["careers"]
@@ -147,9 +152,10 @@ press = ["press_workspace", "agent"]
 ops = ["ops_workspace", "agent"]
 sentinel = ["sentinel_workspace", "agent"]
 library = ["shelf", "shelf_own", "agent"]
-# Dutiva Économie: the accountless exact-money ledger and local backup/export
-# surface. It intentionally has no sync, server or assistant surface.
-economie = ["store", "dep:jiff", "dep:sha2", "dep:aes-gcm", "dep:pbkdf2", "dep:zeroize", "dep:getrandom"]
+# Dutiva Économie: the accountless exact-money ledger, local backup/export and
+# bounded member-endpoint AI insight surface. It intentionally has no sync or
+# Dutiva server/assistant dependency.
+economie = ["store", "safety", "dep:jiff", "dep:sha2", "dep:aes-gcm", "dep:pbkdf2", "dep:zeroize", "dep:getrandom", "dep:ureq", "dep:wasm-bindgen", "dep:web-sys", "dep:js-sys"]
 # Encrypted on-device database (SQLCipher).
 store = ["dep:rusqlite", "dep:libsqlite3-sys", "dep:dutiva-sqlcipher", "dep:sqlite-wasm-rs"]
 # Supabase auth + offline-first sync over HTTPS.

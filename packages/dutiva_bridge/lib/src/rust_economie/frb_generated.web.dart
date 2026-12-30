@@ -97,6 +97,42 @@ abstract class RustLibEconomieApiImplPlatform extends BaseApiImpl<RustLibEconomi
   ActivityTotalSummary dco_decode_activity_total_summary(dynamic raw);
 
   @protected
+  AiAffordabilityStance dco_decode_ai_affordability_stance(dynamic raw);
+
+  @protected
+  AiConsentInput dco_decode_ai_consent_input(dynamic raw);
+
+  @protected
+  AiConsentState dco_decode_ai_consent_state(dynamic raw);
+
+  @protected
+  AiCredentialState dco_decode_ai_credential_state(dynamic raw);
+
+  @protected
+  AiEndpointInput dco_decode_ai_endpoint_input(dynamic raw);
+
+  @protected
+  AiEndpointNetwork dco_decode_ai_endpoint_network(dynamic raw);
+
+  @protected
+  AiEndpointReport dco_decode_ai_endpoint_report(dynamic raw);
+
+  @protected
+  AiExecutionMode dco_decode_ai_execution_mode(dynamic raw);
+
+  @protected
+  AiInsightInput dco_decode_ai_insight_input(dynamic raw);
+
+  @protected
+  AiInsightObservation dco_decode_ai_insight_observation(dynamic raw);
+
+  @protected
+  AiInsightReport dco_decode_ai_insight_report(dynamic raw);
+
+  @protected
+  AiSettingsReport dco_decode_ai_settings_report(dynamic raw);
+
+  @protected
   AmountEvaluation dco_decode_amount_evaluation(dynamic raw);
 
   @protected
@@ -137,6 +173,18 @@ abstract class RustLibEconomieApiImplPlatform extends BaseApiImpl<RustLibEconomi
 
   @protected
   ActivitySummaryInput dco_decode_box_autoadd_activity_summary_input(dynamic raw);
+
+  @protected
+  AiConsentInput dco_decode_box_autoadd_ai_consent_input(dynamic raw);
+
+  @protected
+  AiEndpointInput dco_decode_box_autoadd_ai_endpoint_input(dynamic raw);
+
+  @protected
+  AiEndpointReport dco_decode_box_autoadd_ai_endpoint_report(dynamic raw);
+
+  @protected
+  AiInsightInput dco_decode_box_autoadd_ai_insight_input(dynamic raw);
 
   @protected
   ArchiveAccount dco_decode_box_autoadd_archive_account(dynamic raw);
@@ -301,6 +349,9 @@ abstract class RustLibEconomieApiImplPlatform extends BaseApiImpl<RustLibEconomi
   List<ActivityMoodSummary> dco_decode_list_activity_mood_summary(dynamic raw);
 
   @protected
+  List<AiInsightObservation> dco_decode_list_ai_insight_observation(dynamic raw);
+
+  @protected
   List<ArchivedAccountBalance> dco_decode_list_archived_account_balance(dynamic raw);
 
   @protected
@@ -359,6 +410,9 @@ abstract class RustLibEconomieApiImplPlatform extends BaseApiImpl<RustLibEconomi
 
   @protected
   String? dco_decode_opt_String(dynamic raw);
+
+  @protected
+  AiEndpointReport? dco_decode_opt_box_autoadd_ai_endpoint_report(dynamic raw);
 
   @protected
   EntryType? dco_decode_opt_box_autoadd_entry_type(dynamic raw);
@@ -511,6 +565,42 @@ abstract class RustLibEconomieApiImplPlatform extends BaseApiImpl<RustLibEconomi
   ActivityTotalSummary sse_decode_activity_total_summary(SseDeserializer deserializer);
 
   @protected
+  AiAffordabilityStance sse_decode_ai_affordability_stance(SseDeserializer deserializer);
+
+  @protected
+  AiConsentInput sse_decode_ai_consent_input(SseDeserializer deserializer);
+
+  @protected
+  AiConsentState sse_decode_ai_consent_state(SseDeserializer deserializer);
+
+  @protected
+  AiCredentialState sse_decode_ai_credential_state(SseDeserializer deserializer);
+
+  @protected
+  AiEndpointInput sse_decode_ai_endpoint_input(SseDeserializer deserializer);
+
+  @protected
+  AiEndpointNetwork sse_decode_ai_endpoint_network(SseDeserializer deserializer);
+
+  @protected
+  AiEndpointReport sse_decode_ai_endpoint_report(SseDeserializer deserializer);
+
+  @protected
+  AiExecutionMode sse_decode_ai_execution_mode(SseDeserializer deserializer);
+
+  @protected
+  AiInsightInput sse_decode_ai_insight_input(SseDeserializer deserializer);
+
+  @protected
+  AiInsightObservation sse_decode_ai_insight_observation(SseDeserializer deserializer);
+
+  @protected
+  AiInsightReport sse_decode_ai_insight_report(SseDeserializer deserializer);
+
+  @protected
+  AiSettingsReport sse_decode_ai_settings_report(SseDeserializer deserializer);
+
+  @protected
   AmountEvaluation sse_decode_amount_evaluation(SseDeserializer deserializer);
 
   @protected
@@ -551,6 +641,18 @@ abstract class RustLibEconomieApiImplPlatform extends BaseApiImpl<RustLibEconomi
 
   @protected
   ActivitySummaryInput sse_decode_box_autoadd_activity_summary_input(SseDeserializer deserializer);
+
+  @protected
+  AiConsentInput sse_decode_box_autoadd_ai_consent_input(SseDeserializer deserializer);
+
+  @protected
+  AiEndpointInput sse_decode_box_autoadd_ai_endpoint_input(SseDeserializer deserializer);
+
+  @protected
+  AiEndpointReport sse_decode_box_autoadd_ai_endpoint_report(SseDeserializer deserializer);
+
+  @protected
+  AiInsightInput sse_decode_box_autoadd_ai_insight_input(SseDeserializer deserializer);
 
   @protected
   ArchiveAccount sse_decode_box_autoadd_archive_account(SseDeserializer deserializer);
@@ -721,6 +823,9 @@ abstract class RustLibEconomieApiImplPlatform extends BaseApiImpl<RustLibEconomi
   List<ActivityMoodSummary> sse_decode_list_activity_mood_summary(SseDeserializer deserializer);
 
   @protected
+  List<AiInsightObservation> sse_decode_list_ai_insight_observation(SseDeserializer deserializer);
+
+  @protected
   List<ArchivedAccountBalance> sse_decode_list_archived_account_balance(
     SseDeserializer deserializer,
   );
@@ -781,6 +886,9 @@ abstract class RustLibEconomieApiImplPlatform extends BaseApiImpl<RustLibEconomi
 
   @protected
   String? sse_decode_opt_String(SseDeserializer deserializer);
+
+  @protected
+  AiEndpointReport? sse_decode_opt_box_autoadd_ai_endpoint_report(SseDeserializer deserializer);
 
   @protected
   EntryType? sse_decode_opt_box_autoadd_entry_type(SseDeserializer deserializer);
@@ -935,6 +1043,42 @@ abstract class RustLibEconomieApiImplPlatform extends BaseApiImpl<RustLibEconomi
   void sse_encode_activity_total_summary(ActivityTotalSummary self, SseSerializer serializer);
 
   @protected
+  void sse_encode_ai_affordability_stance(AiAffordabilityStance self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ai_consent_input(AiConsentInput self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ai_consent_state(AiConsentState self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ai_credential_state(AiCredentialState self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ai_endpoint_input(AiEndpointInput self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ai_endpoint_network(AiEndpointNetwork self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ai_endpoint_report(AiEndpointReport self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ai_execution_mode(AiExecutionMode self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ai_insight_input(AiInsightInput self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ai_insight_observation(AiInsightObservation self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ai_insight_report(AiInsightReport self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ai_settings_report(AiSettingsReport self, SseSerializer serializer);
+
+  @protected
   void sse_encode_amount_evaluation(AmountEvaluation self, SseSerializer serializer);
 
   @protected
@@ -978,6 +1122,18 @@ abstract class RustLibEconomieApiImplPlatform extends BaseApiImpl<RustLibEconomi
     ActivitySummaryInput self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_box_autoadd_ai_consent_input(AiConsentInput self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_ai_endpoint_input(AiEndpointInput self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_ai_endpoint_report(AiEndpointReport self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_ai_insight_input(AiInsightInput self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_archive_account(ArchiveAccount self, SseSerializer serializer);
@@ -1187,6 +1343,12 @@ abstract class RustLibEconomieApiImplPlatform extends BaseApiImpl<RustLibEconomi
   );
 
   @protected
+  void sse_encode_list_ai_insight_observation(
+    List<AiInsightObservation> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_archived_account_balance(
     List<ArchivedAccountBalance> self,
     SseSerializer serializer,
@@ -1251,6 +1413,12 @@ abstract class RustLibEconomieApiImplPlatform extends BaseApiImpl<RustLibEconomi
 
   @protected
   void sse_encode_opt_String(String? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_ai_endpoint_report(
+    AiEndpointReport? self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_opt_box_autoadd_entry_type(EntryType? self, SseSerializer serializer);

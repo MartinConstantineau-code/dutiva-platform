@@ -20,6 +20,16 @@ abstract class EconomieCore implements RustOpaqueInterface {
 
   Future<ActivitySummaryReport> activitySummary({required ActivitySummaryInput input});
 
+  Future<void> aiClearEndpoint({required int nowMs});
+
+  Future<AiInsightReport> aiGenerateInsight({required AiInsightInput input});
+
+  Future<void> aiSetConsent({required AiConsentInput input});
+
+  Future<void> aiSetEndpoint({required AiEndpointInput input});
+
+  Future<AiSettingsReport> aiSettings();
+
   Future<void> archiveAccount({required ArchiveAccount input});
 
   Future<void> archiveCategory({required ArchiveCategory input});
@@ -642,6 +652,216 @@ class ActivityTotalSummary {
           netExpenseMinor == other.netExpenseMinor &&
           incomeMinor == other.incomeMinor &&
           transactionCount == other.transactionCount;
+}
+
+enum AiAffordabilityStance { insufficientEvidence, cautious, pressure, comfortable }
+
+class AiConsentInput {
+  final AiExecutionMode mode;
+  final bool consented;
+  final int nowMs;
+
+  const AiConsentInput({required this.mode, required this.consented, required this.nowMs});
+
+  @override
+  int get hashCode => mode.hashCode ^ consented.hashCode ^ nowMs.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AiConsentInput &&
+          runtimeType == other.runtimeType &&
+          mode == other.mode &&
+          consented == other.consented &&
+          nowMs == other.nowMs;
+}
+
+enum AiConsentState { notGiven, given }
+
+enum AiCredentialState { absent, present }
+
+class AiEndpointInput {
+  final String url;
+  final String model;
+  final String? key;
+  final int nowMs;
+
+  const AiEndpointInput({required this.url, required this.model, this.key, required this.nowMs});
+
+  @override
+  int get hashCode => url.hashCode ^ model.hashCode ^ key.hashCode ^ nowMs.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AiEndpointInput &&
+          runtimeType == other.runtimeType &&
+          url == other.url &&
+          model == other.model &&
+          key == other.key &&
+          nowMs == other.nowMs;
+}
+
+enum AiEndpointNetwork { private, cloud }
+
+class AiEndpointReport {
+  final String url;
+  final String host;
+  final String model;
+  final AiCredentialState credentialState;
+  final AiEndpointNetwork network;
+
+  const AiEndpointReport({
+    required this.url,
+    required this.host,
+    required this.model,
+    required this.credentialState,
+    required this.network,
+  });
+
+  @override
+  int get hashCode =>
+      url.hashCode ^ host.hashCode ^ model.hashCode ^ credentialState.hashCode ^ network.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AiEndpointReport &&
+          runtimeType == other.runtimeType &&
+          url == other.url &&
+          host == other.host &&
+          model == other.model &&
+          credentialState == other.credentialState &&
+          network == other.network;
+}
+
+enum AiExecutionMode { device, ownEndpoint }
+
+class AiInsightInput {
+  final String operationId;
+  final int nowMs;
+  final String timezone;
+  final String language;
+
+  const AiInsightInput({
+    required this.operationId,
+    required this.nowMs,
+    required this.timezone,
+    required this.language,
+  });
+
+  @override
+  int get hashCode => operationId.hashCode ^ nowMs.hashCode ^ timezone.hashCode ^ language.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AiInsightInput &&
+          runtimeType == other.runtimeType &&
+          operationId == other.operationId &&
+          nowMs == other.nowMs &&
+          timezone == other.timezone &&
+          language == other.language;
+}
+
+class AiInsightObservation {
+  final String text;
+  final List<String> evidenceKeys;
+
+  const AiInsightObservation({required this.text, required this.evidenceKeys});
+
+  @override
+  int get hashCode => text.hashCode ^ evidenceKeys.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AiInsightObservation &&
+          runtimeType == other.runtimeType &&
+          text == other.text &&
+          evidenceKeys == other.evidenceKeys;
+}
+
+class AiInsightReport {
+  final String headline;
+  final List<AiInsightObservation> observations;
+  final AiAffordabilityStance affordabilityStance;
+  final AiExecutionMode executionMode;
+  final String model;
+  final String endpointHost;
+  final String contextHash;
+  final int generatedAtMs;
+
+  const AiInsightReport({
+    required this.headline,
+    required this.observations,
+    required this.affordabilityStance,
+    required this.executionMode,
+    required this.model,
+    required this.endpointHost,
+    required this.contextHash,
+    required this.generatedAtMs,
+  });
+
+  @override
+  int get hashCode =>
+      headline.hashCode ^
+      observations.hashCode ^
+      affordabilityStance.hashCode ^
+      executionMode.hashCode ^
+      model.hashCode ^
+      endpointHost.hashCode ^
+      contextHash.hashCode ^
+      generatedAtMs.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AiInsightReport &&
+          runtimeType == other.runtimeType &&
+          headline == other.headline &&
+          observations == other.observations &&
+          affordabilityStance == other.affordabilityStance &&
+          executionMode == other.executionMode &&
+          model == other.model &&
+          endpointHost == other.endpointHost &&
+          contextHash == other.contextHash &&
+          generatedAtMs == other.generatedAtMs;
+}
+
+class AiSettingsReport {
+  final AiConsentState deviceConsent;
+  final AiConsentState ownEndpointConsent;
+  final AiEndpointReport? endpoint;
+  final int validatedGenerationCount;
+  final int? lastValidatedAtMs;
+
+  const AiSettingsReport({
+    required this.deviceConsent,
+    required this.ownEndpointConsent,
+    this.endpoint,
+    required this.validatedGenerationCount,
+    this.lastValidatedAtMs,
+  });
+
+  @override
+  int get hashCode =>
+      deviceConsent.hashCode ^
+      ownEndpointConsent.hashCode ^
+      endpoint.hashCode ^
+      validatedGenerationCount.hashCode ^
+      lastValidatedAtMs.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AiSettingsReport &&
+          runtimeType == other.runtimeType &&
+          deviceConsent == other.deviceConsent &&
+          ownEndpointConsent == other.ownEndpointConsent &&
+          endpoint == other.endpoint &&
+          validatedGenerationCount == other.validatedGenerationCount &&
+          lastValidatedAtMs == other.lastValidatedAtMs;
 }
 
 class AmountEvaluation {

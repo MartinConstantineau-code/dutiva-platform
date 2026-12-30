@@ -181,6 +181,7 @@ thread_local! {
 
 /// Restores the previous browser cancellation token when the streaming call
 /// ends. Binding-only transport state; no product rule uses it.
+#[allow(dead_code)] // selected product builds can omit streaming member endpoints
 pub struct OwnTransportCancelGuard {
     #[cfg(target_arch = "wasm32")]
     previous: Option<String>,
@@ -188,6 +189,7 @@ pub struct OwnTransportCancelGuard {
 
 /// Scopes one browser worker-transport cancellation token to the current
 /// synchronous streaming call. Native transports do not use the token.
+#[allow(dead_code)] // selected product builds can omit streaming member endpoints
 #[doc(hidden)]
 #[must_use]
 pub fn own_transport_cancel_guard(token: Option<String>) -> OwnTransportCancelGuard {
@@ -447,6 +449,7 @@ pub(crate) struct Client {
 }
 
 impl Client {
+    #[allow(dead_code)] // selected product builds use only member-selected endpoints
     pub(crate) fn new(timeout: Duration) -> Self {
         Self {
             #[cfg(not(target_arch = "wasm32"))]

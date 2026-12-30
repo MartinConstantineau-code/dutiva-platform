@@ -1,8 +1,9 @@
 //! Dutiva Économie's owned product facade (ADR-0031).
 //!
 //! `EconomieCore` is the object product adapters hold. Économie slice one is
-//! accountless and local-only: there is deliberately no sign-in, sync, server
-//! or assistant method on this surface. The rules stay in the `economie*`
+//! accountless and local-first: there is deliberately no sign-in, sync or
+//! Dutiva server dependency. The bounded AI insight surface uses only explicit
+//! member-owned endpoint configuration. The rules stay in the `economie*`
 //! modules; this facade only exposes the product-owned surface.
 
 use std::path::Path;
@@ -20,6 +21,9 @@ use crate::economie::{
 };
 use crate::economie_activity::{
     ActivityPaceInput, ActivityPaceReport, ActivitySummaryInput, ActivitySummaryReport,
+};
+use crate::economie_ai::{
+    AiConsentInput, AiEndpointInput, AiInsightInput, AiInsightReport, AiSettingsReport,
 };
 use crate::economie_backup::{
     ArtifactReceipt, BackupPreviewReport, BackupRestoreReport, CsvExportInput, GeneratedArtifact,
@@ -156,6 +160,48 @@ impl EconomieCore {
     /// Validation, date arithmetic or store failures.
     pub fn activity_pace(&self, input: ActivityPaceInput) -> Result<ActivityPaceReport> {
         self.store().economie_activity_pace(input)
+    }
+
+    /// Non-secret AI insight execution, consent and audit state.
+    ///
+    /// # Errors
+    /// Any store or endpoint validation failure.
+    pub fn ai_settings(&self) -> Result<AiSettingsReport> {
+        self.store().economie_ai_settings()
+    }
+
+    /// Grants or revokes consent for one AI execution mode.
+    ///
+    /// # Errors
+    /// Validation or store failures.
+    pub fn ai_set_consent(&self, input: AiConsentInput) -> Result<()> {
+        self.store().economie_ai_set_consent(input)
+    }
+
+    /// Configures the member-owned OpenAI-compatible endpoint.
+    ///
+    /// # Errors
+    /// Endpoint, model, time or store validation failures.
+    pub fn ai_set_endpoint(&self, input: AiEndpointInput) -> Result<()> {
+        self.store().economie_ai_set_endpoint(input)
+    }
+
+    /// Clears endpoint configuration and credential material.
+    ///
+    /// # Errors
+    /// Validation or store failures.
+    pub fn ai_clear_endpoint(&self, now_ms: i64) -> Result<()> {
+        self.store().economie_ai_clear_endpoint(now_ms)
+    }
+
+    /// Generates one explicitly requested bounded AI insight.
+    ///
+    /// # Errors
+    /// Consent, endpoint, safety, transport, output-validation or store failures.
+    pub fn ai_generate_insight(&self, input: AiInsightInput) -> Result<AiInsightReport> {
+        let plan = self.store().economie_ai_prepare_insight(input)?;
+        let response = plan.call_endpoint();
+        self.store().economie_ai_finish_insight(plan, response)
     }
 
     /// Lists active recurring rules.

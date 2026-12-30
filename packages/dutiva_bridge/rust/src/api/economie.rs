@@ -28,6 +28,11 @@ pub use dutiva_core::economie_activity::{
     ActivityMoodSummary, ActivityPaceInput, ActivityPaceMeasure, ActivityPaceReport,
     ActivitySummaryInput, ActivitySummaryReport, ActivityTotalSummary,
 };
+pub use dutiva_core::economie_ai::{
+    AiAffordabilityStance, AiConsentInput, AiConsentState, AiCredentialState, AiEndpointInput,
+    AiEndpointNetwork, AiEndpointReport, AiExecutionMode, AiInsightInput, AiInsightObservation,
+    AiInsightReport, AiSettingsReport,
+};
 pub use dutiva_core::economie_backup::{
     ArtifactOutcome, ArtifactReceipt, BackupPreviewReport, BackupRestoreReport,
     BackupVaultRelation, CsvExportInput, CsvLanguage, GeneratedArtifact, MarkArtifactInput,
@@ -98,6 +103,97 @@ pub enum _BackupVaultRelation {
 pub enum _CsvLanguage {
     English,
     French,
+}
+
+#[frb(mirror(AiExecutionMode))]
+pub enum _AiExecutionMode {
+    Device,
+    OwnEndpoint,
+}
+
+#[frb(mirror(AiConsentState))]
+pub enum _AiConsentState {
+    NotGiven,
+    Given,
+}
+
+#[frb(mirror(AiCredentialState))]
+pub enum _AiCredentialState {
+    Absent,
+    Present,
+}
+
+#[frb(mirror(AiEndpointNetwork))]
+pub enum _AiEndpointNetwork {
+    Private,
+    Cloud,
+}
+
+#[frb(mirror(AiAffordabilityStance))]
+pub enum _AiAffordabilityStance {
+    InsufficientEvidence,
+    Cautious,
+    Pressure,
+    Comfortable,
+}
+
+#[frb(mirror(AiConsentInput))]
+pub struct _AiConsentInput {
+    pub mode: AiExecutionMode,
+    pub consented: bool,
+    pub now_ms: i64,
+}
+
+#[frb(mirror(AiEndpointInput))]
+pub struct _AiEndpointInput {
+    pub url: String,
+    pub model: String,
+    pub key: Option<String>,
+    pub now_ms: i64,
+}
+
+#[frb(mirror(AiEndpointReport))]
+pub struct _AiEndpointReport {
+    pub url: String,
+    pub host: String,
+    pub model: String,
+    pub credential_state: AiCredentialState,
+    pub network: AiEndpointNetwork,
+}
+
+#[frb(mirror(AiSettingsReport))]
+pub struct _AiSettingsReport {
+    pub device_consent: AiConsentState,
+    pub own_endpoint_consent: AiConsentState,
+    pub endpoint: Option<AiEndpointReport>,
+    pub validated_generation_count: i64,
+    pub last_validated_at_ms: Option<i64>,
+}
+
+#[frb(mirror(AiInsightInput))]
+pub struct _AiInsightInput {
+    pub operation_id: String,
+    pub now_ms: i64,
+    pub timezone: String,
+    pub language: String,
+}
+
+#[frb(mirror(AiInsightObservation))]
+pub struct _AiInsightObservation {
+    pub text: String,
+    pub evidence_keys: Vec<String>,
+}
+
+#[frb(mirror(AiInsightReport))]
+pub struct _AiInsightReport {
+    pub headline: String,
+    pub observations: Vec<AiInsightObservation>,
+    pub affordability_stance: AiAffordabilityStance,
+    pub execution_mode: AiExecutionMode,
+    pub model: String,
+    pub endpoint_host: String,
+    pub context_hash: String,
+    pub generated_at_ms: i64,
 }
 
 #[frb(mirror(ArchivedAccountBalance))]
@@ -865,6 +961,21 @@ impl EconomieCore {
     }
     pub fn activity_pace(&self, input: ActivityPaceInput) -> Result<ActivityPaceReport, Failure> {
         Ok(self.0.activity_pace(input)?)
+    }
+    pub fn ai_settings(&self) -> Result<AiSettingsReport, Failure> {
+        Ok(self.0.ai_settings()?)
+    }
+    pub fn ai_set_consent(&self, input: AiConsentInput) -> Result<(), Failure> {
+        Ok(self.0.ai_set_consent(input)?)
+    }
+    pub fn ai_set_endpoint(&self, input: AiEndpointInput) -> Result<(), Failure> {
+        Ok(self.0.ai_set_endpoint(input)?)
+    }
+    pub fn ai_clear_endpoint(&self, now_ms: i64) -> Result<(), Failure> {
+        Ok(self.0.ai_clear_endpoint(now_ms)?)
+    }
+    pub fn ai_generate_insight(&self, input: AiInsightInput) -> Result<AiInsightReport, Failure> {
+        Ok(self.0.ai_generate_insight(input)?)
     }
     pub fn reconcile_account(&self, input: ReconcileAccount) -> Result<i64, Failure> {
         Ok(self.0.reconcile_account(input)?)

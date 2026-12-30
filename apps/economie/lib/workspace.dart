@@ -31,6 +31,7 @@ class Workspace extends ChangeNotifier {
   List<RecurringRuleRow> recurringRules = const [];
   List<RecurringReviewItem> recurringReviewItems = const [];
   AccountSummary? summary;
+  AiSettingsReport? aiSettings;
   int revision = 0;
   String? todayIso;
   String? currentMonth;
@@ -132,6 +133,7 @@ class Workspace extends ChangeNotifier {
         : await core.budgetMonth(nextMonth, 'CAD');
     final nextRecurringRules = await core.recurringRulesVisible(ArchiveVisibility.all);
     final nextRecurringReviewItems = await core.recurringReviewItems();
+    final nextAiSettings = await core.aiSettings();
     accounts = nextAccounts;
     categories = nextCategories;
     recentTransactions = nextTransactions;
@@ -139,6 +141,7 @@ class Workspace extends ChangeNotifier {
     budgetRows = nextBudgetRows;
     recurringRules = nextRecurringRules;
     recurringReviewItems = nextRecurringReviewItems;
+    aiSettings = nextAiSettings;
     todayIso = nextToday;
     currentMonth = nextMonth;
     revision += 1;
