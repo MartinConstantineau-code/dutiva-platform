@@ -86,7 +86,9 @@ is member-maintained state, while every balance-affecting post, correction,
 reversal or reconciliation writes exact nonzero rows to
 `economie_balance_effects` in the same SQLite transaction. Reconciliation is
 append-only history in `economie_reconciliations` and returns the signed
-difference. Reconciliation cutoff instants and civil dates cannot regress.
+difference. `economie_list_reconciliations` returns bounded newest-first exact
+check history for one account. Reconciliation cutoff instants and civil dates
+cannot regress.
 
 Reconciliation cutoffs govern account effects:
 

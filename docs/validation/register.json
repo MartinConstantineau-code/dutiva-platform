@@ -30,7 +30,7 @@
     ]
   },
   "generated_by": "python3 tool/gen_validation_index.py",
-  "record_count": 298,
+  "record_count": 299,
   "records": [
     {
       "commit": null,
@@ -4363,6 +4363,27 @@
       "superseded_by": null,
       "supersedes": null,
       "title": "Validation 0265 \u2014 \u00c9conomie Wave R1 ledger essentials"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-30",
+      "environment": "local",
+      "explicit_fields": [
+        "date",
+        "environment",
+        "products",
+        "result"
+      ],
+      "kind": "focused validation",
+      "metadata_source": "explicit",
+      "path": "0266-economie-wave-r1-planning.md",
+      "products": [
+        "economie"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0266 \u2014 \u00c9conomie Wave R1 planning operations"
     },
     {
       "commit": null,

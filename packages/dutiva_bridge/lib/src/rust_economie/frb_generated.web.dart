@@ -262,6 +262,9 @@ abstract class RustLibEconomieApiImplPlatform extends BaseApiImpl<RustLibEconomi
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
 
   @protected
+  List<ReconciliationRow> dco_decode_list_reconciliation_row(dynamic raw);
+
+  @protected
   List<RecurringReviewItem> dco_decode_list_recurring_review_item(dynamic raw);
 
   @protected
@@ -311,6 +314,9 @@ abstract class RustLibEconomieApiImplPlatform extends BaseApiImpl<RustLibEconomi
 
   @protected
   ReconcileAccount dco_decode_reconcile_account(dynamic raw);
+
+  @protected
+  ReconciliationRow dco_decode_reconciliation_row(dynamic raw);
 
   @protected
   RecurringAutomationReport dco_decode_recurring_automation_report(dynamic raw);
@@ -615,6 +621,9 @@ abstract class RustLibEconomieApiImplPlatform extends BaseApiImpl<RustLibEconomi
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
 
   @protected
+  List<ReconciliationRow> sse_decode_list_reconciliation_row(SseDeserializer deserializer);
+
+  @protected
   List<RecurringReviewItem> sse_decode_list_recurring_review_item(SseDeserializer deserializer);
 
   @protected
@@ -664,6 +673,9 @@ abstract class RustLibEconomieApiImplPlatform extends BaseApiImpl<RustLibEconomi
 
   @protected
   ReconcileAccount sse_decode_reconcile_account(SseDeserializer deserializer);
+
+  @protected
+  ReconciliationRow sse_decode_reconciliation_row(SseDeserializer deserializer);
 
   @protected
   RecurringAutomationReport sse_decode_recurring_automation_report(SseDeserializer deserializer);
@@ -998,6 +1010,9 @@ abstract class RustLibEconomieApiImplPlatform extends BaseApiImpl<RustLibEconomi
   void sse_encode_list_prim_u_8_strict(Uint8List self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_reconciliation_row(List<ReconciliationRow> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_recurring_review_item(
     List<RecurringReviewItem> self,
     SseSerializer serializer,
@@ -1050,6 +1065,9 @@ abstract class RustLibEconomieApiImplPlatform extends BaseApiImpl<RustLibEconomi
 
   @protected
   void sse_encode_reconcile_account(ReconcileAccount self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_reconciliation_row(ReconciliationRow self, SseSerializer serializer);
 
   @protected
   void sse_encode_recurring_automation_report(

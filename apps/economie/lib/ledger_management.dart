@@ -5,10 +5,12 @@ import 'package:dutiva_bridge/economie.dart';
 import 'package:dutiva_design/economie.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/economie.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'ledger_common.dart';
 import 'operation.dart';
+import 'reconciliation.dart';
 import 'ui.dart';
 import 'workspace.dart';
 
@@ -234,6 +236,30 @@ class _AccountSheetState extends State<AccountSheet> {
                   hintText: context.t(EconomieCommon.amountHint),
                   border: const OutlineInputBorder(),
                 ),
+              ),
+            ],
+            if (editing) ...[
+              const SizedBox(height: Space.md),
+              Wrap(
+                spacing: Space.sm,
+                runSpacing: Space.sm,
+                children: [
+                  OutlinedButton.icon(
+                    key: const ValueKey('check-account'),
+                    onPressed: widget.account!.archivedAtMs == null
+                        ? () => showReconcileSheet(context, widget.workspace, widget.account!)
+                        : null,
+                    icon: const Icon(LucideIcons.scale),
+                    label: Text(context.t(EconomieCommon.checkAccount)),
+                  ),
+                  TextButton.icon(
+                    key: const ValueKey('account-check-history'),
+                    onPressed: () =>
+                        showReconciliationHistorySheet(context, widget.workspace, widget.account!),
+                    icon: const Icon(LucideIcons.history),
+                    label: Text(context.t(EconomieCommon.checkHistory)),
+                  ),
+                ],
               ),
             ],
             if (_error case final error?) ...[

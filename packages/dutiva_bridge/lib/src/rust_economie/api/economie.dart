@@ -136,6 +136,8 @@ abstract class EconomieCore implements RustOpaqueInterface {
 
   Future<int> reconcileAccount({required ReconcileAccount input});
 
+  Future<List<ReconciliationRow>> reconciliations({required String accountId, required int limit});
+
   Future<List<RecurringReviewItem>> recurringReviewItems();
 
   Future<List<RecurringRuleRow>> recurringRules();
@@ -1314,6 +1316,53 @@ class ReconcileAccount {
           reconciledAtMs == other.reconciledAtMs &&
           reconciledOn == other.reconciledOn &&
           nowMs == other.nowMs;
+}
+
+class ReconciliationRow {
+  final String id;
+  final String accountId;
+  final int previousBalanceMinor;
+  final int actualBalanceMinor;
+  final int differenceMinor;
+  final int reconciledAtMs;
+  final String reconciledOn;
+  final int createdAtMs;
+
+  const ReconciliationRow({
+    required this.id,
+    required this.accountId,
+    required this.previousBalanceMinor,
+    required this.actualBalanceMinor,
+    required this.differenceMinor,
+    required this.reconciledAtMs,
+    required this.reconciledOn,
+    required this.createdAtMs,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      accountId.hashCode ^
+      previousBalanceMinor.hashCode ^
+      actualBalanceMinor.hashCode ^
+      differenceMinor.hashCode ^
+      reconciledAtMs.hashCode ^
+      reconciledOn.hashCode ^
+      createdAtMs.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ReconciliationRow &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          accountId == other.accountId &&
+          previousBalanceMinor == other.previousBalanceMinor &&
+          actualBalanceMinor == other.actualBalanceMinor &&
+          differenceMinor == other.differenceMinor &&
+          reconciledAtMs == other.reconciledAtMs &&
+          reconciledOn == other.reconciledOn &&
+          createdAtMs == other.createdAtMs;
 }
 
 class RecurringAutomationReport {

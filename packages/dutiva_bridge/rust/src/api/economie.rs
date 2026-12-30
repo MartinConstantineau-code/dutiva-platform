@@ -18,8 +18,8 @@ pub use dutiva_core::economie::{
     BudgetTransferReport, Cadence, Category, DeleteTransaction, EditAccount, EditCategory,
     EditRecurringRule, EditTransaction, EntryType, LogRecurringOccurrence, MoodTag, NewAccount,
     NewCategory, NewRecurringRule, NewTransaction, ProcessDueRecurring, ReconcileAccount,
-    RecurringAutomationReport, RecurringReviewItem, RecurringRuleRow, RestoreAccount,
-    RestoreCategory, RestoreRecurringRule, SetBudgetAllocation, SetRecurringActive,
+    ReconciliationRow, RecurringAutomationReport, RecurringReviewItem, RecurringRuleRow,
+    RestoreAccount, RestoreCategory, RestoreRecurringRule, SetBudgetAllocation, SetRecurringActive,
     SetRecurringAutomation, SkipRecurringOccurrence, TransactionPage, TransactionPageInput,
     TransactionRow, TransferBudgetLimit,
 };
@@ -399,6 +399,18 @@ pub struct _RecurringReviewItem {
     pub reason: String,
 }
 
+#[frb(mirror(ReconciliationRow))]
+pub struct _ReconciliationRow {
+    pub id: String,
+    pub account_id: String,
+    pub previous_balance_minor: i64,
+    pub actual_balance_minor: i64,
+    pub difference_minor: i64,
+    pub reconciled_at_ms: i64,
+    pub reconciled_on: String,
+    pub created_at_ms: i64,
+}
+
 #[frb(mirror(RecurringAutomationReport))]
 pub struct _RecurringAutomationReport {
     pub processed: u32,
@@ -732,6 +744,13 @@ impl EconomieCore {
     }
     pub fn reconcile_account(&self, input: ReconcileAccount) -> Result<i64, Failure> {
         Ok(self.0.reconcile_account(input)?)
+    }
+    pub fn reconciliations(
+        &self,
+        account_id: String,
+        limit: u32,
+    ) -> Result<Vec<ReconciliationRow>, Failure> {
+        Ok(self.0.reconciliations(&account_id, limit)?)
     }
 
     pub fn create_recurring_rule(&self, input: NewRecurringRule) -> Result<String, Failure> {

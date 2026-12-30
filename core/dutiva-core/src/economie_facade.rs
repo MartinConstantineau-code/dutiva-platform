@@ -13,10 +13,10 @@ use crate::economie::{
     ArchiveRecurringRule, ArchiveVisibility, BudgetMonthRow, BudgetTransferReport, Category,
     DeleteTransaction, EditAccount, EditCategory, EditRecurringRule, EditTransaction,
     LogRecurringOccurrence, NewAccount, NewCategory, NewRecurringRule, NewTransaction,
-    ProcessDueRecurring, ReconcileAccount, RecurringAutomationReport, RecurringReviewItem,
-    RecurringRuleRow, RestoreAccount, RestoreCategory, RestoreRecurringRule, SetBudgetAllocation,
-    SetRecurringActive, SetRecurringAutomation, SkipRecurringOccurrence, TransactionPage,
-    TransactionPageInput, TransactionRow, TransferBudgetLimit,
+    ProcessDueRecurring, ReconcileAccount, ReconciliationRow, RecurringAutomationReport,
+    RecurringReviewItem, RecurringRuleRow, RestoreAccount, RestoreCategory, RestoreRecurringRule,
+    SetBudgetAllocation, SetRecurringActive, SetRecurringAutomation, SkipRecurringOccurrence,
+    TransactionPage, TransactionPageInput, TransactionRow, TransferBudgetLimit,
 };
 use crate::economie_backup::{
     ArtifactReceipt, BackupPreviewReport, BackupRestoreReport, CsvExportInput, GeneratedArtifact,
@@ -165,6 +165,15 @@ impl EconomieCore {
     /// Any store failure.
     pub fn recurring_review_items(&self) -> Result<Vec<RecurringReviewItem>> {
         self.store().economie_list_recurring_review_items()
+    }
+
+    /// Lists recent reconciliation truth rows for one account, newest first.
+    ///
+    /// # Errors
+    /// Validation, dependency or store failures.
+    pub fn reconciliations(&self, account_id: &str, limit: u32) -> Result<Vec<ReconciliationRow>> {
+        self.store()
+            .economie_list_reconciliations(account_id, limit)
     }
 
     /// Exports the encrypted native logical backup artifact.

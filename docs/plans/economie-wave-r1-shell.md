@@ -3,7 +3,7 @@
 **Status:** proposed implementation plan, 2026-12-29
 **Parent plan:** [Économie restoration programme](economie-restoration-plan.md)
 **Applies to:** Dutiva Économie `apps/economie/`, its scoped Rust core surface, Flutter bridge and shared design/language packages
-**Implementation status:** no Wave R1 implementation has started
+**Implementation status:** in progress; shell scaffolding, guided setup/appearance, ledger essentials and planning operations have implementation evidence, while history/data controls, Activity intelligence, bounded AI insights and final polish remain open
 
 This plan turns the approved restoration programme into the first implementation wave. In ordinary terms, Wave R1 should produce the first Économie app a person can actually open and use: a calm KindBudget-style money app that works offline, keeps accurate manual records, explains uncertainty honestly and does not depend on Google, a bank connection or a Dutiva account.
 

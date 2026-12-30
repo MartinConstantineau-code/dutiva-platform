@@ -24,15 +24,27 @@ class FakeCore implements EconomieCorePort {
     List<Account> accounts = const [],
     List<Category> categories = const [],
     List<TransactionRow> transactions = const [],
+    List<BudgetMonthRow> budgets = const [],
+    List<RecurringRuleRow> recurringRules = const [],
+    List<RecurringReviewItem> reviewItems = const [],
+    List<ReconciliationRow> reconciliations = const [],
     AccountSummary? summary,
   }) : heldAccounts = [...accounts],
        heldCategories = [...categories],
        heldTransactions = [...transactions],
+       heldBudgets = [...budgets],
+       heldRecurringRules = [...recurringRules],
+       heldReviewItems = [...reviewItems],
+       heldReconciliations = [...reconciliations],
        summary = summary ?? _emptySummary;
 
   final List<Account> heldAccounts;
   final List<Category> heldCategories;
   final List<TransactionRow> heldTransactions;
+  final List<BudgetMonthRow> heldBudgets;
+  final List<RecurringRuleRow> heldRecurringRules;
+  final List<RecurringReviewItem> heldReviewItems;
+  final List<ReconciliationRow> heldReconciliations;
   final AccountSummary summary;
   final createdAccounts = <NewAccount>[];
   final createdCategories = <NewCategory>[];
@@ -361,15 +373,351 @@ class FakeCore implements EconomieCorePort {
   }
 
   @override
-  Future<String> createRecurringRule(NewRecurringRule input) async {
-    createdRules.add(input);
-    return 'created-rule';
-  }
+  Future<List<BudgetMonthRow>> budgetMonth(String month, String currency) async => [
+    for (final row in heldBudgets)
+      if (row.categoryId.isNotEmpty) row,
+  ];
 
   @override
   Future<String> setBudgetAllocation(SetBudgetAllocation input) async {
     createdAllocations.add(input);
-    return 'created-allocation';
+    final index = heldBudgets.indexWhere((row) => row.categoryId == input.categoryId);
+    final categoryRow = heldCategories.firstWhere(
+      (row) => row.id == input.categoryId,
+      orElse: () => category(id: input.categoryId, name: 'Bucket'),
+    );
+    final next = BudgetMonthRow(
+      categoryId: input.categoryId,
+      categoryName: categoryRow.name,
+      allocationPresent: true,
+      allocationMinor: input.limitMinor,
+      netUseMinor: index == -1 ? 0 : heldBudgets[index].netUseMinor,
+    );
+    if (index == -1) {
+      heldBudgets.add(next);
+    } else {
+      heldBudgets[index] = next;
+    }
+    return 'created-allocation-${createdAllocations.length}';
+  }
+
+  @override
+  Future<BudgetTransferReport> transferBudgetLimit(TransferBudgetLimit input) async {
+    final sourceIndex = heldBudgets.indexWhere((row) => row.categoryId == input.sourceCategoryId);
+    final targetIndex = heldBudgets.indexWhere((row) => row.categoryId == input.targetCategoryId);
+    if (sourceIndex == -1 || targetIndex == -1) throw ArgumentError('budget_limit_required');
+    final source = heldBudgets[sourceIndex];
+    final target = heldBudgets[targetIndex];
+    final sourceLimit = source.allocationMinor;
+    final targetLimit = target.allocationMinor;
+    if (sourceLimit == null || targetLimit == null || input.amountMinor > sourceLimit) {
+      throw ArgumentError('budget_limit_exceeded');
+    }
+    BudgetMonthRow replace(BudgetMonthRow row, int limit) => BudgetMonthRow(
+      categoryId: row.categoryId,
+      categoryName: row.categoryName,
+      allocationPresent: true,
+      allocationMinor: limit,
+      netUseMinor: row.netUseMinor,
+    );
+    heldBudgets[sourceIndex] = replace(source, sourceLimit - input.amountMinor);
+    heldBudgets[targetIndex] = replace(target, targetLimit + input.amountMinor);
+    return BudgetTransferReport(
+      sourceLimitMinor: sourceLimit - input.amountMinor,
+      targetLimitMinor: targetLimit + input.amountMinor,
+    );
+  }
+
+  @override
+  Future<int> reconcileAccount(ReconcileAccount input) async {
+    final row = heldAccounts.firstWhere((account) => account.id == input.accountId);
+    final difference = input.actualBalanceMinor - row.balanceMinor;
+    _replaceAccount(
+      input.accountId,
+      (account) => Account(
+        id: account.id,
+        name: account.name,
+        accountType: account.accountType,
+        currency: account.currency,
+        balanceMinor: input.actualBalanceMinor,
+        creditLimitMinor: account.creditLimitMinor,
+        archivedAtMs: account.archivedAtMs,
+        createdAtMs: account.createdAtMs,
+        updatedAtMs: input.nowMs,
+      ),
+    );
+    heldReconciliations.insert(
+      0,
+      ReconciliationRow(
+        id: 'reconciliation-${heldReconciliations.length + 1}',
+        accountId: input.accountId,
+        previousBalanceMinor: row.balanceMinor,
+        actualBalanceMinor: input.actualBalanceMinor,
+        differenceMinor: difference,
+        reconciledAtMs: input.reconciledAtMs,
+        reconciledOn: input.reconciledOn,
+        createdAtMs: input.nowMs,
+      ),
+    );
+    return difference;
+  }
+
+  @override
+  Future<List<ReconciliationRow>> reconciliations(String accountId, int limit) async =>
+      heldReconciliations.where((row) => row.accountId == accountId).take(limit).toList();
+
+  @override
+  Future<String> createRecurringRule(NewRecurringRule input) async {
+    createdRules.add(input);
+    final id = 'created-rule-${createdRules.length}';
+    heldRecurringRules.add(
+      RecurringRuleRow(
+        id: id,
+        title: input.title,
+        amountMinor: input.amountMinor,
+        currency: input.currency,
+        entryType: input.entryType,
+        categoryId: input.categoryId,
+        accountId: input.accountId,
+        cadence: input.cadence,
+        nextDueOn: input.nextDueOn,
+        active: input.active,
+        automationEnabled: input.automationEnabled,
+        anchorDayOfMonth: input.anchorDayOfMonth,
+        updatedAtMs: input.nowMs,
+      ),
+    );
+    return id;
+  }
+
+  RecurringRuleRow _replaceRule(
+    String id,
+    RecurringRuleRow Function(RecurringRuleRow row) replace,
+  ) {
+    final index = heldRecurringRules.indexWhere((row) => row.id == id);
+    final next = replace(heldRecurringRules[index]);
+    heldRecurringRules[index] = next;
+    return next;
+  }
+
+  @override
+  Future<void> editRecurringRule(EditRecurringRule input) async {
+    _replaceRule(
+      input.ruleId,
+      (row) => RecurringRuleRow(
+        id: row.id,
+        title: input.title,
+        amountMinor: input.amountMinor,
+        currency: input.currency,
+        entryType: input.entryType,
+        categoryId: input.categoryId,
+        accountId: input.accountId,
+        cadence: input.cadence,
+        nextDueOn: input.nextDueOn,
+        active: row.active,
+        automationEnabled: row.automationEnabled,
+        anchorDayOfMonth: input.anchorDayOfMonth,
+        updatedAtMs: input.nowMs,
+        archivedAtMs: row.archivedAtMs,
+      ),
+    );
+  }
+
+  String _nextDue(RecurringRuleRow rule) {
+    final due = DateTime.parse(rule.nextDueOn);
+    final next = switch (rule.cadence) {
+      Cadence.weekly => due.add(const Duration(days: 7)),
+      Cadence.biweekly => due.add(const Duration(days: 14)),
+      Cadence.semiMonthly => due.add(const Duration(days: 15)),
+      Cadence.monthly => DateTime(due.year, due.month + 1, rule.anchorDayOfMonth),
+    };
+    return next.toIso8601String().substring(0, 10);
+  }
+
+  void _closeOccurrence(
+    RecurringRuleRow rule, {
+    required bool log,
+    required String periodKey,
+    required int nowMs,
+  }) {
+    if (log) {
+      heldTransactions.insert(
+        0,
+        TransactionRow(
+          id: 'recurring-transaction-${heldTransactions.length + 1}',
+          title: rule.title,
+          amountMinor: rule.amountMinor,
+          currency: rule.currency,
+          categoryId: rule.categoryId,
+          occurredOn: periodKey,
+          entryType: rule.entryType,
+          accountId: rule.accountId,
+          reconciliationAdjustment: false,
+          isPreTaxIncome: false,
+          isTaxDeductible: false,
+          createdAtMs: nowMs,
+        ),
+      );
+    }
+    if (periodKey == rule.nextDueOn) {
+      _replaceRule(
+        rule.id,
+        (row) => RecurringRuleRow(
+          id: row.id,
+          title: row.title,
+          amountMinor: row.amountMinor,
+          currency: row.currency,
+          entryType: row.entryType,
+          categoryId: row.categoryId,
+          accountId: row.accountId,
+          cadence: row.cadence,
+          nextDueOn: _nextDue(row),
+          active: row.active,
+          automationEnabled: row.automationEnabled,
+          anchorDayOfMonth: row.anchorDayOfMonth,
+          updatedAtMs: nowMs,
+          archivedAtMs: row.archivedAtMs,
+        ),
+      );
+    }
+    heldReviewItems.removeWhere((item) => item.ruleId == rule.id && item.periodKey == periodKey);
+  }
+
+  @override
+  Future<String> logRecurringOccurrence(LogRecurringOccurrence input) async {
+    final rule = heldRecurringRules.firstWhere((row) => row.id == input.ruleId);
+    _closeOccurrence(rule, log: true, periodKey: input.periodKey, nowMs: input.nowMs);
+    return 'recurring-transaction-${heldTransactions.length}';
+  }
+
+  @override
+  Future<void> skipRecurringOccurrence(SkipRecurringOccurrence input) async {
+    final rule = heldRecurringRules.firstWhere((row) => row.id == input.ruleId);
+    _closeOccurrence(rule, log: false, periodKey: input.periodKey, nowMs: input.nowMs);
+  }
+
+  @override
+  Future<List<RecurringRuleRow>> recurringRulesVisible(ArchiveVisibility visibility) async => [
+    for (final row in heldRecurringRules)
+      if (visibility == ArchiveVisibility.all ||
+          (visibility == ArchiveVisibility.active) == (row.archivedAtMs == null))
+        row,
+  ];
+
+  @override
+  Future<List<RecurringReviewItem>> recurringReviewItems() async => heldReviewItems;
+
+  @override
+  Future<RecurringAutomationReport> processDueRecurring(ProcessDueRecurring input) async {
+    var logged = 0;
+    for (final rule in [...heldRecurringRules]) {
+      if (rule.active &&
+          rule.automationEnabled &&
+          rule.archivedAtMs == null &&
+          rule.nextDueOn.compareTo('2026-12-30') <= 0) {
+        _closeOccurrence(rule, log: true, periodKey: rule.nextDueOn, nowMs: input.nowMs);
+        logged += 1;
+      }
+    }
+    return RecurringAutomationReport(
+      processed: logged,
+      logged: logged,
+      alreadyRecorded: 0,
+      remainingDue: false,
+      transactionIds: const [],
+      reviewItems: const [],
+    );
+  }
+
+  @override
+  Future<void> archiveRecurringRule(ArchiveRecurringRule input) async {
+    _replaceRule(
+      input.ruleId,
+      (row) => RecurringRuleRow(
+        id: row.id,
+        title: row.title,
+        amountMinor: row.amountMinor,
+        currency: row.currency,
+        entryType: row.entryType,
+        categoryId: row.categoryId,
+        accountId: row.accountId,
+        cadence: row.cadence,
+        nextDueOn: row.nextDueOn,
+        active: false,
+        automationEnabled: row.automationEnabled,
+        anchorDayOfMonth: row.anchorDayOfMonth,
+        updatedAtMs: input.nowMs,
+        archivedAtMs: input.nowMs,
+      ),
+    );
+  }
+
+  @override
+  Future<void> restoreRecurringRule(RestoreRecurringRule input) async {
+    _replaceRule(
+      input.ruleId,
+      (row) => RecurringRuleRow(
+        id: row.id,
+        title: row.title,
+        amountMinor: row.amountMinor,
+        currency: row.currency,
+        entryType: row.entryType,
+        categoryId: row.categoryId,
+        accountId: row.accountId,
+        cadence: row.cadence,
+        nextDueOn: row.nextDueOn,
+        active: false,
+        automationEnabled: row.automationEnabled,
+        anchorDayOfMonth: row.anchorDayOfMonth,
+        updatedAtMs: input.nowMs,
+      ),
+    );
+  }
+
+  @override
+  Future<void> setRecurringAutomation(SetRecurringAutomation input) async {
+    _replaceRule(
+      input.ruleId,
+      (row) => RecurringRuleRow(
+        id: row.id,
+        title: row.title,
+        amountMinor: row.amountMinor,
+        currency: row.currency,
+        entryType: row.entryType,
+        categoryId: row.categoryId,
+        accountId: row.accountId,
+        cadence: row.cadence,
+        nextDueOn: row.nextDueOn,
+        active: row.active,
+        automationEnabled: input.automationEnabled,
+        anchorDayOfMonth: row.anchorDayOfMonth,
+        updatedAtMs: input.nowMs,
+        archivedAtMs: row.archivedAtMs,
+      ),
+    );
+  }
+
+  @override
+  Future<void> setRecurringActive(SetRecurringActive input) async {
+    _replaceRule(
+      input.ruleId,
+      (row) => RecurringRuleRow(
+        id: row.id,
+        title: row.title,
+        amountMinor: row.amountMinor,
+        currency: row.currency,
+        entryType: row.entryType,
+        categoryId: row.categoryId,
+        accountId: row.accountId,
+        cadence: row.cadence,
+        nextDueOn: row.nextDueOn,
+        active: input.active,
+        automationEnabled: row.automationEnabled,
+        anchorDayOfMonth: row.anchorDayOfMonth,
+        updatedAtMs: input.nowMs,
+        archivedAtMs: row.archivedAtMs,
+      ),
+    );
   }
 }
 
@@ -403,6 +751,45 @@ TransactionRow transaction({String id = 'transaction-1'}) => TransactionRow(
   isTaxDeductible: true,
   taxCategory: 'work',
   createdAtMs: 1,
+);
+
+BudgetMonthRow budgetRow({
+  String categoryId = 'category-1',
+  String? categoryName = 'Groceries',
+  int? limit = 50000,
+  int use = 1234,
+  bool present = true,
+}) => BudgetMonthRow(
+  categoryId: categoryId,
+  categoryName: categoryName,
+  allocationPresent: present,
+  allocationMinor: limit,
+  netUseMinor: use,
+);
+
+RecurringRuleRow recurringRule({
+  String id = 'rule-1',
+  String title = 'Rent',
+  int amount = 150000,
+  EntryType type = EntryType.expense,
+  String? accountId = 'account-1',
+  String nextDueOn = '2026-12-30',
+  bool active = true,
+  bool automation = false,
+}) => RecurringRuleRow(
+  id: id,
+  title: title,
+  amountMinor: amount,
+  currency: 'CAD',
+  entryType: type,
+  categoryId: type == EntryType.income ? null : 'category-1',
+  accountId: accountId,
+  cadence: Cadence.monthly,
+  nextDueOn: nextDueOn,
+  active: active,
+  automationEnabled: automation,
+  anchorDayOfMonth: 30,
+  updatedAtMs: 1,
 );
 
 Future<Workspace> boot(FakeCore core) => Workspace.open(core);
@@ -738,5 +1125,261 @@ void main() {
     expect(created.accountId, 'account-1');
     expect(created.transferToAccountId, 'account-2');
     expect(created.transferToAmountMinor, 2500);
+  });
+
+  testWidgets('monthly bucket limits are visible and editable with an effective month', (
+    tester,
+  ) async {
+    final core = FakeCore(accounts: [account()], categories: [category()], budgets: [budgetRow()]);
+    await pumpEconomie(tester, core);
+
+    await tester.tap(find.byKey(const ValueKey('nav-1')));
+    await tester.pumpAndSettle();
+    expect(find.text('CA\$12.34 used of CA\$500.00'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('budget-limit-category-1')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('budget-month-field')), '2027-01');
+    await tester.enterText(find.byKey(const ValueKey('budget-limit-field')), '450.25');
+    await tester.tap(find.byKey(const ValueKey('save-budget-limit')));
+    await tester.pumpAndSettle();
+
+    expect(core.createdAllocations.single.effectiveMonth, '2027-01');
+    expect(core.createdAllocations.single.limitMinor, 45025);
+    expect(core.heldBudgets.single.allocationMinor, 45025);
+  });
+
+  testWidgets('exact budget room can move between two limited buckets', (tester) async {
+    final second = category(id: 'category-2', name: 'Fun');
+    final core = FakeCore(
+      accounts: [account()],
+      categories: [category(), second],
+      budgets: [
+        budgetRow(limit: 50000),
+        budgetRow(categoryId: 'category-2', categoryName: 'Fun', limit: 10000, use: 0),
+      ],
+    );
+    await pumpEconomie(tester, core);
+
+    await tester.tap(find.byKey(const ValueKey('nav-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('move-budget-room')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('budget-transfer-amount')), '25.00');
+    await tester.tap(find.byKey(const ValueKey('save-budget-transfer')));
+    await tester.pumpAndSettle();
+
+    expect(core.heldBudgets[0].allocationMinor, 52500);
+    expect(core.heldBudgets[1].allocationMinor, 7500);
+  });
+
+  testWidgets('a recurring item can be created for manual review', (tester) async {
+    final core = FakeCore(accounts: [account()], categories: [category()]);
+    await pumpEconomie(tester, core);
+
+    await tester.tap(find.byKey(const ValueKey('nav-1')));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('add-recurring')), 240);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('add-recurring')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('recurring-title-field')), 'Rent');
+    await tester.enterText(find.byKey(const ValueKey('recurring-amount-field')), '1500.00');
+    await tester.ensureVisible(find.byKey(const ValueKey('recurring-automation-switch')));
+    await tester.tap(find.byKey(const ValueKey('recurring-automation-switch')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const ValueKey('save-recurring')));
+    await tester.tap(find.byKey(const ValueKey('save-recurring')));
+    await tester.pumpAndSettle();
+
+    expect(core.createdRules, hasLength(1));
+    final created = core.createdRules.single;
+    expect(created.title, 'Rent');
+    expect(created.amountMinor, 150000);
+    expect(created.automationEnabled, isFalse);
+    expect(created.active, isTrue);
+    expect(find.text('Rent'), findsWidgets);
+  });
+
+  testWidgets('a manual due occurrence can be logged exactly once through review', (tester) async {
+    final core = FakeCore(
+      accounts: [account()],
+      categories: [category()],
+      recurringRules: [recurringRule()],
+    );
+    await pumpEconomie(tester, core);
+
+    await tester.tap(find.byKey(const ValueKey('nav-1')));
+    await tester.pumpAndSettle();
+    expect(find.text('Due now'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('log-occurrence-rule-1')));
+    await tester.pumpAndSettle();
+
+    expect(core.heldTransactions.single.title, 'Rent');
+    expect(core.heldTransactions.single.amountMinor, 150000);
+    expect(core.heldRecurringRules.single.nextDueOn, isNot('2026-12-30'));
+  });
+
+  testWidgets('exact automatic recurring occurrences commit during workspace reload', (
+    tester,
+  ) async {
+    final core = FakeCore(
+      accounts: [account()],
+      categories: [category()],
+      recurringRules: [recurringRule(automation: true, nextDueOn: '2026-12-29')],
+    );
+    await pumpEconomie(tester, core);
+
+    expect(core.heldTransactions.single.title, 'Rent');
+    expect(core.heldRecurringRules.single.nextDueOn, isNot('2026-12-29'));
+  });
+
+  testWidgets('friendly account check records the exact difference and history', (tester) async {
+    final core = FakeCore(accounts: [account(balance: 100000)]);
+    await pumpEconomie(tester, core);
+
+    await tester.tap(find.byKey(const ValueKey('account-account-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('check-account')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('observed-balance-field')), '950.00');
+    await tester.tap(find.byKey(const ValueKey('save-account-check')));
+    await tester.pumpAndSettle();
+
+    expect(core.heldAccounts.single.balanceMinor, 95000);
+    expect(core.heldReconciliations.single.differenceMinor, -5000);
+    expect(find.textContaining('Économie applied an exact correction'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('close-check-result')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('account-check-history')));
+    await tester.pumpAndSettle();
+    expect(find.text('Check history'), findsWidgets);
+    expect(find.textContaining('Ledger was'), findsOneWidget);
+    expect(find.text('−CA\$50.00'), findsOneWidget);
+  });
+
+  testWidgets('review-required recurring occurrences stay visible after their due date advances', (
+    tester,
+  ) async {
+    final core = FakeCore(
+      accounts: [account()],
+      categories: [category()],
+      recurringRules: [recurringRule(nextDueOn: '2027-01-30', automation: true)],
+      reviewItems: const [
+        RecurringReviewItem(ruleId: 'rule-1', periodKey: '2026-12-30', reason: 'account_archived'),
+      ],
+    );
+    await pumpEconomie(tester, core);
+
+    await tester.tap(find.byKey(const ValueKey('nav-1')));
+    await tester.pumpAndSettle();
+    expect(find.text('Due now'), findsOneWidget);
+    expect(find.textContaining('Review needed'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('log-occurrence-rule-1')));
+    await tester.pumpAndSettle();
+
+    expect(core.heldTransactions.single.occurredOn, '2026-12-30');
+    expect(core.heldRecurringRules.single.nextDueOn, '2027-01-30');
+    expect(core.heldReviewItems, isEmpty);
+  });
+
+  testWidgets('budget rows distinguish no row no limit and explicit zero', (tester) async {
+    final second = category(id: 'category-2', name: 'Fun');
+    final third = category(id: 'category-3', name: 'Buffer');
+    final core = FakeCore(
+      accounts: [account()],
+      categories: [category(), second, third],
+      budgets: [
+        budgetRow(limit: null),
+        budgetRow(categoryId: 'category-2', categoryName: 'Fun', limit: 0, use: 0),
+        budgetRow(
+          categoryId: 'category-3',
+          categoryName: 'Buffer',
+          limit: null,
+          use: 0,
+          present: false,
+        ),
+      ],
+    );
+    await pumpEconomie(tester, core);
+
+    await tester.tap(find.byKey(const ValueKey('nav-1')));
+    await tester.pumpAndSettle();
+    expect(find.text('No monthly limit; spending is still tracked'), findsOneWidget);
+    expect(find.text('Explicit zero: nothing is planned here this month'), findsOneWidget);
+    expect(find.text('No monthly plan row yet'), findsOneWidget);
+  });
+
+  testWidgets('recurring rules can be edited archived and restored inactive', (tester) async {
+    final core = FakeCore(
+      accounts: [account()],
+      categories: [category()],
+      recurringRules: [recurringRule(nextDueOn: '2027-01-30')],
+    );
+    await pumpEconomie(tester, core);
+
+    await tester.tap(find.byKey(const ValueKey('nav-1')));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('recurring-rule-1')), 240);
+    await tester.ensureVisible(find.byKey(const ValueKey('recurring-rule-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('recurring-rule-1')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('recurring-title-field')), 'Rent updated');
+    await tester.enterText(find.byKey(const ValueKey('recurring-amount-field')), '1510.00');
+    await tester.ensureVisible(find.byKey(const ValueKey('save-recurring')));
+    await tester.tap(find.byKey(const ValueKey('save-recurring')));
+    await tester.pumpAndSettle();
+    expect(core.heldRecurringRules.single.title, 'Rent updated');
+    expect(core.heldRecurringRules.single.amountMinor, 151000);
+
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('recurring-rule-1')), 240);
+    await tester.ensureVisible(find.byKey(const ValueKey('recurring-rule-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('recurring-rule-1')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const ValueKey('archive-recurring')));
+    await tester.tap(find.byKey(const ValueKey('archive-recurring')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('confirm-archive-recurring')));
+    await tester.pumpAndSettle();
+    expect(core.heldRecurringRules.single.archivedAtMs, isNotNull);
+
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('recurring-rule-1')), 240);
+    await tester.ensureVisible(find.byKey(const ValueKey('recurring-rule-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('recurring-rule-1')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const ValueKey('restore-recurring')));
+    await tester.tap(find.byKey(const ValueKey('restore-recurring')));
+    await tester.pumpAndSettle();
+    expect(core.heldRecurringRules.single.archivedAtMs, isNull);
+    expect(core.heldRecurringRules.single.active, isFalse);
+  });
+
+  testWidgets('editing an accountless recurring rule does not silently gain an account', (
+    tester,
+  ) async {
+    final core = FakeCore(
+      accounts: [account()],
+      categories: [category()],
+      recurringRules: [recurringRule(accountId: null, nextDueOn: '2027-01-30')],
+    );
+    await pumpEconomie(tester, core);
+
+    await tester.tap(find.byKey(const ValueKey('nav-1')));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('recurring-rule-1')), 240);
+    await tester.ensureVisible(find.byKey(const ValueKey('recurring-rule-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('recurring-rule-1')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('recurring-title-field')), 'Accountless rent');
+    await tester.ensureVisible(find.byKey(const ValueKey('save-recurring')));
+    await tester.tap(find.byKey(const ValueKey('save-recurring')));
+    await tester.pumpAndSettle();
+
+    expect(core.heldRecurringRules.single.accountId, isNull);
   });
 }

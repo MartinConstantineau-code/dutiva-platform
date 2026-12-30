@@ -9,6 +9,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'ledger.dart';
+import 'planning.dart';
 import 'ui.dart';
 import 'workspace.dart';
 
@@ -30,10 +31,16 @@ class ActivityScreen extends StatelessWidget {
         icon: const Icon(LucideIcons.plus),
         label: Text(context.t(EconomieCommon.addEntry)),
       ),
+      if (workspace.dueRecurringRules.isNotEmpty || workspace.recurringReviewItems.isNotEmpty) ...[
+        const SizedBox(height: Space.xl),
+        DueRecurringCard(workspace: workspace),
+      ],
       const SizedBox(height: Space.xl),
       _RecentEntries(workspace: workspace),
       const SizedBox(height: Space.xl),
       _BucketsCard(workspace: workspace),
+      const SizedBox(height: Space.xl),
+      RecurringCard(workspace: workspace),
     ],
   );
 }
@@ -118,6 +125,15 @@ class _BucketsCard extends StatelessWidget {
             contentPadding: EdgeInsets.zero,
             leading: Icon(categoryIcon(category.iconKey)),
             title: Text(categoryLabel(context, category)),
+            subtitle: Text(
+              budgetStatus(context, workspace.budgetByCategoryId(category.id), category.currency),
+            ),
+            trailing: IconButton(
+              key: ValueKey('budget-limit-${category.id}'),
+              tooltip: context.t(EconomieCommon.editMonthlyLimit),
+              onPressed: () => showBudgetLimitSheet(context, workspace, category),
+              icon: const Icon(LucideIcons.wallet),
+            ),
             onTap: () => showBucketSheet(context, workspace, category: category),
           ),
         if (workspace.manageableArchivedCategories.isNotEmpty)
@@ -130,14 +146,24 @@ class _BucketsCard extends StatelessWidget {
               subtitle: Text(context.t(EconomieCommon.archived)),
               onTap: () => showBucketSheet(context, workspace, category: category),
             ),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton.icon(
-            key: const ValueKey('add-bucket'),
-            onPressed: () => showBucketSheet(context, workspace),
-            icon: const Icon(LucideIcons.plus),
-            label: Text(context.t(EconomieCommon.addBucket)),
-          ),
+        Wrap(
+          spacing: Space.sm,
+          children: [
+            TextButton.icon(
+              key: const ValueKey('add-bucket'),
+              onPressed: () => showBucketSheet(context, workspace),
+              icon: const Icon(LucideIcons.plus),
+              label: Text(context.t(EconomieCommon.addBucket)),
+            ),
+            TextButton.icon(
+              key: const ValueKey('move-budget-room'),
+              onPressed: workspace.manageableActiveCategories.length < 2
+                  ? null
+                  : () => showBudgetTransferSheet(context, workspace),
+              icon: const Icon(LucideIcons.arrowRightLeft),
+              label: Text(context.t(EconomieCommon.moveBudgetRoom)),
+            ),
+          ],
         ),
       ],
     ),
