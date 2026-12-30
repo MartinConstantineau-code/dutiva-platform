@@ -12,6 +12,8 @@ abstract interface class EconomieCorePort {
   Future<List<Category>> categoriesVisible(ArchiveVisibility visibility);
   Future<List<TransactionRow>> recentTransactions(int limit);
   Future<TransactionPage> transactionPage(TransactionPageInput input);
+  Future<ActivitySummaryReport> activitySummary(ActivitySummaryInput input);
+  Future<ActivityPaceReport> activityPace(ActivityPaceInput input);
   Future<String?> deviceTimezone();
   Future<String> civilDate(int nowMs, String timezone);
   Future<String> nextMonthlyDueOn(int nowMs, String timezone, int anchorDay);
@@ -89,6 +91,14 @@ class RustEconomieCore implements EconomieCorePort {
   @override
   Future<TransactionPage> transactionPage(TransactionPageInput input) =>
       core.transactionPage(input: input);
+
+  @override
+  Future<ActivitySummaryReport> activitySummary(ActivitySummaryInput input) =>
+      core.activitySummary(input: input);
+
+  @override
+  Future<ActivityPaceReport> activityPace(ActivityPaceInput input) =>
+      core.activityPace(input: input);
 
   @override
   Future<String?> deviceTimezone() => EconomieCore.deviceTimezone();

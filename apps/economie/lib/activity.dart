@@ -1,5 +1,7 @@
-// Activity starts with stable paged exact history plus contextual bucket management.
-// Search and intelligence arrive in their own Wave R1 slices.
+// Activity combines deterministic understanding, filtered stable history and
+// contextual bucket management; the exact rules stay in the core.
+
+import 'dart:async';
 
 import 'package:dutiva_bridge/economie.dart';
 import 'package:dutiva_design/economie.dart';
@@ -8,6 +10,8 @@ import 'package:dutiva_l10n/economie.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'activity_filters.dart';
+import 'activity_intelligence.dart';
 import 'ledger.dart';
 import 'planning.dart';
 import 'ui.dart';
@@ -36,6 +40,8 @@ class ActivityScreen extends StatelessWidget {
         DueRecurringCard(workspace: workspace),
       ],
       const SizedBox(height: Space.xl),
+      ActivityIntelligenceCard(workspace: workspace),
+      const SizedBox(height: Space.xl),
       _TransactionHistory(workspace: workspace),
       const SizedBox(height: Space.xl),
       _BucketsCard(workspace: workspace),
@@ -61,6 +67,18 @@ class _TransactionHistoryState extends State<_TransactionHistory> {
   bool _failed = false;
   int _revisionSeen = -1;
   int _loadToken = 0;
+  ActivityHistoryFilter _filter = const ActivityHistoryFilter();
+  final TextEditingController _search = TextEditingController();
+  Timer? _searchDebounce;
+
+  bool get _hasQuery => _search.text.trim().isNotEmpty || _filter.activeCount > 0;
+
+  @override
+  void dispose() {
+    _searchDebounce?.cancel();
+    _search.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -85,8 +103,20 @@ class _TransactionHistoryState extends State<_TransactionHistory> {
       _failed = false;
     });
     try {
+      final search = _search.text.trim();
       final page = await widget.workspace.core.transactionPage(
-        TransactionPageInput(pageSize: 25, cursor: cursor),
+        TransactionPageInput(
+          pageSize: 25,
+          cursor: cursor,
+          startOn: _filter.startOn,
+          endOn: _filter.endOn,
+          accountId: _filter.accountId,
+          categoryId: _filter.categoryId,
+          entryType: _filter.entryType,
+          moodTag: _filter.moodTag,
+          taxReview: _filter.taxReview,
+          searchText: search.isEmpty ? null : search,
+        ),
       );
       if (!mounted || token != _loadToken) return;
       setState(() {
@@ -110,6 +140,19 @@ class _TransactionHistoryState extends State<_TransactionHistory> {
         _failed = true;
       });
     }
+  }
+
+  void _searchChanged(String _) {
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 300), () => _load());
+    setState(() {});
+  }
+
+  Future<void> _editFilters() async {
+    final next = await showActivityFilterSheet(context, widget.workspace, _filter);
+    if (!mounted || next == null) return;
+    setState(() => _filter = next);
+    await _load();
   }
 
   String _detail(BuildContext context, TransactionRow row) {
@@ -136,6 +179,33 @@ class _TransactionHistoryState extends State<_TransactionHistory> {
     title: context.t(EconomieCommon.transactionHistory),
     child: Column(
       children: [
+        TextField(
+          key: const ValueKey('search-history'),
+          controller: _search,
+          decoration: InputDecoration(
+            hintText: context.t(EconomieCommon.searchHistoryHint),
+            prefixIcon: const Icon(LucideIcons.search, size: 18),
+          ),
+          textInputAction: TextInputAction.search,
+          onChanged: _searchChanged,
+        ),
+        const SizedBox(height: Space.sm),
+        Wrap(
+          spacing: Space.sm,
+          runSpacing: Space.sm,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            OutlinedButton.icon(
+              key: const ValueKey('open-history-filters'),
+              onPressed: _editFilters,
+              icon: const Icon(LucideIcons.slidersHorizontal, size: 18),
+              label: Text(context.t(EconomieCommon.filterHistory)),
+            ),
+            if (_filter.activeCount > 0)
+              Quiet(context.tf(EconomieCommon.activeFilters, {'count': '${_filter.activeCount}'})),
+          ],
+        ),
+        const SizedBox(height: Space.sm),
         if (_rows.isEmpty && _loading)
           const Padding(
             padding: EdgeInsets.all(Space.lg),
@@ -157,9 +227,15 @@ class _TransactionHistoryState extends State<_TransactionHistory> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(context.t(EconomieCommon.noTransactionsYet)),
-              const SizedBox(height: Space.sm),
-              Quiet(context.t(EconomieCommon.noTransactionsBody)),
+              Text(
+                _hasQuery
+                    ? context.t(EconomieCommon.noMatchingEntries)
+                    : context.t(EconomieCommon.noTransactionsYet),
+              ),
+              if (!_hasQuery) ...[
+                const SizedBox(height: Space.sm),
+                Quiet(context.t(EconomieCommon.noTransactionsBody)),
+              ],
             ],
           )
         else ...[

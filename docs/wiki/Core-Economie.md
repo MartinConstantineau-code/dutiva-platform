@@ -151,11 +151,35 @@ silently stripping them.
 
 Transaction history uses stable cursor/keyset pages through
 `economie_transaction_page`: newest first, optional inclusive civil-date
-bounds, account/category/entry-type filters, a bounded page size and an opaque
-cursor. Accounts, categories and recurring rules remain bounded full reference
-lists (at most 1,000 rows before `too_many_reference_rows`), with explicit active/archived/all visibility for management surfaces.
-Active-only compatibility list methods still exist for the first client, but
-new binding callers should use the paging/visibility contract.
+bounds, account/category/entry-type/mood/tax-review filters, bounded
+case-insensitive title/note substring search, a bounded page size and an opaque
+cursor. Search uses SQLite ASCII case folding exactly and treats `%`/`_` as
+literal text rather than wildcard syntax. Accounts, categories and recurring
+rules remain bounded full reference lists (at most 1,000 rows before
+`too_many_reference_rows`), with explicit active/archived/all visibility for
+management surfaces. Active-only compatibility list methods still exist for
+the first client, but new binding callers should use the paging/visibility
+contract.
+
+## Deterministic Activity intelligence
+
+`economie_activity_summary` is an exact read-only aggregate over one currency
+and optional inclusive civil-date range. It reports whole-range gross expense,
+refund, net expense, income and row count; expense/refund groups by bucket;
+expense-only groups by mood because refunds do not carry mood; and monthly
+facts grouped by the exact civil-date string. It never converts currencies,
+infers missing facts or writes state.
+
+`economie_activity_pace` compares current month-to-date facts with the same
+number of civil days immediately before the current month. The input carries
+Unix milliseconds plus an explicit IANA timezone; the report returns exact
+current and comparison evidence boundaries so clients do not reimplement
+calendar arithmetic. The projection is presentation-only arithmetic —
+current net expense multiplied by days in the month, divided by elapsed days
+and rounded half away from zero to the nearest minor unit. It is not ledger
+truth, advice, affordability or permission to spend. Bucket pace uses
+expense/refund rows; mood pace is expense-only for the same reason as mood
+summaries.
 
 ## Recurring automation
 

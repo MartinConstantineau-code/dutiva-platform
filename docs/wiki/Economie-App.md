@@ -2,11 +2,11 @@
 
 ## Overview
 
-**Dutiva Économie** is Dutiva's private budgeting product. Wave R1 implementation has begun: the app now has real product scaffolding, the four restored KindBudget destinations — Today, Activity, Goals and Coach — a short first-run setup, ledger essentials, planning operations, paged history and local data controls over the exact local ledger. It is not yet the full polished ledger experience: Activity intelligence and Coach are implementation slices that follow.
+**Dutiva Économie** is Dutiva's private budgeting product. Wave R1 implementation has begun: the app now has real product scaffolding, the four restored KindBudget destinations — Today, Activity, Goals and Coach — a short first-run setup, ledger essentials, planning operations, deterministic Activity intelligence, filtered paged history and local data controls over the exact local ledger. It is not yet the full polished ledger experience: bounded AI insight evidence and Coach are implementation slices that follow.
 
 **Your information and choices.** Économie is accountless and local-first. It does not connect to a bank, use a Dutiva account or sync in Wave R1. The encrypted ledger is kept on the device. The browser adapter uses the shared product-scoped vault machinery and local compiled-browser evidence now covers setup plus backup, CSV, restore and erase flows; that is still not real-phone install, public-hosting or production persistence proof.
 
-**Availability and limits.** Goals and Coach are explicit non-functional previews. They do not calculate, store, use AI or claim availability. Activity uses stable keyset history paging. Search and intelligence are later Wave R1 slices, not hidden capability.
+**Availability and limits.** Goals and Coach are explicit non-functional previews. They do not calculate, store, use AI or claim availability. Activity uses stable keyset history paging, exact deterministic facts and bounded search/filtering. AI-generated interpretation is a later evidence-gated Wave R1 slice, not hidden capability.
 
 For deeper money rules, see [Core: Dutiva Économie](Core-Economie.md). For the governing implementation plan, see [Wave R1 polished ledger shell](../plans/economie-wave-r1-shell.md).
 
@@ -28,7 +28,9 @@ Planning operations are also thin core-backed surfaces. Bucket rows show the cur
 
 Account management includes the friendly Check this account flow. The member enters the presently observed balance; the core records an append-only exact reconciliation from that instant and the sheet reports whether the ledger matched or what signed difference was applied. Account sheets also expose bounded exact check history. There are no constant stale warnings.
 
-History uses the core's stable newest-first keyset pages rather than a growing in-memory list. Activity keeps already loaded rows stable while paging forward, reloads from the first page after ledger changes and surfaces retry rather than silently dropping a failed page.
+History uses the core's stable newest-first keyset pages rather than a growing in-memory list. Activity keeps already loaded rows stable while paging forward, reloads from the first page after ledger changes and surfaces retry rather than silently dropping a failed page. Search is debounced title/note substring matching through the core; the filter sheet supports exact type, account, bucket, mood, tax-review state and inclusive civil-date bounds. Clients never implement matching themselves.
+
+Deterministic Activity intelligence appears only when facts exist. The compact exact-facts surface shows current-month net spending, income and entry count beside deterministic pace wording and evidence dates. A Detailed facts sheet shows gross spending/refunds, top buckets, spending by feeling, monthly record and bucket pace rows. Flutter formats core reports; it does not calculate financial facts. Pace is labelled as arithmetic from visible entries, never a prediction, advice or permission to spend. The empty state is quiet rather than taking space before there is evidence.
 
 Data controls are thin adapters over the core artifact contracts. Backup creation generates the encrypted `.dutivabak` artifact after passphrase confirmation, then hands the bytes to the platform share/download surface. Because browser and platform share APIs cannot always prove whether the member saved, shared or discarded the file, Économie asks the member for the true outcome whenever the platform outcome is unavailable and records exact generated/saved/shared/discarded/failed receipts. CSV export follows the same artifact-completion rule and contains exact human-readable ledger rows. Restore requires choosing an encrypted backup, entering its passphrase and reviewing core-reported insertable/identical/conflicting/tombstone-blocked counts before writing; conflicts stop the whole restore and cross-vault merges require explicit confirmation. Local erasure first erases member rows through the core. The browser path then forgets the product-scoped vault and reloads into setup. The native path first records the pending replacement generation locally, then disposes the open core handle, deletes the old generation's secure-store key, removes its encrypted database/sidecar files as the platform permits and opens a fresh generationed vault; if the device stops mid-erase, the pending generation keeps the next launch on the replacement path rather than reopening retired ciphertext, and ciphertext cleanup is retried on later launches. Member-held backup files remain outside the app's control and are disclosed as separate.
 
@@ -54,6 +56,8 @@ The first shell has widget evidence for:
 - transfer source/destination capture through the core contract;
 - transaction correction preserving tax-review metadata and confirmed deletion through the core port;
 - stable transaction-history paging, duplicate suppression, load-failure retry and workspace reload reset;
+- deterministic facts, pace wording/evidence and detailed grouped facts;
+- title/note history search and exact date filtering;
 - backup creation outcome recording, including platform-unavailable member-confirmed completion;
 - restore file/passphrase preview, merge confirmation gating and restore completion;
 - CSV artifact outcome recording;

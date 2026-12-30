@@ -64,6 +64,39 @@ abstract class RustLibEconomieApiImplPlatform extends BaseApiImpl<RustLibEconomi
   AccountType dco_decode_account_type(dynamic raw);
 
   @protected
+  ActivityBucketPace dco_decode_activity_bucket_pace(dynamic raw);
+
+  @protected
+  ActivityBucketSummary dco_decode_activity_bucket_summary(dynamic raw);
+
+  @protected
+  ActivityMonthSummary dco_decode_activity_month_summary(dynamic raw);
+
+  @protected
+  ActivityMoodPace dco_decode_activity_mood_pace(dynamic raw);
+
+  @protected
+  ActivityMoodSummary dco_decode_activity_mood_summary(dynamic raw);
+
+  @protected
+  ActivityPaceInput dco_decode_activity_pace_input(dynamic raw);
+
+  @protected
+  ActivityPaceMeasure dco_decode_activity_pace_measure(dynamic raw);
+
+  @protected
+  ActivityPaceReport dco_decode_activity_pace_report(dynamic raw);
+
+  @protected
+  ActivitySummaryInput dco_decode_activity_summary_input(dynamic raw);
+
+  @protected
+  ActivitySummaryReport dco_decode_activity_summary_report(dynamic raw);
+
+  @protected
+  ActivityTotalSummary dco_decode_activity_total_summary(dynamic raw);
+
+  @protected
   AmountEvaluation dco_decode_amount_evaluation(dynamic raw);
 
   @protected
@@ -98,6 +131,12 @@ abstract class RustLibEconomieApiImplPlatform extends BaseApiImpl<RustLibEconomi
 
   @protected
   bool dco_decode_bool(dynamic raw);
+
+  @protected
+  ActivityPaceInput dco_decode_box_autoadd_activity_pace_input(dynamic raw);
+
+  @protected
+  ActivitySummaryInput dco_decode_box_autoadd_activity_summary_input(dynamic raw);
 
   @protected
   ArchiveAccount dco_decode_box_autoadd_archive_account(dynamic raw);
@@ -181,6 +220,9 @@ abstract class RustLibEconomieApiImplPlatform extends BaseApiImpl<RustLibEconomi
   SkipRecurringOccurrence dco_decode_box_autoadd_skip_recurring_occurrence(dynamic raw);
 
   @protected
+  TaxReviewFilter dco_decode_box_autoadd_tax_review_filter(dynamic raw);
+
+  @protected
   TransactionPageInput dco_decode_box_autoadd_transaction_page_input(dynamic raw);
 
   @protected
@@ -242,6 +284,21 @@ abstract class RustLibEconomieApiImplPlatform extends BaseApiImpl<RustLibEconomi
 
   @protected
   List<Account> dco_decode_list_account(dynamic raw);
+
+  @protected
+  List<ActivityBucketPace> dco_decode_list_activity_bucket_pace(dynamic raw);
+
+  @protected
+  List<ActivityBucketSummary> dco_decode_list_activity_bucket_summary(dynamic raw);
+
+  @protected
+  List<ActivityMonthSummary> dco_decode_list_activity_month_summary(dynamic raw);
+
+  @protected
+  List<ActivityMoodPace> dco_decode_list_activity_mood_pace(dynamic raw);
+
+  @protected
+  List<ActivityMoodSummary> dco_decode_list_activity_mood_summary(dynamic raw);
 
   @protected
   List<ArchivedAccountBalance> dco_decode_list_archived_account_balance(dynamic raw);
@@ -310,6 +367,9 @@ abstract class RustLibEconomieApiImplPlatform extends BaseApiImpl<RustLibEconomi
   MoodTag? dco_decode_opt_box_autoadd_mood_tag(dynamic raw);
 
   @protected
+  TaxReviewFilter? dco_decode_opt_box_autoadd_tax_review_filter(dynamic raw);
+
+  @protected
   ProcessDueRecurring dco_decode_process_due_recurring(dynamic raw);
 
   @protected
@@ -350,6 +410,9 @@ abstract class RustLibEconomieApiImplPlatform extends BaseApiImpl<RustLibEconomi
 
   @protected
   SkipRecurringOccurrence dco_decode_skip_recurring_occurrence(dynamic raw);
+
+  @protected
+  TaxReviewFilter dco_decode_tax_review_filter(dynamic raw);
 
   @protected
   TransactionPage dco_decode_transaction_page(dynamic raw);
@@ -415,6 +478,39 @@ abstract class RustLibEconomieApiImplPlatform extends BaseApiImpl<RustLibEconomi
   AccountType sse_decode_account_type(SseDeserializer deserializer);
 
   @protected
+  ActivityBucketPace sse_decode_activity_bucket_pace(SseDeserializer deserializer);
+
+  @protected
+  ActivityBucketSummary sse_decode_activity_bucket_summary(SseDeserializer deserializer);
+
+  @protected
+  ActivityMonthSummary sse_decode_activity_month_summary(SseDeserializer deserializer);
+
+  @protected
+  ActivityMoodPace sse_decode_activity_mood_pace(SseDeserializer deserializer);
+
+  @protected
+  ActivityMoodSummary sse_decode_activity_mood_summary(SseDeserializer deserializer);
+
+  @protected
+  ActivityPaceInput sse_decode_activity_pace_input(SseDeserializer deserializer);
+
+  @protected
+  ActivityPaceMeasure sse_decode_activity_pace_measure(SseDeserializer deserializer);
+
+  @protected
+  ActivityPaceReport sse_decode_activity_pace_report(SseDeserializer deserializer);
+
+  @protected
+  ActivitySummaryInput sse_decode_activity_summary_input(SseDeserializer deserializer);
+
+  @protected
+  ActivitySummaryReport sse_decode_activity_summary_report(SseDeserializer deserializer);
+
+  @protected
+  ActivityTotalSummary sse_decode_activity_total_summary(SseDeserializer deserializer);
+
+  @protected
   AmountEvaluation sse_decode_amount_evaluation(SseDeserializer deserializer);
 
   @protected
@@ -449,6 +545,12 @@ abstract class RustLibEconomieApiImplPlatform extends BaseApiImpl<RustLibEconomi
 
   @protected
   bool sse_decode_bool(SseDeserializer deserializer);
+
+  @protected
+  ActivityPaceInput sse_decode_box_autoadd_activity_pace_input(SseDeserializer deserializer);
+
+  @protected
+  ActivitySummaryInput sse_decode_box_autoadd_activity_summary_input(SseDeserializer deserializer);
 
   @protected
   ArchiveAccount sse_decode_box_autoadd_archive_account(SseDeserializer deserializer);
@@ -538,6 +640,9 @@ abstract class RustLibEconomieApiImplPlatform extends BaseApiImpl<RustLibEconomi
   );
 
   @protected
+  TaxReviewFilter sse_decode_box_autoadd_tax_review_filter(SseDeserializer deserializer);
+
+  @protected
   TransactionPageInput sse_decode_box_autoadd_transaction_page_input(SseDeserializer deserializer);
 
   @protected
@@ -599,6 +704,21 @@ abstract class RustLibEconomieApiImplPlatform extends BaseApiImpl<RustLibEconomi
 
   @protected
   List<Account> sse_decode_list_account(SseDeserializer deserializer);
+
+  @protected
+  List<ActivityBucketPace> sse_decode_list_activity_bucket_pace(SseDeserializer deserializer);
+
+  @protected
+  List<ActivityBucketSummary> sse_decode_list_activity_bucket_summary(SseDeserializer deserializer);
+
+  @protected
+  List<ActivityMonthSummary> sse_decode_list_activity_month_summary(SseDeserializer deserializer);
+
+  @protected
+  List<ActivityMoodPace> sse_decode_list_activity_mood_pace(SseDeserializer deserializer);
+
+  @protected
+  List<ActivityMoodSummary> sse_decode_list_activity_mood_summary(SseDeserializer deserializer);
 
   @protected
   List<ArchivedAccountBalance> sse_decode_list_archived_account_balance(
@@ -669,6 +789,9 @@ abstract class RustLibEconomieApiImplPlatform extends BaseApiImpl<RustLibEconomi
   MoodTag? sse_decode_opt_box_autoadd_mood_tag(SseDeserializer deserializer);
 
   @protected
+  TaxReviewFilter? sse_decode_opt_box_autoadd_tax_review_filter(SseDeserializer deserializer);
+
+  @protected
   ProcessDueRecurring sse_decode_process_due_recurring(SseDeserializer deserializer);
 
   @protected
@@ -709,6 +832,9 @@ abstract class RustLibEconomieApiImplPlatform extends BaseApiImpl<RustLibEconomi
 
   @protected
   SkipRecurringOccurrence sse_decode_skip_recurring_occurrence(SseDeserializer deserializer);
+
+  @protected
+  TaxReviewFilter sse_decode_tax_review_filter(SseDeserializer deserializer);
 
   @protected
   TransactionPage sse_decode_transaction_page(SseDeserializer deserializer);
@@ -776,6 +902,39 @@ abstract class RustLibEconomieApiImplPlatform extends BaseApiImpl<RustLibEconomi
   void sse_encode_account_type(AccountType self, SseSerializer serializer);
 
   @protected
+  void sse_encode_activity_bucket_pace(ActivityBucketPace self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_activity_bucket_summary(ActivityBucketSummary self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_activity_month_summary(ActivityMonthSummary self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_activity_mood_pace(ActivityMoodPace self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_activity_mood_summary(ActivityMoodSummary self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_activity_pace_input(ActivityPaceInput self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_activity_pace_measure(ActivityPaceMeasure self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_activity_pace_report(ActivityPaceReport self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_activity_summary_input(ActivitySummaryInput self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_activity_summary_report(ActivitySummaryReport self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_activity_total_summary(ActivityTotalSummary self, SseSerializer serializer);
+
+  @protected
   void sse_encode_amount_evaluation(AmountEvaluation self, SseSerializer serializer);
 
   @protected
@@ -810,6 +969,15 @@ abstract class RustLibEconomieApiImplPlatform extends BaseApiImpl<RustLibEconomi
 
   @protected
   void sse_encode_bool(bool self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_activity_pace_input(ActivityPaceInput self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_activity_summary_input(
+    ActivitySummaryInput self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_box_autoadd_archive_account(ArchiveAccount self, SseSerializer serializer);
@@ -920,6 +1088,9 @@ abstract class RustLibEconomieApiImplPlatform extends BaseApiImpl<RustLibEconomi
   );
 
   @protected
+  void sse_encode_box_autoadd_tax_review_filter(TaxReviewFilter self, SseSerializer serializer);
+
+  @protected
   void sse_encode_box_autoadd_transaction_page_input(
     TransactionPageInput self,
     SseSerializer serializer,
@@ -987,6 +1158,33 @@ abstract class RustLibEconomieApiImplPlatform extends BaseApiImpl<RustLibEconomi
 
   @protected
   void sse_encode_list_account(List<Account> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_activity_bucket_pace(
+    List<ActivityBucketPace> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_activity_bucket_summary(
+    List<ActivityBucketSummary> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_activity_month_summary(
+    List<ActivityMonthSummary> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_activity_mood_pace(List<ActivityMoodPace> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_activity_mood_summary(
+    List<ActivityMoodSummary> self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_list_archived_account_balance(
@@ -1061,6 +1259,12 @@ abstract class RustLibEconomieApiImplPlatform extends BaseApiImpl<RustLibEconomi
   void sse_encode_opt_box_autoadd_mood_tag(MoodTag? self, SseSerializer serializer);
 
   @protected
+  void sse_encode_opt_box_autoadd_tax_review_filter(
+    TaxReviewFilter? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_process_due_recurring(ProcessDueRecurring self, SseSerializer serializer);
 
   @protected
@@ -1104,6 +1308,9 @@ abstract class RustLibEconomieApiImplPlatform extends BaseApiImpl<RustLibEconomi
 
   @protected
   void sse_encode_skip_recurring_occurrence(SkipRecurringOccurrence self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_tax_review_filter(TaxReviewFilter self, SseSerializer serializer);
 
   @protected
   void sse_encode_transaction_page(TransactionPage self, SseSerializer serializer);

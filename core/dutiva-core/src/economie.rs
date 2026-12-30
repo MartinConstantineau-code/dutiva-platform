@@ -138,6 +138,17 @@ impl MoodTag {
     }
 }
 
+/// Whether transaction history filters rows flagged for tax review, rows not
+/// flagged, or either state when the filter is absent.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum TaxReviewFilter {
+    /// Only rows explicitly flagged for tax review.
+    Flagged,
+    /// Rows not explicitly flagged for tax review.
+    Unflagged,
+}
+
 /// Recurring cadence in civil calendar dates.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -545,6 +556,16 @@ pub struct TransactionPageInput {
     pub category_id: Option<String>,
     /// Optional entry-kind filter.
     pub entry_type: Option<EntryType>,
+    /// Optional exact expense mood filter. Legacy rows can carry the same
+    /// controlled vocabulary as strings, so this remains text rather than a
+    /// client-only interpretation.
+    pub mood_tag: Option<String>,
+    /// Optional tax-review state filter.
+    pub tax_review: Option<TaxReviewFilter>,
+    /// Optional case-insensitive substring matched against title and note.
+    /// SQLite's ASCII case folding is the exact documented behavior here; the
+    /// `%`/`_` characters are literal text, never wildcard syntax.
+    pub search_text: Option<String>,
 }
 
 /// One stable transaction-history page.
@@ -918,7 +939,7 @@ pub(crate) fn validate_operation_id(value: &str) -> Result<()> {
     Ok(())
 }
 
-fn validate_currency(value: &str) -> Result<()> {
+pub(crate) fn validate_currency(value: &str) -> Result<()> {
     if value.len() != 3 || !value.bytes().all(|b| b.is_ascii_uppercase()) {
         return Err(invalid("bad_currency"));
     }
@@ -2876,27 +2897,9 @@ impl Store {
         Ok(rows)
     }
 
-    /// Reads one stable cursor/keyset page of transaction history.
-    ///
-    /// # Errors
-    /// Validation or store failures; a malformed cursor refuses as `bad_cursor`.
-    pub fn economie_transaction_page(
-        &self,
+    fn transaction_page_filters(
         input: TransactionPageInput,
-    ) -> Result<TransactionPage> {
-        let page_size = input.page_size.clamp(1, 200);
-        if let Some(start) = &input.start_on {
-            parse_date(start)?;
-        }
-        if let Some(end) = &input.end_on {
-            parse_date(end)?;
-        }
-        if let (Some(start), Some(end)) = (&input.start_on, &input.end_on)
-            && start > end
-        {
-            return Err(invalid("date_range_inverted"));
-        }
-
+    ) -> Result<(String, Vec<Box<dyn ToSql>>)> {
         let mut filters = Vec::new();
         let mut values: Vec<Box<dyn ToSql>> = Vec::new();
         if let Some(start) = input.start_on {
@@ -2922,6 +2925,26 @@ impl Store {
             filters.push("entry_type = ?");
             values.push(Box::new(entry_type.as_str()));
         }
+        if let Some(mood_tag) = input.mood_tag {
+            validate_text(&mood_tag, 1, 40, "bad_mood_tag")?;
+            filters.push("mood_tag = ?");
+            values.push(Box::new(mood_tag));
+        }
+        if let Some(tax_review) = input.tax_review {
+            filters.push(match tax_review {
+                TaxReviewFilter::Flagged => "is_tax_deductible = 1",
+                TaxReviewFilter::Unflagged => "is_tax_deductible = 0",
+            });
+        }
+        if let Some(search_text) = input.search_text {
+            let search_text = search_text.trim().to_owned();
+            validate_text(&search_text, 1, 200, "bad_search_text")?;
+            filters.push(
+                "(instr(lower(title), lower(?)) > 0 OR instr(lower(COALESCE(note, '')), lower(?)) > 0)",
+            );
+            values.push(Box::new(search_text.clone()));
+            values.push(Box::new(search_text));
+        }
         if let Some(cursor) = input.cursor {
             let (occurred_on, occurred_key, created_at_ms, id) = parse_transaction_cursor(&cursor)?;
             filters.push(
@@ -2937,6 +2960,31 @@ impl Store {
         } else {
             format!("WHERE {}", filters.join(" AND "))
         };
+        Ok((where_sql, values))
+    }
+
+    /// Reads one stable cursor/keyset page of transaction history.
+    ///
+    /// # Errors
+    /// Validation or store failures; a malformed cursor refuses as `bad_cursor`.
+    pub fn economie_transaction_page(
+        &self,
+        input: TransactionPageInput,
+    ) -> Result<TransactionPage> {
+        let page_size = input.page_size.clamp(1, 200);
+        if let Some(start) = &input.start_on {
+            parse_date(start)?;
+        }
+        if let Some(end) = &input.end_on {
+            parse_date(end)?;
+        }
+        if let (Some(start), Some(end)) = (&input.start_on, &input.end_on)
+            && start > end
+        {
+            return Err(invalid("date_range_inverted"));
+        }
+
+        let (where_sql, mut values) = Self::transaction_page_filters(input)?;
         values.push(Box::new(i64::from(page_size) + 1));
         let sql = format!(
             "SELECT id,title,amount_minor,currency,category_id,mood_tag,note,occurred_on,
@@ -6462,6 +6510,9 @@ mod tests {
                 account_id: Some(account.clone()),
                 category_id: Some(category.clone()),
                 entry_type: Some(EntryType::Expense),
+                mood_tag: None,
+                tax_review: None,
+                search_text: None,
             })
             .unwrap();
         assert_eq!(first_page.rows.len(), 1);
@@ -6481,6 +6532,9 @@ mod tests {
                 account_id: Some(account),
                 category_id: Some(category),
                 entry_type: Some(EntryType::Expense),
+                mood_tag: None,
+                tax_review: None,
+                search_text: None,
             })
             .unwrap();
         let ids: Vec<&str> = second_page.rows.iter().map(|row| row.id.as_str()).collect();
@@ -6497,6 +6551,9 @@ mod tests {
                 account_id: None,
                 category_id: None,
                 entry_type: None,
+                mood_tag: None,
+                tax_review: None,
+                search_text: None,
             })
             .unwrap_err();
         assert!(matches!(error, CoreError::InvalidEconomie(code) if code == "bad_cursor"));

@@ -16,6 +16,10 @@ abstract class EconomieCore implements RustOpaqueInterface {
 
   Future<List<Account>> accountsVisible({required ArchiveVisibility visibility});
 
+  Future<ActivityPaceReport> activityPace({required ActivityPaceInput input});
+
+  Future<ActivitySummaryReport> activitySummary({required ActivitySummaryInput input});
+
   Future<void> archiveAccount({required ArchiveAccount input});
 
   Future<void> archiveCategory({required ArchiveCategory input});
@@ -273,6 +277,372 @@ class AccountSummary {
 }
 
 enum AccountType { chequing, creditCard, savings, cash }
+
+class ActivityBucketPace {
+  final String? categoryId;
+  final ActivityPaceMeasure measure;
+
+  const ActivityBucketPace({this.categoryId, required this.measure});
+
+  @override
+  int get hashCode => categoryId.hashCode ^ measure.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ActivityBucketPace &&
+          runtimeType == other.runtimeType &&
+          categoryId == other.categoryId &&
+          measure == other.measure;
+}
+
+class ActivityBucketSummary {
+  final String? categoryId;
+  final int expenseMinor;
+  final int refundMinor;
+  final int netExpenseMinor;
+  final int transactionCount;
+
+  const ActivityBucketSummary({
+    this.categoryId,
+    required this.expenseMinor,
+    required this.refundMinor,
+    required this.netExpenseMinor,
+    required this.transactionCount,
+  });
+
+  @override
+  int get hashCode =>
+      categoryId.hashCode ^
+      expenseMinor.hashCode ^
+      refundMinor.hashCode ^
+      netExpenseMinor.hashCode ^
+      transactionCount.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ActivityBucketSummary &&
+          runtimeType == other.runtimeType &&
+          categoryId == other.categoryId &&
+          expenseMinor == other.expenseMinor &&
+          refundMinor == other.refundMinor &&
+          netExpenseMinor == other.netExpenseMinor &&
+          transactionCount == other.transactionCount;
+}
+
+class ActivityMonthSummary {
+  final String month;
+  final int expenseMinor;
+  final int refundMinor;
+  final int netExpenseMinor;
+  final int incomeMinor;
+  final int transactionCount;
+
+  const ActivityMonthSummary({
+    required this.month,
+    required this.expenseMinor,
+    required this.refundMinor,
+    required this.netExpenseMinor,
+    required this.incomeMinor,
+    required this.transactionCount,
+  });
+
+  @override
+  int get hashCode =>
+      month.hashCode ^
+      expenseMinor.hashCode ^
+      refundMinor.hashCode ^
+      netExpenseMinor.hashCode ^
+      incomeMinor.hashCode ^
+      transactionCount.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ActivityMonthSummary &&
+          runtimeType == other.runtimeType &&
+          month == other.month &&
+          expenseMinor == other.expenseMinor &&
+          refundMinor == other.refundMinor &&
+          netExpenseMinor == other.netExpenseMinor &&
+          incomeMinor == other.incomeMinor &&
+          transactionCount == other.transactionCount;
+}
+
+class ActivityMoodPace {
+  final String? moodTag;
+  final ActivityPaceMeasure measure;
+
+  const ActivityMoodPace({this.moodTag, required this.measure});
+
+  @override
+  int get hashCode => moodTag.hashCode ^ measure.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ActivityMoodPace &&
+          runtimeType == other.runtimeType &&
+          moodTag == other.moodTag &&
+          measure == other.measure;
+}
+
+class ActivityMoodSummary {
+  final String? moodTag;
+  final int expenseMinor;
+  final int transactionCount;
+
+  const ActivityMoodSummary({
+    this.moodTag,
+    required this.expenseMinor,
+    required this.transactionCount,
+  });
+
+  @override
+  int get hashCode => moodTag.hashCode ^ expenseMinor.hashCode ^ transactionCount.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ActivityMoodSummary &&
+          runtimeType == other.runtimeType &&
+          moodTag == other.moodTag &&
+          expenseMinor == other.expenseMinor &&
+          transactionCount == other.transactionCount;
+}
+
+class ActivityPaceInput {
+  final int nowMs;
+  final String timezone;
+  final String currency;
+
+  const ActivityPaceInput({required this.nowMs, required this.timezone, required this.currency});
+
+  @override
+  int get hashCode => nowMs.hashCode ^ timezone.hashCode ^ currency.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ActivityPaceInput &&
+          runtimeType == other.runtimeType &&
+          nowMs == other.nowMs &&
+          timezone == other.timezone &&
+          currency == other.currency;
+}
+
+class ActivityPaceMeasure {
+  final int currentExpenseMinor;
+  final int currentRefundMinor;
+  final int currentNetExpenseMinor;
+  final int currentTransactionCount;
+  final int previousExpenseMinor;
+  final int previousRefundMinor;
+  final int previousNetExpenseMinor;
+  final int previousTransactionCount;
+  final int netChangeMinor;
+  final int projectedMonthNetExpenseMinor;
+
+  const ActivityPaceMeasure({
+    required this.currentExpenseMinor,
+    required this.currentRefundMinor,
+    required this.currentNetExpenseMinor,
+    required this.currentTransactionCount,
+    required this.previousExpenseMinor,
+    required this.previousRefundMinor,
+    required this.previousNetExpenseMinor,
+    required this.previousTransactionCount,
+    required this.netChangeMinor,
+    required this.projectedMonthNetExpenseMinor,
+  });
+
+  @override
+  int get hashCode =>
+      currentExpenseMinor.hashCode ^
+      currentRefundMinor.hashCode ^
+      currentNetExpenseMinor.hashCode ^
+      currentTransactionCount.hashCode ^
+      previousExpenseMinor.hashCode ^
+      previousRefundMinor.hashCode ^
+      previousNetExpenseMinor.hashCode ^
+      previousTransactionCount.hashCode ^
+      netChangeMinor.hashCode ^
+      projectedMonthNetExpenseMinor.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ActivityPaceMeasure &&
+          runtimeType == other.runtimeType &&
+          currentExpenseMinor == other.currentExpenseMinor &&
+          currentRefundMinor == other.currentRefundMinor &&
+          currentNetExpenseMinor == other.currentNetExpenseMinor &&
+          currentTransactionCount == other.currentTransactionCount &&
+          previousExpenseMinor == other.previousExpenseMinor &&
+          previousRefundMinor == other.previousRefundMinor &&
+          previousNetExpenseMinor == other.previousNetExpenseMinor &&
+          previousTransactionCount == other.previousTransactionCount &&
+          netChangeMinor == other.netChangeMinor &&
+          projectedMonthNetExpenseMinor == other.projectedMonthNetExpenseMinor;
+}
+
+class ActivityPaceReport {
+  final String month;
+  final String currentStartOn;
+  final String currentEndOn;
+  final String previousStartOn;
+  final String previousEndOn;
+  final int elapsedDays;
+  final int daysInMonth;
+  final String currency;
+  final ActivityPaceMeasure total;
+  final List<ActivityBucketPace> buckets;
+  final List<ActivityMoodPace> moods;
+
+  const ActivityPaceReport({
+    required this.month,
+    required this.currentStartOn,
+    required this.currentEndOn,
+    required this.previousStartOn,
+    required this.previousEndOn,
+    required this.elapsedDays,
+    required this.daysInMonth,
+    required this.currency,
+    required this.total,
+    required this.buckets,
+    required this.moods,
+  });
+
+  @override
+  int get hashCode =>
+      month.hashCode ^
+      currentStartOn.hashCode ^
+      currentEndOn.hashCode ^
+      previousStartOn.hashCode ^
+      previousEndOn.hashCode ^
+      elapsedDays.hashCode ^
+      daysInMonth.hashCode ^
+      currency.hashCode ^
+      total.hashCode ^
+      buckets.hashCode ^
+      moods.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ActivityPaceReport &&
+          runtimeType == other.runtimeType &&
+          month == other.month &&
+          currentStartOn == other.currentStartOn &&
+          currentEndOn == other.currentEndOn &&
+          previousStartOn == other.previousStartOn &&
+          previousEndOn == other.previousEndOn &&
+          elapsedDays == other.elapsedDays &&
+          daysInMonth == other.daysInMonth &&
+          currency == other.currency &&
+          total == other.total &&
+          buckets == other.buckets &&
+          moods == other.moods;
+}
+
+class ActivitySummaryInput {
+  final String? startOn;
+  final String? endOn;
+  final String currency;
+
+  const ActivitySummaryInput({this.startOn, this.endOn, required this.currency});
+
+  @override
+  int get hashCode => startOn.hashCode ^ endOn.hashCode ^ currency.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ActivitySummaryInput &&
+          runtimeType == other.runtimeType &&
+          startOn == other.startOn &&
+          endOn == other.endOn &&
+          currency == other.currency;
+}
+
+class ActivitySummaryReport {
+  final String? startOn;
+  final String? endOn;
+  final String currency;
+  final ActivityTotalSummary total;
+  final List<ActivityBucketSummary> buckets;
+  final List<ActivityMoodSummary> moods;
+  final List<ActivityMonthSummary> months;
+
+  const ActivitySummaryReport({
+    this.startOn,
+    this.endOn,
+    required this.currency,
+    required this.total,
+    required this.buckets,
+    required this.moods,
+    required this.months,
+  });
+
+  @override
+  int get hashCode =>
+      startOn.hashCode ^
+      endOn.hashCode ^
+      currency.hashCode ^
+      total.hashCode ^
+      buckets.hashCode ^
+      moods.hashCode ^
+      months.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ActivitySummaryReport &&
+          runtimeType == other.runtimeType &&
+          startOn == other.startOn &&
+          endOn == other.endOn &&
+          currency == other.currency &&
+          total == other.total &&
+          buckets == other.buckets &&
+          moods == other.moods &&
+          months == other.months;
+}
+
+class ActivityTotalSummary {
+  final int expenseMinor;
+  final int refundMinor;
+  final int netExpenseMinor;
+  final int incomeMinor;
+  final int transactionCount;
+
+  const ActivityTotalSummary({
+    required this.expenseMinor,
+    required this.refundMinor,
+    required this.netExpenseMinor,
+    required this.incomeMinor,
+    required this.transactionCount,
+  });
+
+  @override
+  int get hashCode =>
+      expenseMinor.hashCode ^
+      refundMinor.hashCode ^
+      netExpenseMinor.hashCode ^
+      incomeMinor.hashCode ^
+      transactionCount.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ActivityTotalSummary &&
+          runtimeType == other.runtimeType &&
+          expenseMinor == other.expenseMinor &&
+          refundMinor == other.refundMinor &&
+          netExpenseMinor == other.netExpenseMinor &&
+          incomeMinor == other.incomeMinor &&
+          transactionCount == other.transactionCount;
+}
 
 class AmountEvaluation {
   final bool exact;
@@ -1723,6 +2093,8 @@ class SkipRecurringOccurrence {
           timezone == other.timezone;
 }
 
+enum TaxReviewFilter { flagged, unflagged }
+
 class TransactionPage {
   final List<TransactionRow> rows;
   final String? nextCursor;
@@ -1749,6 +2121,9 @@ class TransactionPageInput {
   final String? accountId;
   final String? categoryId;
   final EntryType? entryType;
+  final String? moodTag;
+  final TaxReviewFilter? taxReview;
+  final String? searchText;
 
   const TransactionPageInput({
     required this.pageSize,
@@ -1758,6 +2133,9 @@ class TransactionPageInput {
     this.accountId,
     this.categoryId,
     this.entryType,
+    this.moodTag,
+    this.taxReview,
+    this.searchText,
   });
 
   @override
@@ -1768,7 +2146,10 @@ class TransactionPageInput {
       endOn.hashCode ^
       accountId.hashCode ^
       categoryId.hashCode ^
-      entryType.hashCode;
+      entryType.hashCode ^
+      moodTag.hashCode ^
+      taxReview.hashCode ^
+      searchText.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -1781,7 +2162,10 @@ class TransactionPageInput {
           endOn == other.endOn &&
           accountId == other.accountId &&
           categoryId == other.categoryId &&
-          entryType == other.entryType;
+          entryType == other.entryType &&
+          moodTag == other.moodTag &&
+          taxReview == other.taxReview &&
+          searchText == other.searchText;
 }
 
 class TransactionRow {

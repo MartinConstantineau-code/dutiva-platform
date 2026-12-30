@@ -381,6 +381,87 @@ abstract final class EconomieCommon {
     'Correction de rapprochement',
   ); // [FR self-authored]
 
+  static const activityFacts = Msg('Activity facts', 'Faits d’activité'); // [FR self-authored]
+  static const thisMonth = Msg('This month', 'Ce mois-ci'); // [FR self-authored]
+  static const spentLabel = Msg('Spent', 'Dépensé'); // [FR self-authored]
+  static const refundsLabel = Msg('Refunds', 'Remboursements'); // [FR self-authored]
+  static const netSpendingLabel = Msg('Net spending', 'Dépenses nettes'); // [FR self-authored]
+  static const incomeLabel = Msg('Income', 'Revenu'); // [FR self-authored]
+  static const entriesLabel = Msg('Entries: {count}', 'Opérations : {count}'); // [FR self-authored]
+  static const topBucketsThisMonth = Msg(
+    'Top buckets this month',
+    'Principales enveloppes ce mois-ci',
+  ); // [FR self-authored]
+  static const spendingByFeeling = Msg(
+    'Spending by feeling',
+    'Dépenses selon le ressenti',
+  ); // [FR self-authored]
+  static const monthlyRecord = Msg('Monthly record', 'Relevé mensuel'); // [FR self-authored]
+  static const detailedFacts = Msg('Detailed facts', 'Faits détaillés'); // [FR self-authored]
+  static const paceTitle = Msg('Deterministic pace', 'Rythme déterministe'); // [FR self-authored]
+  static const paceCurrentBody = Msg(
+    '{current} net so far; {previous} in the previous {days} days.',
+    '{current} net jusqu’ici; {previous} pendant les {days} jours précédents.',
+  ); // [FR self-authored]
+  static const paceProjectedBody = Msg(
+    'At exactly this pace, the month lands near {amount}. This is arithmetic from the entries shown, not a prediction or permission to spend.',
+    'À exactement ce rythme, le mois se terminerait près de {amount}. C’est un calcul à partir des opérations affichées, ni une prédiction ni une permission de dépenser.',
+  ); // [FR self-authored]
+  static const paceEvidenceBody = Msg(
+    'Evidence: {currentStart} to {currentEnd}, compared with {previousStart} to {previousEnd}.',
+    'Preuve : du {currentStart} au {currentEnd}, comparativement au {previousStart} au {previousEnd}.',
+  ); // [FR self-authored]
+  static const noActivityFactsYet = Msg(
+    'Not enough activity yet',
+    'Pas encore assez d’activité',
+  ); // [FR self-authored]
+  static const noActivityFactsBody = Msg(
+    'Add entries and Économie will show exact totals and pace evidence here.',
+    'Ajoutez des opérations et Économie affichera ici les totaux exacts et la preuve du rythme.',
+  ); // [FR self-authored]
+  static const activityFactsFailed = Msg(
+    'Économie could not calculate the activity facts. Try again.',
+    'Économie n’a pas pu calculer les faits d’activité. Réessayez.',
+  ); // [FR self-authored]
+  static const searchHistoryHint = Msg(
+    'Search title or note',
+    'Rechercher un titre ou une note',
+  ); // [FR self-authored]
+  static const filterHistory = Msg('Filter history', 'Filtrer l’historique'); // [FR self-authored]
+  static const activeFilters = Msg(
+    '{count} filters on',
+    '{count} filtres actifs',
+  ); // [FR self-authored]
+  static const allTypes = Msg('All types', 'Tous les types'); // [FR self-authored]
+  static const allAccounts = Msg('All accounts', 'Tous les comptes'); // [FR self-authored]
+  static const allBuckets = Msg('All buckets', 'Toutes les enveloppes'); // [FR self-authored]
+  static const anyMood = Msg('Any feeling', 'Tout ressenti'); // [FR self-authored]
+  static const noFeelingRecorded = Msg(
+    'No feeling recorded',
+    'Aucun ressenti inscrit',
+  ); // [FR self-authored]
+  static const taxAny = Msg('Any tax state', 'Tout état fiscal'); // [FR self-authored]
+  static const taxFlaggedOnly = Msg(
+    'Flagged for tax review',
+    'Marquées pour examen fiscal',
+  ); // [FR self-authored]
+  static const taxUnflaggedOnly = Msg(
+    'Not flagged for tax review',
+    'Non marquées pour examen fiscal',
+  ); // [FR self-authored]
+  static const startDate = Msg('Start date', 'Date de début'); // [FR self-authored]
+  static const endDate = Msg('End date', 'Date de fin'); // [FR self-authored]
+  static const clearFilters = Msg('Clear filters', 'Effacer les filtres'); // [FR self-authored]
+  static const done = Msg('Done', 'Terminé'); // [FR self-authored]
+  static const noMatchingEntries = Msg(
+    'No entries match these filters.',
+    'Aucune opération ne correspond à ces filtres.',
+  ); // [FR self-authored]
+  static const invalidDateRange = Msg(
+    'Enter dates as YYYY-MM-DD, with the start on or before the end.',
+    'Inscrivez les dates sous la forme AAAA-MM-JJ, avec le début avant ou à la fin.',
+  ); // [FR self-authored]
+
   static const monthlyBudget = Msg('Monthly budget', 'Budget mensuel'); // [FR self-authored]
   static const editMonthlyLimit = Msg(
     'Edit monthly limit',
