@@ -1,8 +1,12 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:dutiva_access/dutiva_access.dart';
 import 'package:dutiva_bridge/economie.dart';
 import 'package:dutiva_design/economie.dart';
 import 'package:dutiva_economie/app.dart';
 import 'package:dutiva_economie/core_port.dart';
+import 'package:dutiva_economie/data_controls.dart';
 import 'package:dutiva_economie/operation.dart';
 import 'package:dutiva_economie/workspace.dart';
 import 'package:material_ui/material_ui.dart';
@@ -29,6 +33,7 @@ class FakeCore implements EconomieCorePort {
     List<RecurringReviewItem> reviewItems = const [],
     List<ReconciliationRow> reconciliations = const [],
     AccountSummary? summary,
+    BackupPreviewReport? backupPreview,
   }) : heldAccounts = [...accounts],
        heldCategories = [...categories],
        heldTransactions = [...transactions],
@@ -36,7 +41,8 @@ class FakeCore implements EconomieCorePort {
        heldRecurringRules = [...recurringRules],
        heldReviewItems = [...reviewItems],
        heldReconciliations = [...reconciliations],
-       summary = summary ?? _emptySummary;
+       summary = summary ?? _emptySummary,
+       backupPreview = backupPreview ?? _freshBackupPreview;
 
   final List<Account> heldAccounts;
   final List<Category> heldCategories;
@@ -46,6 +52,7 @@ class FakeCore implements EconomieCorePort {
   final List<RecurringReviewItem> heldReviewItems;
   final List<ReconciliationRow> heldReconciliations;
   final AccountSummary summary;
+  final BackupPreviewReport backupPreview;
   final createdAccounts = <NewAccount>[];
   final createdCategories = <NewCategory>[];
   final createdTransactions = <NewTransaction>[];
@@ -53,6 +60,21 @@ class FakeCore implements EconomieCorePort {
   final deletedTransactions = <DeleteTransaction>[];
   final createdRules = <NewRecurringRule>[];
   final createdAllocations = <SetBudgetAllocation>[];
+  final markedArtifacts = <MarkArtifactInput>[];
+  final restoredBackups = <RestoreBackupInput>[];
+  final heldArtifactReceipts = <ArtifactReceipt>[];
+  var eraseCalls = 0;
+
+  static const _freshBackupPreview = BackupPreviewReport(
+    sizeBytes: 12,
+    sha256: 'test-sha',
+    relation: BackupVaultRelation.freshTarget,
+    insertableRows: 2,
+    identicalRows: 0,
+    conflictingRows: 0,
+    tombstonedRows: 0,
+    requiresMergeConfirmation: false,
+  );
 
   static const _emptySummary = AccountSummary(
     liquidCashMinor: 0,
@@ -92,6 +114,25 @@ class FakeCore implements EconomieCorePort {
   @override
   Future<List<TransactionRow>> recentTransactions(int limit) async =>
       heldTransactions.take(limit).toList();
+
+  @override
+  Future<TransactionPage> transactionPage(TransactionPageInput input) async {
+    final rows = [
+      for (final row in heldTransactions)
+        if ((input.accountId == null ||
+                row.accountId == input.accountId ||
+                row.transferToAccountId == input.accountId) &&
+            (input.categoryId == null || row.categoryId == input.categoryId) &&
+            (input.entryType == null || row.entryType == input.entryType) &&
+            (input.startOn == null || row.occurredOn.compareTo(input.startOn!) >= 0) &&
+            (input.endOn == null || row.occurredOn.compareTo(input.endOn!) <= 0))
+          row,
+    ];
+    final start = input.cursor == null ? 0 : int.parse(input.cursor!);
+    final end = (start + input.pageSize).clamp(0, rows.length);
+    final pageRows = start >= rows.length ? <TransactionRow>[] : rows.sublist(start, end);
+    return TransactionPage(rows: pageRows, nextCursor: end < rows.length ? '$end' : null);
+  }
 
   @override
   Future<String?> deviceTimezone() async => 'America/Toronto';
@@ -719,6 +760,84 @@ class FakeCore implements EconomieCorePort {
       ),
     );
   }
+
+  GeneratedArtifact _artifact(String kind, List<int> bytes) {
+    final artifact = GeneratedArtifact(
+      artifactId: '$kind-${heldArtifactReceipts.length + 1}',
+      bytes: Uint8List.fromList(bytes),
+      sizeBytes: bytes.length,
+      sha256: 'test-sha-${heldArtifactReceipts.length + 1}',
+    );
+    heldArtifactReceipts.add(
+      ArtifactReceipt(
+        id: 'receipt-generated-${heldArtifactReceipts.length + 1}',
+        artifactId: artifact.artifactId,
+        artifactKind: kind,
+        eventKind: 'generated',
+        sizeBytes: bytes.length,
+        sha256: artifact.sha256,
+        createdAtMs: 1,
+      ),
+    );
+    return artifact;
+  }
+
+  @override
+  Future<GeneratedArtifact> exportBackup(String passphrase, int nowMs) async =>
+      _artifact('native_backup', utf8.encode('backup:$passphrase'));
+
+  @override
+  Future<BackupPreviewReport> previewBackup(String passphrase, List<int> bytes) async =>
+      backupPreview;
+
+  @override
+  Future<BackupRestoreReport> restoreBackup(RestoreBackupInput input) async {
+    restoredBackups.add(input);
+    return const BackupRestoreReport(
+      artifactId: 'restore-1',
+      insertedRows: 2,
+      identicalRows: 0,
+      adoptedVaultIdentity: true,
+      mergedDifferentVault: false,
+    );
+  }
+
+  @override
+  Future<GeneratedArtifact> exportCsv(CsvExportInput input) async =>
+      _artifact('csv_export', utf8.encode('title,amount'));
+
+  @override
+  Future<void> markArtifact(MarkArtifactInput input) async {
+    markedArtifacts.add(input);
+    heldArtifactReceipts.add(
+      ArtifactReceipt(
+        id: 'receipt-marked-${heldArtifactReceipts.length + 1}',
+        artifactId: input.artifactId,
+        artifactKind: input.artifactId.startsWith('csv') ? 'csv_export' : 'native_backup',
+        eventKind: input.outcome.name,
+        errorCode: input.errorCode,
+        createdAtMs: input.nowMs,
+      ),
+    );
+  }
+
+  @override
+  Future<List<ArtifactReceipt>> artifactReceipts() async => heldArtifactReceipts;
+
+  @override
+  Future<void> eraseLocalData() async {
+    eraseCalls += 1;
+    heldAccounts.clear();
+    heldCategories.clear();
+    heldTransactions.clear();
+    heldBudgets.clear();
+    heldRecurringRules.clear();
+    heldReviewItems.clear();
+    heldReconciliations.clear();
+  }
+
+  @override
+  void disposeCore() {}
 }
 
 Account account({int balance = 123456}) => Account(
@@ -735,23 +854,24 @@ Account account({int balance = 123456}) => Account(
 Category category({String id = 'category-1', String name = 'Groceries'}) =>
     Category(id: id, name: name, iconKey: 'groceries', colorKey: 'sage', currency: 'CAD');
 
-TransactionRow transaction({String id = 'transaction-1'}) => TransactionRow(
-  id: id,
-  title: 'Groceries',
-  amountMinor: 1234,
-  currency: 'CAD',
-  categoryId: 'category-1',
-  moodTag: 'treat',
-  occurredOn: '2026-12-30',
-  occurredAtMs: 1798622523456,
-  entryType: EntryType.expense,
-  accountId: 'account-1',
-  reconciliationAdjustment: false,
-  isPreTaxIncome: false,
-  isTaxDeductible: true,
-  taxCategory: 'work',
-  createdAtMs: 1,
-);
+TransactionRow transaction({String id = 'transaction-1', String title = 'Groceries'}) =>
+    TransactionRow(
+      id: id,
+      title: title,
+      amountMinor: 1234,
+      currency: 'CAD',
+      categoryId: 'category-1',
+      moodTag: 'treat',
+      occurredOn: '2026-12-30',
+      occurredAtMs: 1798622523456,
+      entryType: EntryType.expense,
+      accountId: 'account-1',
+      reconciliationAdjustment: false,
+      isPreTaxIncome: false,
+      isTaxDeductible: true,
+      taxCategory: 'work',
+      createdAtMs: 1,
+    );
 
 BudgetMonthRow budgetRow({
   String categoryId = 'category-1',
@@ -793,6 +913,12 @@ RecurringRuleRow recurringRule({
 );
 
 Future<Workspace> boot(FakeCore core) => Workspace.open(core);
+
+Future<void> pumpFrames(WidgetTester tester, [int count = 15]) async {
+  for (var index = 0; index < count; index += 1) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
 
 Future<Workspace> pumpEconomie(
   WidgetTester tester,
@@ -902,7 +1028,9 @@ void main() {
     expect(find.text('Sunset Clay'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Data controls'), 240);
     await tester.pumpAndSettle();
-    expect(find.textContaining('Backup, restore, export and erase controls'), findsOneWidget);
+    expect(find.text('Create encrypted backup'), findsWidgets);
+    expect(find.text('Exact CSV export'), findsOneWidget);
+    expect(find.text('Erase local data'), findsWidgets);
   });
 
   testWidgets('first run offers calm setup without fake money state', (tester) async {
@@ -983,7 +1111,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('nav-1')));
     await tester.pumpAndSettle();
-    expect(find.text('Recent entries'), findsOneWidget);
+    expect(find.text('History'), findsOneWidget);
     expect(workspace.recentTransactions.map((row) => row.title), contains('Market basket'));
     expect(find.text('Market basket'), findsOneWidget);
   });
@@ -1381,5 +1509,204 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(core.heldRecurringRules.single.accountId, isNull);
+  });
+  testWidgets('history pages stable transaction results with load more', (tester) async {
+    final rows = [
+      for (var index = 1; index <= 30; index += 1)
+        transaction(id: 'transaction-$index', title: 'Entry $index'),
+    ];
+    final core = FakeCore(accounts: [account()], categories: [category()], transactions: rows);
+    await pumpEconomie(tester, core);
+
+    await tester.tap(find.byKey(const ValueKey('nav-1')));
+    await tester.pumpAndSettle();
+    expect(find.text('Entry 1'), findsOneWidget);
+    expect(find.text('Entry 25'), findsOneWidget);
+    expect(find.text('Entry 26'), findsNothing);
+
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('load-more-history')), 500);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('load-more-history')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Entry 26'), findsOneWidget);
+    expect(find.text('Entry 30'), findsOneWidget);
+    expect(find.byKey(const ValueKey('load-more-history')), findsNothing);
+  });
+
+  testWidgets('encrypted backup generation records the platform save outcome', (tester) async {
+    String? sharedName;
+    Uint8List? sharedBytes;
+    artifactSharerOverride = (name, bytes, mimeType) async {
+      sharedName = name;
+      sharedBytes = bytes;
+      return ArtifactOutcome.saved;
+    };
+    addTearDown(() => artifactSharerOverride = null);
+    final core = FakeCore();
+    await pumpEconomie(tester, core);
+
+    await tester.tap(find.byKey(const ValueKey('today-settings')));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('create-backup')), 240);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('create-backup')));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const ValueKey('backup-passphrase')),
+      'correct horse battery',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('backup-passphrase-confirm')),
+      'correct horse battery',
+    );
+    await tester.ensureVisible(find.byKey(const ValueKey('create-backup-save')));
+    await tester.tap(find.byKey(const ValueKey('create-backup-save')));
+    await pumpFrames(tester);
+
+    expect(sharedName, startsWith('economie-backup-'));
+    expect(sharedBytes, isNotEmpty);
+    expect(core.markedArtifacts, hasLength(1));
+    expect(core.markedArtifacts.single.outcome, ArtifactOutcome.saved);
+    expect(find.textContaining('backup file was finished'), findsOneWidget);
+  });
+
+  testWidgets('restore preview then restore uses merge-only core input', (tester) async {
+    backupPickerOverride = () async =>
+        PickedBackup(name: 'old.dutivabak', bytes: Uint8List.fromList(utf8.encode('encrypted')));
+    addTearDown(() => backupPickerOverride = null);
+    final core = FakeCore();
+    await pumpEconomie(tester, core);
+
+    await tester.tap(find.byKey(const ValueKey('today-settings')));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('restore-backup')), 240);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('restore-backup')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('choose-backup-file')));
+    await tester.pumpAndSettle();
+    expect(find.text('File chosen: old.dutivabak'), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const ValueKey('restore-passphrase')),
+      'correct horse battery',
+    );
+    await tester.ensureVisible(find.byKey(const ValueKey('review-backup')));
+    await tester.tap(find.byKey(const ValueKey('review-backup')));
+    await pumpFrames(tester);
+
+    expect(find.textContaining('Rows that can be added: 2'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const ValueKey('restore-backup-now')));
+    await tester.tap(find.byKey(const ValueKey('restore-backup-now')));
+    await pumpFrames(tester);
+
+    expect(core.restoredBackups, hasLength(1));
+    expect(core.restoredBackups.single.allowVaultMerge, isFalse);
+    expect(find.textContaining('Restore finished'), findsOneWidget);
+  });
+
+  testWidgets('a different-vault restore requires explicit merge confirmation', (tester) async {
+    backupPickerOverride = () async =>
+        PickedBackup(name: 'other.dutivabak', bytes: Uint8List.fromList(utf8.encode('encrypted')));
+    addTearDown(() => backupPickerOverride = null);
+    final core = FakeCore(
+      backupPreview: const BackupPreviewReport(
+        sizeBytes: 12,
+        sha256: 'test-sha',
+        relation: BackupVaultRelation.differentVault,
+        insertableRows: 2,
+        identicalRows: 0,
+        conflictingRows: 0,
+        tombstonedRows: 0,
+        requiresMergeConfirmation: true,
+      ),
+    );
+    await pumpEconomie(tester, core);
+
+    await tester.tap(find.byKey(const ValueKey('today-settings')));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('restore-backup')), 240);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('restore-backup')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('choose-backup-file')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('restore-passphrase')),
+      'correct horse battery',
+    );
+    await tester.tap(find.byKey(const ValueKey('review-backup')));
+    await pumpFrames(tester);
+
+    expect(find.textContaining('different ledger'), findsOneWidget);
+    final restoreButton = tester.widget<FilledButton>(
+      find.ancestor(of: find.text('Restore now'), matching: find.byType(FilledButton)),
+    );
+    expect(restoreButton.onPressed, isNull);
+    await tester.ensureVisible(find.byKey(const ValueKey('confirm-backup-merge')));
+    await tester.tap(find.byKey(const ValueKey('confirm-backup-merge')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const ValueKey('restore-backup-now')));
+    await tester.tap(find.byKey(const ValueKey('restore-backup-now')));
+    await pumpFrames(tester);
+
+    expect(core.restoredBackups, hasLength(1));
+    expect(core.restoredBackups.single.allowVaultMerge, isTrue);
+  });
+
+  testWidgets('CSV export records completion through artifact receipts', (tester) async {
+    artifactSharerOverride = (name, bytes, mimeType) async => ArtifactOutcome.shared;
+    addTearDown(() => artifactSharerOverride = null);
+    final core = FakeCore();
+    await pumpEconomie(tester, core);
+
+    await tester.tap(find.byKey(const ValueKey('today-settings')));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('create-csv')), 240);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('create-csv')));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const ValueKey('csv-start')), '2026-12-01');
+    await tester.enterText(find.byKey(const ValueKey('csv-end')), '2026-12-31');
+    await tester.ensureVisible(find.byKey(const ValueKey('create-csv-save')));
+    await tester.tap(find.byKey(const ValueKey('create-csv-save')));
+    await pumpFrames(tester);
+
+    expect(core.markedArtifacts, hasLength(1));
+    expect(core.markedArtifacts.single.outcome, ArtifactOutcome.shared);
+    expect(find.textContaining('CSV file was finished'), findsOneWidget);
+  });
+
+  testWidgets('local erase is confirmed and reloads an empty vault workspace', (tester) async {
+    vaultEraserOverride = (workspace) async {
+      await workspace.core.eraseLocalData();
+      await workspace.reload();
+    };
+    addTearDown(() => vaultEraserOverride = null);
+    final core = FakeCore(
+      accounts: [account()],
+      categories: [category()],
+      transactions: [transaction()],
+    );
+    final workspace = await pumpEconomie(tester, core);
+
+    await tester.tap(find.byKey(const ValueKey('today-settings')));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('erase-local-data')), 240);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('erase-local-data')));
+    await tester.pumpAndSettle();
+    expect(find.text('Erase permanently'), findsWidgets);
+    await tester.tap(find.byKey(const ValueKey('erase-confirm')));
+    await tester.pumpAndSettle();
+
+    expect(core.eraseCalls, 1);
+    expect(workspace.accounts, isEmpty);
+    expect(workspace.categories, isEmpty);
+    expect(workspace.recentTransactions, isEmpty);
+    expect(find.textContaining('Local ledger data was erased'), findsOneWidget);
   });
 }

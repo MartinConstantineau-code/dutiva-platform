@@ -98,6 +98,26 @@ void main() {
     expect(await const FlutterSecureStorage().read(key: 'key'), isNull);
   });
 
+  test('deleting a vault key removes existing material and tolerates prior erasure', () async {
+    FlutterSecureStorage.setMockInitialValues({'key': '0' * 64});
+    await deleteNativeVaultKey(keyName: 'key', secretServiceAvailable: servicePresent);
+    expect(await const FlutterSecureStorage().read(key: 'key'), isNull);
+    await deleteNativeVaultKey(keyName: 'key', secretServiceAvailable: servicePresent);
+  });
+
+  test('delete fails closed when the Linux secret service is unavailable', () async {
+    FlutterSecureStorage.setMockInitialValues({'key': '0' * 64});
+    await expectLater(
+      deleteNativeVaultKey(keyName: 'key', secretServiceAvailable: () async => false),
+      throwsA(
+        isA<NativeKeyStoreFailure>()
+            .having((failure) => failure.operation, 'operation', 'delete')
+            .having((failure) => failure.code, 'code', 'secret_service_unavailable'),
+      ),
+    );
+    expect(await const FlutterSecureStorage().read(key: 'key'), '0' * 64);
+  });
+
   test('platform key-store errors stay distinct from vault corruption', () async {
     FlutterSecureStoragePlatform.instance = LockedTestStore({});
     await expectLater(

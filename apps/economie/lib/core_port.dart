@@ -11,6 +11,7 @@ abstract interface class EconomieCorePort {
   Future<List<Category>> categories();
   Future<List<Category>> categoriesVisible(ArchiveVisibility visibility);
   Future<List<TransactionRow>> recentTransactions(int limit);
+  Future<TransactionPage> transactionPage(TransactionPageInput input);
   Future<String?> deviceTimezone();
   Future<String> civilDate(int nowMs, String timezone);
   Future<String> nextMonthlyDueOn(int nowMs, String timezone, int anchorDay);
@@ -50,6 +51,14 @@ abstract interface class EconomieCorePort {
   Future<void> restoreRecurringRule(RestoreRecurringRule input);
   Future<void> setRecurringAutomation(SetRecurringAutomation input);
   Future<void> setRecurringActive(SetRecurringActive input);
+  Future<GeneratedArtifact> exportBackup(String passphrase, int nowMs);
+  Future<BackupPreviewReport> previewBackup(String passphrase, List<int> bytes);
+  Future<BackupRestoreReport> restoreBackup(RestoreBackupInput input);
+  Future<GeneratedArtifact> exportCsv(CsvExportInput input);
+  Future<void> markArtifact(MarkArtifactInput input);
+  Future<List<ArtifactReceipt>> artifactReceipts();
+  Future<void> eraseLocalData();
+  void disposeCore();
 }
 
 class RustEconomieCore implements EconomieCorePort {
@@ -76,6 +85,10 @@ class RustEconomieCore implements EconomieCorePort {
   @override
   Future<List<TransactionRow>> recentTransactions(int limit) =>
       core.recentTransactions(limit: limit);
+
+  @override
+  Future<TransactionPage> transactionPage(TransactionPageInput input) =>
+      core.transactionPage(input: input);
 
   @override
   Future<String?> deviceTimezone() => EconomieCore.deviceTimezone();
@@ -211,4 +224,31 @@ class RustEconomieCore implements EconomieCorePort {
   @override
   Future<void> setRecurringActive(SetRecurringActive input) =>
       core.setRecurringActive(input: input);
+
+  @override
+  Future<GeneratedArtifact> exportBackup(String passphrase, int nowMs) =>
+      core.exportBackup(passphrase: passphrase, nowMs: nowMs);
+
+  @override
+  Future<BackupPreviewReport> previewBackup(String passphrase, List<int> bytes) =>
+      core.previewBackup(passphrase: passphrase, bytes: bytes);
+
+  @override
+  Future<BackupRestoreReport> restoreBackup(RestoreBackupInput input) =>
+      core.restoreBackup(input: input);
+
+  @override
+  Future<GeneratedArtifact> exportCsv(CsvExportInput input) => core.exportCsv(input: input);
+
+  @override
+  Future<void> markArtifact(MarkArtifactInput input) => core.markArtifact(input: input);
+
+  @override
+  Future<List<ArtifactReceipt>> artifactReceipts() => core.artifactReceipts();
+
+  @override
+  Future<void> eraseLocalData() => core.eraseLocalData();
+
+  @override
+  void disposeCore() => core.dispose();
 }

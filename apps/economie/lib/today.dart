@@ -32,7 +32,7 @@ class TodayScreen extends StatelessWidget {
           context,
           path: '/settings',
           label: PlaceLabel((context) => context.t(EconomieCommon.settings)),
-          builder: (_) => SettingsScreen(prefs: prefs),
+          builder: (_) => SettingsScreen(prefs: prefs, workspace: workspace),
         ),
         icon: const Icon(LucideIcons.settings),
       ),

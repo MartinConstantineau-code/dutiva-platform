@@ -1,5 +1,5 @@
-// Activity starts with exact recent entries plus contextual bucket management.
-// Stable paging, search and intelligence arrive in their own Wave R1 slices.
+// Activity starts with stable paged exact history plus contextual bucket management.
+// Search and intelligence arrive in their own Wave R1 slices.
 
 import 'package:dutiva_bridge/economie.dart';
 import 'package:dutiva_design/economie.dart';
@@ -36,7 +36,7 @@ class ActivityScreen extends StatelessWidget {
         DueRecurringCard(workspace: workspace),
       ],
       const SizedBox(height: Space.xl),
-      _RecentEntries(workspace: workspace),
+      _TransactionHistory(workspace: workspace),
       const SizedBox(height: Space.xl),
       _BucketsCard(workspace: workspace),
       const SizedBox(height: Space.xl),
@@ -45,12 +45,75 @@ class ActivityScreen extends StatelessWidget {
   );
 }
 
-class _RecentEntries extends StatelessWidget {
-  const _RecentEntries({required this.workspace});
+class _TransactionHistory extends StatefulWidget {
+  const _TransactionHistory({required this.workspace});
 
   final Workspace workspace;
 
+  @override
+  State<_TransactionHistory> createState() => _TransactionHistoryState();
+}
+
+class _TransactionHistoryState extends State<_TransactionHistory> {
+  List<TransactionRow> _rows = const [];
+  String? _nextCursor;
+  bool _loading = true;
+  bool _failed = false;
+  int _revisionSeen = -1;
+  int _loadToken = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _revisionSeen = widget.workspace.revision;
+    _load();
+  }
+
+  @override
+  void didUpdateWidget(covariant _TransactionHistory oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.workspace.revision != _revisionSeen) {
+      _revisionSeen = widget.workspace.revision;
+      _load();
+    }
+  }
+
+  Future<void> _load({String? cursor}) async {
+    final token = ++_loadToken;
+    setState(() {
+      _loading = true;
+      _failed = false;
+    });
+    try {
+      final page = await widget.workspace.core.transactionPage(
+        TransactionPageInput(pageSize: 25, cursor: cursor),
+      );
+      if (!mounted || token != _loadToken) return;
+      setState(() {
+        if (cursor == null) {
+          _rows = page.rows;
+        } else {
+          final seen = _rows.map((row) => row.id).toSet();
+          _rows = [
+            ..._rows,
+            for (final row in page.rows)
+              if (!seen.contains(row.id)) row,
+          ];
+        }
+        _nextCursor = page.nextCursor;
+        _loading = false;
+      });
+    } on Object {
+      if (!mounted || token != _loadToken) return;
+      setState(() {
+        _loading = false;
+        _failed = true;
+      });
+    }
+  }
+
   String _detail(BuildContext context, TransactionRow row) {
+    final workspace = widget.workspace;
     final account = workspace.accountById(row.accountId);
     final category = workspace.categoryById(row.categoryId);
     final pieces = <String>[
@@ -70,9 +133,28 @@ class _RecentEntries extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => EconomieCard(
-    title: context.t(EconomieCommon.recentEntries),
-    child: workspace.recentTransactions.isEmpty
-        ? Column(
+    title: context.t(EconomieCommon.transactionHistory),
+    child: Column(
+      children: [
+        if (_rows.isEmpty && _loading)
+          const Padding(
+            padding: EdgeInsets.all(Space.lg),
+            child: Center(child: CircularProgressIndicator.adaptive()),
+          )
+        else if (_rows.isEmpty && _failed)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Quiet(context.t(EconomieCommon.historyLoadFailed)),
+              TextButton(
+                key: const ValueKey('retry-history'),
+                onPressed: () => _load(),
+                child: Text(context.t(EconomieCommon.retry)),
+              ),
+            ],
+          )
+        else if (_rows.isEmpty)
+          Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(context.t(EconomieCommon.noTransactionsYet)),
@@ -80,32 +162,52 @@ class _RecentEntries extends StatelessWidget {
               Quiet(context.t(EconomieCommon.noTransactionsBody)),
             ],
           )
-        : Column(
-            children: [
-              for (final row in workspace.recentTransactions)
-                ListTile(
-                  key: ValueKey('transaction-${row.id}'),
-                  contentPadding: EdgeInsets.zero,
-                  leading: Icon(switch (row.entryType) {
-                    EntryType.expense => LucideIcons.shoppingBag,
-                    EntryType.refund => LucideIcons.rotateCcw,
-                    EntryType.income => LucideIcons.arrowDownToLine,
-                    EntryType.transfer => LucideIcons.arrowRightLeft,
-                  }),
-                  title: Text(row.title),
-                  subtitle: Text(_detail(context, row)),
-                  trailing: Text(
-                    '${switch (row.entryType) {
-                      EntryType.expense => '−',
-                      .refund || EntryType.income => '+',
-                      EntryType.transfer => '',
-                    }}${moneyText(context, row.amountMinor, row.currency)}',
-                    style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]),
-                  ),
-                  onTap: () => showEntrySheet(context, workspace, row: row),
-                ),
-            ],
-          ),
+        else ...[
+          for (final row in _rows)
+            ListTile(
+              key: ValueKey('transaction-${row.id}'),
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(switch (row.entryType) {
+                EntryType.expense => LucideIcons.shoppingBag,
+                EntryType.refund => LucideIcons.rotateCcw,
+                EntryType.income => LucideIcons.arrowDownToLine,
+                EntryType.transfer => LucideIcons.arrowRightLeft,
+              }),
+              title: Text(row.title),
+              subtitle: Text(_detail(context, row)),
+              trailing: Text(
+                '${switch (row.entryType) {
+                  EntryType.expense => '−',
+                  .refund || EntryType.income => '+',
+                  EntryType.transfer => '',
+                }}${moneyText(context, row.amountMinor, row.currency)}',
+                style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]),
+              ),
+              onTap: () => showEntrySheet(context, widget.workspace, row: row),
+            ),
+          if (_failed) ...[
+            const SizedBox(height: Space.sm),
+            Quiet(context.t(EconomieCommon.historyLoadFailed)),
+          ],
+          if (_nextCursor != null)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                key: const ValueKey('load-more-history'),
+                onPressed: _loading ? null : () => _load(cursor: _nextCursor),
+                icon: _loading
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator.adaptive(strokeWidth: 2),
+                      )
+                    : const Icon(LucideIcons.chevronDown),
+                label: Text(context.t(EconomieCommon.loadMore)),
+              ),
+            ),
+        ],
+      ],
+    ),
   );
 }
 

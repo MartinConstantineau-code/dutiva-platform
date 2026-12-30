@@ -9,7 +9,7 @@ import 'dart:typed_data';
 class NativeKeyStoreFailure implements Exception {
   const NativeKeyStoreFailure(this.operation, this.code);
 
-  /// The key-store operation that failed: `read` or `write`.
+  /// The key-store operation that failed: `read`, `write` or `delete`.
   final String operation;
 
   /// The platform error code, or a local fail-closed code such as
