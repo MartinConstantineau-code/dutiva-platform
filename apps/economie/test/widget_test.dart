@@ -20,14 +20,25 @@ int exactTestMinor(String text) {
 }
 
 class FakeCore implements EconomieCorePort {
-  FakeCore({List<Account> accounts = const [], AccountSummary? summary})
-    : heldAccounts = accounts,
-      summary = summary ?? _emptySummary;
+  FakeCore({
+    List<Account> accounts = const [],
+    List<Category> categories = const [],
+    List<TransactionRow> transactions = const [],
+    AccountSummary? summary,
+  }) : heldAccounts = [...accounts],
+       heldCategories = [...categories],
+       heldTransactions = [...transactions],
+       summary = summary ?? _emptySummary;
 
   final List<Account> heldAccounts;
+  final List<Category> heldCategories;
+  final List<TransactionRow> heldTransactions;
   final AccountSummary summary;
   final createdAccounts = <NewAccount>[];
   final createdCategories = <NewCategory>[];
+  final createdTransactions = <NewTransaction>[];
+  final editedTransactions = <EditTransaction>[];
+  final deletedTransactions = <DeleteTransaction>[];
   final createdRules = <NewRecurringRule>[];
   final createdAllocations = <SetBudgetAllocation>[];
 
@@ -45,7 +56,30 @@ class FakeCore implements EconomieCorePort {
   Future<List<Account>> accounts() async => heldAccounts;
 
   @override
+  Future<List<Account>> accountsVisible(ArchiveVisibility visibility) async => [
+    for (final row in heldAccounts)
+      if (visibility == ArchiveVisibility.all ||
+          (visibility == ArchiveVisibility.active) == (row.archivedAtMs == null))
+        row,
+  ];
+
+  @override
   Future<AccountSummary> accountSummary() async => summary;
+
+  @override
+  Future<List<Category>> categories() async => heldCategories;
+
+  @override
+  Future<List<Category>> categoriesVisible(ArchiveVisibility visibility) async => [
+    for (final row in heldCategories)
+      if (visibility == ArchiveVisibility.all ||
+          (visibility == ArchiveVisibility.active) == (row.archivedAtMs == null))
+        row,
+  ];
+
+  @override
+  Future<List<TransactionRow>> recentTransactions(int limit) async =>
+      heldTransactions.take(limit).toList();
 
   @override
   Future<String?> deviceTimezone() async => 'America/Toronto';
@@ -68,15 +102,262 @@ class FakeCore implements EconomieCorePort {
       exactTestMinor(text);
 
   @override
+  Future<AmountEvaluation> evaluateAmountExpression(
+    String expression,
+    int minorUnitExponent,
+  ) async {
+    final exact = exactTestMinor(expression);
+    return AmountEvaluation(
+      exact: true,
+      exactMinor: exact,
+      roundedMinor: exact,
+      exactText: expression,
+    );
+  }
+
+  @override
+  Future<AmountEvaluation> evaluateAmountHelper(
+    String expression,
+    String helper,
+    int minorUnitExponent,
+  ) async {
+    final base = exactTestMinor(expression);
+    final (numerator, denominator) = switch (helper) {
+      'split2' => (1, 2),
+      'plus10' => (11, 10),
+      'tip15' => (23, 20),
+      'plus20' => (6, 5),
+      _ => throw ArgumentError('bad helper'),
+    };
+    final product = base * numerator;
+    final exact = product % denominator == 0;
+    final exactValue = exact ? product ~/ denominator : null;
+    final sign = product < 0 ? -1 : 1;
+    final rounded = sign * ((product.abs() + denominator ~/ 2) ~/ denominator);
+    return AmountEvaluation(
+      exact: exact,
+      exactMinor: exactValue,
+      roundedMinor: rounded,
+      exactText: '$product/$denominator',
+    );
+  }
+
+  @override
   Future<String> createAccount(NewAccount input) async {
     createdAccounts.add(input);
-    return 'created-account';
+    final id = 'created-account-${createdAccounts.length}';
+    heldAccounts.add(
+      Account(
+        id: id,
+        name: input.name,
+        accountType: input.accountType,
+        currency: input.currency,
+        balanceMinor: input.openingBalanceMinor,
+        creditLimitMinor: input.creditLimitMinor,
+        createdAtMs: input.nowMs,
+        updatedAtMs: input.nowMs,
+      ),
+    );
+    return id;
+  }
+
+  Account _replaceAccount(String id, Account Function(Account row) replace) {
+    final index = heldAccounts.indexWhere((row) => row.id == id);
+    final next = replace(heldAccounts[index]);
+    heldAccounts[index] = next;
+    return next;
+  }
+
+  @override
+  Future<void> editAccount(EditAccount input) async {
+    _replaceAccount(
+      input.accountId,
+      (row) => Account(
+        id: row.id,
+        name: input.name,
+        accountType: row.accountType,
+        currency: row.currency,
+        balanceMinor: row.balanceMinor,
+        creditLimitMinor: input.creditLimitMinor,
+        archivedAtMs: row.archivedAtMs,
+        createdAtMs: row.createdAtMs,
+        updatedAtMs: input.nowMs,
+      ),
+    );
+  }
+
+  @override
+  Future<void> archiveAccount(ArchiveAccount input) async {
+    _replaceAccount(
+      input.accountId,
+      (row) => Account(
+        id: row.id,
+        name: row.name,
+        accountType: row.accountType,
+        currency: row.currency,
+        balanceMinor: row.balanceMinor,
+        creditLimitMinor: row.creditLimitMinor,
+        archivedAtMs: input.nowMs,
+        createdAtMs: row.createdAtMs,
+        updatedAtMs: input.nowMs,
+      ),
+    );
+  }
+
+  @override
+  Future<void> restoreAccount(RestoreAccount input) async {
+    _replaceAccount(
+      input.accountId,
+      (row) => Account(
+        id: row.id,
+        name: row.name,
+        accountType: row.accountType,
+        currency: row.currency,
+        balanceMinor: row.balanceMinor,
+        creditLimitMinor: row.creditLimitMinor,
+        createdAtMs: row.createdAtMs,
+        updatedAtMs: input.nowMs,
+      ),
+    );
   }
 
   @override
   Future<String> createCategory(NewCategory input) async {
     createdCategories.add(input);
-    return 'created-category-${createdCategories.length}';
+    final id = 'created-category-${createdCategories.length}';
+    heldCategories.add(
+      Category(
+        id: id,
+        name: input.name,
+        iconKey: input.iconKey,
+        colorKey: input.colorKey,
+        currency: input.currency,
+      ),
+    );
+    return id;
+  }
+
+  Category _replaceCategory(String id, Category Function(Category row) replace) {
+    final index = heldCategories.indexWhere((row) => row.id == id);
+    final next = replace(heldCategories[index]);
+    heldCategories[index] = next;
+    return next;
+  }
+
+  @override
+  Future<void> editCategory(EditCategory input) async {
+    _replaceCategory(
+      input.categoryId,
+      (row) => Category(
+        id: row.id,
+        name: input.name,
+        semanticKey: row.semanticKey,
+        iconKey: input.iconKey,
+        colorKey: input.colorKey,
+        currency: row.currency,
+        archivedAtMs: row.archivedAtMs,
+      ),
+    );
+  }
+
+  @override
+  Future<void> archiveCategory(ArchiveCategory input) async {
+    _replaceCategory(
+      input.categoryId,
+      (row) => Category(
+        id: row.id,
+        name: row.name,
+        semanticKey: row.semanticKey,
+        iconKey: row.iconKey,
+        colorKey: row.colorKey,
+        currency: row.currency,
+        archivedAtMs: input.nowMs,
+      ),
+    );
+  }
+
+  @override
+  Future<void> restoreCategory(RestoreCategory input) async {
+    _replaceCategory(
+      input.categoryId,
+      (row) => Category(
+        id: row.id,
+        name: row.name,
+        semanticKey: row.semanticKey,
+        iconKey: row.iconKey,
+        colorKey: row.colorKey,
+        currency: row.currency,
+      ),
+    );
+  }
+
+  @override
+  Future<String> createTransaction(NewTransaction input) async {
+    createdTransactions.add(input);
+    final id = 'created-transaction-${createdTransactions.length}';
+    heldTransactions.insert(
+      0,
+      TransactionRow(
+        id: id,
+        title: input.title,
+        amountMinor: input.amountMinor,
+        currency: input.currency,
+        categoryId: input.categoryId,
+        moodTag: input.moodTag?.name,
+        note: input.note,
+        occurredOn: input.occurredOn,
+        occurredAtMs: input.occurredAtMs,
+        entryType: input.entryType,
+        accountId: input.accountId,
+        accountDeltaMinor: null,
+        transferToAccountId: input.transferToAccountId,
+        transferToAccountDeltaMinor: null,
+        reconciliationAdjustment: false,
+        reconciliationAccountId: input.reconciliationAccountId,
+        isPreTaxIncome: input.isPreTaxIncome,
+        isTaxDeductible: input.isTaxDeductible,
+        taxCategory: input.taxCategory,
+        createdAtMs: input.nowMs,
+      ),
+    );
+    return id;
+  }
+
+  @override
+  Future<void> editTransaction(EditTransaction input) async {
+    editedTransactions.add(input);
+    final index = heldTransactions.indexWhere((row) => row.id == input.transactionId);
+    final row = heldTransactions[index];
+    heldTransactions[index] = TransactionRow(
+      id: row.id,
+      title: input.title,
+      amountMinor: input.amountMinor,
+      currency: row.currency,
+      categoryId: input.categoryId,
+      moodTag: input.moodTag?.name,
+      note: input.note,
+      occurredOn: input.occurredOn,
+      occurredAtMs: input.occurredAtMs,
+      entryType: row.entryType,
+      accountId: row.accountId,
+      accountDeltaMinor: row.accountDeltaMinor,
+      transferToAccountId: row.transferToAccountId,
+      transferToAccountDeltaMinor: row.transferToAccountDeltaMinor,
+      reconciliationAdjustment: row.reconciliationAdjustment,
+      reconciliationAccountId: row.reconciliationAccountId,
+      recurringRuleId: row.recurringRuleId,
+      recurringPeriodKey: row.recurringPeriodKey,
+      isPreTaxIncome: input.isPreTaxIncome,
+      isTaxDeductible: input.isTaxDeductible,
+      taxCategory: input.taxCategory,
+      createdAtMs: row.createdAtMs,
+    );
+  }
+
+  @override
+  Future<void> deleteTransaction(DeleteTransaction input) async {
+    deletedTransactions.add(input);
+    heldTransactions.removeWhere((row) => row.id == input.transactionId);
   }
 
   @override
@@ -103,9 +384,30 @@ Account account({int balance = 123456}) => Account(
   updatedAtMs: 1,
 );
 
+Category category({String id = 'category-1', String name = 'Groceries'}) =>
+    Category(id: id, name: name, iconKey: 'groceries', colorKey: 'sage', currency: 'CAD');
+
+TransactionRow transaction({String id = 'transaction-1'}) => TransactionRow(
+  id: id,
+  title: 'Groceries',
+  amountMinor: 1234,
+  currency: 'CAD',
+  categoryId: 'category-1',
+  moodTag: 'treat',
+  occurredOn: '2026-12-30',
+  occurredAtMs: 1798622523456,
+  entryType: EntryType.expense,
+  accountId: 'account-1',
+  reconciliationAdjustment: false,
+  isPreTaxIncome: false,
+  isTaxDeductible: true,
+  taxCategory: 'work',
+  createdAtMs: 1,
+);
+
 Future<Workspace> boot(FakeCore core) => Workspace.open(core);
 
-Future<void> pumpEconomie(
+Future<Workspace> pumpEconomie(
   WidgetTester tester,
   FakeCore core, {
   Locale? locale,
@@ -127,6 +429,7 @@ Future<void> pumpEconomie(
     ),
   );
   await tester.pumpAndSettle();
+  return workspace;
 }
 
 void main() {
@@ -176,7 +479,7 @@ void main() {
     expect(find.text('Goals'), findsOneWidget);
     expect(find.text('Coach'), findsOneWidget);
     expect(find.text('Tracked cash'), findsOneWidget);
-    expect(find.text('CA\$1,234.56'), findsOneWidget);
+    expect(find.text('CA\$1,234.56'), findsWidgets);
     expect(find.textContaining('not live bank truth'), findsOneWidget);
   });
 
@@ -265,5 +568,175 @@ void main() {
     expect(core.createdRules, hasLength(1));
     expect(core.createdRules.single.amountMinor, 240000);
     expect(core.createdRules.single.anchorDayOfMonth, 15);
+  });
+
+  testWidgets('quick entry creates an exact expense with mood through the core', (tester) async {
+    final core = FakeCore(accounts: [account()], categories: [category()]);
+    final workspace = await pumpEconomie(tester, core);
+
+    await tester.tap(find.byKey(const ValueKey('today-add-entry')));
+    await tester.pumpAndSettle();
+    expect(find.text('Quick entry'), findsOneWidget);
+
+    await tester.enterText(find.widgetWithText(TextField, 'Title'), 'Market basket');
+    await tester.enterText(find.widgetWithText(TextField, 'Amount'), '12.34');
+    await tester.tap(find.byKey(const ValueKey('mood-treat')));
+    await tester.ensureVisible(find.byKey(const ValueKey('save-entry')));
+    await tester.tap(find.byKey(const ValueKey('save-entry')));
+    await tester.pumpAndSettle();
+
+    expect(core.createdTransactions, hasLength(1));
+    final created = core.createdTransactions.single;
+    expect(created.title, 'Market basket');
+    expect(created.amountMinor, 1234);
+    expect(created.entryType, EntryType.expense);
+    expect(created.moodTag, MoodTag.treat);
+    expect(created.categoryId, 'category-1');
+    expect(created.occurredAtMs, created.nowMs);
+
+    await tester.tap(find.byKey(const ValueKey('nav-1')));
+    await tester.pumpAndSettle();
+    expect(find.text('Recent entries'), findsOneWidget);
+    expect(workspace.recentTransactions.map((row) => row.title), contains('Market basket'));
+    expect(find.text('Market basket'), findsOneWidget);
+  });
+
+  testWidgets('fractional helper result requires explicit rounding confirmation', (tester) async {
+    final core = FakeCore(accounts: [account()], categories: [category()]);
+    await pumpEconomie(tester, core);
+
+    await tester.tap(find.byKey(const ValueKey('today-add-entry')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Title'), 'Shared meal');
+    await tester.enterText(find.widgetWithText(TextField, 'Amount'), '10.01');
+    await tester.tap(find.byKey(const ValueKey('helper-split2')));
+    await tester.ensureVisible(find.byKey(const ValueKey('save-entry')));
+    await tester.tap(find.byKey(const ValueKey('save-entry')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('This needs rounding'), findsOneWidget);
+    await tester.tap(find.text('Use rounded amount'));
+    await tester.pumpAndSettle();
+    expect(core.createdTransactions.single.amountMinor, 501);
+  });
+
+  testWidgets('accounts and buckets can be edited through their contextual sheets', (tester) async {
+    final core = FakeCore(accounts: [account()], categories: [category()]);
+    await pumpEconomie(tester, core);
+
+    await tester.ensureVisible(find.byKey(const ValueKey('account-account-1')));
+    await tester.tap(find.byKey(const ValueKey('account-account-1')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('account-name-field')), 'Everyday chequing');
+    await tester.tap(find.byKey(const ValueKey('save-account')));
+    await tester.pumpAndSettle();
+    expect(core.heldAccounts.single.name, 'Everyday chequing');
+
+    await tester.tap(find.byKey(const ValueKey('account-account-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('archive-account')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('confirm-archive-account')));
+    await tester.pumpAndSettle();
+    expect(core.heldAccounts.single.archivedAtMs, isNotNull);
+
+    await tester.tap(find.byKey(const ValueKey('account-account-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('archive-account')));
+    await tester.pumpAndSettle();
+    expect(core.heldAccounts.single.archivedAtMs, isNull);
+
+    await tester.tap(find.text('Activity').first);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const ValueKey('bucket-category-1')));
+    await tester.tap(find.byKey(const ValueKey('bucket-category-1')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('bucket-name-field')), 'Food at home');
+    await tester.tap(find.byKey(const ValueKey('save-bucket')));
+    await tester.pumpAndSettle();
+    expect(core.heldCategories.single.name, 'Food at home');
+
+    await tester.tap(find.byKey(const ValueKey('bucket-category-1')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const ValueKey('archive-bucket')));
+    await tester.tap(find.byKey(const ValueKey('archive-bucket')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('confirm-archive-bucket')));
+    await tester.pumpAndSettle();
+    expect(core.heldCategories.single.archivedAtMs, isNotNull);
+
+    await tester.tap(find.byKey(const ValueKey('bucket-category-1')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const ValueKey('archive-bucket')));
+    await tester.tap(find.byKey(const ValueKey('archive-bucket')));
+    await tester.pumpAndSettle();
+    expect(core.heldCategories.single.archivedAtMs, isNull);
+  });
+
+  testWidgets('an entry can be corrected then deleted with confirmation', (tester) async {
+    final core = FakeCore(
+      accounts: [account()],
+      categories: [category()],
+      transactions: [transaction()],
+    );
+    await pumpEconomie(tester, core);
+
+    await tester.tap(find.text('Activity').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('transaction-transaction-1')));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit entry'), findsOneWidget);
+
+    await tester.enterText(find.widgetWithText(TextField, 'Title'), 'Corrected groceries');
+    await tester.enterText(find.widgetWithText(TextField, 'Amount'), '15.50');
+    await tester.ensureVisible(find.byKey(const ValueKey('save-entry')));
+    await tester.tap(find.byKey(const ValueKey('save-entry')));
+    await tester.pumpAndSettle();
+    expect(core.editedTransactions.single.isTaxDeductible, isTrue);
+    expect(core.editedTransactions.single.taxCategory, 'work');
+    expect(core.editedTransactions.single.occurredAtMs, 1798622523456);
+    expect(core.heldTransactions.single.amountMinor, 1550);
+
+    await tester.tap(find.byKey(const ValueKey('transaction-transaction-1')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const ValueKey('delete-entry')));
+    await tester.tap(find.byKey(const ValueKey('delete-entry')));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete this entry?'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('confirm-delete-entry')));
+    await tester.pumpAndSettle();
+    expect(core.heldTransactions, isEmpty);
+    expect(core.deletedTransactions.single.transactionId, 'transaction-1');
+  });
+
+  testWidgets('quick transfer records the destination through the core contract', (tester) async {
+    final savings = Account(
+      id: 'account-2',
+      name: 'Savings',
+      accountType: AccountType.savings,
+      currency: 'CAD',
+      balanceMinor: 5000,
+      creditLimitMinor: 0,
+      createdAtMs: 1,
+      updatedAtMs: 1,
+    );
+    final core = FakeCore(accounts: [account(), savings], categories: [category()]);
+    await pumpEconomie(tester, core);
+
+    await tester.tap(find.byKey(const ValueKey('today-add-entry')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Transfer'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Title'), 'Move to savings');
+    await tester.enterText(find.widgetWithText(TextField, 'Amount'), '25.00');
+    await tester.ensureVisible(find.byKey(const ValueKey('save-entry')));
+    await tester.tap(find.byKey(const ValueKey('save-entry')));
+    await tester.pumpAndSettle();
+
+    final created = core.createdTransactions.single;
+    expect(created.entryType, EntryType.transfer);
+    expect(created.accountId, 'account-1');
+    expect(created.transferToAccountId, 'account-2');
+    expect(created.transferToAmountMinor, 2500);
   });
 }

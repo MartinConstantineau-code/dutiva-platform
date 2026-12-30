@@ -1,6 +1,7 @@
 // Today: the polished shell's interim truth. It shows member-maintained
 // ledger cash only, never calling it bank truth or safe-to-spend.
 
+import 'package:dutiva_bridge/economie.dart';
 import 'package:dutiva_design/economie.dart';
 import 'package:dutiva_design/places.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
@@ -9,6 +10,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
+import 'ledger.dart';
 import 'settings.dart';
 import 'ui.dart';
 import 'workspace.dart';
@@ -38,6 +40,19 @@ class TodayScreen extends StatelessWidget {
     children: [
       const SizedBox(height: Space.md),
       _CashHero(workspace: workspace, prefs: prefs),
+      if (workspace.activeAccounts.isNotEmpty) ...[
+        const SizedBox(height: Space.lg),
+        FilledButton.icon(
+          key: const ValueKey('today-add-entry'),
+          onPressed: () => showEntrySheet(context, workspace),
+          icon: const Icon(LucideIcons.plus),
+          label: Text(context.t(EconomieCommon.addEntry)),
+        ),
+      ],
+      if (workspace.accounts.isNotEmpty) ...[
+        const SizedBox(height: Space.xl),
+        _AccountsCard(workspace: workspace),
+      ],
       const SizedBox(height: Space.xl),
       EconomieCard(
         title: context.t(EconomieCommon.localFirstTitle),
@@ -91,4 +106,56 @@ class _CashHero extends StatelessWidget {
       ),
     );
   }
+}
+
+class _AccountsCard extends StatelessWidget {
+  const _AccountsCard({required this.workspace});
+
+  final Workspace workspace;
+
+  @override
+  Widget build(BuildContext context) => EconomieCard(
+    title: context.t(EconomieCommon.accounts),
+    child: Column(
+      children: [
+        for (final account in workspace.activeAccounts)
+          ListTile(
+            key: ValueKey('account-${account.id}'),
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(switch (account.accountType) {
+              AccountType.chequing => LucideIcons.landmark,
+              AccountType.creditCard => LucideIcons.creditCard,
+              AccountType.savings => LucideIcons.piggyBank,
+              AccountType.cash => LucideIcons.banknote,
+            }),
+            title: Text(account.name),
+            subtitle: Text(context.t(accountTypeText(account.accountType))),
+            trailing: Text(
+              moneyText(context, account.balanceMinor, account.currency),
+              style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]),
+            ),
+            onTap: () => showAccountSheet(context, workspace, account: account),
+          ),
+        if (workspace.archivedAccounts.isNotEmpty)
+          for (final account in workspace.archivedAccounts)
+            ListTile(
+              key: ValueKey('account-${account.id}'),
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(LucideIcons.archive),
+              title: Text(account.name),
+              subtitle: Text(context.t(EconomieCommon.archived)),
+              onTap: () => showAccountSheet(context, workspace, account: account),
+            ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            key: const ValueKey('add-account'),
+            onPressed: () => showAccountSheet(context, workspace),
+            icon: const Icon(LucideIcons.plus),
+            label: Text(context.t(EconomieCommon.addAccount)),
+          ),
+        ),
+      ],
+    ),
+  );
 }

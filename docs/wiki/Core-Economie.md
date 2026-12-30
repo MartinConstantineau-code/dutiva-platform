@@ -142,7 +142,10 @@ immutable and cannot be archived. Account name/credit-limit and category
 name/icon/color metadata are editable; account type/currency/balance and
 category currency are immutable. Archived rows are unavailable for new links,
 but existing historical transactions remain exactly editable and their
-corrections still preserve ledger truth.
+corrections still preserve ledger truth. Transaction rows returned to product
+clients include the pre-tax-income, tax-deductible and tax-category metadata
+needed for faithful editing; clients must round-trip those fields rather than
+silently stripping them.
 
 Transaction history uses stable cursor/keyset pages through
 `economie_transaction_page`: newest first, optional inclusive civil-date
@@ -214,9 +217,9 @@ adapters hold. It opens only the accountless scoped encrypted vault and exposes
 Économie's local methods: accounts, categories, budgets, transactions,
 reconciliation, recurring automation, backup/CSV artifacts, local erasure,
 device IANA timezone lookup, member-local civil-date/initial monthly-due
-helpers, exact signed/non-negative/positive member amount parsing and encrypted
-at-rest vault snapshot/change/restore methods used by the browser
-persistence seam. It deliberately exposes no sign-in, synchronization, server
+helpers, exact signed/non-negative/positive member amount parsing, exact amount
+expression/helper evaluation and encrypted at-rest vault snapshot/change/restore
+methods used by the browser persistence seam. It deliberately exposes no sign-in, synchronization, server
 verdict or assistant method. Writes are serialized through the facade's store mutex.
 
 `packages/dutiva_bridge/rust/src/api/economie.rs` is the Flutter adapter over

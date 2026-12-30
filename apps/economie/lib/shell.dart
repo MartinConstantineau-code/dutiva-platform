@@ -114,11 +114,17 @@ class _ShellState extends State<Shell> with PlacesShell<Shell> {
     focusCurrentPage();
   }
 
-  Widget _stack(int index, Widget first) => NavigatorPopHandler(
-    enabled: index == _tab,
-    onPopWithResult: (_) => placeKeys[index].currentState?.maybePop(),
-    child: ExcludeFocus(excluding: index != _tab, child: placeNavigator(index, first)),
-  );
+  Widget _stack(int index, WidgetBuilder buildFirst) {
+    final listeningFirst = ListenableBuilder(
+      listenable: widget.workspace,
+      builder: (context, _) => buildFirst(context),
+    );
+    return NavigatorPopHandler(
+      enabled: index == _tab,
+      onPopWithResult: (_) => placeKeys[index].currentState?.maybePop(),
+      child: ExcludeFocus(excluding: index != _tab, child: placeNavigator(index, listeningFirst)),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -126,10 +132,10 @@ class _ShellState extends State<Shell> with PlacesShell<Shell> {
     final pages = IndexedStack(
       index: _tab,
       children: [
-        _stack(0, TodayScreen(workspace: workspace, prefs: widget.prefs)),
-        _stack(1, ActivityScreen(workspace: workspace)),
-        _stack(2, const PreviewScreen(kind: PreviewKind.goals)),
-        _stack(3, const PreviewScreen(kind: PreviewKind.coach)),
+        _stack(0, (_) => TodayScreen(workspace: workspace, prefs: widget.prefs)),
+        _stack(1, (_) => ActivityScreen(workspace: workspace)),
+        _stack(2, (_) => const PreviewScreen(kind: PreviewKind.goals)),
+        _stack(3, (_) => const PreviewScreen(kind: PreviewKind.coach)),
       ],
     );
     final labels = [for (final name in _names) context.t(name)];
@@ -185,7 +191,11 @@ class _ShellState extends State<Shell> with PlacesShell<Shell> {
                 onDestinationSelected: _select,
                 destinations: [
                   for (var i = 0; i < _tabs; i++)
-                    NavigationDestination(icon: Icon(_icons[i]), label: labels[i]),
+                    NavigationDestination(
+                      key: ValueKey('nav-$i'),
+                      icon: Icon(_icons[i]),
+                      label: labels[i],
+                    ),
                 ],
               ),
             ),

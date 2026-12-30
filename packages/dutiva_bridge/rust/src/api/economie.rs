@@ -279,6 +279,9 @@ pub struct _TransactionRow {
     pub reconciliation_account_id: Option<String>,
     pub recurring_rule_id: Option<String>,
     pub recurring_period_key: Option<String>,
+    pub is_pre_tax_income: bool,
+    pub is_tax_deductible: bool,
+    pub tax_category: Option<String>,
     pub created_at_ms: i64,
 }
 
@@ -620,6 +623,17 @@ impl EconomieCore {
     pub fn parse_amount_minor(text: String, minor_unit_exponent: u32) -> Result<i64, Failure> {
         Ok(DutivaEconomieCore::parse_amount_minor(
             &text,
+            minor_unit_exponent,
+        )?)
+    }
+
+    /// Evaluates one member-entered amount expression exactly.
+    pub fn evaluate_amount_expression(
+        expression: String,
+        minor_unit_exponent: u32,
+    ) -> Result<AmountEvaluation, Failure> {
+        Ok(DutivaEconomieCore::evaluate_amount_expression(
+            &expression,
             minor_unit_exponent,
         )?)
     }

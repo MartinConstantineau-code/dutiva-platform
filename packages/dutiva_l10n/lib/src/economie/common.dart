@@ -223,6 +223,163 @@ abstract final class EconomieCommon {
     'Économie n’a pas pu reconnaître le fuseau horaire de cet appareil : elle ne peut pas encore conserver des opérations datées de façon sûre.',
   ); // [FR self-authored]
 
+  // Ledger entry and management.
+  static const save = Msg('Save', 'Enregistrer'); // [FR self-authored]
+  static const cancel = Msg('Cancel', 'Annuler'); // [FR self-authored]
+  static const delete = Msg('Delete', 'Supprimer'); // [FR self-authored]
+  static const close = Msg('Close', 'Fermer'); // [FR self-authored]
+  static const archived = Msg('Archived', 'Archivé'); // [FR self-authored]
+
+  static const addEntry = Msg('Add entry', 'Ajouter une opération'); // [FR self-authored]
+  static const quickEntry = Msg('Quick entry', 'Saisie rapide'); // [FR self-authored]
+  static const editEntry = Msg('Edit entry', 'Modifier l’opération'); // [FR self-authored]
+  static const entryType = Msg('Entry type', 'Type d’opération'); // [FR self-authored]
+  static const expense = Msg('Expense', 'Dépense'); // [FR self-authored]
+  static const refund = Msg('Refund', 'Remboursement'); // [FR self-authored]
+  static const income = Msg('Income', 'Revenu'); // [FR self-authored]
+  static const transfer = Msg('Transfer', 'Transfert'); // [FR self-authored]
+  static const title = Msg('Title', 'Titre'); // [FR self-authored]
+  static const entryTitleHint = Msg(
+    'Groceries, pay, transfer…',
+    'Épicerie, paie, transfert…',
+  ); // [FR self-authored]
+  static const amount = Msg('Amount', 'Montant'); // [FR self-authored]
+  static const amountExpressionHint = Msg(
+    '42.50 or 20 + 2.50',
+    '42,50 ou 20 + 2,50',
+  ); // [FR self-authored]
+  static const amountHelpers = Msg('Amount helpers', 'Aides au montant'); // [FR self-authored]
+  static const splitHalf = Msg('Split in 2', 'Diviser en 2'); // [FR self-authored]
+  static const plusTen = Msg('Add 10%', 'Ajouter 10 %'); // [FR self-authored]
+  static const tip15 = Msg('Tip 15%', 'Pourboire 15 %'); // [FR self-authored]
+  static const plusTwenty = Msg('Add 20%', 'Ajouter 20 %'); // [FR self-authored]
+  static const account = Msg('Account', 'Compte'); // [FR self-authored]
+  static const bucket = Msg('Bucket', 'Enveloppe'); // [FR self-authored]
+  static const noBucketsYet = Msg(
+    'No buckets yet. Create one before adding expenses or refunds.',
+    'Aucune enveloppe encore. Créez-en une avant d’ajouter des dépenses ou remboursements.',
+  ); // [FR self-authored]
+  static const transferTo = Msg('Transfer to', 'Transférer vers'); // [FR self-authored]
+  static const mood = Msg(
+    'How did this spend feel?',
+    'Comment cette dépense vous a-t-elle semblé?',
+  ); // [FR self-authored]
+  static const moodPlanned = Msg('Planned', 'Prévue'); // [FR self-authored]
+  static const moodEssential = Msg('Essential', 'Essentielle'); // [FR self-authored]
+  static const moodTreat = Msg('Treat', 'Gâterie'); // [FR self-authored]
+  static const moodImpulse = Msg('Impulse', 'Impulsion'); // [FR self-authored]
+  static const moreDetails = Msg('More details', 'Plus de détails'); // [FR self-authored]
+  static const hideDetails = Msg('Hide details', 'Masquer les détails'); // [FR self-authored]
+  static const date = Msg('Date', 'Date'); // [FR self-authored]
+  static const exactTime = Msg('Exact time', 'Heure exacte'); // [FR self-authored]
+  static const note = Msg('Note', 'Note'); // [FR self-authored]
+  static const preTaxIncome = Msg(
+    'This is pre-tax income',
+    'C’est un revenu avant impôt',
+  ); // [FR self-authored]
+  static const taxDeductible = Msg(
+    'Review this expense for tax',
+    'Examiner cette dépense aux fins d’impôt',
+  ); // [FR self-authored]
+  static const taxCategory = Msg('Tax grouping', 'Groupement fiscal'); // [FR self-authored]
+  static const saveEntry = Msg('Save entry', 'Enregistrer l’opération'); // [FR self-authored]
+  static const invalidEntry = Msg(
+    'Review the entry. An exact positive amount and the needed account or bucket are required.',
+    'Vérifiez l’opération. Un montant positif exact et le compte ou l’enveloppe requis sont nécessaires.',
+  ); // [FR self-authored]
+  static const sameDayNeedsExactTime = Msg(
+    'This account was checked today. Turn on exact time, or choose another date, so Économie knows whether this entry belongs before or after that check.',
+    'Ce compte a été vérifié aujourd’hui. Activez l’heure exacte, ou choisissez une autre date, pour qu’Économie sache si cette opération appartient avant ou après cette vérification.',
+  ); // [FR self-authored]
+  static const entrySaveFailed = Msg(
+    'Économie could not save this entry. Review the account and bucket choices, then try again.',
+    'Économie n’a pas pu enregistrer cette opération. Vérifiez le compte et l’enveloppe, puis réessayez.',
+  ); // [FR self-authored]
+  static const roundingTitle = Msg(
+    'This needs rounding',
+    'Ceci doit être arrondi',
+  ); // [FR self-authored]
+  static const roundingBody = Msg(
+    'The exact result is {exact}, which does not fit Canadian cents. Use {rounded}, rounded half-up?',
+    'Le résultat exact est {exact}, ce qui ne correspond pas aux cents canadiens. Utiliser {rounded}, arrondi au demi cent supérieur?',
+  ); // [FR self-authored]
+  static const useRounded = Msg(
+    'Use rounded amount',
+    'Utiliser le montant arrondi',
+  ); // [FR self-authored]
+  static const deleteEntry = Msg('Delete entry', 'Supprimer l’opération'); // [FR self-authored]
+  static const deleteEntryTitle = Msg(
+    'Delete this entry?',
+    'Supprimer cette opération?',
+  ); // [FR self-authored]
+  static const deleteEntryBody = Msg(
+    'Économie keeps an exact reversal trail instead of silently changing history. The entry disappears from the normal list after you confirm.',
+    'Économie conserve une trace exacte de renversement au lieu de changer l’historique silencieusement. L’opération disparaît de la liste normale après confirmation.',
+  ); // [FR self-authored]
+
+  static const accounts = Msg('Accounts', 'Comptes'); // [FR self-authored]
+  static const addAccount = Msg('Add account', 'Ajouter un compte'); // [FR self-authored]
+  static const editAccount = Msg('Edit account', 'Modifier le compte'); // [FR self-authored]
+  static const archiveAccount = Msg('Archive account', 'Archiver le compte'); // [FR self-authored]
+  static const archiveAccountBody = Msg(
+    'Archived accounts stay in history but are hidden from everyday choices. Archive this account?',
+    'Les comptes archivés restent dans l’historique, mais sont masqués des choix quotidiens. Archiver ce compte?',
+  ); // [FR self-authored]
+  static const restoreAccount = Msg('Restore account', 'Restaurer le compte'); // [FR self-authored]
+  static const accountSaveFailed = Msg(
+    'Économie could not save this account. Review the information and try again.',
+    'Économie n’a pas pu enregistrer ce compte. Vérifiez les renseignements et réessayez.',
+  ); // [FR self-authored]
+  static const balance = Msg('Balance', 'Solde'); // [FR self-authored]
+
+  static const buckets = Msg('Buckets', 'Enveloppes'); // [FR self-authored]
+  static const manageBuckets = Msg('Manage buckets', 'Gérer les enveloppes'); // [FR self-authored]
+  static const addBucket = Msg('Add bucket', 'Ajouter une enveloppe'); // [FR self-authored]
+  static const editBucket = Msg('Edit bucket', 'Modifier l’enveloppe'); // [FR self-authored]
+  static const bucketName = Msg('Bucket name', 'Nom de l’enveloppe'); // [FR self-authored]
+  static const bucketNameHint = Msg('Groceries', 'Épicerie'); // [FR self-authored]
+  static const uncategorized = Msg('Uncategorized', 'Non classé'); // [FR self-authored]
+  static const bucketIcon = Msg('Bucket icon', 'Icône de l’enveloppe'); // [FR self-authored]
+  static const bucketColor = Msg('Bucket colour', 'Couleur de l’enveloppe'); // [FR self-authored]
+  static const archiveBucket = Msg('Archive bucket', 'Archiver l’enveloppe'); // [FR self-authored]
+  static const archiveBucketBody = Msg(
+    'Archived buckets stay in history but are hidden from everyday choices. Archive this bucket?',
+    'Les enveloppes archivées restent dans l’historique, mais sont masquées des choix quotidiens. Archiver cette enveloppe?',
+  ); // [FR self-authored]
+  static const restoreBucket = Msg('Restore bucket', 'Restaurer l’enveloppe'); // [FR self-authored]
+  static const bucketSaveFailed = Msg(
+    'Économie could not save this bucket. Review the information and try again.',
+    'Économie n’a pas pu enregistrer cette enveloppe. Vérifiez les renseignements et réessayez.',
+  ); // [FR self-authored]
+  static const iconCategory = Msg('General', 'Générale'); // [FR self-authored]
+  static const iconHome = Msg('Home', 'Maison'); // [FR self-authored]
+  static const iconGroceries = Msg('Groceries', 'Épicerie'); // [FR self-authored]
+  static const iconSparkles = Msg('Sparkles', 'Étincelles'); // [FR self-authored]
+  static const iconHeart = Msg('Heart', 'Cœur'); // [FR self-authored]
+  static const iconUmbrella = Msg('Buffer', 'Réserve'); // [FR self-authored]
+  static const colorSage = Msg('Sage', 'Sauge'); // [FR self-authored]
+  static const colorHoney = Msg('Honey', 'Miel'); // [FR self-authored]
+  static const colorLavender = Msg('Lavender', 'Lavande'); // [FR self-authored]
+  static const colorTerracotta = Msg('Terracotta', 'Terre cuite'); // [FR self-authored]
+
+  static const recentEntries = Msg('Recent entries', 'Opérations récentes'); // [FR self-authored]
+  static const noTransactionsYet = Msg(
+    'No entries yet',
+    'Aucune opération encore',
+  ); // [FR self-authored]
+  static const noTransactionsBody = Msg(
+    'Add an expense, refund, income or transfer and your exact record starts here.',
+    'Ajoutez une dépense, un remboursement, un revenu ou un transfert et votre registre exact commencera ici.',
+  ); // [FR self-authored]
+  static const entryCorrectionNote = Msg(
+    'Editing applies only the exact balance correction needed. Account, entry type and transfer direction stay fixed; delete and recreate the entry if those need to change.',
+    'La modification applique seulement la correction exacte de solde nécessaire. Le compte, le type d’opération et le sens du transfert ne changent pas; supprimez puis recréez l’opération si ceux-ci doivent changer.',
+  ); // [FR self-authored]
+  static const reconciliationAdjustment = Msg(
+    'Reconciliation correction',
+    'Correction de rapprochement',
+  ); // [FR self-authored]
+
   static const failed = Msg(
     'Something went wrong. Try again.',
     'Un problème est survenu. Réessayez.',

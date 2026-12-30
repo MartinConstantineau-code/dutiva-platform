@@ -517,6 +517,12 @@ pub struct TransactionRow {
     pub recurring_rule_id: Option<String>,
     /// Native recurring-period provenance.
     pub recurring_period_key: Option<String>,
+    /// Whether income is pre-tax review metadata.
+    pub is_pre_tax_income: bool,
+    /// Whether an expense is flagged for tax review.
+    pub is_tax_deductible: bool,
+    /// Optional member-entered tax classification label.
+    pub tax_category: Option<String>,
     /// Creation instant used as a stable paging tie-breaker.
     pub created_at_ms: i64,
 }
@@ -1670,7 +1676,10 @@ fn read_transaction(row: &rusqlite::Row<'_>) -> rusqlite::Result<TransactionRow>
         reconciliation_account_id: row.get(15)?,
         recurring_rule_id: row.get(16)?,
         recurring_period_key: row.get(17)?,
-        created_at_ms: row.get(18)?,
+        is_pre_tax_income: row.get(18)?,
+        is_tax_deductible: row.get(19)?,
+        tax_category: row.get(20)?,
+        created_at_ms: row.get(21)?,
     })
 }
 
@@ -2627,7 +2636,8 @@ impl Store {
                         occurred_at_ms,entry_type,account_id,account_delta_minor,
                         transfer_to_account_id,transfer_to_account_delta_minor,
                         reconciliation_adjustment,reconciliation_account_id,
-                        recurring_rule_id,recurring_period_key,created_at_ms
+                        recurring_rule_id,recurring_period_key,is_pre_tax_income,is_tax_deductible,
+                        tax_category,created_at_ms
                  FROM economie_transactions WHERE id = ?1",
                 [&input.transaction_id],
                 read_transaction,
@@ -2833,7 +2843,8 @@ impl Store {
                     occurred_at_ms,entry_type,account_id,account_delta_minor,
                     transfer_to_account_id,transfer_to_account_delta_minor,
                     reconciliation_adjustment,reconciliation_account_id,
-                    recurring_rule_id,recurring_period_key,created_at_ms
+                    recurring_rule_id,recurring_period_key,is_pre_tax_income,is_tax_deductible,
+                    tax_category,created_at_ms
              FROM economie_transactions
              ORDER BY occurred_on DESC, occurred_at_ms DESC, created_at_ms DESC, id
              LIMIT ?1",
@@ -2911,7 +2922,8 @@ impl Store {
                     occurred_at_ms,entry_type,account_id,account_delta_minor,
                     transfer_to_account_id,transfer_to_account_delta_minor,
                     reconciliation_adjustment,reconciliation_account_id,
-                    recurring_rule_id,recurring_period_key,created_at_ms
+                    recurring_rule_id,recurring_period_key,is_pre_tax_income,is_tax_deductible,
+                    tax_category,created_at_ms
              FROM economie_transactions
              {where_sql}
              ORDER BY occurred_on DESC, COALESCE(occurred_at_ms, -1) DESC, created_at_ms DESC, id DESC
@@ -2969,7 +2981,8 @@ impl Store {
                         occurred_at_ms,entry_type,account_id,account_delta_minor,
                         transfer_to_account_id,transfer_to_account_delta_minor,
                         reconciliation_adjustment,reconciliation_account_id,
-                        recurring_rule_id,recurring_period_key,created_at_ms
+                        recurring_rule_id,recurring_period_key,is_pre_tax_income,is_tax_deductible,
+                        tax_category,created_at_ms
                  FROM economie_transactions WHERE id = ?1",
                 [&input.transaction_id],
                 read_transaction,
@@ -4812,9 +4825,10 @@ mod tests {
         let s = store();
         let account = account(&s, "op-a", 10_000);
         let category = category(&s, "op-c");
-        let transaction = s
-            .economie_create_transaction(transaction_input("op-t", &account, &category, 2_345))
-            .unwrap();
+        let mut create = transaction_input("op-t", &account, &category, 2_345);
+        create.is_tax_deductible = true;
+        create.tax_category = Some("work".to_owned());
+        let transaction = s.economie_create_transaction(create).unwrap();
         let edit = EditTransaction {
             operation_id: "op-edit".to_owned(),
             transaction_id: transaction.clone(),
@@ -4826,8 +4840,8 @@ mod tests {
             occurred_on: "2025-12-29".to_owned(),
             occurred_at_ms: Some(1_767_000_100_000),
             is_pre_tax_income: false,
-            is_tax_deductible: false,
-            tax_category: None,
+            is_tax_deductible: true,
+            tax_category: Some("work".to_owned()),
             now_ms: 1_767_000_200_000,
             timezone: "America/Toronto".to_owned(),
         };
@@ -4846,6 +4860,8 @@ mod tests {
         let stored = s.economie_list_transactions(10).unwrap();
         assert_eq!(stored[0].title, "Corrected groceries");
         assert_eq!(stored[0].amount_minor, 3_000);
+        assert!(stored[0].is_tax_deductible);
+        assert_eq!(stored[0].tax_category.as_deref(), Some("work"));
     }
 
     #[test]

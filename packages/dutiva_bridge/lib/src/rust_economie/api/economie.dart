@@ -60,6 +60,15 @@ abstract class EconomieCore implements RustOpaqueInterface {
 
   Future<void> eraseLocalData();
 
+  /// Evaluates one member-entered amount expression exactly.
+  static Future<AmountEvaluation> evaluateAmountExpression({
+    required String expression,
+    required int minorUnitExponent,
+  }) => RustLibEconomie.instance.api.crateApiEconomieEconomieCoreEvaluateAmountExpression(
+    expression: expression,
+    minorUnitExponent: minorUnitExponent,
+  );
+
   /// Evaluates one exact amount-entry helper.
   static Future<AmountEvaluation> evaluateAmountHelper({
     required String expression,
@@ -1745,6 +1754,9 @@ class TransactionRow {
   final String? reconciliationAccountId;
   final String? recurringRuleId;
   final String? recurringPeriodKey;
+  final bool isPreTaxIncome;
+  final bool isTaxDeductible;
+  final String? taxCategory;
   final int createdAtMs;
 
   const TransactionRow({
@@ -1766,6 +1778,9 @@ class TransactionRow {
     this.reconciliationAccountId,
     this.recurringRuleId,
     this.recurringPeriodKey,
+    required this.isPreTaxIncome,
+    required this.isTaxDeductible,
+    this.taxCategory,
     required this.createdAtMs,
   });
 
@@ -1789,6 +1804,9 @@ class TransactionRow {
       reconciliationAccountId.hashCode ^
       recurringRuleId.hashCode ^
       recurringPeriodKey.hashCode ^
+      isPreTaxIncome.hashCode ^
+      isTaxDeductible.hashCode ^
+      taxCategory.hashCode ^
       createdAtMs.hashCode;
 
   @override
@@ -1814,6 +1832,9 @@ class TransactionRow {
           reconciliationAccountId == other.reconciliationAccountId &&
           recurringRuleId == other.recurringRuleId &&
           recurringPeriodKey == other.recurringPeriodKey &&
+          isPreTaxIncome == other.isPreTaxIncome &&
+          isTaxDeductible == other.isTaxDeductible &&
+          taxCategory == other.taxCategory &&
           createdAtMs == other.createdAtMs;
 }
 
