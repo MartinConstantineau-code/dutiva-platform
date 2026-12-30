@@ -263,7 +263,7 @@ class CiStaticContractsTest(unittest.TestCase):
             self.assertIn(command, job)
         recovery = ci_job(ci, 'gates-browser-recovery')
         self.assertIsNotNone(recovery)
-        self.assertIn('PRODUCT: [careers, hr, invest, library, ops, press, sentinel, wellness]', recovery)
+        self.assertIn('PRODUCT: [careers, economie, hr, invest, library, ops, press, sentinel, wellness]', recovery)
         self.assertIn('- tool/run_scoped.sh browser "$PRODUCT" bash tool/cross_product_browser_recovery_matrix.sh --apps "$PRODUCT"\n', recovery)
         linux = ci_job(ci, 'gates-linux-native')
         self.assertIsNotNone(linux)
@@ -417,12 +417,12 @@ class CiStaticContractsTest(unittest.TestCase):
             gates.index('if ! $quick; then'),
             gates.index('run bash tool/cross_product_browser_recovery_matrix.sh'),
         )
-        self.assertIn('apps=(careers hr invest library ops press sentinel wellness)', script)
+        self.assertIn('apps=(careers economie hr invest library ops press sentinel wellness)', script)
         self.assertIn('for app in "${apps[@]}"; do', script)
         self.assertIn('IFS=, read -ra apps', script)
         self.assertIn('export DUTIVA_BROWSER_PRODUCTS=', script)
         self.assertIn(
-            'ALL_PRODUCTS = ("careers", "hr", "invest", "library", "ops", "press", "sentinel", "wellness")',
+            'ALL_PRODUCTS = ("careers", "economie", "hr", "invest", "library", "ops", "press", "sentinel", "wellness")',
             matrix,
         )
         self.assertIn('os.environ.get("DUTIVA_BROWSER_PRODUCTS", "")', matrix)

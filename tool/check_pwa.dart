@@ -104,6 +104,7 @@ const _apps = {
   'sentinel': 'floor',
   'careers': 'floor',
   'library': 'floor',
+  'economie': 'floor',
 };
 
 /// Apps painted with another file's colours (Press, Ops and Sentinel wear the
@@ -119,7 +120,7 @@ const _tokens = {
 /// Apps that take no carried memory (ADR-0002: Dutiva HR is never a
 /// destination; Press, Ops and Sentinel keep no memory to carry, ADR-0022,
 /// ADR-0023 and ADR-0024; Library keeps files, not memories, ADR-0028).
-const _noCarry = {'hr', 'press', 'ops', 'sentinel', 'careers', 'library'};
+const _noCarry = {'hr', 'press', 'ops', 'sentinel', 'careers', 'library', 'economie'};
 
 /// A product's colours: its own file over the shared base when it names
 /// one (ADR-0017), its own file alone otherwise.

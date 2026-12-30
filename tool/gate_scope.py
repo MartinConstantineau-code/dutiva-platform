@@ -15,10 +15,8 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-PRODUCTS = ("invest", "wellness", "hr", "careers", "press", "ops", "sentinel", "library")
-# Économie is a Rust/Flutter product feature shard before its app shell exists.
-# It is deliberately not a browser, Linux-app or backend product gate yet.
-RUST_PRODUCTS = PRODUCTS + ("economie",)
+PRODUCTS = ("invest", "wellness", "hr", "careers", "press", "ops", "sentinel", "library", "economie")
+RUST_PRODUCTS = PRODUCTS
 ZEROES = "0000000000000000000000000000000000000000"
 
 

@@ -602,7 +602,10 @@ impl Store {
     }
 
     #[cfg(any(
-        all(not(target_arch = "wasm32"), feature = "sync"),
+        all(
+            not(target_arch = "wasm32"),
+            any(feature = "sync", feature = "economie")
+        ),
         feature = "shelf_own"
     ))]
     pub(crate) fn key_copy(&self) -> [u8; 32] {

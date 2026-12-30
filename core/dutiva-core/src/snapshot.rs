@@ -11,6 +11,7 @@
 
 use std::path::Path;
 
+#[cfg(feature = "sync")]
 use crate::api::Core;
 use crate::error::{CoreError, Result};
 use crate::store::Store;
@@ -91,6 +92,7 @@ fn backup_file(conn: &rusqlite::Connection, key: &[u8; 32]) -> Result<Vec<u8>> {
     result
 }
 
+#[cfg(feature = "sync")]
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl Core {
     /// The vault's bytes at rest, for the app to keep (see the module).
@@ -119,7 +121,7 @@ impl Core {
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-fn write_file_once(path: &Path, bytes: &[u8]) -> Result<()> {
+pub(crate) fn write_file_once(path: &Path, bytes: &[u8]) -> Result<()> {
     use std::io::Write;
     if path
         .try_exists()
@@ -251,7 +253,7 @@ pub(crate) fn remove_file(path: &Path) -> Result<()> {
     Ok(())
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "sync"))]
 mod tests {
     use super::*;
 

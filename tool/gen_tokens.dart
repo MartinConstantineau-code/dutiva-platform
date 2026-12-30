@@ -87,6 +87,12 @@ const products = [
     '$_design/native/wellness/swift/WellnessTokens.swift',
   ),
   Product('$_design/tokens/hr.json', 'Hr', 'hr.dart', '$_design/lib/src/hr_tokens.g.dart'),
+  Product(
+    '$_design/tokens/economie.json',
+    'Economie',
+    'economie.dart',
+    '$_design/lib/src/economie_tokens.g.dart',
+  ),
 ];
 
 /// The shared base a product's file may name (ADR-0017).

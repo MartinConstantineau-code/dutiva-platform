@@ -38,7 +38,7 @@ flags=(--target wasm32-unknown-unknown -p dutiva_bridge -Z build-std=std,panic_a
 # builds only (ADR-0031): Invest and Wellness's `--dart-define` preview
 # entry points use it; release builds leave it out.
 case "$app" in
-  invest|wellness|hr|careers|press|ops|sentinel|library)
+  invest|wellness|hr|careers|press|ops|sentinel|library|economie)
     product_features="$app"
     if [[ "$profile" == debug && ( "$app" == invest || "$app" == wellness ) ]]; then
       product_features="$app,preview"

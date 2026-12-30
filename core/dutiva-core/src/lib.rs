@@ -274,7 +274,7 @@ pub(crate) mod shelf_s3;
 pub(crate) mod shelf_seal;
 #[cfg(feature = "shelf")]
 pub mod shelf_transform;
-#[cfg(feature = "sync")]
+#[cfg(any(feature = "sync", feature = "economie"))]
 pub mod snapshot;
 #[cfg(feature = "voice")]
 pub mod speech;

@@ -207,6 +207,29 @@ impl EconomieCore {
         self.store().economie_mark_artifact(input)
     }
 
+    /// The vault's bytes at rest, still encrypted, for browser storage.
+    ///
+    /// # Errors
+    /// As [`Store::at_rest`].
+    pub fn vault_snapshot(&self) -> Result<Vec<u8>> {
+        self.store().at_rest()
+    }
+
+    /// How many changes the vault has taken since it opened.
+    #[must_use]
+    pub fn vault_changes(&self) -> u64 {
+        self.store().conn.total_changes()
+    }
+
+    /// Puts a snapshot back at `db_path` before the vault is opened there.
+    /// Never overwrites a vault already in place.
+    ///
+    /// # Errors
+    /// [`crate::error::CoreError::Store`] when the bytes cannot be written.
+    pub fn restore_vault_snapshot(db_path: &Path, bytes: &[u8]) -> Result<()> {
+        crate::snapshot::write_file_once(db_path, bytes)
+    }
+
     /// Erases every member row in this local vault while preserving its schema.
     /// The platform/member remains responsible for any separately held backup files.
     /// This is irreversible locally and must only be called after explicit member confirmation.

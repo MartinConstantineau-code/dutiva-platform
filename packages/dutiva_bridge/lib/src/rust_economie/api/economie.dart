@@ -102,6 +102,13 @@ abstract class EconomieCore implements RustOpaqueInterface {
 
   Future<void> restoreRecurringRule({required RestoreRecurringRule input});
 
+  /// Puts a vault's saved bytes back before it is opened (the browser).
+  static Future<void> restoreVaultSnapshot({required String dbPath, required List<int> bytes}) =>
+      RustLibEconomie.instance.api.crateApiEconomieEconomieCoreRestoreVaultSnapshot(
+        dbPath: dbPath,
+        bytes: bytes,
+      );
+
   Future<String> setBudgetAllocation({required SetBudgetAllocation input});
 
   Future<void> setRecurringActive({required SetRecurringActive input});
@@ -113,6 +120,12 @@ abstract class EconomieCore implements RustOpaqueInterface {
   Future<TransactionPage> transactionPage({required TransactionPageInput input});
 
   Future<BudgetTransferReport> transferBudgetLimit({required TransferBudgetLimit input});
+
+  /// How many changes the vault has taken since it opened.
+  Future<int> vaultChanges();
+
+  /// The vault's bytes at rest, still encrypted, for the browser to keep.
+  Future<Uint8List> vaultSnapshot();
 }
 
 class Account {

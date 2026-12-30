@@ -1,6 +1,6 @@
 # Core: Dutiva Économie
 
-Économie is Dutiva’s budgeting product. The first slice implements underlying local money-record rules, not an app you can use yet. See [the consolidation guide](Imported-personal-apps.md) and [the first slice plan](../plans/economie-slice-one.md).
+Économie is Dutiva’s budgeting product. The core slices implement underlying local money-record rules, and Wave R1 has begun the real Flutter shell. The shell is connected to the exact ledger but is not yet the complete polished ledger experience. See [the app guide](Economie-App.md), [the consolidation guide](Imported-personal-apps.md), [the first slice plan](../plans/economie-slice-one.md) and [the Wave R1 plan](../plans/economie-wave-r1-shell.md).
 
 ## More technical details
 
@@ -23,9 +23,11 @@ Back to [Core](Core.md) and [Home](Home.md).
 `economie.rs` is Dutiva Économie's accountless local exact-money ledger
 behind Cargo feature `economie`. Batch 1 core domain/store infrastructure and
 the Batch 2 local product facade, encrypted logical backup/restore, exact CSV
-export, paging contract and Flutter Rust Bridge surface are implemented. There
-is still no UI, KindBudget importer, production browser-persistence evidence,
-UniFFI surface, sync, server or assistant surface.
+export, paging contract and Flutter Rust Bridge surface are implemented. Wave R1
+scaffolding now also wires encrypted browser-vault snapshot restoration through
+the facade and bridge, but production browser-persistence evidence is still
+missing. There is still no complete ledger UI, KindBudget importer, UniFFI
+surface, sync, server or assistant surface.
 
 ## Store and schema composition
 
@@ -210,9 +212,10 @@ confirmation; the core never rounds silently.
 `economie_facade.rs` owns `EconomieCore`, the thread-safe object product
 adapters hold. It opens only the accountless scoped encrypted vault and exposes
 Économie's local methods: accounts, categories, budgets, transactions,
-reconciliation, recurring automation, backup/CSV artifacts and local erasure.
-It deliberately exposes no sign-in, synchronization, server verdict or
-assistant method. Writes are serialized through the facade's store mutex.
+reconciliation, recurring automation, backup/CSV artifacts, local erasure and
+encrypted at-rest vault snapshot/change/restore methods used by the browser
+persistence seam. It deliberately exposes no sign-in, synchronization, server
+verdict or assistant method. Writes are serialized through the facade's store mutex.
 
 `packages/dutiva_bridge/rust/src/api/economie.rs` is the Flutter adapter over
 that facade. Its generated product-only glue lives in
@@ -302,8 +305,8 @@ production persistence evidence.
 
 ## Not yet implemented
 
-There is still no Économie UI/app shell, KindBudget importer, UniFFI surface,
-pairing, sync, network or assistant surface. Browser compile/persistence and
+There is still no complete Économie ledger UI, KindBudget importer, UniFFI
+surface, pairing, sync, network or assistant surface. Browser compile/persistence and
 platform key/backup-file erasure are not yet evidenced. Backup cost at the
 16 MiB ceiling still needs device/browser benchmark evidence before any
 responsive-experience claim.

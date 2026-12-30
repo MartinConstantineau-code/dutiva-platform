@@ -88,6 +88,7 @@ Product labels below use official names first and retain earlier engineering nam
 | [Dutiva Gestion (Ops)](Ops-App.md) | The Ops Flutter app (ADR-0053): the five destinations, reach from the membership, the one record form, drafts and invitations handed to the person's mail |
 | [Dutiva Contrôle (Sentinel)](Sentinel-App.md) | The Sentinel Flutter app (ADR-0054): the five destinations, proving ownership, probe policies an admin widens, triage that never resolves |
 | [Dutiva Archive (Library)](Library-App.md) | The Library Flutter app (ADR-0055): a testing build that keeps every file on this device, or a compile-time-configured hosted build with encrypted sign-in/device activation and explicit per-item Dutiva sync; the shelf, collections, search, viewers and players, Recently deleted, where the sealed bytes live |
+| [Dutiva Économie](Economie-App.md) | The Économie Flutter app shell: accountless local-first exact money, the four restored Today/Activity/Goals/Coach destinations, honest previews and the browser-persistence seam |
 | [Dutiva Carrières (Careers)](Careers-App.md) | The Careers Flutter app (ADR-0051): the candidate's board, applications, Claire and profile, the résumé read on the device, the agent set up here and run on the server |
 | [Dutiva Santé (Wellness)](Wellness-App.md) | The Wellness Flutter app: its own account and vault, shell/structure, the preview vault; experience and run detail are split out |
 | [Wear OS](Wear-OS.md) | The native watch client over UniFFI, and the JVM and Swift checks |

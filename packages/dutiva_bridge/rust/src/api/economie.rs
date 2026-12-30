@@ -558,6 +558,21 @@ impl EconomieCore {
         result.map(Self).map_err(Into::into)
     }
 
+    /// Puts a vault's saved bytes back before it is opened (the browser).
+    pub fn restore_vault_snapshot(db_path: String, bytes: Vec<u8>) -> Result<(), Failure> {
+        DutivaEconomieCore::restore_vault_snapshot(Path::new(&db_path), &bytes).map_err(Into::into)
+    }
+
+    /// The vault's bytes at rest, still encrypted, for the browser to keep.
+    pub fn vault_snapshot(&self) -> Result<Vec<u8>, Failure> {
+        Ok(self.0.vault_snapshot()?)
+    }
+
+    /// How many changes the vault has taken since it opened.
+    pub fn vault_changes(&self) -> u64 {
+        self.0.vault_changes()
+    }
+
     /// Parses plain member-entered amount text into exact minor units.
     pub fn parse_amount_minor(text: String, minor_unit_exponent: u32) -> Result<i64, Failure> {
         Ok(DutivaEconomieCore::parse_amount_minor(

@@ -86,7 +86,7 @@ class GateScopeTest(unittest.TestCase):
         for shard in ('shared',) + gate_scope.RUST_PRODUCTS:
             self.assertTrue(gate_scope.affects_rust_product(shard, files)[0], shard)
 
-    def test_rust_product_scope_maps_economie_without_creating_app_gates(self):
+    def test_rust_product_scope_maps_economie_product_inputs(self):
         files = ['packages/dutiva_bridge/rust/src/api/economie.rs']
         self.assertTrue(gate_scope.affects_rust_product('economie', files)[0])
         self.assertFalse(gate_scope.affects_rust_product('invest', files)[0])

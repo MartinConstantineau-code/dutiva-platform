@@ -13,7 +13,7 @@ import plistlib
 import re
 import xml.etree.ElementTree as ET
 
-PRODUCTS = ('invest', 'wellness', 'hr', 'careers', 'press', 'ops', 'sentinel', 'library')
+PRODUCTS = ('invest', 'wellness', 'hr', 'careers', 'press', 'ops', 'sentinel', 'library', 'economie')
 IOS_BUNDLE_IDS = {
     'invest': 'ca.dutiva.dutivaInvest',
     'wellness': 'ca.dutiva.dutivaWellness',
@@ -23,6 +23,7 @@ IOS_BUNDLE_IDS = {
     'ops': 'ca.dutiva.dutivaOps',
     'sentinel': 'ca.dutiva.dutivaSentinel',
     'library': 'ca.dutiva.dutivaLibrary',
+    'economie': 'ca.dutiva.dutivaEconomie',
 }
 ANDROID_NS = '{http://schemas.android.com/apk/res/android}'
 FORBIDDEN_IOS_KEYS = {
@@ -209,7 +210,7 @@ def main() -> int:
     for error in errors:
         print(error)
     if not errors:
-        print('cross-product isolation static contracts passed for 8 products')
+        print('cross-product isolation static contracts passed for 9 products')
     return int(bool(errors))
 
 
