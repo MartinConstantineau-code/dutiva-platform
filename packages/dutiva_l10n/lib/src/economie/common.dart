@@ -840,6 +840,190 @@ abstract final class EconomieCommon {
   static const artifactBackupKind = Msg('backup', 'copie'); // [FR self-authored]
   static const artifactCsvKind = Msg('CSV export', 'export CSV'); // [FR self-authored]
 
+  static const aiInsights = Msg('AI insights', 'Interprétations par IA'); // [FR self-authored]
+  static const aiInsightsBody = Msg(
+    'Optional AI can write a careful interpretation beside the exact activity facts. Économie does not use a Dutiva-hosted AI service, and the AI never changes your ledger.',
+    'Une IA facultative peut rédiger une interprétation prudente à côté des faits exacts. Économie n’utilise pas de service d’IA hébergé par Dutiva, et l’IA ne modifie jamais votre registre.',
+  ); // [FR self-authored]
+  static const aiDeviceUnavailable = Msg(
+    'On-device AI is not available in Wave R1 because the device capability evidence is not ready.',
+    'L’IA sur l’appareil n’est pas disponible dans la vague R1 parce que la preuve de capacité de l’appareil n’est pas prête.',
+  ); // [FR self-authored]
+  static const aiEndpointMode = Msg(
+    'Your own endpoint',
+    'Votre propre point d’accès',
+  ); // [FR self-authored]
+  static const aiEndpointBody = Msg(
+    'Enter an OpenAI-compatible endpoint you choose and control access to that can return structured JSON answers. The address, model and optional key stay encrypted on this device and are never sent to Dutiva.',
+    'Entrez un point d’accès compatible OpenAI que vous choisissez et dont vous contrôlez l’accès, capable de retourner des réponses JSON structurées. L’adresse, le modèle et la clé facultative restent chiffrés sur cet appareil et ne sont jamais envoyés à Dutiva.',
+  ); // [FR self-authored]
+  static const endpointAddress = Msg(
+    'Endpoint address',
+    'Adresse du point d’accès',
+  ); // [FR self-authored]
+  static const endpointModel = Msg('Model name', 'Nom du modèle'); // [FR self-authored]
+  static const endpointKey = Msg(
+    'Endpoint key (optional)',
+    'Clé du point d’accès (facultative)',
+  ); // [FR self-authored]
+  static const endpointKeyHelp = Msg(
+    'Leave the key blank to keep the one already saved for the same endpoint. Changing or clearing the endpoint removes the saved key; changing it also requires consent again.',
+    'Laissez la clé vide pour conserver celle déjà enregistrée pour le même point d’accès. Changer ou effacer le point d’accès supprime la clé enregistrée; le changer exige aussi un nouveau consentement.',
+  ); // [FR self-authored]
+  static const saveEndpoint = Msg(
+    'Save endpoint',
+    'Enregistrer le point d’accès',
+  ); // [FR self-authored]
+  static const clearEndpoint = Msg(
+    'Clear endpoint',
+    'Effacer le point d’accès',
+  ); // [FR self-authored]
+  static const clearEndpointConfirm = Msg(
+    'This removes the endpoint address, model and saved key from this device. Consent is revoked separately if you choose.',
+    'Cela supprime l’adresse, le modèle et la clé enregistrée de cet appareil. Le consentement est retiré séparément si vous le choisissez.',
+  ); // [FR self-authored]
+  static const endpointSaved = Msg(
+    'Endpoint saved on this device.',
+    'Point d’accès enregistré sur cet appareil.',
+  ); // [FR self-authored]
+  static const endpointSaveFailed = Msg(
+    'Économie could not save this endpoint. Check the address and model name.',
+    'Économie n’a pas pu enregistrer ce point d’accès. Vérifiez l’adresse et le nom du modèle.',
+  ); // [FR self-authored]
+  static const endpointCleared = Msg(
+    'Endpoint and saved key cleared from this device.',
+    'Point d’accès et clé enregistrée effacés de cet appareil.',
+  ); // [FR self-authored]
+  static const endpointClearFailed = Msg(
+    'Économie could not clear the endpoint. Try again.',
+    'Économie n’a pas pu effacer le point d’accès. Réessayez.',
+  ); // [FR self-authored]
+  static const endpointPrivateLabel = Msg(
+    'Private or local network',
+    'Réseau privé ou local',
+  ); // [FR self-authored]
+  static const endpointCloudLabel = Msg(
+    'Outside this device',
+    'À l’extérieur de cet appareil',
+  ); // [FR self-authored]
+  static const endpointCredentialSaved = Msg(
+    'A key is saved for this endpoint.',
+    'Une clé est enregistrée pour ce point d’accès.',
+  ); // [FR self-authored]
+  static const endpointNoCredential = Msg(
+    'No key is saved for this endpoint.',
+    'Aucune clé n’est enregistrée pour ce point d’accès.',
+  ); // [FR self-authored]
+  static const consentEndpoint = Msg(
+    'Allow AI interpretations with this endpoint',
+    'Autoriser les interprétations par IA avec ce point d’accès',
+  ); // [FR self-authored]
+  static const revokeAiConsent = Msg(
+    'Withdraw consent',
+    'Retirer le consentement',
+  ); // [FR self-authored]
+  static const aiConsentGiven = Msg(
+    'Consent is on. You can withdraw it at any time.',
+    'Le consentement est actif. Vous pouvez le retirer en tout temps.',
+  ); // [FR self-authored]
+  static const aiConsentOff = Msg(
+    'Consent is off. No AI request is sent.',
+    'Le consentement est désactivé. Aucune demande d’IA n’est envoyée.',
+  ); // [FR self-authored]
+  static const aiConsentFailed = Msg(
+    'Économie could not save the consent choice. Try again.',
+    'Économie n’a pas pu enregistrer le choix de consentement. Réessayez.',
+  ); // [FR self-authored]
+  static const aiDataDisclosureTitle = Msg(
+    'What may be sent',
+    'Ce qui peut être envoyé',
+  ); // [FR self-authored]
+  static const aiDataDisclosureBody = Msg(
+    'When you explicitly ask for an interpretation, the request can include qualitative totals, trends, budget positions, bucket names, and relevant transaction titles, notes, types, feelings and tax-review flags. Exact amount and date fields stay on this device and are shown separately. If the endpoint is outside this device, the included details leave this device and go to {endpoint}.',
+    'Lorsque vous demandez explicitement une interprétation, la demande peut inclure les totaux qualitatifs, tendances, positions budgétaires, noms d’enveloppes et les titres, notes, types, sentiments et indicateurs fiscaux pertinents des opérations. Les champs de montant et de date exacts restent sur cet appareil et sont affichés séparément. Si le point d’accès est à l’extérieur de cet appareil, les détails inclus quittent cet appareil et sont envoyés à {endpoint}.',
+  ); // [FR self-authored]
+  static const aiNoAutomaticUse = Msg(
+    'Nothing is sent automatically. The AI cannot add, change or delete ledger entries.',
+    'Rien n’est envoyé automatiquement. L’IA ne peut pas ajouter, modifier ni supprimer des opérations.',
+  ); // [FR self-authored]
+  static const understandAiConsent = Msg(
+    'I understand and allow it',
+    'Je comprends et je l’autorise',
+  ); // [FR self-authored]
+  static const aiAuditCount = Msg(
+    'Validated interpretations recorded locally: {count}',
+    'Interprétations validées enregistrées localement : {count}',
+  ); // [FR self-authored]
+  static const writeAiInterpretation = Msg(
+    'Write AI interpretation',
+    'Rédiger une interprétation par IA',
+  ); // [FR self-authored]
+  static const aiWorking = Msg(
+    'Writing a careful interpretation…',
+    'Rédaction d’une interprétation prudente…',
+  ); // [FR self-authored]
+  static const aiNeedsSetupTitle = Msg(
+    'AI interpretation is not ready',
+    'L’interprétation par IA n’est pas prête',
+  ); // [FR self-authored]
+  static const aiNeedsSetupBody = Msg(
+    'Configure your own endpoint and consent in Settings. The exact facts above remain available without AI.',
+    'Configurez votre propre point d’accès et le consentement dans Réglages. Les faits exacts ci-dessus restent disponibles sans IA.',
+  ); // [FR self-authored]
+  static const aiNeedsConsentBody = Msg(
+    'Consent is off, so no AI request is sent. The exact facts above remain available.',
+    'Le consentement est désactivé; aucune demande d’IA n’est envoyée. Les faits exacts ci-dessus restent disponibles.',
+  ); // [FR self-authored]
+  static const aiNeedsActivityBody = Msg(
+    'Add at least one income, expense or refund entry before asking for an interpretation. Exact entry facts remain available without AI.',
+    'Ajoutez au moins une entrée de revenu, dépense ou remboursement avant de demander une interprétation. Les faits exacts des entrées restent disponibles sans IA.',
+  ); // [FR self-authored]
+  static const aiProvisionalTitle = Msg(
+    'Provisional, not permission to spend',
+    'Provisoire, pas une permission de dépenser',
+  ); // [FR self-authored]
+  static const aiProvisionalBody = Msg(
+    'This is uncertain because bills, debts, savings goals, tax set-asides, bank truth and reconciliation freshness may be missing. It is not exact safe-to-spend, bank truth, investment advice or a reason for automatic action.',
+    'Ceci est incertain parce que les factures, dettes, objectifs d’épargne, sommes mises de côté pour impôts, la réalité bancaire et la fraîcheur du rapprochement peuvent manquer. Ce n’est ni un montant exact disponible, ni la réalité bancaire, ni un conseil de placement, ni une raison d’action automatique.',
+  ); // [FR self-authored]
+  static const paceProjectionLabel = Msg(
+    'Arithmetic month-end pace',
+    'Rythme arithmétique de fin de mois',
+  ); // [FR self-authored]
+  static const exactFactsBesideAi = Msg(
+    'Exact facts beside this interpretation',
+    'Faits exacts à côté de cette interprétation',
+  ); // [FR self-authored]
+  static const aiEvidenceLabel = Msg('Evidence', 'Preuve'); // [FR self-authored]
+  static const aiModelLabel = Msg(
+    'Model {model} at {endpoint}',
+    'Modèle {model} à {endpoint}',
+  ); // [FR self-authored]
+  static const aiStanceInsufficient = Msg(
+    'Not enough evidence for even a broad money position.',
+    'Pas assez de preuves même pour une position financière générale.',
+  ); // [FR self-authored]
+  static const aiStanceCautious = Msg(
+    'The evidence suggests a cautious money position.',
+    'Les preuves suggèrent une position financière prudente.',
+  ); // [FR self-authored]
+  static const aiStancePressure = Msg(
+    'The evidence suggests spending pressure.',
+    'Les preuves suggèrent une pression de dépenses.',
+  ); // [FR self-authored]
+  static const aiStanceComfortable = Msg(
+    'The evidence suggests relative room, still with important missing information.',
+    'Les preuves suggèrent une marge relative, avec des informations importantes qui peuvent encore manquer.',
+  ); // [FR self-authored]
+  static const aiStaleBody = Msg(
+    'The app refreshed after this interpretation, so the old wording is hidden because it may be out of date. Write a new interpretation when you want one.',
+    'L’application a été actualisée après cette interprétation, donc l’ancien texte est masqué parce qu’il peut être périmé. Rédigez une nouvelle interprétation lorsque vous le souhaitez.',
+  ); // [FR self-authored]
+  static const aiGenerationFailed = Msg(
+    'Économie could not produce a safe AI interpretation. The exact activity facts above are still available.',
+    'Économie n’a pas pu produire une interprétation par IA sûre. Les faits exacts d’activité ci-dessus restent disponibles.',
+  ); // [FR self-authored]
+
   static const failed = Msg(
     'Something went wrong. Try again.',
     'Un problème est survenu. Réessayez.',

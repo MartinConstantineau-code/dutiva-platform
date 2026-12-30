@@ -66,6 +66,11 @@ class FakeCore implements EconomieCorePort {
   final markedArtifacts = <MarkArtifactInput>[];
   final restoredBackups = <RestoreBackupInput>[];
   final heldArtifactReceipts = <ArtifactReceipt>[];
+  var deviceConsent = AiConsentState.notGiven;
+  var ownEndpointConsent = AiConsentState.notGiven;
+  AiEndpointReport? endpoint;
+  AiInsightReport? generatedInsight;
+  var failInsightGeneration = false;
   var eraseCalls = 0;
 
   static const _freshBackupPreview = BackupPreviewReport(
@@ -267,6 +272,64 @@ class FakeCore implements EconomieCorePort {
 
   @override
   Future<ActivityPaceReport> activityPace(ActivityPaceInput input) async => paceReport;
+
+  @override
+  Future<AiSettingsReport> aiSettings() async => AiSettingsReport(
+    deviceConsent: deviceConsent,
+    ownEndpointConsent: ownEndpointConsent,
+    endpoint: endpoint,
+    validatedGenerationCount: generatedInsight == null ? 0 : 1,
+    lastValidatedAtMs: generatedInsight?.generatedAtMs,
+  );
+
+  @override
+  Future<void> aiSetConsent(AiConsentInput input) async {
+    if (input.mode == AiExecutionMode.device) {
+      deviceConsent = input.consented ? AiConsentState.given : AiConsentState.notGiven;
+    } else {
+      ownEndpointConsent = input.consented ? AiConsentState.given : AiConsentState.notGiven;
+    }
+  }
+
+  @override
+  Future<void> aiSetEndpoint(AiEndpointInput input) async {
+    endpoint = AiEndpointReport(
+      url: input.url,
+      host: Uri.parse(input.url).host,
+      model: input.model,
+      credentialState: (input.key ?? '').isEmpty
+          ? AiCredentialState.absent
+          : AiCredentialState.present,
+      network: input.url.contains('localhost') || input.url.contains('127.0.0.1')
+          ? AiEndpointNetwork.private
+          : AiEndpointNetwork.cloud,
+    );
+  }
+
+  @override
+  Future<void> aiClearEndpoint(int nowMs) async {
+    endpoint = null;
+  }
+
+  @override
+  Future<AiInsightReport> aiGenerateInsight(AiInsightInput input) async {
+    if (failInsightGeneration) throw StateError('offline');
+    return generatedInsight ??= AiInsightReport(
+      headline: 'Spending needs a careful look',
+      observations: const [
+        AiInsightObservation(
+          text: 'Recent activity is concentrated in a few places.',
+          evidenceKeys: ['transaction.1'],
+        ),
+      ],
+      affordabilityStance: AiAffordabilityStance.cautious,
+      executionMode: AiExecutionMode.ownEndpoint,
+      model: endpoint?.model ?? 'test-model',
+      endpointHost: endpoint?.host ?? 'localhost',
+      contextHash: 'f' * 64,
+      generatedAtMs: input.nowMs,
+    );
+  }
 
   @override
   Future<String?> deviceTimezone() async => 'America/Toronto';
@@ -1077,6 +1140,7 @@ Future<Workspace> pumpEconomie(
   await tester.pumpWidget(
     EconomieApp(
       boot: workspace,
+      aiSurfaceEnabled: true,
       prefs: Prefs(
         locale: locale,
         setupDone: setupDone,
@@ -1097,6 +1161,17 @@ Future<void> pumpBriefly(WidgetTester tester) async {
     await tester.pump(const Duration(milliseconds: 50));
   }
 }
+
+AiEndpointReport testEndpoint({AiEndpointNetwork network = AiEndpointNetwork.cloud}) =>
+    AiEndpointReport(
+      url: network == AiEndpointNetwork.cloud
+          ? 'https://ai.example.test/v1'
+          : 'http://localhost:11434/v1',
+      host: network == AiEndpointNetwork.cloud ? 'ai.example.test' : 'localhost:11434',
+      model: 'test-model',
+      credentialState: AiCredentialState.present,
+      network: network,
+    );
 
 void main() {
   test('stable setup operation identifiers change only with their payload', () {
@@ -1147,6 +1222,26 @@ void main() {
     expect(find.text('Tracked cash'), findsOneWidget);
     expect(find.text('CA\$1,234.56'), findsWidgets);
     expect(find.textContaining('not live bank truth'), findsOneWidget);
+  });
+
+  testWidgets('deferred AI surface stays hidden by default', (tester) async {
+    final core =
+        FakeCore(accounts: [account()], categories: [category()], transactions: [transaction()])
+          ..endpoint = testEndpoint()
+          ..ownEndpointConsent = AiConsentState.given;
+    final workspace = boot(core);
+    await tester.pumpWidget(
+      EconomieApp(
+        boot: workspace,
+        prefs: Prefs(setupDone: true, access: const AccessSettings({AccessSetting.lowStimulation})),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('nav-1')));
+    await tester.pumpAndSettle();
+    expect(find.text('AI insights'), findsNothing);
+    expect(find.byKey(const ValueKey('generate-ai-insight')), findsNothing);
   });
 
   testWidgets('wide shell uses a rail and keeps honest previews non-functional', (tester) async {
@@ -1964,5 +2059,89 @@ void main() {
     expect(workspace.categories, isEmpty);
     expect(workspace.recentTransactions, isEmpty);
     expect(find.textContaining('Local ledger data was erased'), findsOneWidget);
+  });
+
+  testWidgets('AI endpoint consent requires clear outside-endpoint disclosure', (tester) async {
+    final core = FakeCore();
+    await pumpEconomie(tester, core);
+
+    await tester.tap(find.byKey(const ValueKey('today-settings')));
+    await tester.pumpAndSettle();
+    await scrollPageUntilVisible(tester, find.byKey(const ValueKey('ai-endpoint-url')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('ai-endpoint-url')),
+      'https://ai.example.test',
+    );
+    await tester.enterText(find.byKey(const ValueKey('ai-endpoint-model')), 'test-model');
+    await tester.enterText(find.byKey(const ValueKey('ai-endpoint-key')), 'endpoint-secret');
+    await tester.ensureVisible(find.byKey(const ValueKey('save-ai-endpoint')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('save-ai-endpoint')));
+    await tester.pumpAndSettle();
+
+    expect(core.endpoint?.host, 'ai.example.test');
+    expect(core.endpoint?.credentialState, AiCredentialState.present);
+
+    await tester.ensureVisible(find.byKey(const ValueKey('ai-endpoint-consent')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('ai-endpoint-consent')));
+    await tester.pumpAndSettle();
+    expect(find.text('What may be sent'), findsOneWidget);
+    expect(find.textContaining('the included details leave this device'), findsOneWidget);
+    expect(find.textContaining('ai.example.test'), findsWidgets);
+    await tester.tap(find.byKey(const ValueKey('accept-ai-endpoint-consent')));
+    await tester.pumpAndSettle();
+
+    expect(core.ownEndpointConsent, AiConsentState.given);
+    expect(find.textContaining('Validated interpretations recorded locally: 0'), findsOneWidget);
+  });
+
+  testWidgets('AI interpretation shows evidence and provisional uncertainty', (tester) async {
+    final core =
+        FakeCore(accounts: [account()], categories: [category()], transactions: [transaction()])
+          ..endpoint = testEndpoint()
+          ..ownEndpointConsent = AiConsentState.given;
+    final workspace = await pumpEconomie(tester, core);
+
+    await tester.tap(find.byKey(const ValueKey('nav-1')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Net spending: CA\$12.34'), findsOneWidget);
+    await scrollPageUntilVisible(tester, find.byKey(const ValueKey('generate-ai-insight')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('generate-ai-insight')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Spending needs a careful look'), findsOneWidget);
+    expect(find.text('Exact facts beside this interpretation'), findsOneWidget);
+    expect(find.text('Recent activity is concentrated in a few places.'), findsOneWidget);
+    expect(find.text('transaction.1'), findsOneWidget);
+    expect(find.text('Provisional, not permission to spend'), findsOneWidget);
+    expect(find.textContaining('not exact safe-to-spend'), findsOneWidget);
+
+    await workspace.reload();
+    await tester.pumpAndSettle();
+    expect(find.text('Spending needs a careful look'), findsNothing);
+    expect(find.textContaining('may be out of date'), findsOneWidget);
+  });
+
+  testWidgets('AI failure leaves deterministic facts as the visible fallback', (tester) async {
+    final core =
+        FakeCore(accounts: [account()], categories: [category()], transactions: [transaction()])
+          ..endpoint = testEndpoint()
+          ..ownEndpointConsent = AiConsentState.given
+          ..failInsightGeneration = true;
+    await pumpEconomie(tester, core);
+
+    await tester.tap(find.byKey(const ValueKey('nav-1')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Net spending: CA\$12.34'), findsOneWidget);
+    expect(find.text('Entries: 1'), findsOneWidget);
+    await scrollPageUntilVisible(tester, find.byKey(const ValueKey('generate-ai-insight')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('generate-ai-insight')));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('could not produce a safe AI interpretation'), findsOneWidget);
   });
 }

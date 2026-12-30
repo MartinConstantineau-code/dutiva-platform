@@ -1517,6 +1517,7 @@ mod tests {
         AccountType, Cadence, DeleteTransaction, EntryType, MoodTag, NewAccount, NewCategory,
         NewRecurringRule, NewTransaction, ProcessDueRecurring, SetBudgetAllocation,
     };
+    use crate::economie_ai::{AiConsentInput, AiEndpointInput, AiExecutionMode};
 
     fn store() -> Store {
         Store::open_economie_in_memory(&[9_u8; 32]).unwrap()
@@ -2131,6 +2132,45 @@ mod tests {
             })
             .unwrap_err();
         assert!(error.to_string().contains("bad_export_period"), "{error}");
+    }
+
+    #[test]
+    fn ai_settings_credentials_and_audits_stay_out_of_backups() {
+        let (source, _, _, _) = populated();
+        source
+            .economie_ai_set_endpoint(AiEndpointInput {
+                url: "http://localhost:11434".into(),
+                model: "local-model".into(),
+                key: Some("endpoint-secret".into()),
+                now_ms: 1_766_500_000_000,
+            })
+            .unwrap();
+        source
+            .economie_ai_set_consent(AiConsentInput {
+                mode: AiExecutionMode::OwnEndpoint,
+                consented: true,
+                now_ms: 1_766_500_000_000,
+            })
+            .unwrap();
+        let backup = source
+            .economie_export_backup("correct horse é", 1_766_500_100_000)
+            .unwrap();
+        let plaintext = decrypt_backup("correct horse é", &backup.bytes).unwrap();
+        let payload = parse_backup_payload(&plaintext).unwrap();
+        let table_names: Vec<&str> = payload["tables"]
+            .as_object()
+            .unwrap()
+            .keys()
+            .map(String::as_str)
+            .collect();
+        assert!(
+            !table_names
+                .iter()
+                .any(|name| name.starts_with("economie_ai_"))
+        );
+        let serialized = String::from_utf8(plaintext).unwrap();
+        assert!(!serialized.contains("endpoint-secret"));
+        assert!(!serialized.contains("local-model"));
     }
 
     #[test]

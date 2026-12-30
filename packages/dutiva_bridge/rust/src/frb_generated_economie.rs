@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -2133304953;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 955394863;
 
 // Section: executor
 
@@ -330,6 +330,268 @@ fn wire__crate__api__economie__EconomieCore_activity_summary_impl(
                         &*api_that_guard,
                         api_input,
                     )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__economie__EconomieCore_ai_clear_endpoint_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "EconomieCore_ai_clear_endpoint",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<EconomieCore>,
+            >>::sse_decode(&mut deserializer);
+            let api_now_ms = <i64>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::economie::EconomieCore::ai_clear_endpoint(
+                        &*api_that_guard,
+                        api_now_ms,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__economie__EconomieCore_ai_generate_insight_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "EconomieCore_ai_generate_insight",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<EconomieCore>,
+            >>::sse_decode(&mut deserializer);
+            let api_input = <crate::api::economie::AiInsightInput>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::economie::EconomieCore::ai_generate_insight(
+                        &*api_that_guard,
+                        api_input,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__economie__EconomieCore_ai_set_consent_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "EconomieCore_ai_set_consent",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<EconomieCore>,
+            >>::sse_decode(&mut deserializer);
+            let api_input = <crate::api::economie::AiConsentInput>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::economie::EconomieCore::ai_set_consent(
+                        &*api_that_guard,
+                        api_input,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__economie__EconomieCore_ai_set_endpoint_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "EconomieCore_ai_set_endpoint",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<EconomieCore>,
+            >>::sse_decode(&mut deserializer);
+            let api_input = <crate::api::economie::AiEndpointInput>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::economie::EconomieCore::ai_set_endpoint(
+                        &*api_that_guard,
+                        api_input,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__economie__EconomieCore_ai_settings_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "EconomieCore_ai_settings",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<EconomieCore>,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok =
+                        crate::api::economie::EconomieCore::ai_settings(&*api_that_guard)?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -2999,6 +3261,58 @@ const _: fn() = || {
         let _: i64 = ActivityTotalSummary.transaction_count;
     }
     {
+        let AiConsentInput = None::<crate::api::economie::AiConsentInput>.unwrap();
+        let _: crate::api::economie::AiExecutionMode = AiConsentInput.mode;
+        let _: bool = AiConsentInput.consented;
+        let _: i64 = AiConsentInput.now_ms;
+    }
+    {
+        let AiEndpointInput = None::<crate::api::economie::AiEndpointInput>.unwrap();
+        let _: String = AiEndpointInput.url;
+        let _: String = AiEndpointInput.model;
+        let _: Option<String> = AiEndpointInput.key;
+        let _: i64 = AiEndpointInput.now_ms;
+    }
+    {
+        let AiEndpointReport = None::<crate::api::economie::AiEndpointReport>.unwrap();
+        let _: String = AiEndpointReport.url;
+        let _: String = AiEndpointReport.host;
+        let _: String = AiEndpointReport.model;
+        let _: crate::api::economie::AiCredentialState = AiEndpointReport.credential_state;
+        let _: crate::api::economie::AiEndpointNetwork = AiEndpointReport.network;
+    }
+    {
+        let AiInsightInput = None::<crate::api::economie::AiInsightInput>.unwrap();
+        let _: String = AiInsightInput.operation_id;
+        let _: i64 = AiInsightInput.now_ms;
+        let _: String = AiInsightInput.timezone;
+        let _: String = AiInsightInput.language;
+    }
+    {
+        let AiInsightObservation = None::<crate::api::economie::AiInsightObservation>.unwrap();
+        let _: String = AiInsightObservation.text;
+        let _: Vec<String> = AiInsightObservation.evidence_keys;
+    }
+    {
+        let AiInsightReport = None::<crate::api::economie::AiInsightReport>.unwrap();
+        let _: String = AiInsightReport.headline;
+        let _: Vec<crate::api::economie::AiInsightObservation> = AiInsightReport.observations;
+        let _: crate::api::economie::AiAffordabilityStance = AiInsightReport.affordability_stance;
+        let _: crate::api::economie::AiExecutionMode = AiInsightReport.execution_mode;
+        let _: String = AiInsightReport.model;
+        let _: String = AiInsightReport.endpoint_host;
+        let _: String = AiInsightReport.context_hash;
+        let _: i64 = AiInsightReport.generated_at_ms;
+    }
+    {
+        let AiSettingsReport = None::<crate::api::economie::AiSettingsReport>.unwrap();
+        let _: crate::api::economie::AiConsentState = AiSettingsReport.device_consent;
+        let _: crate::api::economie::AiConsentState = AiSettingsReport.own_endpoint_consent;
+        let _: Option<crate::api::economie::AiEndpointReport> = AiSettingsReport.endpoint;
+        let _: i64 = AiSettingsReport.validated_generation_count;
+        let _: Option<i64> = AiSettingsReport.last_validated_at_ms;
+    }
+    {
         let AmountEvaluation = None::<crate::api::economie::AmountEvaluation>.unwrap();
         let _: bool = AmountEvaluation.exact;
         let _: Option<i64> = AmountEvaluation.exact_minor;
@@ -3709,6 +4023,193 @@ impl SseDecode for crate::api::economie::ActivityTotalSummary {
     }
 }
 
+impl SseDecode for crate::api::economie::AiAffordabilityStance {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::economie::AiAffordabilityStance::InsufficientEvidence,
+            1 => crate::api::economie::AiAffordabilityStance::Cautious,
+            2 => crate::api::economie::AiAffordabilityStance::Pressure,
+            3 => crate::api::economie::AiAffordabilityStance::Comfortable,
+            _ => unreachable!("Invalid variant for AiAffordabilityStance: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::api::economie::AiConsentInput {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_mode = <crate::api::economie::AiExecutionMode>::sse_decode(deserializer);
+        let mut var_consented = <bool>::sse_decode(deserializer);
+        let mut var_nowMs = <i64>::sse_decode(deserializer);
+        return crate::api::economie::AiConsentInput {
+            mode: var_mode,
+            consented: var_consented,
+            now_ms: var_nowMs,
+        };
+    }
+}
+
+impl SseDecode for crate::api::economie::AiConsentState {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::economie::AiConsentState::NotGiven,
+            1 => crate::api::economie::AiConsentState::Given,
+            _ => unreachable!("Invalid variant for AiConsentState: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::api::economie::AiCredentialState {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::economie::AiCredentialState::Absent,
+            1 => crate::api::economie::AiCredentialState::Present,
+            _ => unreachable!("Invalid variant for AiCredentialState: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::api::economie::AiEndpointInput {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_url = <String>::sse_decode(deserializer);
+        let mut var_model = <String>::sse_decode(deserializer);
+        let mut var_key = <Option<String>>::sse_decode(deserializer);
+        let mut var_nowMs = <i64>::sse_decode(deserializer);
+        return crate::api::economie::AiEndpointInput {
+            url: var_url,
+            model: var_model,
+            key: var_key,
+            now_ms: var_nowMs,
+        };
+    }
+}
+
+impl SseDecode for crate::api::economie::AiEndpointNetwork {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::economie::AiEndpointNetwork::Private,
+            1 => crate::api::economie::AiEndpointNetwork::Cloud,
+            _ => unreachable!("Invalid variant for AiEndpointNetwork: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::api::economie::AiEndpointReport {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_url = <String>::sse_decode(deserializer);
+        let mut var_host = <String>::sse_decode(deserializer);
+        let mut var_model = <String>::sse_decode(deserializer);
+        let mut var_credentialState =
+            <crate::api::economie::AiCredentialState>::sse_decode(deserializer);
+        let mut var_network = <crate::api::economie::AiEndpointNetwork>::sse_decode(deserializer);
+        return crate::api::economie::AiEndpointReport {
+            url: var_url,
+            host: var_host,
+            model: var_model,
+            credential_state: var_credentialState,
+            network: var_network,
+        };
+    }
+}
+
+impl SseDecode for crate::api::economie::AiExecutionMode {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::economie::AiExecutionMode::Device,
+            1 => crate::api::economie::AiExecutionMode::OwnEndpoint,
+            _ => unreachable!("Invalid variant for AiExecutionMode: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::api::economie::AiInsightInput {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_operationId = <String>::sse_decode(deserializer);
+        let mut var_nowMs = <i64>::sse_decode(deserializer);
+        let mut var_timezone = <String>::sse_decode(deserializer);
+        let mut var_language = <String>::sse_decode(deserializer);
+        return crate::api::economie::AiInsightInput {
+            operation_id: var_operationId,
+            now_ms: var_nowMs,
+            timezone: var_timezone,
+            language: var_language,
+        };
+    }
+}
+
+impl SseDecode for crate::api::economie::AiInsightObservation {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_text = <String>::sse_decode(deserializer);
+        let mut var_evidenceKeys = <Vec<String>>::sse_decode(deserializer);
+        return crate::api::economie::AiInsightObservation {
+            text: var_text,
+            evidence_keys: var_evidenceKeys,
+        };
+    }
+}
+
+impl SseDecode for crate::api::economie::AiInsightReport {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_headline = <String>::sse_decode(deserializer);
+        let mut var_observations =
+            <Vec<crate::api::economie::AiInsightObservation>>::sse_decode(deserializer);
+        let mut var_affordabilityStance =
+            <crate::api::economie::AiAffordabilityStance>::sse_decode(deserializer);
+        let mut var_executionMode =
+            <crate::api::economie::AiExecutionMode>::sse_decode(deserializer);
+        let mut var_model = <String>::sse_decode(deserializer);
+        let mut var_endpointHost = <String>::sse_decode(deserializer);
+        let mut var_contextHash = <String>::sse_decode(deserializer);
+        let mut var_generatedAtMs = <i64>::sse_decode(deserializer);
+        return crate::api::economie::AiInsightReport {
+            headline: var_headline,
+            observations: var_observations,
+            affordability_stance: var_affordabilityStance,
+            execution_mode: var_executionMode,
+            model: var_model,
+            endpoint_host: var_endpointHost,
+            context_hash: var_contextHash,
+            generated_at_ms: var_generatedAtMs,
+        };
+    }
+}
+
+impl SseDecode for crate::api::economie::AiSettingsReport {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_deviceConsent =
+            <crate::api::economie::AiConsentState>::sse_decode(deserializer);
+        let mut var_ownEndpointConsent =
+            <crate::api::economie::AiConsentState>::sse_decode(deserializer);
+        let mut var_endpoint =
+            <Option<crate::api::economie::AiEndpointReport>>::sse_decode(deserializer);
+        let mut var_validatedGenerationCount = <i64>::sse_decode(deserializer);
+        let mut var_lastValidatedAtMs = <Option<i64>>::sse_decode(deserializer);
+        return crate::api::economie::AiSettingsReport {
+            device_consent: var_deviceConsent,
+            own_endpoint_consent: var_ownEndpointConsent,
+            endpoint: var_endpoint,
+            validated_generation_count: var_validatedGenerationCount,
+            last_validated_at_ms: var_lastValidatedAtMs,
+        };
+    }
+}
+
 impl SseDecode for crate::api::economie::AmountEvaluation {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -4309,6 +4810,20 @@ impl SseDecode for Vec<crate::api::economie::ActivityMoodSummary> {
     }
 }
 
+impl SseDecode for Vec<crate::api::economie::AiInsightObservation> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::economie::AiInsightObservation>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<crate::api::economie::ArchivedAccountBalance> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -4634,6 +5149,19 @@ impl SseDecode for Option<String> {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
             return Some(<String>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::api::economie::AiEndpointReport> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::economie::AiEndpointReport>::sse_decode(
+                deserializer,
+            ));
         } else {
             return None;
         }
@@ -5131,302 +5659,332 @@ fn pde_ffi_dispatcher_primary_impl(
             rust_vec_len,
             data_len,
         ),
-        6 => wire__crate__api__economie__EconomieCore_archive_account_impl(
+        6 => wire__crate__api__economie__EconomieCore_ai_clear_endpoint_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        7 => wire__crate__api__economie__EconomieCore_archive_category_impl(
+        7 => wire__crate__api__economie__EconomieCore_ai_generate_insight_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        8 => wire__crate__api__economie__EconomieCore_archive_recurring_rule_impl(
+        8 => wire__crate__api__economie__EconomieCore_ai_set_consent_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        9 => wire__crate__api__economie__EconomieCore_artifact_receipts_impl(
+        9 => wire__crate__api__economie__EconomieCore_ai_set_endpoint_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        10 => wire__crate__api__economie__EconomieCore_budget_month_impl(
+        10 => wire__crate__api__economie__EconomieCore_ai_settings_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        11 => wire__crate__api__economie__EconomieCore_categories_impl(
+        11 => wire__crate__api__economie__EconomieCore_archive_account_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        12 => wire__crate__api__economie__EconomieCore_categories_visible_impl(
+        12 => wire__crate__api__economie__EconomieCore_archive_category_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        13 => wire__crate__api__economie__EconomieCore_civil_date_impl(
+        13 => wire__crate__api__economie__EconomieCore_archive_recurring_rule_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        14 => wire__crate__api__economie__EconomieCore_create_account_impl(
+        14 => wire__crate__api__economie__EconomieCore_artifact_receipts_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        15 => wire__crate__api__economie__EconomieCore_create_category_impl(
+        15 => wire__crate__api__economie__EconomieCore_budget_month_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        16 => wire__crate__api__economie__EconomieCore_create_recurring_rule_impl(
+        16 => wire__crate__api__economie__EconomieCore_categories_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        17 => wire__crate__api__economie__EconomieCore_create_transaction_impl(
+        17 => wire__crate__api__economie__EconomieCore_categories_visible_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        18 => wire__crate__api__economie__EconomieCore_delete_transaction_impl(
+        18 => wire__crate__api__economie__EconomieCore_civil_date_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        19 => wire__crate__api__economie__EconomieCore_device_timezone_impl(
+        19 => wire__crate__api__economie__EconomieCore_create_account_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        20 => wire__crate__api__economie__EconomieCore_edit_account_impl(
+        20 => wire__crate__api__economie__EconomieCore_create_category_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        21 => wire__crate__api__economie__EconomieCore_edit_category_impl(
+        21 => wire__crate__api__economie__EconomieCore_create_recurring_rule_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        22 => wire__crate__api__economie__EconomieCore_edit_recurring_rule_impl(
+        22 => wire__crate__api__economie__EconomieCore_create_transaction_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        23 => wire__crate__api__economie__EconomieCore_edit_transaction_impl(
+        23 => wire__crate__api__economie__EconomieCore_delete_transaction_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        24 => wire__crate__api__economie__EconomieCore_erase_local_data_impl(
+        24 => wire__crate__api__economie__EconomieCore_device_timezone_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        25 => wire__crate__api__economie__EconomieCore_evaluate_amount_expression_impl(
+        25 => wire__crate__api__economie__EconomieCore_edit_account_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        26 => wire__crate__api__economie__EconomieCore_evaluate_amount_helper_impl(
+        26 => wire__crate__api__economie__EconomieCore_edit_category_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        27 => wire__crate__api__economie__EconomieCore_export_backup_impl(
+        27 => wire__crate__api__economie__EconomieCore_edit_recurring_rule_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        28 => wire__crate__api__economie__EconomieCore_export_csv_impl(
+        28 => wire__crate__api__economie__EconomieCore_edit_transaction_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        29 => wire__crate__api__economie__EconomieCore_log_recurring_occurrence_impl(
+        29 => wire__crate__api__economie__EconomieCore_erase_local_data_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        30 => wire__crate__api__economie__EconomieCore_mark_artifact_impl(
+        30 => wire__crate__api__economie__EconomieCore_evaluate_amount_expression_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        31 => wire__crate__api__economie__EconomieCore_next_monthly_due_on_impl(
+        31 => wire__crate__api__economie__EconomieCore_evaluate_amount_helper_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        32 => wire__crate__api__economie__EconomieCore_open_impl(port, ptr, rust_vec_len, data_len),
-        33 => wire__crate__api__economie__EconomieCore_parse_amount_minor_impl(
+        32 => wire__crate__api__economie__EconomieCore_export_backup_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        34 => wire__crate__api__economie__EconomieCore_parse_nonnegative_amount_minor_impl(
+        33 => wire__crate__api__economie__EconomieCore_export_csv_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        35 => wire__crate__api__economie__EconomieCore_parse_signed_amount_minor_impl(
+        34 => wire__crate__api__economie__EconomieCore_log_recurring_occurrence_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        36 => wire__crate__api__economie__EconomieCore_preview_backup_impl(
+        35 => wire__crate__api__economie__EconomieCore_mark_artifact_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        37 => wire__crate__api__economie__EconomieCore_process_due_recurring_impl(
+        36 => wire__crate__api__economie__EconomieCore_next_monthly_due_on_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        38 => wire__crate__api__economie__EconomieCore_recent_transactions_impl(
+        37 => wire__crate__api__economie__EconomieCore_open_impl(port, ptr, rust_vec_len, data_len),
+        38 => wire__crate__api__economie__EconomieCore_parse_amount_minor_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        39 => wire__crate__api__economie__EconomieCore_reconcile_account_impl(
+        39 => wire__crate__api__economie__EconomieCore_parse_nonnegative_amount_minor_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        40 => wire__crate__api__economie__EconomieCore_reconciliations_impl(
+        40 => wire__crate__api__economie__EconomieCore_parse_signed_amount_minor_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        41 => wire__crate__api__economie__EconomieCore_recurring_review_items_impl(
+        41 => wire__crate__api__economie__EconomieCore_preview_backup_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        42 => wire__crate__api__economie__EconomieCore_recurring_rules_impl(
+        42 => wire__crate__api__economie__EconomieCore_process_due_recurring_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        43 => wire__crate__api__economie__EconomieCore_recurring_rules_visible_impl(
+        43 => wire__crate__api__economie__EconomieCore_recent_transactions_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        44 => wire__crate__api__economie__EconomieCore_restore_account_impl(
+        44 => wire__crate__api__economie__EconomieCore_reconcile_account_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        45 => wire__crate__api__economie__EconomieCore_restore_backup_impl(
+        45 => wire__crate__api__economie__EconomieCore_reconciliations_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        46 => wire__crate__api__economie__EconomieCore_restore_category_impl(
+        46 => wire__crate__api__economie__EconomieCore_recurring_review_items_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        47 => wire__crate__api__economie__EconomieCore_restore_recurring_rule_impl(
+        47 => wire__crate__api__economie__EconomieCore_recurring_rules_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        48 => wire__crate__api__economie__EconomieCore_restore_vault_snapshot_impl(
+        48 => wire__crate__api__economie__EconomieCore_recurring_rules_visible_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        49 => wire__crate__api__economie__EconomieCore_set_budget_allocation_impl(
+        49 => wire__crate__api__economie__EconomieCore_restore_account_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        50 => wire__crate__api__economie__EconomieCore_set_recurring_active_impl(
+        50 => wire__crate__api__economie__EconomieCore_restore_backup_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        51 => wire__crate__api__economie__EconomieCore_set_recurring_automation_impl(
+        51 => wire__crate__api__economie__EconomieCore_restore_category_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        52 => wire__crate__api__economie__EconomieCore_skip_recurring_occurrence_impl(
+        52 => wire__crate__api__economie__EconomieCore_restore_recurring_rule_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        53 => wire__crate__api__economie__EconomieCore_transaction_page_impl(
+        53 => wire__crate__api__economie__EconomieCore_restore_vault_snapshot_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        54 => wire__crate__api__economie__EconomieCore_transfer_budget_limit_impl(
+        54 => wire__crate__api__economie__EconomieCore_set_budget_allocation_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        55 => wire__crate__api__economie__EconomieCore_vault_changes_impl(
+        55 => wire__crate__api__economie__EconomieCore_set_recurring_active_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        56 => wire__crate__api__economie__EconomieCore_vault_snapshot_impl(
+        56 => wire__crate__api__economie__EconomieCore_set_recurring_automation_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        57 => wire__crate__api__economie__EconomieCore_skip_recurring_occurrence_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        58 => wire__crate__api__economie__EconomieCore_transaction_page_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        59 => wire__crate__api__economie__EconomieCore_transfer_budget_limit_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        60 => wire__crate__api__economie__EconomieCore_vault_changes_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        61 => wire__crate__api__economie__EconomieCore_vault_snapshot_impl(
             port,
             ptr,
             rust_vec_len,
@@ -5823,6 +6381,280 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::economie::Activity
     for crate::api::economie::ActivityTotalSummary
 {
     fn into_into_dart(self) -> FrbWrapper<crate::api::economie::ActivityTotalSummary> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::economie::AiAffordabilityStance> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self.0 {
+            crate::api::economie::AiAffordabilityStance::InsufficientEvidence => 0.into_dart(),
+            crate::api::economie::AiAffordabilityStance::Cautious => 1.into_dart(),
+            crate::api::economie::AiAffordabilityStance::Pressure => 2.into_dart(),
+            crate::api::economie::AiAffordabilityStance::Comfortable => 3.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::economie::AiAffordabilityStance>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::economie::AiAffordabilityStance>>
+    for crate::api::economie::AiAffordabilityStance
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::economie::AiAffordabilityStance> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::economie::AiConsentInput> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.mode.into_into_dart().into_dart(),
+            self.0.consented.into_into_dart().into_dart(),
+            self.0.now_ms.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::economie::AiConsentInput>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::economie::AiConsentInput>>
+    for crate::api::economie::AiConsentInput
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::economie::AiConsentInput> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::economie::AiConsentState> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self.0 {
+            crate::api::economie::AiConsentState::NotGiven => 0.into_dart(),
+            crate::api::economie::AiConsentState::Given => 1.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::economie::AiConsentState>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::economie::AiConsentState>>
+    for crate::api::economie::AiConsentState
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::economie::AiConsentState> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::economie::AiCredentialState> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self.0 {
+            crate::api::economie::AiCredentialState::Absent => 0.into_dart(),
+            crate::api::economie::AiCredentialState::Present => 1.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::economie::AiCredentialState>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::economie::AiCredentialState>>
+    for crate::api::economie::AiCredentialState
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::economie::AiCredentialState> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::economie::AiEndpointInput> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.url.into_into_dart().into_dart(),
+            self.0.model.into_into_dart().into_dart(),
+            self.0.key.into_into_dart().into_dart(),
+            self.0.now_ms.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::economie::AiEndpointInput>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::economie::AiEndpointInput>>
+    for crate::api::economie::AiEndpointInput
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::economie::AiEndpointInput> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::economie::AiEndpointNetwork> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self.0 {
+            crate::api::economie::AiEndpointNetwork::Private => 0.into_dart(),
+            crate::api::economie::AiEndpointNetwork::Cloud => 1.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::economie::AiEndpointNetwork>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::economie::AiEndpointNetwork>>
+    for crate::api::economie::AiEndpointNetwork
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::economie::AiEndpointNetwork> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::economie::AiEndpointReport> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.url.into_into_dart().into_dart(),
+            self.0.host.into_into_dart().into_dart(),
+            self.0.model.into_into_dart().into_dart(),
+            self.0.credential_state.into_into_dart().into_dart(),
+            self.0.network.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::economie::AiEndpointReport>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::economie::AiEndpointReport>>
+    for crate::api::economie::AiEndpointReport
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::economie::AiEndpointReport> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::economie::AiExecutionMode> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self.0 {
+            crate::api::economie::AiExecutionMode::Device => 0.into_dart(),
+            crate::api::economie::AiExecutionMode::OwnEndpoint => 1.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::economie::AiExecutionMode>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::economie::AiExecutionMode>>
+    for crate::api::economie::AiExecutionMode
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::economie::AiExecutionMode> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::economie::AiInsightInput> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.operation_id.into_into_dart().into_dart(),
+            self.0.now_ms.into_into_dart().into_dart(),
+            self.0.timezone.into_into_dart().into_dart(),
+            self.0.language.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::economie::AiInsightInput>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::economie::AiInsightInput>>
+    for crate::api::economie::AiInsightInput
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::economie::AiInsightInput> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::economie::AiInsightObservation> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.text.into_into_dart().into_dart(),
+            self.0.evidence_keys.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::economie::AiInsightObservation>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::economie::AiInsightObservation>>
+    for crate::api::economie::AiInsightObservation
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::economie::AiInsightObservation> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::economie::AiInsightReport> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.headline.into_into_dart().into_dart(),
+            self.0.observations.into_into_dart().into_dart(),
+            self.0.affordability_stance.into_into_dart().into_dart(),
+            self.0.execution_mode.into_into_dart().into_dart(),
+            self.0.model.into_into_dart().into_dart(),
+            self.0.endpoint_host.into_into_dart().into_dart(),
+            self.0.context_hash.into_into_dart().into_dart(),
+            self.0.generated_at_ms.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::economie::AiInsightReport>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::economie::AiInsightReport>>
+    for crate::api::economie::AiInsightReport
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::economie::AiInsightReport> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::economie::AiSettingsReport> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.device_consent.into_into_dart().into_dart(),
+            self.0.own_endpoint_consent.into_into_dart().into_dart(),
+            self.0.endpoint.into_into_dart().into_dart(),
+            self.0
+                .validated_generation_count
+                .into_into_dart()
+                .into_dart(),
+            self.0.last_validated_at_ms.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::economie::AiSettingsReport>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::economie::AiSettingsReport>>
+    for crate::api::economie::AiSettingsReport
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::economie::AiSettingsReport> {
         self.into()
     }
 }
@@ -7350,6 +8182,167 @@ impl SseEncode for crate::api::economie::ActivityTotalSummary {
     }
 }
 
+impl SseEncode for crate::api::economie::AiAffordabilityStance {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::economie::AiAffordabilityStance::InsufficientEvidence => 0,
+                crate::api::economie::AiAffordabilityStance::Cautious => 1,
+                crate::api::economie::AiAffordabilityStance::Pressure => 2,
+                crate::api::economie::AiAffordabilityStance::Comfortable => 3,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::api::economie::AiConsentInput {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::api::economie::AiExecutionMode>::sse_encode(self.mode, serializer);
+        <bool>::sse_encode(self.consented, serializer);
+        <i64>::sse_encode(self.now_ms, serializer);
+    }
+}
+
+impl SseEncode for crate::api::economie::AiConsentState {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::economie::AiConsentState::NotGiven => 0,
+                crate::api::economie::AiConsentState::Given => 1,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::api::economie::AiCredentialState {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::economie::AiCredentialState::Absent => 0,
+                crate::api::economie::AiCredentialState::Present => 1,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::api::economie::AiEndpointInput {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.url, serializer);
+        <String>::sse_encode(self.model, serializer);
+        <Option<String>>::sse_encode(self.key, serializer);
+        <i64>::sse_encode(self.now_ms, serializer);
+    }
+}
+
+impl SseEncode for crate::api::economie::AiEndpointNetwork {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::economie::AiEndpointNetwork::Private => 0,
+                crate::api::economie::AiEndpointNetwork::Cloud => 1,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::api::economie::AiEndpointReport {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.url, serializer);
+        <String>::sse_encode(self.host, serializer);
+        <String>::sse_encode(self.model, serializer);
+        <crate::api::economie::AiCredentialState>::sse_encode(self.credential_state, serializer);
+        <crate::api::economie::AiEndpointNetwork>::sse_encode(self.network, serializer);
+    }
+}
+
+impl SseEncode for crate::api::economie::AiExecutionMode {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::economie::AiExecutionMode::Device => 0,
+                crate::api::economie::AiExecutionMode::OwnEndpoint => 1,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::api::economie::AiInsightInput {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.operation_id, serializer);
+        <i64>::sse_encode(self.now_ms, serializer);
+        <String>::sse_encode(self.timezone, serializer);
+        <String>::sse_encode(self.language, serializer);
+    }
+}
+
+impl SseEncode for crate::api::economie::AiInsightObservation {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.text, serializer);
+        <Vec<String>>::sse_encode(self.evidence_keys, serializer);
+    }
+}
+
+impl SseEncode for crate::api::economie::AiInsightReport {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.headline, serializer);
+        <Vec<crate::api::economie::AiInsightObservation>>::sse_encode(
+            self.observations,
+            serializer,
+        );
+        <crate::api::economie::AiAffordabilityStance>::sse_encode(
+            self.affordability_stance,
+            serializer,
+        );
+        <crate::api::economie::AiExecutionMode>::sse_encode(self.execution_mode, serializer);
+        <String>::sse_encode(self.model, serializer);
+        <String>::sse_encode(self.endpoint_host, serializer);
+        <String>::sse_encode(self.context_hash, serializer);
+        <i64>::sse_encode(self.generated_at_ms, serializer);
+    }
+}
+
+impl SseEncode for crate::api::economie::AiSettingsReport {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::api::economie::AiConsentState>::sse_encode(self.device_consent, serializer);
+        <crate::api::economie::AiConsentState>::sse_encode(self.own_endpoint_consent, serializer);
+        <Option<crate::api::economie::AiEndpointReport>>::sse_encode(self.endpoint, serializer);
+        <i64>::sse_encode(self.validated_generation_count, serializer);
+        <Option<i64>>::sse_encode(self.last_validated_at_ms, serializer);
+    }
+}
+
 impl SseEncode for crate::api::economie::AmountEvaluation {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -7808,6 +8801,16 @@ impl SseEncode for Vec<crate::api::economie::ActivityMoodSummary> {
     }
 }
 
+impl SseEncode for Vec<crate::api::economie::AiInsightObservation> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::economie::AiInsightObservation>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Vec<crate::api::economie::ArchivedAccountBalance> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -8035,6 +9038,16 @@ impl SseEncode for Option<String> {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
             <String>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::api::economie::AiEndpointReport> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::economie::AiEndpointReport>::sse_encode(value, serializer);
         }
     }
 }

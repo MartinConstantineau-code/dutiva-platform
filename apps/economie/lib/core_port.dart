@@ -14,6 +14,11 @@ abstract interface class EconomieCorePort {
   Future<TransactionPage> transactionPage(TransactionPageInput input);
   Future<ActivitySummaryReport> activitySummary(ActivitySummaryInput input);
   Future<ActivityPaceReport> activityPace(ActivityPaceInput input);
+  Future<AiSettingsReport> aiSettings();
+  Future<void> aiSetConsent(AiConsentInput input);
+  Future<void> aiSetEndpoint(AiEndpointInput input);
+  Future<void> aiClearEndpoint(int nowMs);
+  Future<AiInsightReport> aiGenerateInsight(AiInsightInput input);
   Future<String?> deviceTimezone();
   Future<String> civilDate(int nowMs, String timezone);
   Future<String> nextMonthlyDueOn(int nowMs, String timezone, int anchorDay);
@@ -99,6 +104,22 @@ class RustEconomieCore implements EconomieCorePort {
   @override
   Future<ActivityPaceReport> activityPace(ActivityPaceInput input) =>
       core.activityPace(input: input);
+
+  @override
+  Future<AiSettingsReport> aiSettings() => core.aiSettings();
+
+  @override
+  Future<void> aiSetConsent(AiConsentInput input) => core.aiSetConsent(input: input);
+
+  @override
+  Future<void> aiSetEndpoint(AiEndpointInput input) => core.aiSetEndpoint(input: input);
+
+  @override
+  Future<void> aiClearEndpoint(int nowMs) => core.aiClearEndpoint(nowMs: nowMs);
+
+  @override
+  Future<AiInsightReport> aiGenerateInsight(AiInsightInput input) =>
+      core.aiGenerateInsight(input: input);
 
   @override
   Future<String?> deviceTimezone() => EconomieCore.deviceTimezone();

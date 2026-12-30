@@ -27,7 +27,9 @@ export, paging contract and Flutter Rust Bridge surface are implemented. Wave R1
 scaffolding now also wires encrypted browser-vault snapshot restoration through
 the facade and bridge, but production browser-persistence evidence is still
 missing. There is still no complete ledger UI, KindBudget importer, UniFFI
-surface, sync, server or assistant surface.
+surface or sync. There is no Dutiva server, shared-assistant surface or hosted
+AI dependency; the Wave R1 product-owned bounded member-endpoint AI insight
+surface is documented below.
 
 ## Store and schema composition
 
@@ -181,6 +183,108 @@ truth, advice, affordability or permission to spend. Bucket pace uses
 expense/refund rows; mood pace is expense-only for the same reason as mood
 summaries.
 
+## Bounded AI insight surface
+
+`economie_ai.rs` implements the optional Wave R1 AI interpretation contract.
+It is not the shared Dutiva assistant and it is not Dutiva-hosted AI. The
+executable Wave R1 mode is a member-owned OpenAI-compatible endpoint. An
+on-device mode is represented in consent state so future consent cannot be
+silently carried across modes, but no on-device generation path is exposed
+because device capability evidence does not yet exist.
+
+Generation is explicit and local-first. Settings schema migration 3 stores
+revocable per-mode consent timestamps, normalized endpoint URL/model and an
+optional endpoint key inside the encrypted Économie vault. The key is
+endpoint-bound: changing the normalized endpoint clears it and resets
+member-owned-endpoint consent so the disclosure is accepted again for the new
+destination. Settings and AI audit rows are intentionally absent from the
+logical backup table set, so
+endpoint credentials, consent choices and audit metadata are device-local and
+never exported or synchronized by the backup/restore path. Erasing the scoped
+vault removes them with the rest of Économie's local rows.
+
+When the member explicitly requests an insight, the core assembles a bounded
+context packet rather than letting the client or model query the vault. The
+packet contains deterministic summary/pace-derived facts, including an explicit
+previous-period comparison fact, up to five bucket and budget positions with explicit
+within/at/over-limit positions, arithmetic projection positions/summaries, ordered
+visible bucket/mood lists, up to four mood groups and at most 40 recent
+CAD expense, refund and income rows relevant to current spending
+interpretation. Structured exact amount, date and count fields are deliberately
+omitted before the packet leaves the core: rows can include title, note, type, mood and
+tax-review flag, while facts carry qualitative value states, entry-volume
+labels, ordered-label relations and explicit budget/projection positions. Account
+names and credentials are not included. The packet always names the
+important missing inputs — bills, debts, savings goals, tax set-asides, bank
+connection and reconciliation freshness — and carries the boundary that the
+result is provisional budgeting interpretation only. Titles, notes and bucket
+labels are scanned by the deterministic crisis safety backstop before network
+use. A positive signal refuses generation as `ai_safety_blocked` and records
+only bounded audit metadata.
+
+The product facade prepares the bounded context and reserves a pending audit row
+inside the store, performs the network wait outside the store mutex, then
+validates output and finalizes that audit row inside the store. Completion
+re-checks the same consent timestamp and endpoint/model snapshot, so revoking
+consent or changing the endpoint during the network wait rejects the result.
+The endpoint call is a non-streaming OpenAI-compatible chat completion with a
+90-second transport timeout, zero-temperature sampling, a 400-completion-token request
+cap, a strict JSON-schema structured-output request, a 64 KiB system-plus-user
+prompt cap and a 256 KiB response-body cap. Endpoints that cannot accept that
+standard structured-output request fail closed rather than receiving a weaker
+hidden mode. HTTPS is required outside localhost and
+private-network ranges through the shared member-endpoint rules; loopback and
+RFC-1918 endpoints may use HTTP for genuinely member-controlled local inference.
+The model receives a strict output contract, but the core does not trust the
+prompt as enforcement.
+
+Returned text must be one JSON object with only `headline`, `observations` and
+`affordability_stance`. At most two observations are accepted. Every observation
+needs a primary `claim_type` and one to three evidence keys that already exist
+in the bounded context packet; the claim type must match at least one cited evidence family, so a budget claim
+needs budget evidence, a pace/projection claim needs pace/projection evidence,
+and transaction, mood, cash, entry-volume or data-limitation claims need their
+corresponding evidence. Headlines and observations are length-capped. Numeric claims are rejected outright: digits, number words,
+currency symbols/names and percent forms fail closed because exact deterministic
+facts are rendered beside the interpretation rather than repeated by the model.
+Text is also rejected for certainty, affordability or safe-to-spend permission
+claims, direct action instructions, investment or securities recommendations
+and unexpected top-level/action-like fields. Valid output can choose only
+`insufficient_evidence`, `cautious` or `pressure`; Wave R1 rejects
+`comfortable` because important inputs are always missing. The stance is
+interpretation, never exact safe-to-spend. Invalid, ungrounded, oversized or
+unsafe output is rejected and the deterministic Activity facts remain the
+fallback. The model cannot write ledger rows, budgets, memories or recurring
+rules.
+
+Audit rows record operation id, mode, language, model, endpoint host, context
+SHA-256, byte counts, transaction count, outcome, stable error code and time.
+They never store endpoint credentials, prompts, context plaintext or model
+output. Generation operation ids are single-use evidence identifiers: a seen
+operation id is refused before any network use, so retrying cannot silently
+send the same context again or create a duplicate audit row.
+
+The implementation mechanics are evidence-complete, but local reference
+model evaluation did not pass the ADR-0047 model-benefit gate: output was
+invalid, timed out or remained semantically unreliable after deterministic
+validation. The model-backed surface is therefore not evidence-approved for
+enablement. The Flutter surface is hidden by default behind the evaluation-only
+`ECONOMIE_AI_SURFACE` compile-time switch; deterministic Activity facts remain
+the approved Wave R1 interpretation surface unless stronger endpoint evidence
+is reviewed and accepted. See [Validation 0269](../validation/0269-economie-wave-r1-ai.md).
+
+`src/fixtures/economie_ai_golden.json` is the committed EN/FR golden
+structured-output contract. Its tests prove accepted grounded examples and
+reject invented/scaled numeric claims, uncited evidence, single-transaction
+overgeneralization, spending permission,
+direct action instructions, investment recommendations, unexpected action
+fields and missing evidence. `examples/economie_ai_eval.rs` is the reproducible
+deterministic-versus-model harness: it seeds fixed exact facts in an encrypted
+in-memory vault, runs EN/FR generation through a caller-supplied member-owned
+endpoint and emits deterministic facts beside only validator-accepted reports
+for dated quality review. The golden fixture and harness are contract/reproducibility
+evidence, not proof that every member-chosen endpoint model is good enough.
+
 ## Recurring automation
 
 Recurring rules support weekly, biweekly, semimonthly and monthly cadences.
@@ -245,8 +349,10 @@ reconciliation, recurring automation, backup/CSV artifacts, local erasure,
 device IANA timezone lookup, member-local civil-date/initial monthly-due
 helpers, exact signed/non-negative/positive member amount parsing, exact amount
 expression/helper evaluation and encrypted at-rest vault snapshot/change/restore
-methods used by the browser persistence seam. It deliberately exposes no sign-in, synchronization, server
-verdict or assistant method. Writes are serialized through the facade's store mutex.
+methods used by the browser persistence seam, plus the bounded product-owned
+AI insight methods above. It deliberately exposes no sign-in, synchronization,
+server verdict or shared-assistant method. Writes are serialized through the
+facade's store mutex.
 
 `packages/dutiva_bridge/rust/src/api/economie.rs` is the Flutter adapter over
 that facade. Its generated product-only glue lives in
@@ -330,14 +436,20 @@ checksum refusal, namespace-scoped wipe behavior, exact amount expressions,
 keyset paging, bounded reference lists, archive visibility/disclosure, independent backup cryptographic
 vectors, wrong-passphrase/tamper/truncation/oversize refusal, backup preview
 and round-trip restore, conflict rollback, different-vault confirmation,
-target-tombstone refusal, artifact lifecycle idempotency and exact bilingual
-CSV output. This is local Rust evidence only, not device, browser, importer or
-production persistence evidence.
+target-tombstone refusal, artifact lifecycle idempotency, exact bilingual
+CSV output, AI endpoint binding/consent requirements, backup exclusion of endpoint credentials/settings,
+structured-output validation, committed EN/FR golden output-contract cases, crisis blocking and
+localhost endpoint generation. This is local Rust evidence only, not physical
+device, production hosting, importer or broad endpoint-model quality evidence.
 
 ## Not yet implemented
 
-There is still no complete Économie ledger UI, KindBudget importer, UniFFI
-surface, pairing, sync, network or assistant surface. Browser compile/persistence and
-platform key/backup-file erasure are not yet evidenced. Backup cost at the
-16 MiB ceiling still needs device/browser benchmark evidence before any
-responsive-experience claim.
+There is still no KindBudget importer, UniFFI surface, pairing, sync, Dutiva
+server dependency or shared-assistant surface. Browser compile/persistence,
+local data-control drills and the bounded own-endpoint AI insight surface have
+local evidence, but physical-device browser persistence, public hosting and
+platform key/backup-file erasure still need final device evidence. Backup cost
+at the 16 MiB ceiling still needs device/browser benchmark evidence before any
+responsive-experience claim. Real endpoint/model output quality also remains
+separate evidence; the committed golden fixture proves deterministic output
+enforcement, not model quality.

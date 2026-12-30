@@ -133,7 +133,13 @@ class Prefs extends ChangeNotifier {
 }
 
 class EconomieApp extends StatefulWidget {
-  const EconomieApp({super.key, required this.boot, required this.prefs, this.places});
+  const EconomieApp({
+    super.key,
+    required this.boot,
+    required this.prefs,
+    this.places,
+    this.aiSurfaceEnabled = const bool.fromEnvironment('ECONOMIE_AI_SURFACE'),
+  });
 
   /// The workspace once the private vault is open.
   final Future<Workspace> boot;
@@ -142,6 +148,10 @@ class EconomieApp extends StatefulWidget {
   /// Where the person is, in the browser's address bar and tab title; a test
   /// may hand in its own.
   final Places? places;
+
+  /// Whether the deferred model-backed insight surface is exposed. It stays
+  /// off unless stronger endpoint evidence enables it deliberately.
+  final bool aiSurfaceEnabled;
 
   @override
   State<EconomieApp> createState() => _EconomieAppState();
@@ -236,7 +246,12 @@ class _EconomieAppState extends State<EconomieApp> {
       if (workspace.accounts.isEmpty && !prefs.setupDone) {
         return SetupScreen(prefs: prefs, workspace: workspace);
       }
-      return Shell(places: _places, prefs: prefs, workspace: workspace);
+      return Shell(
+        places: _places,
+        prefs: prefs,
+        workspace: workspace,
+        aiSurfaceEnabled: widget.aiSurfaceEnabled,
+      );
     },
   );
 }

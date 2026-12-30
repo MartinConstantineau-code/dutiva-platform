@@ -16,10 +16,16 @@ import 'ui.dart';
 import 'workspace.dart';
 
 class TodayScreen extends StatelessWidget {
-  const TodayScreen({super.key, required this.workspace, required this.prefs});
+  const TodayScreen({
+    super.key,
+    required this.workspace,
+    required this.prefs,
+    required this.aiSurfaceEnabled,
+  });
 
   final Workspace workspace;
   final Prefs prefs;
+  final bool aiSurfaceEnabled;
 
   @override
   Widget build(BuildContext context) => EconomiePage(
@@ -32,7 +38,11 @@ class TodayScreen extends StatelessWidget {
           context,
           path: '/settings',
           label: PlaceLabel((context) => context.t(EconomieCommon.settings)),
-          builder: (_) => SettingsScreen(prefs: prefs, workspace: workspace),
+          builder: (_) => SettingsScreen(
+            prefs: prefs,
+            workspace: workspace,
+            aiSurfaceEnabled: aiSurfaceEnabled,
+          ),
         ),
         icon: const Icon(LucideIcons.settings),
       ),

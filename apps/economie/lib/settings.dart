@@ -1,6 +1,5 @@
-// Quiet settings and data entry. Wave R1 scaffolding already makes the
-// device choices real; backup, restore, export and erase controls join in
-// the history/data slice, plainly marked until then.
+// Quiet settings and data entry. Device choices, member-owned AI controls,
+// backup, restore, export and erase controls stay explicit and local.
 
 import 'package:dutiva_access/dutiva_access.dart';
 import 'package:dutiva_design/economie.dart';
@@ -9,15 +8,22 @@ import 'package:dutiva_l10n/economie.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
+import 'ai_settings.dart';
 import 'data_controls.dart';
 import 'ui.dart';
 import 'workspace.dart';
 
 class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({super.key, required this.prefs, required this.workspace});
+  const SettingsScreen({
+    super.key,
+    required this.prefs,
+    required this.workspace,
+    required this.aiSurfaceEnabled,
+  });
 
   final Prefs prefs;
   final Workspace workspace;
+  final bool aiSurfaceEnabled;
 
   @override
   Widget build(BuildContext context) => EconomiePage(
@@ -80,6 +86,10 @@ class SettingsScreen extends StatelessWidget {
           },
         ),
       ),
+      if (aiSurfaceEnabled) ...[
+        const SizedBox(height: Space.lg),
+        AiSettingsPanel(workspace: workspace),
+      ],
       const SizedBox(height: Space.lg),
       DataControlsPanel(workspace: workspace, prefs: prefs),
     ],

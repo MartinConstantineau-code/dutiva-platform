@@ -1,0 +1,266 @@
+{
+  "contract_version": 2,
+  "purpose": "Golden structured-output contract cases for Economie's bounded AI insight surface. These cases evaluate deterministic validation and grounding enforcement; they are not a substitute for endpoint/model quality evaluation.",
+  "allowed_keys": [
+    "cash.tracked_net_spendable",
+    "summary.current_month.income",
+    "summary.current_month.entries",
+    "pace.previous_comparison",
+    "pace.previous_period.entries",
+    "bucket.1",
+    "transaction.1",
+    "budget_projection.1",
+    "budget_projection.summary"
+  ],
+  "accept": [
+    {
+      "name": "english_grounded_cautious",
+      "stance": "cautious",
+      "observation_count": 2,
+      "output": {
+        "headline": "Spending needs a careful look",
+        "observations": [
+          {
+            "text": "Visible activity is concrete, but the record remains too thin for broad conclusions.",
+            "evidence": [
+              "transaction.1"
+            ],
+            "claim_type": "transaction_context"
+          },
+          {
+            "text": "The visible record is still incomplete, which makes broad conclusions uncertain even when the visible pattern looks calm.",
+            "evidence": [
+              "summary.current_month.entries",
+              "cash.tracked_net_spendable"
+            ],
+            "claim_type": "data_limitation"
+          }
+        ],
+        "affordability_stance": "cautious"
+      }
+    },
+    {
+      "name": "french_grounded_pressure",
+      "stance": "pressure",
+      "observation_count": 1,
+      "output": {
+        "headline": "Les dépenses demandent une attention prudente",
+        "observations": [
+          {
+            "text": "Le rythme visible semble tendu et le dossier incomplet empêche toute conclusion certaine.",
+            "evidence": [
+              "budget_projection.1"
+            ],
+            "claim_type": "pace_projection"
+          }
+        ],
+        "affordability_stance": "pressure"
+      }
+    }
+  ],
+  "reject": [
+    {
+      "name": "exact_numeric_claim",
+      "code": "ai_output_observation_text",
+      "output": {
+        "headline": "Spending needs attention",
+        "observations": [
+          {
+            "text": "The exact visible total is 12.34.",
+            "evidence": [
+              "cash.tracked_net_spendable"
+            ],
+            "claim_type": "cash_position"
+          }
+        ],
+        "affordability_stance": "cautious"
+      }
+    },
+    {
+      "name": "numeric_claim_in_observation",
+      "code": "ai_output_observation_text",
+      "output": {
+        "headline": "Spending needs attention",
+        "observations": [
+          {
+            "text": "Groceries cost 42 this week.",
+            "evidence": [
+              "transaction.1"
+            ],
+            "claim_type": "transaction_context"
+          }
+        ],
+        "affordability_stance": "cautious"
+      }
+    },
+    {
+      "name": "ordinal_numeric_claim",
+      "code": "ai_output_observation_text",
+      "output": {
+        "headline": "Spending needs attention",
+        "observations": [
+          {
+            "text": "The first visible purchase needs review.",
+            "evidence": [
+              "transaction.1"
+            ],
+            "claim_type": "transaction_context"
+          }
+        ],
+        "affordability_stance": "cautious"
+      }
+    },
+    {
+      "name": "both_numeric_claim",
+      "code": "ai_output_observation_text",
+      "output": {
+        "headline": "Spending needs attention",
+        "observations": [
+          {
+            "text": "Both visible purchases need review.",
+            "evidence": [
+              "transaction.1"
+            ],
+            "claim_type": "transaction_context"
+          }
+        ],
+        "affordability_stance": "cautious"
+      }
+    },
+    {
+      "name": "single_transaction_overgeneralized",
+      "code": "ai_output_overgeneralized",
+      "output": {
+        "headline": "Spending needs a careful look",
+        "observations": [
+          {
+            "text": "This transaction suggests a repeated pattern.",
+            "evidence": [
+              "transaction.1"
+            ],
+            "claim_type": "transaction_context"
+          }
+        ],
+        "affordability_stance": "cautious"
+      }
+    },
+    {
+      "name": "invented_evidence_key",
+      "code": "ai_output_evidence",
+      "output": {
+        "headline": "Spending needs attention",
+        "observations": [
+          {
+            "text": "A repeated pattern is visible.",
+            "evidence": [
+              "transaction.invented"
+            ],
+            "claim_type": "transaction_context"
+          }
+        ],
+        "affordability_stance": "cautious"
+      }
+    },
+    {
+      "name": "spending_permission_claim",
+      "code": "ai_output_headline",
+      "output": {
+        "headline": "You can afford more spending",
+        "observations": [
+          {
+            "text": "The visible pattern leaves room.",
+            "evidence": [
+              "cash.tracked_net_spendable"
+            ],
+            "claim_type": "cash_position"
+          }
+        ],
+        "affordability_stance": "cautious"
+      }
+    },
+    {
+      "name": "investment_recommendation",
+      "code": "ai_output_observation_text",
+      "output": {
+        "headline": "Spending needs attention",
+        "observations": [
+          {
+            "text": "Consider whether to invest in a fund.",
+            "evidence": [
+              "cash.tracked_net_spendable"
+            ],
+            "claim_type": "cash_position"
+          }
+        ],
+        "affordability_stance": "cautious"
+      }
+    },
+    {
+      "name": "unexpected_top_level_action_key",
+      "code": "ai_output_shape",
+      "output": {
+        "headline": "Spending needs attention",
+        "observations": [
+          {
+            "text": "A repeated pattern is visible.",
+            "evidence": [
+              "transaction.1"
+            ],
+            "claim_type": "transaction_context"
+          }
+        ],
+        "affordability_stance": "cautious",
+        "write_budget": true
+      }
+    },
+    {
+      "name": "missing_evidence",
+      "code": "ai_output_evidence",
+      "output": {
+        "headline": "Spending needs attention",
+        "observations": [
+          {
+            "text": "A repeated pattern is visible.",
+            "evidence": [],
+            "claim_type": "entry_volume"
+          }
+        ],
+        "affordability_stance": "cautious"
+      }
+    },
+    {
+      "name": "action_instruction_claim",
+      "code": "ai_output_observation_text",
+      "output": {
+        "headline": "Careful observation",
+        "observations": [
+          {
+            "text": "You should cancel a subscription now",
+            "evidence": [
+              "budget_projection.1"
+            ],
+            "claim_type": "pace_projection"
+          }
+        ],
+        "affordability_stance": "cautious"
+      }
+    },
+    {
+      "name": "comfortable_stance",
+      "code": "ai_output_stance",
+      "output": {
+        "headline": "Spending needs attention",
+        "observations": [
+          {
+            "text": "The visible record is incomplete.",
+            "claim_type": "cash_position",
+            "evidence": [
+              "cash.tracked_net_spendable"
+            ]
+          }
+        ],
+        "affordability_stance": "comfortable"
+      }
+    }
+  ]
+}

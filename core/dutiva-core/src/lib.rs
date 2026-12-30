@@ -29,7 +29,8 @@ mod error;
     feature = "sentinel_workspace",
     feature = "careers_core",
     feature = "shelf_own",
-    feature = "shelf"
+    feature = "shelf",
+    feature = "economie"
 ))]
 pub(crate) mod host;
 #[cfg(feature = "lipsync")]
@@ -61,6 +62,8 @@ pub mod days;
 pub mod economie;
 #[cfg(feature = "economie")]
 pub mod economie_activity;
+#[cfg(feature = "economie")]
+pub mod economie_ai;
 #[cfg(feature = "economie")]
 pub mod economie_backup;
 #[cfg(feature = "economie")]
@@ -165,7 +168,7 @@ pub mod hr_settings;
 pub mod hr_sign;
 #[cfg(feature = "hr_workspace")]
 pub mod hr_work;
-#[cfg(feature = "sync")]
+#[cfg(any(feature = "sync", feature = "economie"))]
 mod http;
 #[cfg(feature = "shelf")]
 pub mod portable;
@@ -192,7 +195,8 @@ pub mod mira;
     feature = "press_workspace",
     feature = "ops_workspace",
     feature = "sentinel_workspace",
-    feature = "careers_core"
+    feature = "careers_core",
+    feature = "economie"
 ))]
 pub(crate) mod model_api;
 #[cfg(all(feature = "community", feature = "journal"))]
