@@ -20,8 +20,13 @@ pub use dutiva_core::economie::{
     NewCategory, NewRecurringRule, NewTransaction, ProcessDueRecurring, ReconcileAccount,
     ReconciliationRow, RecurringAutomationReport, RecurringReviewItem, RecurringRuleRow,
     RestoreAccount, RestoreCategory, RestoreRecurringRule, SetBudgetAllocation, SetRecurringActive,
-    SetRecurringAutomation, SkipRecurringOccurrence, TransactionPage, TransactionPageInput,
-    TransactionRow, TransferBudgetLimit,
+    SetRecurringAutomation, SkipRecurringOccurrence, TaxReviewFilter, TransactionPage,
+    TransactionPageInput, TransactionRow, TransferBudgetLimit,
+};
+pub use dutiva_core::economie_activity::{
+    ActivityBucketPace, ActivityBucketSummary, ActivityMonthSummary, ActivityMoodPace,
+    ActivityMoodSummary, ActivityPaceInput, ActivityPaceMeasure, ActivityPaceReport,
+    ActivitySummaryInput, ActivitySummaryReport, ActivityTotalSummary,
 };
 pub use dutiva_core::economie_backup::{
     ArtifactOutcome, ArtifactReceipt, BackupPreviewReport, BackupRestoreReport,
@@ -74,6 +79,12 @@ pub enum _ArtifactOutcome {
     Shared,
     Discarded,
     SaveFailed,
+}
+
+#[frb(mirror(TaxReviewFilter))]
+pub enum _TaxReviewFilter {
+    Flagged,
+    Unflagged,
 }
 
 #[frb(mirror(BackupVaultRelation))]
@@ -294,6 +305,110 @@ pub struct _TransactionPageInput {
     pub account_id: Option<String>,
     pub category_id: Option<String>,
     pub entry_type: Option<EntryType>,
+    pub mood_tag: Option<String>,
+    pub tax_review: Option<TaxReviewFilter>,
+    pub search_text: Option<String>,
+}
+
+#[frb(mirror(ActivitySummaryInput))]
+pub struct _ActivitySummaryInput {
+    pub start_on: Option<String>,
+    pub end_on: Option<String>,
+    pub currency: String,
+}
+
+#[frb(mirror(ActivityTotalSummary))]
+pub struct _ActivityTotalSummary {
+    pub expense_minor: i64,
+    pub refund_minor: i64,
+    pub net_expense_minor: i64,
+    pub income_minor: i64,
+    pub transaction_count: i64,
+}
+
+#[frb(mirror(ActivityBucketSummary))]
+pub struct _ActivityBucketSummary {
+    pub category_id: Option<String>,
+    pub expense_minor: i64,
+    pub refund_minor: i64,
+    pub net_expense_minor: i64,
+    pub transaction_count: i64,
+}
+
+#[frb(mirror(ActivityMoodSummary))]
+pub struct _ActivityMoodSummary {
+    pub mood_tag: Option<String>,
+    pub expense_minor: i64,
+    pub transaction_count: i64,
+}
+
+#[frb(mirror(ActivityMonthSummary))]
+pub struct _ActivityMonthSummary {
+    pub month: String,
+    pub expense_minor: i64,
+    pub refund_minor: i64,
+    pub net_expense_minor: i64,
+    pub income_minor: i64,
+    pub transaction_count: i64,
+}
+
+#[frb(mirror(ActivitySummaryReport))]
+pub struct _ActivitySummaryReport {
+    pub start_on: Option<String>,
+    pub end_on: Option<String>,
+    pub currency: String,
+    pub total: ActivityTotalSummary,
+    pub buckets: Vec<ActivityBucketSummary>,
+    pub moods: Vec<ActivityMoodSummary>,
+    pub months: Vec<ActivityMonthSummary>,
+}
+
+#[frb(mirror(ActivityPaceInput))]
+pub struct _ActivityPaceInput {
+    pub now_ms: i64,
+    pub timezone: String,
+    pub currency: String,
+}
+
+#[frb(mirror(ActivityPaceMeasure))]
+pub struct _ActivityPaceMeasure {
+    pub current_expense_minor: i64,
+    pub current_refund_minor: i64,
+    pub current_net_expense_minor: i64,
+    pub current_transaction_count: i64,
+    pub previous_expense_minor: i64,
+    pub previous_refund_minor: i64,
+    pub previous_net_expense_minor: i64,
+    pub previous_transaction_count: i64,
+    pub net_change_minor: i64,
+    pub projected_month_net_expense_minor: i64,
+}
+
+#[frb(mirror(ActivityBucketPace))]
+pub struct _ActivityBucketPace {
+    pub category_id: Option<String>,
+    pub measure: ActivityPaceMeasure,
+}
+
+#[frb(mirror(ActivityMoodPace))]
+pub struct _ActivityMoodPace {
+    pub mood_tag: Option<String>,
+    pub measure: ActivityPaceMeasure,
+}
+
+#[frb(mirror(ActivityPaceReport))]
+pub struct _ActivityPaceReport {
+    pub month: String,
+    pub current_start_on: String,
+    pub current_end_on: String,
+    pub previous_start_on: String,
+    pub previous_end_on: String,
+    pub elapsed_days: i64,
+    pub days_in_month: i64,
+    pub currency: String,
+    pub total: ActivityPaceMeasure,
+    pub buckets: Vec<ActivityBucketPace>,
+    pub moods: Vec<ActivityMoodPace>,
 }
 
 #[frb(mirror(TransactionPage))]
@@ -741,6 +856,15 @@ impl EconomieCore {
         input: TransactionPageInput,
     ) -> Result<TransactionPage, Failure> {
         Ok(self.0.transaction_page(input)?)
+    }
+    pub fn activity_summary(
+        &self,
+        input: ActivitySummaryInput,
+    ) -> Result<ActivitySummaryReport, Failure> {
+        Ok(self.0.activity_summary(input)?)
+    }
+    pub fn activity_pace(&self, input: ActivityPaceInput) -> Result<ActivityPaceReport, Failure> {
+        Ok(self.0.activity_pace(input)?)
     }
     pub fn reconcile_account(&self, input: ReconcileAccount) -> Result<i64, Failure> {
         Ok(self.0.reconcile_account(input)?)

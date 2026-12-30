@@ -68,7 +68,7 @@ class RustLibEconomie
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -1805601826;
+  int get rustContentHash => -2133304953;
 
   static const kDefaultExternalLibraryLoaderConfig = ExternalLibraryLoaderConfig(
     stem: 'dutiva_bridge',
@@ -86,6 +86,16 @@ abstract class RustLibEconomieApi extends BaseApi {
   Future<List<Account>> crateApiEconomieEconomieCoreAccountsVisible({
     required EconomieCore that,
     required ArchiveVisibility visibility,
+  });
+
+  Future<ActivityPaceReport> crateApiEconomieEconomieCoreActivityPace({
+    required EconomieCore that,
+    required ActivityPaceInput input,
+  });
+
+  Future<ActivitySummaryReport> crateApiEconomieEconomieCoreActivitySummary({
+    required EconomieCore that,
+    required ActivitySummaryInput input,
   });
 
   Future<void> crateApiEconomieEconomieCoreArchiveAccount({
@@ -431,6 +441,66 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
   );
 
   @override
+  Future<ActivityPaceReport> crateApiEconomieEconomieCoreActivityPace({
+    required EconomieCore that,
+    required ActivityPaceInput input,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerEconomieCore(
+            that,
+            serializer,
+          );
+          sse_encode_box_autoadd_activity_pace_input(input, serializer);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 4, port: port_);
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_activity_pace_report,
+          decodeErrorData: sse_decode_failure,
+        ),
+        constMeta: kCrateApiEconomieEconomieCoreActivityPaceConstMeta,
+        argValues: [that, input],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiEconomieEconomieCoreActivityPaceConstMeta =>
+      const TaskConstMeta(debugName: "EconomieCore_activity_pace", argNames: ["that", "input"]);
+
+  @override
+  Future<ActivitySummaryReport> crateApiEconomieEconomieCoreActivitySummary({
+    required EconomieCore that,
+    required ActivitySummaryInput input,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerEconomieCore(
+            that,
+            serializer,
+          );
+          sse_encode_box_autoadd_activity_summary_input(input, serializer);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 5, port: port_);
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_activity_summary_report,
+          decodeErrorData: sse_decode_failure,
+        ),
+        constMeta: kCrateApiEconomieEconomieCoreActivitySummaryConstMeta,
+        argValues: [that, input],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiEconomieEconomieCoreActivitySummaryConstMeta =>
+      const TaskConstMeta(debugName: "EconomieCore_activity_summary", argNames: ["that", "input"]);
+
+  @override
   Future<void> crateApiEconomieEconomieCoreArchiveAccount({
     required EconomieCore that,
     required ArchiveAccount input,
@@ -444,7 +514,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
             serializer,
           );
           sse_encode_box_autoadd_archive_account(input, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 4, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 6, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiEconomieEconomieCoreArchiveAccountConstMeta,
@@ -471,7 +541,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
             serializer,
           );
           sse_encode_box_autoadd_archive_category(input, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 5, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 7, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiEconomieEconomieCoreArchiveCategoryConstMeta,
@@ -498,7 +568,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
             serializer,
           );
           sse_encode_box_autoadd_archive_recurring_rule(input, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 6, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 8, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiEconomieEconomieCoreArchiveRecurringRuleConstMeta,
@@ -526,7 +596,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 7, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 9, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_artifact_receipt,
@@ -558,7 +628,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
           );
           sse_encode_String(month, serializer);
           sse_encode_String(currency, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 8, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 10, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_budget_month_row,
@@ -586,7 +656,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 9, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 11, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_category,
@@ -616,7 +686,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
             serializer,
           );
           sse_encode_archive_visibility(visibility, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 10, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 12, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_category,
@@ -645,7 +715,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_CastedPrimitive_i_64(nowMs, serializer);
           sse_encode_String(timezone, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 11, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 13, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiEconomieEconomieCoreCivilDateConstMeta,
@@ -672,7 +742,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
             serializer,
           );
           sse_encode_box_autoadd_new_account(input, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 12, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 14, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiEconomieEconomieCoreCreateAccountConstMeta,
@@ -699,7 +769,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
             serializer,
           );
           sse_encode_box_autoadd_new_category(input, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 13, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 15, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiEconomieEconomieCoreCreateCategoryConstMeta,
@@ -726,7 +796,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
             serializer,
           );
           sse_encode_box_autoadd_new_recurring_rule(input, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 14, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 16, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiEconomieEconomieCoreCreateRecurringRuleConstMeta,
@@ -756,7 +826,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
             serializer,
           );
           sse_encode_box_autoadd_new_transaction(input, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 15, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 17, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiEconomieEconomieCoreCreateTransactionConstMeta,
@@ -785,7 +855,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
             serializer,
           );
           sse_encode_box_autoadd_delete_transaction(input, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 16, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 18, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiEconomieEconomieCoreDeleteTransactionConstMeta,
@@ -806,7 +876,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 17, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 19, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_opt_String, decodeErrorData: null),
         constMeta: kCrateApiEconomieEconomieCoreDeviceTimezoneConstMeta,
@@ -833,7 +903,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
             serializer,
           );
           sse_encode_box_autoadd_edit_account(input, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 18, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 20, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiEconomieEconomieCoreEditAccountConstMeta,
@@ -860,7 +930,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
             serializer,
           );
           sse_encode_box_autoadd_edit_category(input, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 19, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 21, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiEconomieEconomieCoreEditCategoryConstMeta,
@@ -887,7 +957,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
             serializer,
           );
           sse_encode_box_autoadd_edit_recurring_rule(input, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 20, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 22, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiEconomieEconomieCoreEditRecurringRuleConstMeta,
@@ -916,7 +986,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
             serializer,
           );
           sse_encode_box_autoadd_edit_transaction(input, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 21, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 23, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiEconomieEconomieCoreEditTransactionConstMeta,
@@ -939,7 +1009,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 22, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 24, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiEconomieEconomieCoreEraseLocalDataConstMeta,
@@ -963,7 +1033,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(expression, serializer);
           sse_encode_u_32(minorUnitExponent, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 23, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 25, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_amount_evaluation,
@@ -995,7 +1065,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
           sse_encode_String(expression, serializer);
           sse_encode_String(helper, serializer);
           sse_encode_u_32(minorUnitExponent, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 24, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 26, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_amount_evaluation,
@@ -1030,7 +1100,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
           );
           sse_encode_String(passphrase, serializer);
           sse_encode_CastedPrimitive_i_64(nowMs, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 25, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 27, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_generated_artifact,
@@ -1062,7 +1132,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
             serializer,
           );
           sse_encode_box_autoadd_csv_export_input(input, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 26, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 28, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_generated_artifact,
@@ -1092,7 +1162,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
             serializer,
           );
           sse_encode_box_autoadd_log_recurring_occurrence(input, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 27, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 29, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiEconomieEconomieCoreLogRecurringOccurrenceConstMeta,
@@ -1122,7 +1192,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
             serializer,
           );
           sse_encode_box_autoadd_mark_artifact_input(input, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 28, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 30, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiEconomieEconomieCoreMarkArtifactConstMeta,
@@ -1148,7 +1218,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
           sse_encode_CastedPrimitive_i_64(nowMs, serializer);
           sse_encode_String(timezone, serializer);
           sse_encode_CastedPrimitive_i_64(anchorDay, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 29, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 31, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiEconomieEconomieCoreNextMonthlyDueOnConstMeta,
@@ -1174,7 +1244,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(dbPath, serializer);
           sse_encode_list_prim_u_8_loose(key, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 30, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 32, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData:
@@ -1202,7 +1272,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(text, serializer);
           sse_encode_u_32(minorUnitExponent, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 31, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 33, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_CastedPrimitive_i_64,
@@ -1231,7 +1301,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(text, serializer);
           sse_encode_u_32(minorUnitExponent, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 32, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 34, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_CastedPrimitive_i_64,
@@ -1261,7 +1331,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(text, serializer);
           sse_encode_u_32(minorUnitExponent, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 33, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 35, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_CastedPrimitive_i_64,
@@ -1296,7 +1366,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
           );
           sse_encode_String(passphrase, serializer);
           sse_encode_list_prim_u_8_loose(bytes, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 34, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 36, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_backup_preview_report,
@@ -1328,7 +1398,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
             serializer,
           );
           sse_encode_box_autoadd_process_due_recurring(input, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 35, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 37, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_recurring_automation_report,
@@ -1361,7 +1431,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
             serializer,
           );
           sse_encode_u_32(limit, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 36, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 38, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_transaction_row,
@@ -1393,7 +1463,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
             serializer,
           );
           sse_encode_box_autoadd_reconcile_account(input, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 37, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 39, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_CastedPrimitive_i_64,
@@ -1425,7 +1495,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
           );
           sse_encode_String(accountId, serializer);
           sse_encode_u_32(limit, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 38, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 40, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_reconciliation_row,
@@ -1455,7 +1525,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 39, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 41, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_recurring_review_item,
@@ -1483,7 +1553,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 40, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 42, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_recurring_rule_row,
@@ -1513,7 +1583,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
             serializer,
           );
           sse_encode_archive_visibility(visibility, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 41, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 43, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_recurring_rule_row,
@@ -1546,7 +1616,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
             serializer,
           );
           sse_encode_box_autoadd_restore_account(input, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 42, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 44, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiEconomieEconomieCoreRestoreAccountConstMeta,
@@ -1573,7 +1643,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
             serializer,
           );
           sse_encode_box_autoadd_restore_backup_input(input, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 43, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 45, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_backup_restore_report,
@@ -1603,7 +1673,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
             serializer,
           );
           sse_encode_box_autoadd_restore_category(input, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 44, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 46, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiEconomieEconomieCoreRestoreCategoryConstMeta,
@@ -1630,7 +1700,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
             serializer,
           );
           sse_encode_box_autoadd_restore_recurring_rule(input, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 45, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 47, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiEconomieEconomieCoreRestoreRecurringRuleConstMeta,
@@ -1657,7 +1727,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(dbPath, serializer);
           sse_encode_list_prim_u_8_loose(bytes, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 46, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 48, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiEconomieEconomieCoreRestoreVaultSnapshotConstMeta,
@@ -1687,7 +1757,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
             serializer,
           );
           sse_encode_box_autoadd_set_budget_allocation(input, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 47, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 49, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiEconomieEconomieCoreSetBudgetAllocationConstMeta,
@@ -1717,7 +1787,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
             serializer,
           );
           sse_encode_box_autoadd_set_recurring_active(input, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 48, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 50, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiEconomieEconomieCoreSetRecurringActiveConstMeta,
@@ -1746,7 +1816,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
             serializer,
           );
           sse_encode_box_autoadd_set_recurring_automation(input, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 49, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 51, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiEconomieEconomieCoreSetRecurringAutomationConstMeta,
@@ -1776,7 +1846,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
             serializer,
           );
           sse_encode_box_autoadd_skip_recurring_occurrence(input, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 50, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 52, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiEconomieEconomieCoreSkipRecurringOccurrenceConstMeta,
@@ -1806,7 +1876,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
             serializer,
           );
           sse_encode_box_autoadd_transaction_page_input(input, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 51, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 53, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_transaction_page,
@@ -1836,7 +1906,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
             serializer,
           );
           sse_encode_box_autoadd_transfer_budget_limit(input, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 52, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 54, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_budget_transfer_report,
@@ -1865,7 +1935,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 53, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 55, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_CastedPrimitive_u_64, decodeErrorData: null),
         constMeta: kCrateApiEconomieEconomieCoreVaultChangesConstMeta,
@@ -1888,7 +1958,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 54, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 56, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_prim_u_8_strict,
@@ -1993,6 +2063,162 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
   AccountType dco_decode_account_type(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return AccountType.values[raw as int];
+  }
+
+  @protected
+  ActivityBucketPace dco_decode_activity_bucket_pace(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2) throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return ActivityBucketPace(
+      categoryId: dco_decode_opt_String(arr[0]),
+      measure: dco_decode_activity_pace_measure(arr[1]),
+    );
+  }
+
+  @protected
+  ActivityBucketSummary dco_decode_activity_bucket_summary(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 5) throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    return ActivityBucketSummary(
+      categoryId: dco_decode_opt_String(arr[0]),
+      expenseMinor: dco_decode_CastedPrimitive_i_64(arr[1]),
+      refundMinor: dco_decode_CastedPrimitive_i_64(arr[2]),
+      netExpenseMinor: dco_decode_CastedPrimitive_i_64(arr[3]),
+      transactionCount: dco_decode_CastedPrimitive_i_64(arr[4]),
+    );
+  }
+
+  @protected
+  ActivityMonthSummary dco_decode_activity_month_summary(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 6) throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    return ActivityMonthSummary(
+      month: dco_decode_String(arr[0]),
+      expenseMinor: dco_decode_CastedPrimitive_i_64(arr[1]),
+      refundMinor: dco_decode_CastedPrimitive_i_64(arr[2]),
+      netExpenseMinor: dco_decode_CastedPrimitive_i_64(arr[3]),
+      incomeMinor: dco_decode_CastedPrimitive_i_64(arr[4]),
+      transactionCount: dco_decode_CastedPrimitive_i_64(arr[5]),
+    );
+  }
+
+  @protected
+  ActivityMoodPace dco_decode_activity_mood_pace(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2) throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return ActivityMoodPace(
+      moodTag: dco_decode_opt_String(arr[0]),
+      measure: dco_decode_activity_pace_measure(arr[1]),
+    );
+  }
+
+  @protected
+  ActivityMoodSummary dco_decode_activity_mood_summary(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3) throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return ActivityMoodSummary(
+      moodTag: dco_decode_opt_String(arr[0]),
+      expenseMinor: dco_decode_CastedPrimitive_i_64(arr[1]),
+      transactionCount: dco_decode_CastedPrimitive_i_64(arr[2]),
+    );
+  }
+
+  @protected
+  ActivityPaceInput dco_decode_activity_pace_input(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3) throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return ActivityPaceInput(
+      nowMs: dco_decode_CastedPrimitive_i_64(arr[0]),
+      timezone: dco_decode_String(arr[1]),
+      currency: dco_decode_String(arr[2]),
+    );
+  }
+
+  @protected
+  ActivityPaceMeasure dco_decode_activity_pace_measure(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 10) throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
+    return ActivityPaceMeasure(
+      currentExpenseMinor: dco_decode_CastedPrimitive_i_64(arr[0]),
+      currentRefundMinor: dco_decode_CastedPrimitive_i_64(arr[1]),
+      currentNetExpenseMinor: dco_decode_CastedPrimitive_i_64(arr[2]),
+      currentTransactionCount: dco_decode_CastedPrimitive_i_64(arr[3]),
+      previousExpenseMinor: dco_decode_CastedPrimitive_i_64(arr[4]),
+      previousRefundMinor: dco_decode_CastedPrimitive_i_64(arr[5]),
+      previousNetExpenseMinor: dco_decode_CastedPrimitive_i_64(arr[6]),
+      previousTransactionCount: dco_decode_CastedPrimitive_i_64(arr[7]),
+      netChangeMinor: dco_decode_CastedPrimitive_i_64(arr[8]),
+      projectedMonthNetExpenseMinor: dco_decode_CastedPrimitive_i_64(arr[9]),
+    );
+  }
+
+  @protected
+  ActivityPaceReport dco_decode_activity_pace_report(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 11) throw Exception('unexpected arr length: expect 11 but see ${arr.length}');
+    return ActivityPaceReport(
+      month: dco_decode_String(arr[0]),
+      currentStartOn: dco_decode_String(arr[1]),
+      currentEndOn: dco_decode_String(arr[2]),
+      previousStartOn: dco_decode_String(arr[3]),
+      previousEndOn: dco_decode_String(arr[4]),
+      elapsedDays: dco_decode_CastedPrimitive_i_64(arr[5]),
+      daysInMonth: dco_decode_CastedPrimitive_i_64(arr[6]),
+      currency: dco_decode_String(arr[7]),
+      total: dco_decode_activity_pace_measure(arr[8]),
+      buckets: dco_decode_list_activity_bucket_pace(arr[9]),
+      moods: dco_decode_list_activity_mood_pace(arr[10]),
+    );
+  }
+
+  @protected
+  ActivitySummaryInput dco_decode_activity_summary_input(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3) throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return ActivitySummaryInput(
+      startOn: dco_decode_opt_String(arr[0]),
+      endOn: dco_decode_opt_String(arr[1]),
+      currency: dco_decode_String(arr[2]),
+    );
+  }
+
+  @protected
+  ActivitySummaryReport dco_decode_activity_summary_report(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 7) throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
+    return ActivitySummaryReport(
+      startOn: dco_decode_opt_String(arr[0]),
+      endOn: dco_decode_opt_String(arr[1]),
+      currency: dco_decode_String(arr[2]),
+      total: dco_decode_activity_total_summary(arr[3]),
+      buckets: dco_decode_list_activity_bucket_summary(arr[4]),
+      moods: dco_decode_list_activity_mood_summary(arr[5]),
+      months: dco_decode_list_activity_month_summary(arr[6]),
+    );
+  }
+
+  @protected
+  ActivityTotalSummary dco_decode_activity_total_summary(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 5) throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    return ActivityTotalSummary(
+      expenseMinor: dco_decode_CastedPrimitive_i_64(arr[0]),
+      refundMinor: dco_decode_CastedPrimitive_i_64(arr[1]),
+      netExpenseMinor: dco_decode_CastedPrimitive_i_64(arr[2]),
+      incomeMinor: dco_decode_CastedPrimitive_i_64(arr[3]),
+      transactionCount: dco_decode_CastedPrimitive_i_64(arr[4]),
+    );
   }
 
   @protected
@@ -2131,6 +2357,18 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
   bool dco_decode_bool(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as bool;
+  }
+
+  @protected
+  ActivityPaceInput dco_decode_box_autoadd_activity_pace_input(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_activity_pace_input(raw);
+  }
+
+  @protected
+  ActivitySummaryInput dco_decode_box_autoadd_activity_summary_input(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_activity_summary_input(raw);
   }
 
   @protected
@@ -2293,6 +2531,12 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
   SkipRecurringOccurrence dco_decode_box_autoadd_skip_recurring_occurrence(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_skip_recurring_occurrence(raw);
+  }
+
+  @protected
+  TaxReviewFilter dco_decode_box_autoadd_tax_review_filter(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_tax_review_filter(raw);
   }
 
   @protected
@@ -2517,6 +2761,36 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
   }
 
   @protected
+  List<ActivityBucketPace> dco_decode_list_activity_bucket_pace(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_activity_bucket_pace).toList();
+  }
+
+  @protected
+  List<ActivityBucketSummary> dco_decode_list_activity_bucket_summary(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_activity_bucket_summary).toList();
+  }
+
+  @protected
+  List<ActivityMonthSummary> dco_decode_list_activity_month_summary(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_activity_month_summary).toList();
+  }
+
+  @protected
+  List<ActivityMoodPace> dco_decode_list_activity_mood_pace(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_activity_mood_pace).toList();
+  }
+
+  @protected
+  List<ActivityMoodSummary> dco_decode_list_activity_mood_summary(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_activity_mood_summary).toList();
+  }
+
+  @protected
   List<ArchivedAccountBalance> dco_decode_list_archived_account_balance(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_archived_account_balance).toList();
@@ -2724,6 +2998,12 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
   }
 
   @protected
+  TaxReviewFilter? dco_decode_opt_box_autoadd_tax_review_filter(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_tax_review_filter(raw);
+  }
+
+  @protected
   ProcessDueRecurring dco_decode_process_due_recurring(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
@@ -2923,6 +3203,12 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
   }
 
   @protected
+  TaxReviewFilter dco_decode_tax_review_filter(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return TaxReviewFilter.values[raw as int];
+  }
+
+  @protected
   TransactionPage dco_decode_transaction_page(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
@@ -2937,7 +3223,7 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
   TransactionPageInput dco_decode_transaction_page_input(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 7) throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
+    if (arr.length != 10) throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
     return TransactionPageInput(
       pageSize: dco_decode_u_32(arr[0]),
       cursor: dco_decode_opt_String(arr[1]),
@@ -2946,6 +3232,9 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
       accountId: dco_decode_opt_String(arr[4]),
       categoryId: dco_decode_opt_String(arr[5]),
       entryType: dco_decode_opt_box_autoadd_entry_type(arr[6]),
+      moodTag: dco_decode_opt_String(arr[7]),
+      taxReview: dco_decode_opt_box_autoadd_tax_review_filter(arr[8]),
+      searchText: dco_decode_opt_String(arr[9]),
     );
   }
 
@@ -3136,6 +3425,183 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
   }
 
   @protected
+  ActivityBucketPace sse_decode_activity_bucket_pace(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_categoryId = sse_decode_opt_String(deserializer);
+    var var_measure = sse_decode_activity_pace_measure(deserializer);
+    return ActivityBucketPace(categoryId: var_categoryId, measure: var_measure);
+  }
+
+  @protected
+  ActivityBucketSummary sse_decode_activity_bucket_summary(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_categoryId = sse_decode_opt_String(deserializer);
+    var var_expenseMinor = sse_decode_CastedPrimitive_i_64(deserializer);
+    var var_refundMinor = sse_decode_CastedPrimitive_i_64(deserializer);
+    var var_netExpenseMinor = sse_decode_CastedPrimitive_i_64(deserializer);
+    var var_transactionCount = sse_decode_CastedPrimitive_i_64(deserializer);
+    return ActivityBucketSummary(
+      categoryId: var_categoryId,
+      expenseMinor: var_expenseMinor,
+      refundMinor: var_refundMinor,
+      netExpenseMinor: var_netExpenseMinor,
+      transactionCount: var_transactionCount,
+    );
+  }
+
+  @protected
+  ActivityMonthSummary sse_decode_activity_month_summary(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_month = sse_decode_String(deserializer);
+    var var_expenseMinor = sse_decode_CastedPrimitive_i_64(deserializer);
+    var var_refundMinor = sse_decode_CastedPrimitive_i_64(deserializer);
+    var var_netExpenseMinor = sse_decode_CastedPrimitive_i_64(deserializer);
+    var var_incomeMinor = sse_decode_CastedPrimitive_i_64(deserializer);
+    var var_transactionCount = sse_decode_CastedPrimitive_i_64(deserializer);
+    return ActivityMonthSummary(
+      month: var_month,
+      expenseMinor: var_expenseMinor,
+      refundMinor: var_refundMinor,
+      netExpenseMinor: var_netExpenseMinor,
+      incomeMinor: var_incomeMinor,
+      transactionCount: var_transactionCount,
+    );
+  }
+
+  @protected
+  ActivityMoodPace sse_decode_activity_mood_pace(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_moodTag = sse_decode_opt_String(deserializer);
+    var var_measure = sse_decode_activity_pace_measure(deserializer);
+    return ActivityMoodPace(moodTag: var_moodTag, measure: var_measure);
+  }
+
+  @protected
+  ActivityMoodSummary sse_decode_activity_mood_summary(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_moodTag = sse_decode_opt_String(deserializer);
+    var var_expenseMinor = sse_decode_CastedPrimitive_i_64(deserializer);
+    var var_transactionCount = sse_decode_CastedPrimitive_i_64(deserializer);
+    return ActivityMoodSummary(
+      moodTag: var_moodTag,
+      expenseMinor: var_expenseMinor,
+      transactionCount: var_transactionCount,
+    );
+  }
+
+  @protected
+  ActivityPaceInput sse_decode_activity_pace_input(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_nowMs = sse_decode_CastedPrimitive_i_64(deserializer);
+    var var_timezone = sse_decode_String(deserializer);
+    var var_currency = sse_decode_String(deserializer);
+    return ActivityPaceInput(nowMs: var_nowMs, timezone: var_timezone, currency: var_currency);
+  }
+
+  @protected
+  ActivityPaceMeasure sse_decode_activity_pace_measure(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_currentExpenseMinor = sse_decode_CastedPrimitive_i_64(deserializer);
+    var var_currentRefundMinor = sse_decode_CastedPrimitive_i_64(deserializer);
+    var var_currentNetExpenseMinor = sse_decode_CastedPrimitive_i_64(deserializer);
+    var var_currentTransactionCount = sse_decode_CastedPrimitive_i_64(deserializer);
+    var var_previousExpenseMinor = sse_decode_CastedPrimitive_i_64(deserializer);
+    var var_previousRefundMinor = sse_decode_CastedPrimitive_i_64(deserializer);
+    var var_previousNetExpenseMinor = sse_decode_CastedPrimitive_i_64(deserializer);
+    var var_previousTransactionCount = sse_decode_CastedPrimitive_i_64(deserializer);
+    var var_netChangeMinor = sse_decode_CastedPrimitive_i_64(deserializer);
+    var var_projectedMonthNetExpenseMinor = sse_decode_CastedPrimitive_i_64(deserializer);
+    return ActivityPaceMeasure(
+      currentExpenseMinor: var_currentExpenseMinor,
+      currentRefundMinor: var_currentRefundMinor,
+      currentNetExpenseMinor: var_currentNetExpenseMinor,
+      currentTransactionCount: var_currentTransactionCount,
+      previousExpenseMinor: var_previousExpenseMinor,
+      previousRefundMinor: var_previousRefundMinor,
+      previousNetExpenseMinor: var_previousNetExpenseMinor,
+      previousTransactionCount: var_previousTransactionCount,
+      netChangeMinor: var_netChangeMinor,
+      projectedMonthNetExpenseMinor: var_projectedMonthNetExpenseMinor,
+    );
+  }
+
+  @protected
+  ActivityPaceReport sse_decode_activity_pace_report(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_month = sse_decode_String(deserializer);
+    var var_currentStartOn = sse_decode_String(deserializer);
+    var var_currentEndOn = sse_decode_String(deserializer);
+    var var_previousStartOn = sse_decode_String(deserializer);
+    var var_previousEndOn = sse_decode_String(deserializer);
+    var var_elapsedDays = sse_decode_CastedPrimitive_i_64(deserializer);
+    var var_daysInMonth = sse_decode_CastedPrimitive_i_64(deserializer);
+    var var_currency = sse_decode_String(deserializer);
+    var var_total = sse_decode_activity_pace_measure(deserializer);
+    var var_buckets = sse_decode_list_activity_bucket_pace(deserializer);
+    var var_moods = sse_decode_list_activity_mood_pace(deserializer);
+    return ActivityPaceReport(
+      month: var_month,
+      currentStartOn: var_currentStartOn,
+      currentEndOn: var_currentEndOn,
+      previousStartOn: var_previousStartOn,
+      previousEndOn: var_previousEndOn,
+      elapsedDays: var_elapsedDays,
+      daysInMonth: var_daysInMonth,
+      currency: var_currency,
+      total: var_total,
+      buckets: var_buckets,
+      moods: var_moods,
+    );
+  }
+
+  @protected
+  ActivitySummaryInput sse_decode_activity_summary_input(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_startOn = sse_decode_opt_String(deserializer);
+    var var_endOn = sse_decode_opt_String(deserializer);
+    var var_currency = sse_decode_String(deserializer);
+    return ActivitySummaryInput(startOn: var_startOn, endOn: var_endOn, currency: var_currency);
+  }
+
+  @protected
+  ActivitySummaryReport sse_decode_activity_summary_report(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_startOn = sse_decode_opt_String(deserializer);
+    var var_endOn = sse_decode_opt_String(deserializer);
+    var var_currency = sse_decode_String(deserializer);
+    var var_total = sse_decode_activity_total_summary(deserializer);
+    var var_buckets = sse_decode_list_activity_bucket_summary(deserializer);
+    var var_moods = sse_decode_list_activity_mood_summary(deserializer);
+    var var_months = sse_decode_list_activity_month_summary(deserializer);
+    return ActivitySummaryReport(
+      startOn: var_startOn,
+      endOn: var_endOn,
+      currency: var_currency,
+      total: var_total,
+      buckets: var_buckets,
+      moods: var_moods,
+      months: var_months,
+    );
+  }
+
+  @protected
+  ActivityTotalSummary sse_decode_activity_total_summary(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_expenseMinor = sse_decode_CastedPrimitive_i_64(deserializer);
+    var var_refundMinor = sse_decode_CastedPrimitive_i_64(deserializer);
+    var var_netExpenseMinor = sse_decode_CastedPrimitive_i_64(deserializer);
+    var var_incomeMinor = sse_decode_CastedPrimitive_i_64(deserializer);
+    var var_transactionCount = sse_decode_CastedPrimitive_i_64(deserializer);
+    return ActivityTotalSummary(
+      expenseMinor: var_expenseMinor,
+      refundMinor: var_refundMinor,
+      netExpenseMinor: var_netExpenseMinor,
+      incomeMinor: var_incomeMinor,
+      transactionCount: var_transactionCount,
+    );
+  }
+
+  @protected
   AmountEvaluation sse_decode_amount_evaluation(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_exact = sse_decode_bool(deserializer);
@@ -3292,6 +3758,18 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
   bool sse_decode_bool(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getUint8() != 0;
+  }
+
+  @protected
+  ActivityPaceInput sse_decode_box_autoadd_activity_pace_input(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_activity_pace_input(deserializer));
+  }
+
+  @protected
+  ActivitySummaryInput sse_decode_box_autoadd_activity_summary_input(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_activity_summary_input(deserializer));
   }
 
   @protected
@@ -3460,6 +3938,12 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_skip_recurring_occurrence(deserializer));
+  }
+
+  @protected
+  TaxReviewFilter sse_decode_box_autoadd_tax_review_filter(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_tax_review_filter(deserializer));
   }
 
   @protected
@@ -3738,6 +4222,68 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
     var ans_ = <Account>[];
     for (var idx_ = 0; idx_ < len_; ++idx_) {
       ans_.add(sse_decode_account(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<ActivityBucketPace> sse_decode_list_activity_bucket_pace(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <ActivityBucketPace>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_activity_bucket_pace(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<ActivityBucketSummary> sse_decode_list_activity_bucket_summary(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <ActivityBucketSummary>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_activity_bucket_summary(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<ActivityMonthSummary> sse_decode_list_activity_month_summary(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <ActivityMonthSummary>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_activity_month_summary(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<ActivityMoodPace> sse_decode_list_activity_mood_pace(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <ActivityMoodPace>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_activity_mood_pace(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<ActivityMoodSummary> sse_decode_list_activity_mood_summary(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <ActivityMoodSummary>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_activity_mood_summary(deserializer));
     }
     return ans_;
   }
@@ -4073,6 +4619,17 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
   }
 
   @protected
+  TaxReviewFilter? sse_decode_opt_box_autoadd_tax_review_filter(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_tax_review_filter(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
   ProcessDueRecurring sse_decode_process_due_recurring(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_operationId = sse_decode_String(deserializer);
@@ -4305,6 +4862,13 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
   }
 
   @protected
+  TaxReviewFilter sse_decode_tax_review_filter(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return TaxReviewFilter.values[inner];
+  }
+
+  @protected
   TransactionPage sse_decode_transaction_page(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_rows = sse_decode_list_transaction_row(deserializer);
@@ -4322,6 +4886,9 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
     var var_accountId = sse_decode_opt_String(deserializer);
     var var_categoryId = sse_decode_opt_String(deserializer);
     var var_entryType = sse_decode_opt_box_autoadd_entry_type(deserializer);
+    var var_moodTag = sse_decode_opt_String(deserializer);
+    var var_taxReview = sse_decode_opt_box_autoadd_tax_review_filter(deserializer);
+    var var_searchText = sse_decode_opt_String(deserializer);
     return TransactionPageInput(
       pageSize: var_pageSize,
       cursor: var_cursor,
@@ -4330,6 +4897,9 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
       accountId: var_accountId,
       categoryId: var_categoryId,
       entryType: var_entryType,
+      moodTag: var_moodTag,
+      taxReview: var_taxReview,
+      searchText: var_searchText,
     );
   }
 
@@ -4512,6 +5082,118 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
   }
 
   @protected
+  void sse_encode_activity_bucket_pace(ActivityBucketPace self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_opt_String(self.categoryId, serializer);
+    sse_encode_activity_pace_measure(self.measure, serializer);
+  }
+
+  @protected
+  void sse_encode_activity_bucket_summary(ActivityBucketSummary self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_opt_String(self.categoryId, serializer);
+    sse_encode_CastedPrimitive_i_64(self.expenseMinor, serializer);
+    sse_encode_CastedPrimitive_i_64(self.refundMinor, serializer);
+    sse_encode_CastedPrimitive_i_64(self.netExpenseMinor, serializer);
+    sse_encode_CastedPrimitive_i_64(self.transactionCount, serializer);
+  }
+
+  @protected
+  void sse_encode_activity_month_summary(ActivityMonthSummary self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.month, serializer);
+    sse_encode_CastedPrimitive_i_64(self.expenseMinor, serializer);
+    sse_encode_CastedPrimitive_i_64(self.refundMinor, serializer);
+    sse_encode_CastedPrimitive_i_64(self.netExpenseMinor, serializer);
+    sse_encode_CastedPrimitive_i_64(self.incomeMinor, serializer);
+    sse_encode_CastedPrimitive_i_64(self.transactionCount, serializer);
+  }
+
+  @protected
+  void sse_encode_activity_mood_pace(ActivityMoodPace self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_opt_String(self.moodTag, serializer);
+    sse_encode_activity_pace_measure(self.measure, serializer);
+  }
+
+  @protected
+  void sse_encode_activity_mood_summary(ActivityMoodSummary self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_opt_String(self.moodTag, serializer);
+    sse_encode_CastedPrimitive_i_64(self.expenseMinor, serializer);
+    sse_encode_CastedPrimitive_i_64(self.transactionCount, serializer);
+  }
+
+  @protected
+  void sse_encode_activity_pace_input(ActivityPaceInput self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_CastedPrimitive_i_64(self.nowMs, serializer);
+    sse_encode_String(self.timezone, serializer);
+    sse_encode_String(self.currency, serializer);
+  }
+
+  @protected
+  void sse_encode_activity_pace_measure(ActivityPaceMeasure self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_CastedPrimitive_i_64(self.currentExpenseMinor, serializer);
+    sse_encode_CastedPrimitive_i_64(self.currentRefundMinor, serializer);
+    sse_encode_CastedPrimitive_i_64(self.currentNetExpenseMinor, serializer);
+    sse_encode_CastedPrimitive_i_64(self.currentTransactionCount, serializer);
+    sse_encode_CastedPrimitive_i_64(self.previousExpenseMinor, serializer);
+    sse_encode_CastedPrimitive_i_64(self.previousRefundMinor, serializer);
+    sse_encode_CastedPrimitive_i_64(self.previousNetExpenseMinor, serializer);
+    sse_encode_CastedPrimitive_i_64(self.previousTransactionCount, serializer);
+    sse_encode_CastedPrimitive_i_64(self.netChangeMinor, serializer);
+    sse_encode_CastedPrimitive_i_64(self.projectedMonthNetExpenseMinor, serializer);
+  }
+
+  @protected
+  void sse_encode_activity_pace_report(ActivityPaceReport self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.month, serializer);
+    sse_encode_String(self.currentStartOn, serializer);
+    sse_encode_String(self.currentEndOn, serializer);
+    sse_encode_String(self.previousStartOn, serializer);
+    sse_encode_String(self.previousEndOn, serializer);
+    sse_encode_CastedPrimitive_i_64(self.elapsedDays, serializer);
+    sse_encode_CastedPrimitive_i_64(self.daysInMonth, serializer);
+    sse_encode_String(self.currency, serializer);
+    sse_encode_activity_pace_measure(self.total, serializer);
+    sse_encode_list_activity_bucket_pace(self.buckets, serializer);
+    sse_encode_list_activity_mood_pace(self.moods, serializer);
+  }
+
+  @protected
+  void sse_encode_activity_summary_input(ActivitySummaryInput self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_opt_String(self.startOn, serializer);
+    sse_encode_opt_String(self.endOn, serializer);
+    sse_encode_String(self.currency, serializer);
+  }
+
+  @protected
+  void sse_encode_activity_summary_report(ActivitySummaryReport self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_opt_String(self.startOn, serializer);
+    sse_encode_opt_String(self.endOn, serializer);
+    sse_encode_String(self.currency, serializer);
+    sse_encode_activity_total_summary(self.total, serializer);
+    sse_encode_list_activity_bucket_summary(self.buckets, serializer);
+    sse_encode_list_activity_mood_summary(self.moods, serializer);
+    sse_encode_list_activity_month_summary(self.months, serializer);
+  }
+
+  @protected
+  void sse_encode_activity_total_summary(ActivityTotalSummary self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_CastedPrimitive_i_64(self.expenseMinor, serializer);
+    sse_encode_CastedPrimitive_i_64(self.refundMinor, serializer);
+    sse_encode_CastedPrimitive_i_64(self.netExpenseMinor, serializer);
+    sse_encode_CastedPrimitive_i_64(self.incomeMinor, serializer);
+    sse_encode_CastedPrimitive_i_64(self.transactionCount, serializer);
+  }
+
+  @protected
   void sse_encode_amount_evaluation(AmountEvaluation self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_bool(self.exact, serializer);
@@ -4615,6 +5297,24 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
   void sse_encode_bool(bool self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putUint8(self ? 1 : 0);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_activity_pace_input(
+    ActivityPaceInput self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_activity_pace_input(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_activity_summary_input(
+    ActivitySummaryInput self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_activity_summary_input(self, serializer);
   }
 
   @protected
@@ -4813,6 +5513,12 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
   }
 
   @protected
+  void sse_encode_box_autoadd_tax_review_filter(TaxReviewFilter self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_tax_review_filter(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_transaction_page_input(
     TransactionPageInput self,
     SseSerializer serializer,
@@ -5001,6 +5707,63 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
       sse_encode_account(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_activity_bucket_pace(
+    List<ActivityBucketPace> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_activity_bucket_pace(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_activity_bucket_summary(
+    List<ActivityBucketSummary> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_activity_bucket_summary(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_activity_month_summary(
+    List<ActivityMonthSummary> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_activity_month_summary(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_activity_mood_pace(List<ActivityMoodPace> self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_activity_mood_pace(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_activity_mood_summary(
+    List<ActivityMoodSummary> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_activity_mood_summary(item, serializer);
     }
   }
 
@@ -5240,6 +6003,19 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
   }
 
   @protected
+  void sse_encode_opt_box_autoadd_tax_review_filter(
+    TaxReviewFilter? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_tax_review_filter(self, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_process_due_recurring(ProcessDueRecurring self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.operationId, serializer);
@@ -5389,6 +6165,12 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
   }
 
   @protected
+  void sse_encode_tax_review_filter(TaxReviewFilter self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
   void sse_encode_transaction_page(TransactionPage self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_list_transaction_row(self.rows, serializer);
@@ -5405,6 +6187,9 @@ class RustLibEconomieApiImpl extends RustLibEconomieApiImplPlatform implements R
     sse_encode_opt_String(self.accountId, serializer);
     sse_encode_opt_String(self.categoryId, serializer);
     sse_encode_opt_box_autoadd_entry_type(self.entryType, serializer);
+    sse_encode_opt_String(self.moodTag, serializer);
+    sse_encode_opt_box_autoadd_tax_review_filter(self.taxReview, serializer);
+    sse_encode_opt_String(self.searchText, serializer);
   }
 
   @protected
@@ -5504,6 +6289,17 @@ class EconomieCoreImpl extends RustOpaque implements EconomieCore {
       .instance
       .api
       .crateApiEconomieEconomieCoreAccountsVisible(that: this, visibility: visibility);
+
+  Future<ActivityPaceReport> activityPace({required ActivityPaceInput input}) => RustLibEconomie
+      .instance
+      .api
+      .crateApiEconomieEconomieCoreActivityPace(that: this, input: input);
+
+  Future<ActivitySummaryReport> activitySummary({required ActivitySummaryInput input}) =>
+      RustLibEconomie.instance.api.crateApiEconomieEconomieCoreActivitySummary(
+        that: this,
+        input: input,
+      );
 
   Future<void> archiveAccount({required ArchiveAccount input}) => RustLibEconomie.instance.api
       .crateApiEconomieEconomieCoreArchiveAccount(that: this, input: input);

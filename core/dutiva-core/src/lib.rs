@@ -60,6 +60,8 @@ pub mod days;
 #[cfg(feature = "economie")]
 pub mod economie;
 #[cfg(feature = "economie")]
+pub mod economie_activity;
+#[cfg(feature = "economie")]
 pub mod economie_backup;
 #[cfg(feature = "economie")]
 pub mod economie_facade;

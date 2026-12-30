@@ -34,6 +34,7 @@ class FakeCore implements EconomieCorePort {
     List<ReconciliationRow> reconciliations = const [],
     AccountSummary? summary,
     BackupPreviewReport? backupPreview,
+    ActivityPaceReport? paceReport,
   }) : heldAccounts = [...accounts],
        heldCategories = [...categories],
        heldTransactions = [...transactions],
@@ -42,7 +43,8 @@ class FakeCore implements EconomieCorePort {
        heldReviewItems = [...reviewItems],
        heldReconciliations = [...reconciliations],
        summary = summary ?? _emptySummary,
-       backupPreview = backupPreview ?? _freshBackupPreview;
+       backupPreview = backupPreview ?? _freshBackupPreview,
+       paceReport = paceReport ?? _emptyPaceReport;
 
   final List<Account> heldAccounts;
   final List<Category> heldCategories;
@@ -53,6 +55,7 @@ class FakeCore implements EconomieCorePort {
   final List<ReconciliationRow> heldReconciliations;
   final AccountSummary summary;
   final BackupPreviewReport backupPreview;
+  final ActivityPaceReport paceReport;
   final createdAccounts = <NewAccount>[];
   final createdCategories = <NewCategory>[];
   final createdTransactions = <NewTransaction>[];
@@ -84,6 +87,33 @@ class FakeCore implements EconomieCorePort {
     shortfallMinor: 0,
     netSpendableCashMinor: 0,
     archivedNonzeroBalances: [],
+  );
+
+  static const _zeroPaceMeasure = ActivityPaceMeasure(
+    currentExpenseMinor: 0,
+    currentRefundMinor: 0,
+    currentNetExpenseMinor: 0,
+    currentTransactionCount: 0,
+    previousExpenseMinor: 0,
+    previousRefundMinor: 0,
+    previousNetExpenseMinor: 0,
+    previousTransactionCount: 0,
+    netChangeMinor: 0,
+    projectedMonthNetExpenseMinor: 0,
+  );
+
+  static const _emptyPaceReport = ActivityPaceReport(
+    month: '2026-12',
+    currentStartOn: '2026-12-01',
+    currentEndOn: '2026-12-30',
+    previousStartOn: '2026-11-01',
+    previousEndOn: '2026-11-30',
+    elapsedDays: 30,
+    daysInMonth: 31,
+    currency: 'CAD',
+    total: _zeroPaceMeasure,
+    buckets: [],
+    moods: [],
   );
 
   @override
@@ -125,7 +155,13 @@ class FakeCore implements EconomieCorePort {
             (input.categoryId == null || row.categoryId == input.categoryId) &&
             (input.entryType == null || row.entryType == input.entryType) &&
             (input.startOn == null || row.occurredOn.compareTo(input.startOn!) >= 0) &&
-            (input.endOn == null || row.occurredOn.compareTo(input.endOn!) <= 0))
+            (input.endOn == null || row.occurredOn.compareTo(input.endOn!) <= 0) &&
+            (input.moodTag == null || row.moodTag == input.moodTag) &&
+            (input.taxReview == null ||
+                (input.taxReview == TaxReviewFilter.flagged) == row.isTaxDeductible) &&
+            (input.searchText == null ||
+                row.title.toLowerCase().contains(input.searchText!.toLowerCase()) ||
+                (row.note ?? '').toLowerCase().contains(input.searchText!.toLowerCase())))
           row,
     ];
     final start = input.cursor == null ? 0 : int.parse(input.cursor!);
@@ -133,6 +169,104 @@ class FakeCore implements EconomieCorePort {
     final pageRows = start >= rows.length ? <TransactionRow>[] : rows.sublist(start, end);
     return TransactionPage(rows: pageRows, nextCursor: end < rows.length ? '$end' : null);
   }
+
+  @override
+  Future<ActivitySummaryReport> activitySummary(ActivitySummaryInput input) async {
+    final rows = [
+      for (final row in heldTransactions)
+        if ((input.startOn == null || row.occurredOn.compareTo(input.startOn!) >= 0) &&
+            (input.endOn == null || row.occurredOn.compareTo(input.endOn!) <= 0))
+          row,
+    ];
+    int expenseOf(TransactionRow row) => row.entryType == EntryType.expense ? row.amountMinor : 0;
+    int refundOf(TransactionRow row) => row.entryType == EntryType.refund ? row.amountMinor : 0;
+    int incomeOf(TransactionRow row) => row.entryType == EntryType.income ? row.amountMinor : 0;
+    int sum(Iterable<TransactionRow> rows, int Function(TransactionRow) amount) =>
+        rows.fold(0, (total, row) => total + amount(row));
+    ActivityTotalSummary totalFor(List<TransactionRow> rows) {
+      final expense = sum(rows, expenseOf);
+      final refund = sum(rows, refundOf);
+      return ActivityTotalSummary(
+        expenseMinor: expense,
+        refundMinor: refund,
+        netExpenseMinor: expense - refund,
+        incomeMinor: sum(rows, incomeOf),
+        transactionCount: rows.length,
+      );
+    }
+
+    final bucketIds = <String?>{for (final row in rows) row.categoryId};
+    final buckets = [
+      for (final id in bucketIds)
+        if (id != null)
+          () {
+            final group = rows
+                .where(
+                  (row) =>
+                      row.categoryId == id &&
+                      (row.entryType == EntryType.expense || row.entryType == EntryType.refund),
+                )
+                .toList();
+            final expense = sum(group, expenseOf);
+            final refund = sum(group, refundOf);
+            return ActivityBucketSummary(
+              categoryId: id,
+              expenseMinor: expense,
+              refundMinor: refund,
+              netExpenseMinor: expense - refund,
+              transactionCount: group.length,
+            );
+          }(),
+    ]..sort((a, b) => b.netExpenseMinor.compareTo(a.netExpenseMinor));
+
+    final moodNames = <String?>{
+      for (final row in rows)
+        if (row.entryType == EntryType.expense) row.moodTag,
+    };
+    final moods = [
+      for (final mood in moodNames)
+        () {
+          final group = rows
+              .where((row) => row.entryType == EntryType.expense && row.moodTag == mood)
+              .toList();
+          return ActivityMoodSummary(
+            moodTag: mood,
+            expenseMinor: sum(group, expenseOf),
+            transactionCount: group.length,
+          );
+        }(),
+    ]..sort((a, b) => b.expenseMinor.compareTo(a.expenseMinor));
+
+    final monthNames = <String>{for (final row in rows) row.occurredOn.substring(0, 7)};
+    final months = [
+      for (final month in monthNames)
+        () {
+          final group = rows.where((row) => row.occurredOn.startsWith(month)).toList();
+          final total = totalFor(group);
+          return ActivityMonthSummary(
+            month: month,
+            expenseMinor: total.expenseMinor,
+            refundMinor: total.refundMinor,
+            netExpenseMinor: total.netExpenseMinor,
+            incomeMinor: total.incomeMinor,
+            transactionCount: total.transactionCount,
+          );
+        }(),
+    ]..sort((a, b) => b.month.compareTo(a.month));
+
+    return ActivitySummaryReport(
+      startOn: input.startOn,
+      endOn: input.endOn,
+      currency: input.currency,
+      total: totalFor(rows),
+      buckets: buckets.whereType<ActivityBucketSummary>().toList(),
+      moods: moods,
+      months: months,
+    );
+  }
+
+  @override
+  Future<ActivityPaceReport> activityPace(ActivityPaceInput input) async => paceReport;
 
   @override
   Future<String?> deviceTimezone() async => 'America/Toronto';
@@ -854,24 +988,33 @@ Account account({int balance = 123456}) => Account(
 Category category({String id = 'category-1', String name = 'Groceries'}) =>
     Category(id: id, name: name, iconKey: 'groceries', colorKey: 'sage', currency: 'CAD');
 
-TransactionRow transaction({String id = 'transaction-1', String title = 'Groceries'}) =>
-    TransactionRow(
-      id: id,
-      title: title,
-      amountMinor: 1234,
-      currency: 'CAD',
-      categoryId: 'category-1',
-      moodTag: 'treat',
-      occurredOn: '2026-12-30',
-      occurredAtMs: 1798622523456,
-      entryType: EntryType.expense,
-      accountId: 'account-1',
-      reconciliationAdjustment: false,
-      isPreTaxIncome: false,
-      isTaxDeductible: true,
-      taxCategory: 'work',
-      createdAtMs: 1,
-    );
+TransactionRow transaction({
+  String id = 'transaction-1',
+  String title = 'Groceries',
+  int amount = 1234,
+  String? note,
+  String? mood = 'treat',
+  String occurredOn = '2026-12-30',
+  EntryType type = EntryType.expense,
+  bool taxDeductible = true,
+}) => TransactionRow(
+  id: id,
+  title: title,
+  amountMinor: amount,
+  currency: 'CAD',
+  categoryId: 'category-1',
+  moodTag: mood,
+  note: note,
+  occurredOn: occurredOn,
+  occurredAtMs: 1798622523456,
+  entryType: type,
+  accountId: 'account-1',
+  reconciliationAdjustment: false,
+  isPreTaxIncome: false,
+  isTaxDeductible: taxDeductible,
+  taxCategory: taxDeductible ? 'work' : null,
+  createdAtMs: 1,
+);
 
 BudgetMonthRow budgetRow({
   String categoryId = 'category-1',
@@ -943,6 +1086,16 @@ Future<Workspace> pumpEconomie(
   );
   await tester.pumpAndSettle();
   return workspace;
+}
+
+Future<void> scrollPageUntilVisible(WidgetTester tester, Finder finder) async {
+  await tester.scrollUntilVisible(finder, 240, scrollable: find.byType(Scrollable).first);
+}
+
+Future<void> pumpBriefly(WidgetTester tester) async {
+  for (var index = 0; index < 12; index += 1) {
+    await tester.pump(const Duration(milliseconds: 50));
+  }
 }
 
 void main() {
@@ -1026,7 +1179,7 @@ void main() {
     expect(find.byKey(const ValueKey('access-reduce_motion')), findsOneWidget);
     expect(find.text('Accent colour'), findsOneWidget);
     expect(find.text('Sunset Clay'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Data controls'), 240);
+    await scrollPageUntilVisible(tester, find.text('Data controls'));
     await tester.pumpAndSettle();
     expect(find.text('Create encrypted backup'), findsWidgets);
     expect(find.text('Exact CSV export'), findsOneWidget);
@@ -1291,6 +1444,8 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('nav-1')));
     await tester.pumpAndSettle();
+    await scrollPageUntilVisible(tester, find.byKey(const ValueKey('move-budget-room')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('move-budget-room')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const ValueKey('budget-transfer-amount')), '25.00');
@@ -1307,7 +1462,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('nav-1')));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.byKey(const ValueKey('add-recurring')), 240);
+    await scrollPageUntilVisible(tester, find.byKey(const ValueKey('add-recurring')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('add-recurring')));
     await tester.pumpAndSettle();
@@ -1449,11 +1604,10 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('nav-1')));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.byKey(const ValueKey('recurring-rule-1')), 240);
-    await tester.ensureVisible(find.byKey(const ValueKey('recurring-rule-1')));
-    await tester.pumpAndSettle();
+    await scrollPageUntilVisible(tester, find.byKey(const ValueKey('recurring-rule-1')));
+    await pumpBriefly(tester);
     await tester.tap(find.byKey(const ValueKey('recurring-rule-1')));
-    await tester.pumpAndSettle();
+    await pumpBriefly(tester);
     await tester.enterText(find.byKey(const ValueKey('recurring-title-field')), 'Rent updated');
     await tester.enterText(find.byKey(const ValueKey('recurring-amount-field')), '1510.00');
     await tester.ensureVisible(find.byKey(const ValueKey('save-recurring')));
@@ -1462,26 +1616,24 @@ void main() {
     expect(core.heldRecurringRules.single.title, 'Rent updated');
     expect(core.heldRecurringRules.single.amountMinor, 151000);
 
-    await tester.scrollUntilVisible(find.byKey(const ValueKey('recurring-rule-1')), 240);
-    await tester.ensureVisible(find.byKey(const ValueKey('recurring-rule-1')));
-    await tester.pumpAndSettle();
+    await scrollPageUntilVisible(tester, find.byKey(const ValueKey('recurring-rule-1')));
+    await pumpBriefly(tester);
     await tester.tap(find.byKey(const ValueKey('recurring-rule-1')));
-    await tester.pumpAndSettle();
+    await pumpBriefly(tester);
     await tester.ensureVisible(find.byKey(const ValueKey('archive-recurring')));
     await tester.tap(find.byKey(const ValueKey('archive-recurring')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('confirm-archive-recurring')));
-    await tester.pumpAndSettle();
+    await pumpBriefly(tester);
     expect(core.heldRecurringRules.single.archivedAtMs, isNotNull);
 
-    await tester.scrollUntilVisible(find.byKey(const ValueKey('recurring-rule-1')), 240);
-    await tester.ensureVisible(find.byKey(const ValueKey('recurring-rule-1')));
-    await tester.pumpAndSettle();
+    await scrollPageUntilVisible(tester, find.byKey(const ValueKey('recurring-rule-1')));
+    await pumpBriefly(tester);
     await tester.tap(find.byKey(const ValueKey('recurring-rule-1')));
-    await tester.pumpAndSettle();
+    await pumpBriefly(tester);
     await tester.ensureVisible(find.byKey(const ValueKey('restore-recurring')));
     await tester.tap(find.byKey(const ValueKey('restore-recurring')));
-    await tester.pumpAndSettle();
+    await pumpBriefly(tester);
     expect(core.heldRecurringRules.single.archivedAtMs, isNull);
     expect(core.heldRecurringRules.single.active, isFalse);
   });
@@ -1498,8 +1650,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('nav-1')));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.byKey(const ValueKey('recurring-rule-1')), 240);
-    await tester.ensureVisible(find.byKey(const ValueKey('recurring-rule-1')));
+    await scrollPageUntilVisible(tester, find.byKey(const ValueKey('recurring-rule-1')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('recurring-rule-1')));
     await tester.pumpAndSettle();
@@ -1510,6 +1661,111 @@ void main() {
 
     expect(core.heldRecurringRules.single.accountId, isNull);
   });
+  testWidgets('activity shows exact facts pace evidence and detailed facts', (tester) async {
+    const measure = ActivityPaceMeasure(
+      currentExpenseMinor: 1234,
+      currentRefundMinor: 0,
+      currentNetExpenseMinor: 1234,
+      currentTransactionCount: 1,
+      previousExpenseMinor: 2000,
+      previousRefundMinor: 0,
+      previousNetExpenseMinor: 2000,
+      previousTransactionCount: 2,
+      netChangeMinor: -766,
+      projectedMonthNetExpenseMinor: 1273,
+    );
+    final core = FakeCore(
+      accounts: [account()],
+      categories: [category()],
+      transactions: [transaction()],
+      paceReport: const ActivityPaceReport(
+        month: '2026-12',
+        currentStartOn: '2026-12-01',
+        currentEndOn: '2026-12-30',
+        previousStartOn: '2026-11-01',
+        previousEndOn: '2026-11-30',
+        elapsedDays: 30,
+        daysInMonth: 31,
+        currency: 'CAD',
+        total: measure,
+        buckets: [],
+        moods: [],
+      ),
+    );
+    await pumpEconomie(tester, core);
+
+    await tester.tap(find.byKey(const ValueKey('nav-1')));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Net spending: CA\$12.34'), findsOneWidget);
+    expect(find.text('Entries: 1'), findsOneWidget);
+    expect(find.text('Deterministic pace'), findsOneWidget);
+    expect(
+      find.textContaining('CA\$12.34 net so far; CA\$20.00 in the previous 30 days.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Evidence:'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('open-activity-detailed-facts')));
+    await tester.pumpAndSettle();
+    expect(find.text('Detailed facts'), findsWidgets);
+    expect(find.text('Top buckets this month'), findsOneWidget);
+    expect(find.text('Spending by feeling'), findsOneWidget);
+    expect(find.text('Monthly record'), findsOneWidget);
+  });
+
+  testWidgets('history search matches title and note text', (tester) async {
+    final core = FakeCore(
+      accounts: [account()],
+      categories: [category()],
+      transactions: [
+        transaction(note: 'weekly market'),
+        transaction(id: 'transaction-2', title: 'Coffee', note: 'work meeting'),
+      ],
+    );
+    await pumpEconomie(tester, core);
+
+    await tester.tap(find.byKey(const ValueKey('nav-1')));
+    await tester.pumpAndSettle();
+    expect(find.text('Groceries'), findsWidgets);
+    expect(find.text('Coffee'), findsOneWidget);
+
+    await tester.enterText(find.byKey(const ValueKey('search-history')), 'market');
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Groceries'), findsWidgets);
+    expect(find.text('Coffee'), findsNothing);
+  });
+
+  testWidgets('history date filters narrow exact results', (tester) async {
+    final core = FakeCore(
+      accounts: [account()],
+      categories: [category()],
+      transactions: [
+        transaction(),
+        transaction(id: 'transaction-2', title: 'Older coffee', occurredOn: '2026-11-15'),
+      ],
+    );
+    await pumpEconomie(tester, core);
+
+    await tester.tap(find.byKey(const ValueKey('nav-1')));
+    await tester.pumpAndSettle();
+    expect(find.text('Older coffee'), findsOneWidget);
+
+    await scrollPageUntilVisible(tester, find.byKey(const ValueKey('open-history-filters')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('open-history-filters')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('filter-start-date')), '2026-12-01');
+    await tester.tap(find.byKey(const ValueKey('apply-history-filters')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('1 filters on'), findsOneWidget);
+    expect(find.text('Groceries'), findsWidgets);
+    expect(find.text('Older coffee'), findsNothing);
+  });
+
   testWidgets('history pages stable transaction results with load more', (tester) async {
     final rows = [
       for (var index = 1; index <= 30; index += 1)
@@ -1524,7 +1780,7 @@ void main() {
     expect(find.text('Entry 25'), findsOneWidget);
     expect(find.text('Entry 26'), findsNothing);
 
-    await tester.scrollUntilVisible(find.byKey(const ValueKey('load-more-history')), 500);
+    await scrollPageUntilVisible(tester, find.byKey(const ValueKey('load-more-history')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('load-more-history')));
     await tester.pumpAndSettle();
@@ -1548,7 +1804,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('today-settings')));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.byKey(const ValueKey('create-backup')), 240);
+    await scrollPageUntilVisible(tester, find.byKey(const ValueKey('create-backup')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('create-backup')));
     await tester.pumpAndSettle();
@@ -1581,7 +1837,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('today-settings')));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.byKey(const ValueKey('restore-backup')), 240);
+    await scrollPageUntilVisible(tester, find.byKey(const ValueKey('restore-backup')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('restore-backup')));
     await tester.pumpAndSettle();
@@ -1627,7 +1883,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('today-settings')));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.byKey(const ValueKey('restore-backup')), 240);
+    await scrollPageUntilVisible(tester, find.byKey(const ValueKey('restore-backup')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('restore-backup')));
     await tester.pumpAndSettle();
@@ -1664,7 +1920,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('today-settings')));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.byKey(const ValueKey('create-csv')), 240);
+    await scrollPageUntilVisible(tester, find.byKey(const ValueKey('create-csv')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('create-csv')));
     await tester.pumpAndSettle();
@@ -1695,7 +1951,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('today-settings')));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.byKey(const ValueKey('erase-local-data')), 240);
+    await scrollPageUntilVisible(tester, find.byKey(const ValueKey('erase-local-data')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('erase-local-data')));
     await tester.pumpAndSettle();

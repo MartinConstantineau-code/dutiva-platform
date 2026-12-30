@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1805601826;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -2133304953;
 
 // Section: executor
 
@@ -221,6 +221,114 @@ fn wire__crate__api__economie__EconomieCore_accounts_visible_impl(
                     let output_ok = crate::api::economie::EconomieCore::accounts_visible(
                         &*api_that_guard,
                         api_visibility,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__economie__EconomieCore_activity_pace_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "EconomieCore_activity_pace",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<EconomieCore>,
+            >>::sse_decode(&mut deserializer);
+            let api_input =
+                <crate::api::economie::ActivityPaceInput>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::economie::EconomieCore::activity_pace(
+                        &*api_that_guard,
+                        api_input,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__economie__EconomieCore_activity_summary_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "EconomieCore_activity_summary",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<EconomieCore>,
+            >>::sse_decode(&mut deserializer);
+            let api_input =
+                <crate::api::economie::ActivitySummaryInput>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::economie::EconomieCore::activity_summary(
+                        &*api_that_guard,
+                        api_input,
                     )?;
                     std::result::Result::Ok(output_ok)
                 })())
@@ -2801,6 +2909,96 @@ const _: fn() = || {
             AccountSummary.archived_nonzero_balances;
     }
     {
+        let ActivityBucketPace = None::<crate::api::economie::ActivityBucketPace>.unwrap();
+        let _: Option<String> = ActivityBucketPace.category_id;
+        let _: crate::api::economie::ActivityPaceMeasure = ActivityBucketPace.measure;
+    }
+    {
+        let ActivityBucketSummary = None::<crate::api::economie::ActivityBucketSummary>.unwrap();
+        let _: Option<String> = ActivityBucketSummary.category_id;
+        let _: i64 = ActivityBucketSummary.expense_minor;
+        let _: i64 = ActivityBucketSummary.refund_minor;
+        let _: i64 = ActivityBucketSummary.net_expense_minor;
+        let _: i64 = ActivityBucketSummary.transaction_count;
+    }
+    {
+        let ActivityMonthSummary = None::<crate::api::economie::ActivityMonthSummary>.unwrap();
+        let _: String = ActivityMonthSummary.month;
+        let _: i64 = ActivityMonthSummary.expense_minor;
+        let _: i64 = ActivityMonthSummary.refund_minor;
+        let _: i64 = ActivityMonthSummary.net_expense_minor;
+        let _: i64 = ActivityMonthSummary.income_minor;
+        let _: i64 = ActivityMonthSummary.transaction_count;
+    }
+    {
+        let ActivityMoodPace = None::<crate::api::economie::ActivityMoodPace>.unwrap();
+        let _: Option<String> = ActivityMoodPace.mood_tag;
+        let _: crate::api::economie::ActivityPaceMeasure = ActivityMoodPace.measure;
+    }
+    {
+        let ActivityMoodSummary = None::<crate::api::economie::ActivityMoodSummary>.unwrap();
+        let _: Option<String> = ActivityMoodSummary.mood_tag;
+        let _: i64 = ActivityMoodSummary.expense_minor;
+        let _: i64 = ActivityMoodSummary.transaction_count;
+    }
+    {
+        let ActivityPaceInput = None::<crate::api::economie::ActivityPaceInput>.unwrap();
+        let _: i64 = ActivityPaceInput.now_ms;
+        let _: String = ActivityPaceInput.timezone;
+        let _: String = ActivityPaceInput.currency;
+    }
+    {
+        let ActivityPaceMeasure = None::<crate::api::economie::ActivityPaceMeasure>.unwrap();
+        let _: i64 = ActivityPaceMeasure.current_expense_minor;
+        let _: i64 = ActivityPaceMeasure.current_refund_minor;
+        let _: i64 = ActivityPaceMeasure.current_net_expense_minor;
+        let _: i64 = ActivityPaceMeasure.current_transaction_count;
+        let _: i64 = ActivityPaceMeasure.previous_expense_minor;
+        let _: i64 = ActivityPaceMeasure.previous_refund_minor;
+        let _: i64 = ActivityPaceMeasure.previous_net_expense_minor;
+        let _: i64 = ActivityPaceMeasure.previous_transaction_count;
+        let _: i64 = ActivityPaceMeasure.net_change_minor;
+        let _: i64 = ActivityPaceMeasure.projected_month_net_expense_minor;
+    }
+    {
+        let ActivityPaceReport = None::<crate::api::economie::ActivityPaceReport>.unwrap();
+        let _: String = ActivityPaceReport.month;
+        let _: String = ActivityPaceReport.current_start_on;
+        let _: String = ActivityPaceReport.current_end_on;
+        let _: String = ActivityPaceReport.previous_start_on;
+        let _: String = ActivityPaceReport.previous_end_on;
+        let _: i64 = ActivityPaceReport.elapsed_days;
+        let _: i64 = ActivityPaceReport.days_in_month;
+        let _: String = ActivityPaceReport.currency;
+        let _: crate::api::economie::ActivityPaceMeasure = ActivityPaceReport.total;
+        let _: Vec<crate::api::economie::ActivityBucketPace> = ActivityPaceReport.buckets;
+        let _: Vec<crate::api::economie::ActivityMoodPace> = ActivityPaceReport.moods;
+    }
+    {
+        let ActivitySummaryInput = None::<crate::api::economie::ActivitySummaryInput>.unwrap();
+        let _: Option<String> = ActivitySummaryInput.start_on;
+        let _: Option<String> = ActivitySummaryInput.end_on;
+        let _: String = ActivitySummaryInput.currency;
+    }
+    {
+        let ActivitySummaryReport = None::<crate::api::economie::ActivitySummaryReport>.unwrap();
+        let _: Option<String> = ActivitySummaryReport.start_on;
+        let _: Option<String> = ActivitySummaryReport.end_on;
+        let _: String = ActivitySummaryReport.currency;
+        let _: crate::api::economie::ActivityTotalSummary = ActivitySummaryReport.total;
+        let _: Vec<crate::api::economie::ActivityBucketSummary> = ActivitySummaryReport.buckets;
+        let _: Vec<crate::api::economie::ActivityMoodSummary> = ActivitySummaryReport.moods;
+        let _: Vec<crate::api::economie::ActivityMonthSummary> = ActivitySummaryReport.months;
+    }
+    {
+        let ActivityTotalSummary = None::<crate::api::economie::ActivityTotalSummary>.unwrap();
+        let _: i64 = ActivityTotalSummary.expense_minor;
+        let _: i64 = ActivityTotalSummary.refund_minor;
+        let _: i64 = ActivityTotalSummary.net_expense_minor;
+        let _: i64 = ActivityTotalSummary.income_minor;
+        let _: i64 = ActivityTotalSummary.transaction_count;
+    }
+    {
         let AmountEvaluation = None::<crate::api::economie::AmountEvaluation>.unwrap();
         let _: bool = AmountEvaluation.exact;
         let _: Option<i64> = AmountEvaluation.exact_minor;
@@ -3166,6 +3364,9 @@ const _: fn() = || {
         let _: Option<String> = TransactionPageInput.account_id;
         let _: Option<String> = TransactionPageInput.category_id;
         let _: Option<crate::api::economie::EntryType> = TransactionPageInput.entry_type;
+        let _: Option<String> = TransactionPageInput.mood_tag;
+        let _: Option<crate::api::economie::TaxReviewFilter> = TransactionPageInput.tax_review;
+        let _: Option<String> = TransactionPageInput.search_text;
     }
     {
         let TransactionRow = None::<crate::api::economie::TransactionRow>.unwrap();
@@ -3298,6 +3499,212 @@ impl SseDecode for crate::api::economie::AccountType {
             2 => crate::api::economie::AccountType::Savings,
             3 => crate::api::economie::AccountType::Cash,
             _ => unreachable!("Invalid variant for AccountType: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::api::economie::ActivityBucketPace {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_categoryId = <Option<String>>::sse_decode(deserializer);
+        let mut var_measure = <crate::api::economie::ActivityPaceMeasure>::sse_decode(deserializer);
+        return crate::api::economie::ActivityBucketPace {
+            category_id: var_categoryId,
+            measure: var_measure,
+        };
+    }
+}
+
+impl SseDecode for crate::api::economie::ActivityBucketSummary {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_categoryId = <Option<String>>::sse_decode(deserializer);
+        let mut var_expenseMinor = <i64>::sse_decode(deserializer);
+        let mut var_refundMinor = <i64>::sse_decode(deserializer);
+        let mut var_netExpenseMinor = <i64>::sse_decode(deserializer);
+        let mut var_transactionCount = <i64>::sse_decode(deserializer);
+        return crate::api::economie::ActivityBucketSummary {
+            category_id: var_categoryId,
+            expense_minor: var_expenseMinor,
+            refund_minor: var_refundMinor,
+            net_expense_minor: var_netExpenseMinor,
+            transaction_count: var_transactionCount,
+        };
+    }
+}
+
+impl SseDecode for crate::api::economie::ActivityMonthSummary {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_month = <String>::sse_decode(deserializer);
+        let mut var_expenseMinor = <i64>::sse_decode(deserializer);
+        let mut var_refundMinor = <i64>::sse_decode(deserializer);
+        let mut var_netExpenseMinor = <i64>::sse_decode(deserializer);
+        let mut var_incomeMinor = <i64>::sse_decode(deserializer);
+        let mut var_transactionCount = <i64>::sse_decode(deserializer);
+        return crate::api::economie::ActivityMonthSummary {
+            month: var_month,
+            expense_minor: var_expenseMinor,
+            refund_minor: var_refundMinor,
+            net_expense_minor: var_netExpenseMinor,
+            income_minor: var_incomeMinor,
+            transaction_count: var_transactionCount,
+        };
+    }
+}
+
+impl SseDecode for crate::api::economie::ActivityMoodPace {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_moodTag = <Option<String>>::sse_decode(deserializer);
+        let mut var_measure = <crate::api::economie::ActivityPaceMeasure>::sse_decode(deserializer);
+        return crate::api::economie::ActivityMoodPace {
+            mood_tag: var_moodTag,
+            measure: var_measure,
+        };
+    }
+}
+
+impl SseDecode for crate::api::economie::ActivityMoodSummary {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_moodTag = <Option<String>>::sse_decode(deserializer);
+        let mut var_expenseMinor = <i64>::sse_decode(deserializer);
+        let mut var_transactionCount = <i64>::sse_decode(deserializer);
+        return crate::api::economie::ActivityMoodSummary {
+            mood_tag: var_moodTag,
+            expense_minor: var_expenseMinor,
+            transaction_count: var_transactionCount,
+        };
+    }
+}
+
+impl SseDecode for crate::api::economie::ActivityPaceInput {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_nowMs = <i64>::sse_decode(deserializer);
+        let mut var_timezone = <String>::sse_decode(deserializer);
+        let mut var_currency = <String>::sse_decode(deserializer);
+        return crate::api::economie::ActivityPaceInput {
+            now_ms: var_nowMs,
+            timezone: var_timezone,
+            currency: var_currency,
+        };
+    }
+}
+
+impl SseDecode for crate::api::economie::ActivityPaceMeasure {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_currentExpenseMinor = <i64>::sse_decode(deserializer);
+        let mut var_currentRefundMinor = <i64>::sse_decode(deserializer);
+        let mut var_currentNetExpenseMinor = <i64>::sse_decode(deserializer);
+        let mut var_currentTransactionCount = <i64>::sse_decode(deserializer);
+        let mut var_previousExpenseMinor = <i64>::sse_decode(deserializer);
+        let mut var_previousRefundMinor = <i64>::sse_decode(deserializer);
+        let mut var_previousNetExpenseMinor = <i64>::sse_decode(deserializer);
+        let mut var_previousTransactionCount = <i64>::sse_decode(deserializer);
+        let mut var_netChangeMinor = <i64>::sse_decode(deserializer);
+        let mut var_projectedMonthNetExpenseMinor = <i64>::sse_decode(deserializer);
+        return crate::api::economie::ActivityPaceMeasure {
+            current_expense_minor: var_currentExpenseMinor,
+            current_refund_minor: var_currentRefundMinor,
+            current_net_expense_minor: var_currentNetExpenseMinor,
+            current_transaction_count: var_currentTransactionCount,
+            previous_expense_minor: var_previousExpenseMinor,
+            previous_refund_minor: var_previousRefundMinor,
+            previous_net_expense_minor: var_previousNetExpenseMinor,
+            previous_transaction_count: var_previousTransactionCount,
+            net_change_minor: var_netChangeMinor,
+            projected_month_net_expense_minor: var_projectedMonthNetExpenseMinor,
+        };
+    }
+}
+
+impl SseDecode for crate::api::economie::ActivityPaceReport {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_month = <String>::sse_decode(deserializer);
+        let mut var_currentStartOn = <String>::sse_decode(deserializer);
+        let mut var_currentEndOn = <String>::sse_decode(deserializer);
+        let mut var_previousStartOn = <String>::sse_decode(deserializer);
+        let mut var_previousEndOn = <String>::sse_decode(deserializer);
+        let mut var_elapsedDays = <i64>::sse_decode(deserializer);
+        let mut var_daysInMonth = <i64>::sse_decode(deserializer);
+        let mut var_currency = <String>::sse_decode(deserializer);
+        let mut var_total = <crate::api::economie::ActivityPaceMeasure>::sse_decode(deserializer);
+        let mut var_buckets =
+            <Vec<crate::api::economie::ActivityBucketPace>>::sse_decode(deserializer);
+        let mut var_moods = <Vec<crate::api::economie::ActivityMoodPace>>::sse_decode(deserializer);
+        return crate::api::economie::ActivityPaceReport {
+            month: var_month,
+            current_start_on: var_currentStartOn,
+            current_end_on: var_currentEndOn,
+            previous_start_on: var_previousStartOn,
+            previous_end_on: var_previousEndOn,
+            elapsed_days: var_elapsedDays,
+            days_in_month: var_daysInMonth,
+            currency: var_currency,
+            total: var_total,
+            buckets: var_buckets,
+            moods: var_moods,
+        };
+    }
+}
+
+impl SseDecode for crate::api::economie::ActivitySummaryInput {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_startOn = <Option<String>>::sse_decode(deserializer);
+        let mut var_endOn = <Option<String>>::sse_decode(deserializer);
+        let mut var_currency = <String>::sse_decode(deserializer);
+        return crate::api::economie::ActivitySummaryInput {
+            start_on: var_startOn,
+            end_on: var_endOn,
+            currency: var_currency,
+        };
+    }
+}
+
+impl SseDecode for crate::api::economie::ActivitySummaryReport {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_startOn = <Option<String>>::sse_decode(deserializer);
+        let mut var_endOn = <Option<String>>::sse_decode(deserializer);
+        let mut var_currency = <String>::sse_decode(deserializer);
+        let mut var_total = <crate::api::economie::ActivityTotalSummary>::sse_decode(deserializer);
+        let mut var_buckets =
+            <Vec<crate::api::economie::ActivityBucketSummary>>::sse_decode(deserializer);
+        let mut var_moods =
+            <Vec<crate::api::economie::ActivityMoodSummary>>::sse_decode(deserializer);
+        let mut var_months =
+            <Vec<crate::api::economie::ActivityMonthSummary>>::sse_decode(deserializer);
+        return crate::api::economie::ActivitySummaryReport {
+            start_on: var_startOn,
+            end_on: var_endOn,
+            currency: var_currency,
+            total: var_total,
+            buckets: var_buckets,
+            moods: var_moods,
+            months: var_months,
+        };
+    }
+}
+
+impl SseDecode for crate::api::economie::ActivityTotalSummary {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_expenseMinor = <i64>::sse_decode(deserializer);
+        let mut var_refundMinor = <i64>::sse_decode(deserializer);
+        let mut var_netExpenseMinor = <i64>::sse_decode(deserializer);
+        let mut var_incomeMinor = <i64>::sse_decode(deserializer);
+        let mut var_transactionCount = <i64>::sse_decode(deserializer);
+        return crate::api::economie::ActivityTotalSummary {
+            expense_minor: var_expenseMinor,
+            refund_minor: var_refundMinor,
+            net_expense_minor: var_netExpenseMinor,
+            income_minor: var_incomeMinor,
+            transaction_count: var_transactionCount,
         };
     }
 }
@@ -3832,6 +4239,76 @@ impl SseDecode for Vec<crate::api::economie::Account> {
     }
 }
 
+impl SseDecode for Vec<crate::api::economie::ActivityBucketPace> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::economie::ActivityBucketPace>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::economie::ActivityBucketSummary> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::economie::ActivityBucketSummary>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::economie::ActivityMonthSummary> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::economie::ActivityMonthSummary>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::economie::ActivityMoodPace> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::economie::ActivityMoodPace>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::economie::ActivityMoodSummary> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::economie::ActivityMoodSummary>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<crate::api::economie::ArchivedAccountBalance> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -4185,6 +4662,19 @@ impl SseDecode for Option<crate::api::economie::MoodTag> {
     }
 }
 
+impl SseDecode for Option<crate::api::economie::TaxReviewFilter> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::economie::TaxReviewFilter>::sse_decode(
+                deserializer,
+            ));
+        } else {
+            return None;
+        }
+    }
+}
+
 impl SseDecode for crate::api::economie::ProcessDueRecurring {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -4444,6 +4934,18 @@ impl SseDecode for crate::api::economie::SkipRecurringOccurrence {
     }
 }
 
+impl SseDecode for crate::api::economie::TaxReviewFilter {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::economie::TaxReviewFilter::Flagged,
+            1 => crate::api::economie::TaxReviewFilter::Unflagged,
+            _ => unreachable!("Invalid variant for TaxReviewFilter: {}", inner),
+        };
+    }
+}
+
 impl SseDecode for crate::api::economie::TransactionPage {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -4466,6 +4968,10 @@ impl SseDecode for crate::api::economie::TransactionPageInput {
         let mut var_accountId = <Option<String>>::sse_decode(deserializer);
         let mut var_categoryId = <Option<String>>::sse_decode(deserializer);
         let mut var_entryType = <Option<crate::api::economie::EntryType>>::sse_decode(deserializer);
+        let mut var_moodTag = <Option<String>>::sse_decode(deserializer);
+        let mut var_taxReview =
+            <Option<crate::api::economie::TaxReviewFilter>>::sse_decode(deserializer);
+        let mut var_searchText = <Option<String>>::sse_decode(deserializer);
         return crate::api::economie::TransactionPageInput {
             page_size: var_pageSize,
             cursor: var_cursor,
@@ -4474,6 +4980,9 @@ impl SseDecode for crate::api::economie::TransactionPageInput {
             account_id: var_accountId,
             category_id: var_categoryId,
             entry_type: var_entryType,
+            mood_tag: var_moodTag,
+            tax_review: var_taxReview,
+            search_text: var_searchText,
         };
     }
 }
@@ -4610,302 +5119,314 @@ fn pde_ffi_dispatcher_primary_impl(
             rust_vec_len,
             data_len,
         ),
-        4 => wire__crate__api__economie__EconomieCore_archive_account_impl(
+        4 => wire__crate__api__economie__EconomieCore_activity_pace_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        5 => wire__crate__api__economie__EconomieCore_archive_category_impl(
+        5 => wire__crate__api__economie__EconomieCore_activity_summary_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        6 => wire__crate__api__economie__EconomieCore_archive_recurring_rule_impl(
+        6 => wire__crate__api__economie__EconomieCore_archive_account_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        7 => wire__crate__api__economie__EconomieCore_artifact_receipts_impl(
+        7 => wire__crate__api__economie__EconomieCore_archive_category_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        8 => wire__crate__api__economie__EconomieCore_budget_month_impl(
+        8 => wire__crate__api__economie__EconomieCore_archive_recurring_rule_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        9 => wire__crate__api__economie__EconomieCore_categories_impl(
+        9 => wire__crate__api__economie__EconomieCore_artifact_receipts_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        10 => wire__crate__api__economie__EconomieCore_categories_visible_impl(
+        10 => wire__crate__api__economie__EconomieCore_budget_month_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        11 => wire__crate__api__economie__EconomieCore_civil_date_impl(
+        11 => wire__crate__api__economie__EconomieCore_categories_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        12 => wire__crate__api__economie__EconomieCore_create_account_impl(
+        12 => wire__crate__api__economie__EconomieCore_categories_visible_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        13 => wire__crate__api__economie__EconomieCore_create_category_impl(
+        13 => wire__crate__api__economie__EconomieCore_civil_date_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        14 => wire__crate__api__economie__EconomieCore_create_recurring_rule_impl(
+        14 => wire__crate__api__economie__EconomieCore_create_account_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        15 => wire__crate__api__economie__EconomieCore_create_transaction_impl(
+        15 => wire__crate__api__economie__EconomieCore_create_category_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        16 => wire__crate__api__economie__EconomieCore_delete_transaction_impl(
+        16 => wire__crate__api__economie__EconomieCore_create_recurring_rule_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        17 => wire__crate__api__economie__EconomieCore_device_timezone_impl(
+        17 => wire__crate__api__economie__EconomieCore_create_transaction_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        18 => wire__crate__api__economie__EconomieCore_edit_account_impl(
+        18 => wire__crate__api__economie__EconomieCore_delete_transaction_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        19 => wire__crate__api__economie__EconomieCore_edit_category_impl(
+        19 => wire__crate__api__economie__EconomieCore_device_timezone_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        20 => wire__crate__api__economie__EconomieCore_edit_recurring_rule_impl(
+        20 => wire__crate__api__economie__EconomieCore_edit_account_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        21 => wire__crate__api__economie__EconomieCore_edit_transaction_impl(
+        21 => wire__crate__api__economie__EconomieCore_edit_category_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        22 => wire__crate__api__economie__EconomieCore_erase_local_data_impl(
+        22 => wire__crate__api__economie__EconomieCore_edit_recurring_rule_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        23 => wire__crate__api__economie__EconomieCore_evaluate_amount_expression_impl(
+        23 => wire__crate__api__economie__EconomieCore_edit_transaction_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        24 => wire__crate__api__economie__EconomieCore_evaluate_amount_helper_impl(
+        24 => wire__crate__api__economie__EconomieCore_erase_local_data_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        25 => wire__crate__api__economie__EconomieCore_export_backup_impl(
+        25 => wire__crate__api__economie__EconomieCore_evaluate_amount_expression_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        26 => wire__crate__api__economie__EconomieCore_export_csv_impl(
+        26 => wire__crate__api__economie__EconomieCore_evaluate_amount_helper_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        27 => wire__crate__api__economie__EconomieCore_log_recurring_occurrence_impl(
+        27 => wire__crate__api__economie__EconomieCore_export_backup_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        28 => wire__crate__api__economie__EconomieCore_mark_artifact_impl(
+        28 => wire__crate__api__economie__EconomieCore_export_csv_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        29 => wire__crate__api__economie__EconomieCore_next_monthly_due_on_impl(
+        29 => wire__crate__api__economie__EconomieCore_log_recurring_occurrence_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        30 => wire__crate__api__economie__EconomieCore_open_impl(port, ptr, rust_vec_len, data_len),
-        31 => wire__crate__api__economie__EconomieCore_parse_amount_minor_impl(
+        30 => wire__crate__api__economie__EconomieCore_mark_artifact_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        32 => wire__crate__api__economie__EconomieCore_parse_nonnegative_amount_minor_impl(
+        31 => wire__crate__api__economie__EconomieCore_next_monthly_due_on_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        33 => wire__crate__api__economie__EconomieCore_parse_signed_amount_minor_impl(
+        32 => wire__crate__api__economie__EconomieCore_open_impl(port, ptr, rust_vec_len, data_len),
+        33 => wire__crate__api__economie__EconomieCore_parse_amount_minor_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        34 => wire__crate__api__economie__EconomieCore_preview_backup_impl(
+        34 => wire__crate__api__economie__EconomieCore_parse_nonnegative_amount_minor_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        35 => wire__crate__api__economie__EconomieCore_process_due_recurring_impl(
+        35 => wire__crate__api__economie__EconomieCore_parse_signed_amount_minor_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        36 => wire__crate__api__economie__EconomieCore_recent_transactions_impl(
+        36 => wire__crate__api__economie__EconomieCore_preview_backup_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        37 => wire__crate__api__economie__EconomieCore_reconcile_account_impl(
+        37 => wire__crate__api__economie__EconomieCore_process_due_recurring_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        38 => wire__crate__api__economie__EconomieCore_reconciliations_impl(
+        38 => wire__crate__api__economie__EconomieCore_recent_transactions_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        39 => wire__crate__api__economie__EconomieCore_recurring_review_items_impl(
+        39 => wire__crate__api__economie__EconomieCore_reconcile_account_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        40 => wire__crate__api__economie__EconomieCore_recurring_rules_impl(
+        40 => wire__crate__api__economie__EconomieCore_reconciliations_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        41 => wire__crate__api__economie__EconomieCore_recurring_rules_visible_impl(
+        41 => wire__crate__api__economie__EconomieCore_recurring_review_items_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        42 => wire__crate__api__economie__EconomieCore_restore_account_impl(
+        42 => wire__crate__api__economie__EconomieCore_recurring_rules_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        43 => wire__crate__api__economie__EconomieCore_restore_backup_impl(
+        43 => wire__crate__api__economie__EconomieCore_recurring_rules_visible_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        44 => wire__crate__api__economie__EconomieCore_restore_category_impl(
+        44 => wire__crate__api__economie__EconomieCore_restore_account_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        45 => wire__crate__api__economie__EconomieCore_restore_recurring_rule_impl(
+        45 => wire__crate__api__economie__EconomieCore_restore_backup_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        46 => wire__crate__api__economie__EconomieCore_restore_vault_snapshot_impl(
+        46 => wire__crate__api__economie__EconomieCore_restore_category_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        47 => wire__crate__api__economie__EconomieCore_set_budget_allocation_impl(
+        47 => wire__crate__api__economie__EconomieCore_restore_recurring_rule_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        48 => wire__crate__api__economie__EconomieCore_set_recurring_active_impl(
+        48 => wire__crate__api__economie__EconomieCore_restore_vault_snapshot_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        49 => wire__crate__api__economie__EconomieCore_set_recurring_automation_impl(
+        49 => wire__crate__api__economie__EconomieCore_set_budget_allocation_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        50 => wire__crate__api__economie__EconomieCore_skip_recurring_occurrence_impl(
+        50 => wire__crate__api__economie__EconomieCore_set_recurring_active_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        51 => wire__crate__api__economie__EconomieCore_transaction_page_impl(
+        51 => wire__crate__api__economie__EconomieCore_set_recurring_automation_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        52 => wire__crate__api__economie__EconomieCore_transfer_budget_limit_impl(
+        52 => wire__crate__api__economie__EconomieCore_skip_recurring_occurrence_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        53 => wire__crate__api__economie__EconomieCore_vault_changes_impl(
+        53 => wire__crate__api__economie__EconomieCore_transaction_page_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        54 => wire__crate__api__economie__EconomieCore_vault_snapshot_impl(
+        54 => wire__crate__api__economie__EconomieCore_transfer_budget_limit_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        55 => wire__crate__api__economie__EconomieCore_vault_changes_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        56 => wire__crate__api__economie__EconomieCore_vault_snapshot_impl(
             port,
             ptr,
             rust_vec_len,
@@ -5021,6 +5542,287 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::economie::AccountT
     for crate::api::economie::AccountType
 {
     fn into_into_dart(self) -> FrbWrapper<crate::api::economie::AccountType> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::economie::ActivityBucketPace> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.category_id.into_into_dart().into_dart(),
+            self.0.measure.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::economie::ActivityBucketPace>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::economie::ActivityBucketPace>>
+    for crate::api::economie::ActivityBucketPace
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::economie::ActivityBucketPace> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::economie::ActivityBucketSummary> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.category_id.into_into_dart().into_dart(),
+            self.0.expense_minor.into_into_dart().into_dart(),
+            self.0.refund_minor.into_into_dart().into_dart(),
+            self.0.net_expense_minor.into_into_dart().into_dart(),
+            self.0.transaction_count.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::economie::ActivityBucketSummary>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::economie::ActivityBucketSummary>>
+    for crate::api::economie::ActivityBucketSummary
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::economie::ActivityBucketSummary> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::economie::ActivityMonthSummary> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.month.into_into_dart().into_dart(),
+            self.0.expense_minor.into_into_dart().into_dart(),
+            self.0.refund_minor.into_into_dart().into_dart(),
+            self.0.net_expense_minor.into_into_dart().into_dart(),
+            self.0.income_minor.into_into_dart().into_dart(),
+            self.0.transaction_count.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::economie::ActivityMonthSummary>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::economie::ActivityMonthSummary>>
+    for crate::api::economie::ActivityMonthSummary
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::economie::ActivityMonthSummary> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::economie::ActivityMoodPace> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.mood_tag.into_into_dart().into_dart(),
+            self.0.measure.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::economie::ActivityMoodPace>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::economie::ActivityMoodPace>>
+    for crate::api::economie::ActivityMoodPace
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::economie::ActivityMoodPace> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::economie::ActivityMoodSummary> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.mood_tag.into_into_dart().into_dart(),
+            self.0.expense_minor.into_into_dart().into_dart(),
+            self.0.transaction_count.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::economie::ActivityMoodSummary>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::economie::ActivityMoodSummary>>
+    for crate::api::economie::ActivityMoodSummary
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::economie::ActivityMoodSummary> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::economie::ActivityPaceInput> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.now_ms.into_into_dart().into_dart(),
+            self.0.timezone.into_into_dart().into_dart(),
+            self.0.currency.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::economie::ActivityPaceInput>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::economie::ActivityPaceInput>>
+    for crate::api::economie::ActivityPaceInput
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::economie::ActivityPaceInput> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::economie::ActivityPaceMeasure> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.current_expense_minor.into_into_dart().into_dart(),
+            self.0.current_refund_minor.into_into_dart().into_dart(),
+            self.0
+                .current_net_expense_minor
+                .into_into_dart()
+                .into_dart(),
+            self.0
+                .current_transaction_count
+                .into_into_dart()
+                .into_dart(),
+            self.0.previous_expense_minor.into_into_dart().into_dart(),
+            self.0.previous_refund_minor.into_into_dart().into_dart(),
+            self.0
+                .previous_net_expense_minor
+                .into_into_dart()
+                .into_dart(),
+            self.0
+                .previous_transaction_count
+                .into_into_dart()
+                .into_dart(),
+            self.0.net_change_minor.into_into_dart().into_dart(),
+            self.0
+                .projected_month_net_expense_minor
+                .into_into_dart()
+                .into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::economie::ActivityPaceMeasure>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::economie::ActivityPaceMeasure>>
+    for crate::api::economie::ActivityPaceMeasure
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::economie::ActivityPaceMeasure> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::economie::ActivityPaceReport> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.month.into_into_dart().into_dart(),
+            self.0.current_start_on.into_into_dart().into_dart(),
+            self.0.current_end_on.into_into_dart().into_dart(),
+            self.0.previous_start_on.into_into_dart().into_dart(),
+            self.0.previous_end_on.into_into_dart().into_dart(),
+            self.0.elapsed_days.into_into_dart().into_dart(),
+            self.0.days_in_month.into_into_dart().into_dart(),
+            self.0.currency.into_into_dart().into_dart(),
+            self.0.total.into_into_dart().into_dart(),
+            self.0.buckets.into_into_dart().into_dart(),
+            self.0.moods.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::economie::ActivityPaceReport>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::economie::ActivityPaceReport>>
+    for crate::api::economie::ActivityPaceReport
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::economie::ActivityPaceReport> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::economie::ActivitySummaryInput> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.start_on.into_into_dart().into_dart(),
+            self.0.end_on.into_into_dart().into_dart(),
+            self.0.currency.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::economie::ActivitySummaryInput>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::economie::ActivitySummaryInput>>
+    for crate::api::economie::ActivitySummaryInput
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::economie::ActivitySummaryInput> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::economie::ActivitySummaryReport> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.start_on.into_into_dart().into_dart(),
+            self.0.end_on.into_into_dart().into_dart(),
+            self.0.currency.into_into_dart().into_dart(),
+            self.0.total.into_into_dart().into_dart(),
+            self.0.buckets.into_into_dart().into_dart(),
+            self.0.moods.into_into_dart().into_dart(),
+            self.0.months.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::economie::ActivitySummaryReport>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::economie::ActivitySummaryReport>>
+    for crate::api::economie::ActivitySummaryReport
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::economie::ActivitySummaryReport> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::economie::ActivityTotalSummary> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.expense_minor.into_into_dart().into_dart(),
+            self.0.refund_minor.into_into_dart().into_dart(),
+            self.0.net_expense_minor.into_into_dart().into_dart(),
+            self.0.income_minor.into_into_dart().into_dart(),
+            self.0.transaction_count.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::economie::ActivityTotalSummary>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::economie::ActivityTotalSummary>>
+    for crate::api::economie::ActivityTotalSummary
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::economie::ActivityTotalSummary> {
         self.into()
     }
 }
@@ -6205,6 +7007,27 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::economie::SkipRecu
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::economie::TaxReviewFilter> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self.0 {
+            crate::api::economie::TaxReviewFilter::Flagged => 0.into_dart(),
+            crate::api::economie::TaxReviewFilter::Unflagged => 1.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::economie::TaxReviewFilter>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::economie::TaxReviewFilter>>
+    for crate::api::economie::TaxReviewFilter
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::economie::TaxReviewFilter> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::economie::TransactionPage> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -6236,6 +7059,9 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::economie::Transact
             self.0.account_id.into_into_dart().into_dart(),
             self.0.category_id.into_into_dart().into_dart(),
             self.0.entry_type.into_into_dart().into_dart(),
+            self.0.mood_tag.into_into_dart().into_dart(),
+            self.0.tax_review.into_into_dart().into_dart(),
+            self.0.search_text.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -6398,6 +7224,129 @@ impl SseEncode for crate::api::economie::AccountType {
             },
             serializer,
         );
+    }
+}
+
+impl SseEncode for crate::api::economie::ActivityBucketPace {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Option<String>>::sse_encode(self.category_id, serializer);
+        <crate::api::economie::ActivityPaceMeasure>::sse_encode(self.measure, serializer);
+    }
+}
+
+impl SseEncode for crate::api::economie::ActivityBucketSummary {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Option<String>>::sse_encode(self.category_id, serializer);
+        <i64>::sse_encode(self.expense_minor, serializer);
+        <i64>::sse_encode(self.refund_minor, serializer);
+        <i64>::sse_encode(self.net_expense_minor, serializer);
+        <i64>::sse_encode(self.transaction_count, serializer);
+    }
+}
+
+impl SseEncode for crate::api::economie::ActivityMonthSummary {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.month, serializer);
+        <i64>::sse_encode(self.expense_minor, serializer);
+        <i64>::sse_encode(self.refund_minor, serializer);
+        <i64>::sse_encode(self.net_expense_minor, serializer);
+        <i64>::sse_encode(self.income_minor, serializer);
+        <i64>::sse_encode(self.transaction_count, serializer);
+    }
+}
+
+impl SseEncode for crate::api::economie::ActivityMoodPace {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Option<String>>::sse_encode(self.mood_tag, serializer);
+        <crate::api::economie::ActivityPaceMeasure>::sse_encode(self.measure, serializer);
+    }
+}
+
+impl SseEncode for crate::api::economie::ActivityMoodSummary {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Option<String>>::sse_encode(self.mood_tag, serializer);
+        <i64>::sse_encode(self.expense_minor, serializer);
+        <i64>::sse_encode(self.transaction_count, serializer);
+    }
+}
+
+impl SseEncode for crate::api::economie::ActivityPaceInput {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i64>::sse_encode(self.now_ms, serializer);
+        <String>::sse_encode(self.timezone, serializer);
+        <String>::sse_encode(self.currency, serializer);
+    }
+}
+
+impl SseEncode for crate::api::economie::ActivityPaceMeasure {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i64>::sse_encode(self.current_expense_minor, serializer);
+        <i64>::sse_encode(self.current_refund_minor, serializer);
+        <i64>::sse_encode(self.current_net_expense_minor, serializer);
+        <i64>::sse_encode(self.current_transaction_count, serializer);
+        <i64>::sse_encode(self.previous_expense_minor, serializer);
+        <i64>::sse_encode(self.previous_refund_minor, serializer);
+        <i64>::sse_encode(self.previous_net_expense_minor, serializer);
+        <i64>::sse_encode(self.previous_transaction_count, serializer);
+        <i64>::sse_encode(self.net_change_minor, serializer);
+        <i64>::sse_encode(self.projected_month_net_expense_minor, serializer);
+    }
+}
+
+impl SseEncode for crate::api::economie::ActivityPaceReport {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.month, serializer);
+        <String>::sse_encode(self.current_start_on, serializer);
+        <String>::sse_encode(self.current_end_on, serializer);
+        <String>::sse_encode(self.previous_start_on, serializer);
+        <String>::sse_encode(self.previous_end_on, serializer);
+        <i64>::sse_encode(self.elapsed_days, serializer);
+        <i64>::sse_encode(self.days_in_month, serializer);
+        <String>::sse_encode(self.currency, serializer);
+        <crate::api::economie::ActivityPaceMeasure>::sse_encode(self.total, serializer);
+        <Vec<crate::api::economie::ActivityBucketPace>>::sse_encode(self.buckets, serializer);
+        <Vec<crate::api::economie::ActivityMoodPace>>::sse_encode(self.moods, serializer);
+    }
+}
+
+impl SseEncode for crate::api::economie::ActivitySummaryInput {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Option<String>>::sse_encode(self.start_on, serializer);
+        <Option<String>>::sse_encode(self.end_on, serializer);
+        <String>::sse_encode(self.currency, serializer);
+    }
+}
+
+impl SseEncode for crate::api::economie::ActivitySummaryReport {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Option<String>>::sse_encode(self.start_on, serializer);
+        <Option<String>>::sse_encode(self.end_on, serializer);
+        <String>::sse_encode(self.currency, serializer);
+        <crate::api::economie::ActivityTotalSummary>::sse_encode(self.total, serializer);
+        <Vec<crate::api::economie::ActivityBucketSummary>>::sse_encode(self.buckets, serializer);
+        <Vec<crate::api::economie::ActivityMoodSummary>>::sse_encode(self.moods, serializer);
+        <Vec<crate::api::economie::ActivityMonthSummary>>::sse_encode(self.months, serializer);
+    }
+}
+
+impl SseEncode for crate::api::economie::ActivityTotalSummary {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i64>::sse_encode(self.expense_minor, serializer);
+        <i64>::sse_encode(self.refund_minor, serializer);
+        <i64>::sse_encode(self.net_expense_minor, serializer);
+        <i64>::sse_encode(self.income_minor, serializer);
+        <i64>::sse_encode(self.transaction_count, serializer);
     }
 }
 
@@ -6809,6 +7758,56 @@ impl SseEncode for Vec<crate::api::economie::Account> {
     }
 }
 
+impl SseEncode for Vec<crate::api::economie::ActivityBucketPace> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::economie::ActivityBucketPace>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::economie::ActivityBucketSummary> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::economie::ActivityBucketSummary>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::economie::ActivityMonthSummary> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::economie::ActivityMonthSummary>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::economie::ActivityMoodPace> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::economie::ActivityMoodPace>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::economie::ActivityMoodSummary> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::economie::ActivityMoodSummary>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Vec<crate::api::economie::ArchivedAccountBalance> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -7060,6 +8059,16 @@ impl SseEncode for Option<crate::api::economie::MoodTag> {
     }
 }
 
+impl SseEncode for Option<crate::api::economie::TaxReviewFilter> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::economie::TaxReviewFilter>::sse_encode(value, serializer);
+        }
+    }
+}
+
 impl SseEncode for crate::api::economie::ProcessDueRecurring {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -7217,6 +8226,22 @@ impl SseEncode for crate::api::economie::SkipRecurringOccurrence {
     }
 }
 
+impl SseEncode for crate::api::economie::TaxReviewFilter {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::economie::TaxReviewFilter::Flagged => 0,
+                crate::api::economie::TaxReviewFilter::Unflagged => 1,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
 impl SseEncode for crate::api::economie::TransactionPage {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -7235,6 +8260,9 @@ impl SseEncode for crate::api::economie::TransactionPageInput {
         <Option<String>>::sse_encode(self.account_id, serializer);
         <Option<String>>::sse_encode(self.category_id, serializer);
         <Option<crate::api::economie::EntryType>>::sse_encode(self.entry_type, serializer);
+        <Option<String>>::sse_encode(self.mood_tag, serializer);
+        <Option<crate::api::economie::TaxReviewFilter>>::sse_encode(self.tax_review, serializer);
+        <Option<String>>::sse_encode(self.search_text, serializer);
     }
 }
 

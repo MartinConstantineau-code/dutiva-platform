@@ -18,6 +18,9 @@ use crate::economie::{
     SetBudgetAllocation, SetRecurringActive, SetRecurringAutomation, SkipRecurringOccurrence,
     TransactionPage, TransactionPageInput, TransactionRow, TransferBudgetLimit,
 };
+use crate::economie_activity::{
+    ActivityPaceInput, ActivityPaceReport, ActivitySummaryInput, ActivitySummaryReport,
+};
 use crate::economie_backup::{
     ArtifactReceipt, BackupPreviewReport, BackupRestoreReport, CsvExportInput, GeneratedArtifact,
     MarkArtifactInput, RestoreBackupInput,
@@ -137,6 +140,22 @@ impl EconomieCore {
     /// Validation or store failures.
     pub fn transaction_page(&self, input: TransactionPageInput) -> Result<TransactionPage> {
         self.store().economie_transaction_page(input)
+    }
+
+    /// Exact factual Activity summaries grouped by bucket, mood and civil month.
+    ///
+    /// # Errors
+    /// Validation or store failures.
+    pub fn activity_summary(&self, input: ActivitySummaryInput) -> Result<ActivitySummaryReport> {
+        self.store().economie_activity_summary(input)
+    }
+
+    /// Deterministic current-month pace facts with exact evidence dates.
+    ///
+    /// # Errors
+    /// Validation, date arithmetic or store failures.
+    pub fn activity_pace(&self, input: ActivityPaceInput) -> Result<ActivityPaceReport> {
+        self.store().economie_activity_pace(input)
     }
 
     /// Lists active recurring rules.
@@ -453,6 +472,9 @@ mod tests {
                 account_id: None,
                 category_id: None,
                 entry_type: None,
+                mood_tag: None,
+                tax_review: None,
+                search_text: None,
             })
             .unwrap();
         assert_eq!(page.rows.len(), 1);

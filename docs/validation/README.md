@@ -28,7 +28,7 @@ of the same metadata.
 
 ## Metadata coverage
 
-- 20 of 300 records carry explicit `evidence-metadata` blocks.
+- 21 of 301 records carry explicit `evidence-metadata` blocks.
 - Older records remain indexed with inferred date/product/environment signals so
   they are machine-discoverable without pretending the inference is proof.
 
@@ -302,6 +302,7 @@ of the same metadata.
 | [0265-economie-wave-r1-ledger.md](0265-economie-wave-r1-ledger.md) | Validation 0265 — Économie Wave R1 ledger essentials | focused validation | 2026-12-30 | local | passed | economie |
 | [0266-economie-wave-r1-planning.md](0266-economie-wave-r1-planning.md) | Validation 0266 — Économie Wave R1 planning operations | focused validation | 2026-12-30 | local | passed | economie |
 | [0267-economie-wave-r1-history-data.md](0267-economie-wave-r1-history-data.md) | Validation 0267 — Économie Wave R1 history and data controls | focused validation | 2026-12-30 | local | passed | economie |
+| [0268-economie-wave-r1-activity.md](0268-economie-wave-r1-activity.md) | Validation 0268 — Économie Wave R1 deterministic Activity intelligence | focused validation | 2026-12-30 | local | passed | economie |
 | [adr-compliance-round-11.md](adr-compliance-round-11.md) | Architecture compliance traceability — round 11 | ADR acceptance/history | 2026-12-07 | unspecified | see-record | hr, careers, invest, wellness, press |
 | [adr-engineering-continuation.md](adr-engineering-continuation.md) | Engineering continuation — 2026-12-08 | ADR acceptance/history | 2026-12-08 | unspecified | passed | — |
 | [adr-final-acceptance.md](adr-final-acceptance.md) | Architectural acceptance evidence snapshot — ADR-0001–0036, 2026-12 | ADR acceptance/history | 2026-12-06 | mixed | informational | hr, careers, invest, wellness, press, ops, sentinel, library |

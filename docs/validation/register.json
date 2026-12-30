@@ -30,7 +30,7 @@
     ]
   },
   "generated_by": "python3 tool/gen_validation_index.py",
-  "record_count": 300,
+  "record_count": 301,
   "records": [
     {
       "commit": null,
@@ -4405,6 +4405,27 @@
       "superseded_by": null,
       "supersedes": null,
       "title": "Validation 0267 \u2014 \u00c9conomie Wave R1 history and data controls"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-30",
+      "environment": "local",
+      "explicit_fields": [
+        "date",
+        "environment",
+        "products",
+        "result"
+      ],
+      "kind": "focused validation",
+      "metadata_source": "explicit",
+      "path": "0268-economie-wave-r1-activity.md",
+      "products": [
+        "economie"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0268 \u2014 \u00c9conomie Wave R1 deterministic Activity intelligence"
     },
     {
       "commit": null,
