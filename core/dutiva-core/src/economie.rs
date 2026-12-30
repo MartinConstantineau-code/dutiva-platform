@@ -619,6 +619,27 @@ pub struct ReconcileAccount {
     pub now_ms: i64,
 }
 
+/// One member-confirmed account reconciliation truth row.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct ReconciliationRow {
+    /// Stable reconciliation id.
+    pub id: String,
+    /// Account being reconciled.
+    pub account_id: String,
+    /// Ledger balance before the check in exact minor units.
+    pub previous_balance_minor: i64,
+    /// Member-confirmed actual balance in exact minor units.
+    pub actual_balance_minor: i64,
+    /// Signed exact difference applied to the ledger.
+    pub difference_minor: i64,
+    /// Exact cutoff instant.
+    pub reconciled_at_ms: i64,
+    /// Member-intended reconciliation civil date.
+    pub reconciled_on: String,
+    /// Creation instant.
+    pub created_at_ms: i64,
+}
+
 /// Input for creating a recurring rule.
 #[derive(Debug, Clone, Serialize)]
 pub struct NewRecurringRule {
@@ -3170,6 +3191,50 @@ impl Store {
         Ok(difference)
     }
 
+    /// Lists recent reconciliation truth rows for one account, newest first.
+    ///
+    /// # Errors
+    /// Validation, dependency or store failures.
+    pub fn economie_list_reconciliations(
+        &self,
+        account_id: &str,
+        limit: u32,
+    ) -> Result<Vec<ReconciliationRow>> {
+        validate_text(account_id, 16, 128, "bad_account_id")?;
+        let exists: bool = self.conn.query_row(
+            "SELECT EXISTS(SELECT 1 FROM economie_accounts WHERE id = ?1)",
+            [account_id],
+            |row| row.get(0),
+        )?;
+        if !exists {
+            return Err(invalid("account_not_found"));
+        }
+        let limit = limit.clamp(1, 500);
+        let mut statement = self.conn.prepare(
+            "SELECT id,account_id,previous_balance_minor,actual_balance_minor,difference_minor,
+                    reconciled_at_ms,reconciled_on,created_at_ms
+             FROM economie_reconciliations
+             WHERE account_id = ?1
+             ORDER BY reconciled_at_ms DESC, created_at_ms DESC, id
+             LIMIT ?2",
+        )?;
+        let rows = statement
+            .query_map(params![account_id, limit], |row| {
+                Ok(ReconciliationRow {
+                    id: row.get(0)?,
+                    account_id: row.get(1)?,
+                    previous_balance_minor: row.get(2)?,
+                    actual_balance_minor: row.get(3)?,
+                    difference_minor: row.get(4)?,
+                    reconciled_at_ms: row.get(5)?,
+                    reconciled_on: row.get(6)?,
+                    created_at_ms: row.get(7)?,
+                })
+            })?
+            .collect::<std::result::Result<Vec<_>, _>>()?;
+        Ok(rows)
+    }
+
     /// Creates a recurring rule.
     ///
     /// # Errors
@@ -4924,6 +4989,30 @@ mod tests {
         })
         .unwrap();
         assert_eq!(s.economie_list_accounts().unwrap()[0].balance_minor, 8_000);
+    }
+
+    #[test]
+    fn reconciliation_history_returns_exact_opening_and_member_checks_newest_first() {
+        let s = store();
+        let account = account(&s, "op-a", 10_000);
+        s.economie_reconcile_account(ReconcileAccount {
+            operation_id: "op-reconcile-history".to_owned(),
+            account_id: account.clone(),
+            actual_balance_minor: 9_250,
+            reconciled_at_ms: 1_767_000_100_000,
+            reconciled_on: "2025-12-29".to_owned(),
+            now_ms: 1_767_000_100_000,
+        })
+        .unwrap();
+        let rows = s.economie_list_reconciliations(&account, 10).unwrap();
+        assert_eq!(rows.len(), 2);
+        assert_eq!(rows[0].previous_balance_minor, 10_000);
+        assert_eq!(rows[0].actual_balance_minor, 9_250);
+        assert_eq!(rows[0].difference_minor, -750);
+        assert_eq!(rows[0].reconciled_on, "2025-12-29");
+        assert_eq!(rows[1].previous_balance_minor, 0);
+        assert_eq!(rows[1].actual_balance_minor, 10_000);
+        assert_eq!(rows[1].difference_minor, 10_000);
     }
 
     #[test]

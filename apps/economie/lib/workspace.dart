@@ -5,6 +5,12 @@ import 'package:dutiva_bridge/economie.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core_port.dart';
+import 'operation.dart';
+
+int _compareCategoryNames(Category a, Category b) {
+  final byName = (a.name ?? '').toLowerCase().compareTo((b.name ?? '').toLowerCase());
+  return byName != 0 ? byName : a.id.compareTo(b.id);
+}
 
 class Workspace extends ChangeNotifier {
   Workspace._(this.core);
@@ -20,7 +26,12 @@ class Workspace extends ChangeNotifier {
   List<Account> accounts = const [];
   List<Category> categories = const [];
   List<TransactionRow> recentTransactions = const [];
+  List<BudgetMonthRow> budgetRows = const [];
+  List<RecurringRuleRow> recurringRules = const [];
+  List<RecurringReviewItem> recurringReviewItems = const [];
   AccountSummary? summary;
+  String? todayIso;
+  String? currentMonth;
 
   List<Account> get activeAccounts => [
     for (final account in accounts)
@@ -38,29 +49,90 @@ class Workspace extends ChangeNotifier {
     for (final category in categories)
       if (category.archivedAtMs != null) category,
   ];
-  List<Category> get manageableActiveCategories => [
-    for (final category in activeCategories)
-      if (category.semanticKey == null) category,
-  ];
-  List<Category> get manageableArchivedCategories => [
-    for (final category in archivedCategories)
-      if (category.semanticKey == null) category,
-  ];
+  List<Category> get manageableActiveCategories {
+    final rows = [
+      for (final category in activeCategories)
+        if (category.semanticKey == null) category,
+    ];
+    rows.sort(_compareCategoryNames);
+    return rows;
+  }
+
+  List<Category> get manageableArchivedCategories {
+    final rows = [
+      for (final category in archivedCategories)
+        if (category.semanticKey == null) category,
+    ];
+    rows.sort(_compareCategoryNames);
+    return rows;
+  }
 
   Account? accountById(String? id) =>
       id == null ? null : accounts.where((account) => account.id == id).firstOrNull;
   Category? categoryById(String? id) =>
       id == null ? null : categories.where((category) => category.id == id).firstOrNull;
+  BudgetMonthRow? budgetByCategoryId(String? id) =>
+      id == null ? null : budgetRows.where((row) => row.categoryId == id).firstOrNull;
+  RecurringRuleRow? recurringRuleById(String? id) =>
+      id == null ? null : recurringRules.where((rule) => rule.id == id).firstOrNull;
+
+  List<RecurringRuleRow> get activeRecurringRules => [
+    for (final rule in recurringRules)
+      if (rule.archivedAtMs == null) rule,
+  ];
+  List<RecurringRuleRow> get archivedRecurringRules => [
+    for (final rule in recurringRules)
+      if (rule.archivedAtMs != null) rule,
+  ];
+  List<RecurringRuleRow> get dueRecurringRules {
+    final today = todayIso;
+    if (today == null) return const [];
+    return [
+      for (final rule in activeRecurringRules)
+        if (rule.active && rule.nextDueOn.compareTo(today) <= 0) rule,
+    ];
+  }
 
   Future<void> reload() async {
+    final nowMs = DateTime.now().millisecondsSinceEpoch;
+    final timezone = await core.deviceTimezone();
+    String? nextToday;
+    String? nextMonth;
+    if (timezone != null && timezone.isNotEmpty) {
+      nextToday = await core.civilDate(nowMs, timezone);
+      nextMonth = nextToday.substring(0, 7);
+      final beforeAutomation = await core.recurringRulesVisible(ArchiveVisibility.all);
+      final hasDueAutomation = beforeAutomation.any(
+        (rule) =>
+            rule.archivedAtMs == null &&
+            rule.active &&
+            rule.automationEnabled &&
+            rule.nextDueOn.compareTo(nextToday!) <= 0,
+      );
+      if (hasDueAutomation) {
+        await core.processDueRecurring(
+          ProcessDueRecurring(operationId: newOperationId(), nowMs: nowMs, timezone: timezone),
+        );
+      }
+    }
     final nextAccounts = await core.accountsVisible(ArchiveVisibility.all);
     final nextCategories = await core.categoriesVisible(ArchiveVisibility.all);
     final nextTransactions = await core.recentTransactions(30);
     final nextSummary = await core.accountSummary();
+    final nextBudgetRows = nextMonth == null
+        ? const <BudgetMonthRow>[]
+        : await core.budgetMonth(nextMonth, 'CAD');
+    final nextRecurringRules = await core.recurringRulesVisible(ArchiveVisibility.all);
+    final nextRecurringReviewItems = await core.recurringReviewItems();
     accounts = nextAccounts;
     categories = nextCategories;
     recentTransactions = nextTransactions;
     summary = nextSummary;
+    budgetRows = nextBudgetRows;
+    recurringRules = nextRecurringRules;
+    recurringReviewItems = nextRecurringReviewItems;
+    todayIso = nextToday;
+    currentMonth = nextMonth;
     notifyListeners();
   }
 }

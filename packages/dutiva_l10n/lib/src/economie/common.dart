@@ -380,6 +380,228 @@ abstract final class EconomieCommon {
     'Correction de rapprochement',
   ); // [FR self-authored]
 
+  static const monthlyBudget = Msg('Monthly budget', 'Budget mensuel'); // [FR self-authored]
+  static const editMonthlyLimit = Msg(
+    'Edit monthly limit',
+    'Modifier la limite mensuelle',
+  ); // [FR self-authored]
+  static const effectiveMonth = Msg(
+    'Effective month',
+    'Mois d’entrée en vigueur',
+  ); // [FR self-authored]
+  static const monthHint = Msg('YYYY-MM', 'AAAA-MM'); // [FR self-authored]
+  static const invalidMonth = Msg(
+    'Enter a month as YYYY-MM.',
+    'Inscrivez un mois sous la forme AAAA-MM.',
+  ); // [FR self-authored]
+  static const noBudgetRow = Msg(
+    'No monthly plan row yet',
+    'Aucune ligne de plan mensuel encore',
+  ); // [FR self-authored]
+  static const noMonthlyLimit = Msg(
+    'No monthly limit; spending is still tracked',
+    'Aucune limite mensuelle; les dépenses sont quand même suivies',
+  ); // [FR self-authored]
+  static const explicitZeroLimit = Msg(
+    'Explicit zero: nothing is planned here this month',
+    'Zéro explicite: rien n’est prévu ici ce mois-ci',
+  ); // [FR self-authored]
+  static const budgetUsedOf = Msg(
+    '{used} used of {limit}',
+    '{used} utilisés sur {limit}',
+  ); // [FR self-authored]
+  static const exactMonthlyLimit = Msg(
+    'Exact monthly limit',
+    'Limite mensuelle exacte',
+  ); // [FR self-authored]
+  static const unlimitedThisMonth = Msg(
+    'No limit from this month onward',
+    'Aucune limite à compter de ce mois',
+  ); // [FR self-authored]
+  static const limitAppliesForward = Msg(
+    'This exact change applies from the chosen month onward. Earlier months stay unchanged.',
+    'Ce changement exact s’applique à compter du mois choisi. Les mois précédents ne changent pas.',
+  ); // [FR self-authored]
+  static const saveMonthlyLimit = Msg(
+    'Save monthly limit',
+    'Enregistrer la limite mensuelle',
+  ); // [FR self-authored]
+  static const budgetSaveFailed = Msg(
+    'Économie could not save this monthly limit. Review the month and amount, then try again.',
+    'Économie n’a pas pu enregistrer cette limite mensuelle. Vérifiez le mois et le montant, puis réessayez.',
+  ); // [FR self-authored]
+  static const moveBudgetRoom = Msg(
+    'Move budget room',
+    'Déplacer de la marge budgétaire',
+  ); // [FR self-authored]
+  static const moveBudgetRoomTitle = Msg(
+    'Move room between buckets',
+    'Déplacer de la marge entre enveloppes',
+  ); // [FR self-authored]
+  static const moveBudgetRoomBody = Msg(
+    'Move exact monthly room from one bucket to another. Both buckets must already have explicit limits for that month. Neither month nor spending history is rewritten.',
+    'Déplacez une marge mensuelle exacte d’une enveloppe vers une autre. Les deux enveloppes doivent déjà avoir des limites explicites pour ce mois. Ni le mois ni l’historique des dépenses ne sont réécrits.',
+  ); // [FR self-authored]
+  static const fromBucket = Msg('From bucket', 'Depuis l’enveloppe'); // [FR self-authored]
+  static const toBucket = Msg('To bucket', 'Vers l’enveloppe'); // [FR self-authored]
+  static const roomAmount = Msg('Amount to move', 'Montant à déplacer'); // [FR self-authored]
+  static const moveRoom = Msg('Move room', 'Déplacer la marge'); // [FR self-authored]
+  static const moveRoomFailed = Msg(
+    'Économie could not move this budget room. Both buckets need explicit limits, and the amount cannot be more than the source has.',
+    'Économie n’a pas pu déplacer cette marge budgétaire. Les deux enveloppes doivent avoir des limites explicites, et le montant ne peut pas dépasser celui de la source.',
+  ); // [FR self-authored]
+
+  static const recurring = Msg('Recurring', 'Récurrent'); // [FR self-authored]
+  static const recurringItems = Msg('Recurring items', 'Éléments récurrents'); // [FR self-authored]
+  static const addRecurring = Msg(
+    'Add recurring item',
+    'Ajouter un élément récurrent',
+  ); // [FR self-authored]
+  static const editRecurring = Msg(
+    'Edit recurring item',
+    'Modifier l’élément récurrent',
+  ); // [FR self-authored]
+  static const noRecurringYet = Msg(
+    'No recurring items yet',
+    'Aucun élément récurrent encore',
+  ); // [FR self-authored]
+  static const noRecurringBody = Msg(
+    'Add pay, rent, subscriptions or other exact repeats here. Automatic items only save exact entries you reviewed in advance.',
+    'Ajoutez ici la paie, le loyer, les abonnements ou d’autres répétitions exactes. Les éléments automatiques enregistrent seulement des opérations exactes approuvées à l’avance.',
+  ); // [FR self-authored]
+  static const cadence = Msg('Repeats', 'Répétition'); // [FR self-authored]
+  static const cadenceWeekly = Msg('Every week', 'Chaque semaine'); // [FR self-authored]
+  static const cadenceBiweekly = Msg('Every two weeks', 'Aux deux semaines'); // [FR self-authored]
+  static const cadenceSemiMonthly = Msg(
+    'Twice a month',
+    'Deux fois par mois',
+  ); // [FR self-authored]
+  static const cadenceMonthly = Msg('Every month', 'Chaque mois'); // [FR self-authored]
+  static const nextDue = Msg('Next due', 'Prochaine échéance'); // [FR self-authored]
+  static const automaticSaving = Msg(
+    'Save exact occurrences automatically',
+    'Enregistrer automatiquement les occurrences exactes',
+  ); // [FR self-authored]
+  static const automaticSavingHint = Msg(
+    'When off, due items wait here for you to log or skip them.',
+    'Lorsque cette option est désactivée, les éléments dus attendent ici que vous les enregistriez ou les sautiez.',
+  ); // [FR self-authored]
+  static const automatic = Msg('Automatic', 'Automatique'); // [FR self-authored]
+  static const manualReview = Msg(
+    'Review before saving',
+    'Révision avant enregistrement',
+  ); // [FR self-authored]
+  static const paused = Msg('Paused', 'En pause'); // [FR self-authored]
+  static const pause = Msg('Pause', 'Mettre en pause'); // [FR self-authored]
+  static const resume = Msg('Resume', 'Reprendre'); // [FR self-authored]
+  static const accountOptional = Msg(
+    'Account (optional)',
+    'Compte (facultatif)',
+  ); // [FR self-authored]
+  static const noAccountEffect = Msg(
+    'No account effect',
+    'Aucun effet sur un compte',
+  ); // [FR self-authored]
+  static const saveRecurring = Msg(
+    'Save recurring item',
+    'Enregistrer l’élément récurrent',
+  ); // [FR self-authored]
+  static const recurringSaveFailed = Msg(
+    'Économie could not save this recurring item. Review the amount, date, account and bucket, then try again.',
+    'Économie n’a pas pu enregistrer cet élément récurrent. Vérifiez le montant, la date, le compte et l’enveloppe, puis réessayez.',
+  ); // [FR self-authored]
+  static const archiveRecurring = Msg(
+    'Archive recurring item',
+    'Archiver l’élément récurrent',
+  ); // [FR self-authored]
+  static const archiveRecurringBody = Msg(
+    'Future occurrences stop and past entries stay unchanged. Archive this recurring item?',
+    'Les occurrences futures cessent et les opérations passées ne changent pas. Archiver cet élément récurrent?',
+  ); // [FR self-authored]
+  static const restoreRecurring = Msg(
+    'Restore recurring item',
+    'Restaurer l’élément récurrent',
+  ); // [FR self-authored]
+  static const dueNow = Msg('Due now', 'Dû maintenant'); // [FR self-authored]
+  static const dueReviewBody = Msg(
+    'These exact repeats need your decision before history changes.',
+    'Ces répétitions exactes ont besoin de votre décision avant que l’historique change.',
+  ); // [FR self-authored]
+  static const logNow = Msg('Log now', 'Enregistrer'); // [FR self-authored]
+  static const skipNow = Msg('Skip this time', 'Sauter cette fois'); // [FR self-authored]
+  static const reviewNeeded = Msg('Review needed', 'Révision nécessaire'); // [FR self-authored]
+  static const reviewDependencyHint = Msg(
+    'The linked account or bucket is missing, archived or no longer matches this item. Fix it, then log or skip this occurrence.',
+    'Le compte ou l’enveloppe lié est manquant, archivé ou ne correspond plus à cet élément. Corrigez-le, puis enregistrez ou sautez cette occurrence.',
+  ); // [FR self-authored]
+  static const reviewAccountMissing = Msg(
+    'The linked account is missing.',
+    'Le compte lié est manquant.',
+  ); // [FR self-authored]
+  static const reviewAccountArchived = Msg(
+    'The linked account is archived.',
+    'Le compte lié est archivé.',
+  ); // [FR self-authored]
+  static const reviewBucketMissing = Msg(
+    'The linked bucket is missing.',
+    'L’enveloppe liée est manquante.',
+  ); // [FR self-authored]
+  static const reviewBucketArchived = Msg(
+    'The linked bucket is archived.',
+    'L’enveloppe liée est archivée.',
+  ); // [FR self-authored]
+  static const reviewCurrencyMismatch = Msg(
+    'The linked account or bucket no longer uses the same currency.',
+    'Le compte ou l’enveloppe lié n’utilise plus la même devise.',
+  ); // [FR self-authored]
+  static const reviewBalanceOutOfBounds = Msg(
+    'Saving this occurrence would push the account outside the exact range Économie can safely represent.',
+    'L’enregistrement de cette occurrence pousserait le compte hors de la plage exacte qu’Économie peut représenter de façon sûre.',
+  ); // [FR self-authored]
+  static const reviewOrderingAmbiguous = Msg(
+    'This repeat is date-only, and the account was checked on that same date. Économie cannot know whether it belongs before or after the check. Add it manually with exact time if it really happened, or skip this occurrence.',
+    'Cette répétition n’a qu’une date, et le compte a été vérifié à cette même date. Économie ne peut pas savoir si elle appartient avant ou après la vérification. Ajoutez-la manuellement avec l’heure exacte si elle a vraiment eu lieu, ou sautez cette occurrence.',
+  ); // [FR self-authored]
+  static const occurrenceActionFailed = Msg(
+    'Économie could not update that occurrence. The recurring item may have changed; review it and try again.',
+    'Économie n’a pas pu mettre à jour cette occurrence. L’élément récurrent a peut-être changé; vérifiez-le et réessayez.',
+  ); // [FR self-authored]
+
+  static const checkAccount = Msg('Check this account', 'Vérifier ce compte'); // [FR self-authored]
+  static const checkAccountTitle = Msg(
+    'Check against reality',
+    'Vérifier avec la réalité',
+  ); // [FR self-authored]
+  static const checkAccountBody = Msg(
+    'Enter the balance you actually see right now. Économie records one exact correction from this moment forward; it does not rewrite old entries.',
+    'Inscrivez le solde que vous voyez réellement maintenant. Économie enregistre une correction exacte à partir de ce moment; il ne réécrit pas les anciennes opérations.',
+  ); // [FR self-authored]
+  static const observedBalance = Msg('Observed balance', 'Solde observé'); // [FR self-authored]
+  static const saveCheck = Msg('Save check', 'Enregistrer la vérification'); // [FR self-authored]
+  static const checkSaveFailed = Msg(
+    'Économie could not save this account check. Review the amount and try again.',
+    'Économie n’a pas pu enregistrer cette vérification du compte. Vérifiez le montant et réessayez.',
+  ); // [FR self-authored]
+  static const checkMatched = Msg(
+    'The ledger already matched that balance.',
+    'Le registre correspondait déjà à ce solde.',
+  ); // [FR self-authored]
+  static const checkAdjusted = Msg(
+    'Économie applied an exact correction of {difference}.',
+    'Économie a appliqué une correction exacte de {difference}.',
+  ); // [FR self-authored]
+  static const checkHistory = Msg(
+    'Check history',
+    'Historique des vérifications',
+  ); // [FR self-authored]
+  static const noCheckHistory = Msg(
+    'No checks recorded yet.',
+    'Aucune vérification enregistrée encore.',
+  ); // [FR self-authored]
+  static const ledgerWas = Msg('Ledger was', 'Le registre était'); // [FR self-authored]
+  static const observedWas = Msg('Observed was', 'Le solde observé était'); // [FR self-authored]
+  static const exactDifference = Msg('Difference', 'Différence'); // [FR self-authored]
+
   static const failed = Msg(
     'Something went wrong. Try again.',
     'Un problème est survenu. Réessayez.',

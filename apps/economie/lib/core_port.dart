@@ -34,8 +34,22 @@ abstract interface class EconomieCorePort {
   Future<String> createTransaction(NewTransaction input);
   Future<void> editTransaction(EditTransaction input);
   Future<void> deleteTransaction(DeleteTransaction input);
-  Future<String> createRecurringRule(NewRecurringRule input);
+  Future<List<BudgetMonthRow>> budgetMonth(String month, String currency);
   Future<String> setBudgetAllocation(SetBudgetAllocation input);
+  Future<BudgetTransferReport> transferBudgetLimit(TransferBudgetLimit input);
+  Future<int> reconcileAccount(ReconcileAccount input);
+  Future<List<ReconciliationRow>> reconciliations(String accountId, int limit);
+  Future<String> createRecurringRule(NewRecurringRule input);
+  Future<void> editRecurringRule(EditRecurringRule input);
+  Future<String> logRecurringOccurrence(LogRecurringOccurrence input);
+  Future<void> skipRecurringOccurrence(SkipRecurringOccurrence input);
+  Future<List<RecurringRuleRow>> recurringRulesVisible(ArchiveVisibility visibility);
+  Future<List<RecurringReviewItem>> recurringReviewItems();
+  Future<RecurringAutomationReport> processDueRecurring(ProcessDueRecurring input);
+  Future<void> archiveRecurringRule(ArchiveRecurringRule input);
+  Future<void> restoreRecurringRule(RestoreRecurringRule input);
+  Future<void> setRecurringAutomation(SetRecurringAutomation input);
+  Future<void> setRecurringActive(SetRecurringActive input);
 }
 
 class RustEconomieCore implements EconomieCorePort {
@@ -138,10 +152,63 @@ class RustEconomieCore implements EconomieCorePort {
   Future<void> deleteTransaction(DeleteTransaction input) => core.deleteTransaction(input: input);
 
   @override
-  Future<String> createRecurringRule(NewRecurringRule input) =>
-      core.createRecurringRule(input: input);
+  Future<List<BudgetMonthRow>> budgetMonth(String month, String currency) =>
+      core.budgetMonth(month: month, currency: currency);
 
   @override
   Future<String> setBudgetAllocation(SetBudgetAllocation input) =>
       core.setBudgetAllocation(input: input);
+
+  @override
+  Future<BudgetTransferReport> transferBudgetLimit(TransferBudgetLimit input) =>
+      core.transferBudgetLimit(input: input);
+
+  @override
+  Future<int> reconcileAccount(ReconcileAccount input) => core.reconcileAccount(input: input);
+
+  @override
+  Future<List<ReconciliationRow>> reconciliations(String accountId, int limit) =>
+      core.reconciliations(accountId: accountId, limit: limit);
+
+  @override
+  Future<String> createRecurringRule(NewRecurringRule input) =>
+      core.createRecurringRule(input: input);
+
+  @override
+  Future<void> editRecurringRule(EditRecurringRule input) => core.editRecurringRule(input: input);
+
+  @override
+  Future<String> logRecurringOccurrence(LogRecurringOccurrence input) =>
+      core.logRecurringOccurrence(input: input);
+
+  @override
+  Future<void> skipRecurringOccurrence(SkipRecurringOccurrence input) =>
+      core.skipRecurringOccurrence(input: input);
+
+  @override
+  Future<List<RecurringRuleRow>> recurringRulesVisible(ArchiveVisibility visibility) =>
+      core.recurringRulesVisible(visibility: visibility);
+
+  @override
+  Future<List<RecurringReviewItem>> recurringReviewItems() => core.recurringReviewItems();
+
+  @override
+  Future<RecurringAutomationReport> processDueRecurring(ProcessDueRecurring input) =>
+      core.processDueRecurring(input: input);
+
+  @override
+  Future<void> archiveRecurringRule(ArchiveRecurringRule input) =>
+      core.archiveRecurringRule(input: input);
+
+  @override
+  Future<void> restoreRecurringRule(RestoreRecurringRule input) =>
+      core.restoreRecurringRule(input: input);
+
+  @override
+  Future<void> setRecurringAutomation(SetRecurringAutomation input) =>
+      core.setRecurringAutomation(input: input);
+
+  @override
+  Future<void> setRecurringActive(SetRecurringActive input) =>
+      core.setRecurringActive(input: input);
 }
