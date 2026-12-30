@@ -208,7 +208,11 @@ class _TransactionHistoryState extends State<_TransactionHistory> {
               label: Text(context.t(EconomieCommon.filterHistory)),
             ),
             if (_filter.activeCount > 0)
-              Quiet(context.tf(EconomieCommon.activeFilters, {'count': '${_filter.activeCount}'})),
+              Quiet(
+                context.tf(EconomieCommon.activeFilters, {
+                  'count': sensitiveCount(context, _filter.activeCount),
+                }),
+              ),
           ],
         ),
         const SizedBox(height: Space.sm),

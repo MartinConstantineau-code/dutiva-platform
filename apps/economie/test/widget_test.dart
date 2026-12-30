@@ -1132,6 +1132,7 @@ Future<Workspace> pumpEconomie(
   Locale? locale,
   Size size = const Size(390, 844),
   bool setupDone = true,
+  Set<AccessSetting> access = const {AccessSetting.lowStimulation},
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -1141,11 +1142,7 @@ Future<Workspace> pumpEconomie(
     EconomieApp(
       boot: workspace,
       aiSurfaceEnabled: true,
-      prefs: Prefs(
-        locale: locale,
-        setupDone: setupDone,
-        access: const AccessSettings({AccessSetting.lowStimulation}),
-      ),
+      prefs: Prefs(locale: locale, setupDone: setupDone, access: AccessSettings(access)),
     ),
   );
   await tester.pumpAndSettle();
@@ -1242,6 +1239,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('AI insights'), findsNothing);
     expect(find.byKey(const ValueKey('generate-ai-insight')), findsNothing);
+  });
+
+  testWidgets('low stimulation removes splash emphasis at the theme root', (tester) async {
+    await pumpEconomie(tester, FakeCore(accounts: [account()]));
+
+    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(app.theme?.splashFactory, NoSplash.splashFactory);
+    expect(app.theme?.highlightColor, Colors.transparent);
+    expect(app.darkTheme?.splashFactory, NoSplash.splashFactory);
   });
 
   testWidgets('wide shell uses a rail and keeps honest previews non-functional', (tester) async {
@@ -1362,6 +1368,24 @@ void main() {
     expect(find.text('History'), findsOneWidget);
     expect(workspace.recentTransactions.map((row) => row.title), contains('Market basket'));
     expect(find.text('Market basket'), findsOneWidget);
+  });
+
+  testWidgets('reduce motion opens the ledger sheet at its final position', (tester) async {
+    final core = FakeCore(accounts: [account()], categories: [category()]);
+    await pumpEconomie(
+      tester,
+      core,
+      access: const {AccessSetting.lowStimulation, AccessSetting.reduceMotion},
+    );
+
+    await tester.tap(find.byKey(const ValueKey('today-add-entry')));
+    await tester.pump(const Duration(milliseconds: 1));
+
+    expect(
+      tester.getRect(find.byKey(const ValueKey('save-entry'))).top,
+      lessThan(844),
+      reason: 'the reduced-motion sheet is present immediately rather than travelling upward',
+    );
   });
 
   testWidgets('fractional helper result requires explicit rounding confirmation', (tester) async {
@@ -1807,6 +1831,91 @@ void main() {
     expect(find.text('Top buckets this month'), findsOneWidget);
     expect(find.text('Spending by feeling'), findsOneWidget);
     expect(find.text('Monthly record'), findsOneWidget);
+  });
+
+  testWidgets('hide counts quiets overview amounts but keeps exact rounding confirmation', (
+    tester,
+  ) async {
+    final core = FakeCore(
+      accounts: [account()],
+      categories: [category()],
+      transactions: [transaction()],
+      summary: const AccountSummary(
+        liquidCashMinor: 123456,
+        savingsMinor: 0,
+        creditCardOwedMinor: 0,
+        payoffReserveMinor: 0,
+        shortfallMinor: 0,
+        netSpendableCashMinor: 123456,
+        archivedNonzeroBalances: [],
+      ),
+    );
+    await pumpEconomie(
+      tester,
+      core,
+      access: const {AccessSetting.lowStimulation, AccessSetting.hideCounts},
+    );
+
+    expect(find.text('CA\$1,234.56'), findsNothing);
+    expect(find.text('•••'), findsWidgets);
+
+    await tester.tap(find.byKey(const ValueKey('today-add-entry')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Title'), 'Shared meal');
+    await tester.enterText(find.widgetWithText(TextField, 'Amount'), '10.01');
+    await tester.tap(find.byKey(const ValueKey('helper-split2')));
+    await tester.ensureVisible(find.byKey(const ValueKey('save-entry')));
+    await tester.tap(find.byKey(const ValueKey('save-entry')));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Use CA\$5.01, rounded half-up?'), findsOneWidget);
+  });
+
+  testWidgets('focus mode keeps exact facts and tucks pace detail away', (tester) async {
+    const measure = ActivityPaceMeasure(
+      currentExpenseMinor: 1234,
+      currentRefundMinor: 0,
+      currentNetExpenseMinor: 1234,
+      currentTransactionCount: 1,
+      previousExpenseMinor: 2000,
+      previousRefundMinor: 0,
+      previousNetExpenseMinor: 2000,
+      previousTransactionCount: 2,
+      netChangeMinor: -766,
+      projectedMonthNetExpenseMinor: 1273,
+    );
+    final core = FakeCore(
+      accounts: [account()],
+      categories: [category()],
+      transactions: [transaction()],
+      paceReport: const ActivityPaceReport(
+        month: '2026-12',
+        currentStartOn: '2026-12-01',
+        currentEndOn: '2026-12-30',
+        previousStartOn: '2026-11-01',
+        previousEndOn: '2026-11-30',
+        elapsedDays: 30,
+        daysInMonth: 31,
+        currency: 'CAD',
+        total: measure,
+        buckets: [],
+        moods: [],
+      ),
+    );
+    await pumpEconomie(
+      tester,
+      core,
+      access: const {AccessSetting.lowStimulation, AccessSetting.focusMode},
+    );
+
+    await tester.tap(find.byKey(const ValueKey('nav-1')));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Net spending: CA\$12.34'), findsOneWidget);
+    expect(find.text('Entries: 1'), findsOneWidget);
+    expect(find.text('Deterministic pace'), findsNothing);
+    expect(find.byKey(const ValueKey('open-activity-detailed-facts')), findsNothing);
+    expect(find.text('AI insights'), findsNothing);
   });
 
   testWidgets('history search matches title and note text', (tester) async {

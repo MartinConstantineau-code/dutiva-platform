@@ -1,5 +1,6 @@
 import 'package:dutiva_access/dutiva_access.dart';
 import 'package:dutiva_design/dutiva_design.dart';
+import 'package:dutiva_design/economie.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -58,7 +59,7 @@ void main() {
 
   test('high contrast strengthens secondary text and borders in one palette', () {
     final base = ThemeData(
-      extensions: const [DutivaTokens.light, WellnessTokens.light],
+      extensions: const [DutivaTokens.light, WellnessTokens.light, EconomieTokens.light],
       inputDecorationTheme: const InputDecorationTheme(border: OutlineInputBorder()),
     );
     final strong = highContrastTheme(base);
@@ -73,6 +74,10 @@ void main() {
     expect(wellness.text2, WellnessTokens.light.text1);
     expect(wellness.line, WellnessTokens.light.lineStrong);
     expect(wellness.lineStrong, WellnessTokens.light.text2);
+    final economie = strong.extension<EconomieTokens>()!;
+    expect(economie.text2, EconomieTokens.light.text1);
+    expect(economie.line, EconomieTokens.light.lineStrong);
+    expect(economie.lineStrong, EconomieTokens.light.text2);
     final border = strong.inputDecorationTheme.border! as OutlineInputBorder;
     expect(border.borderSide.color, DutivaTokens.light.text1);
   });
@@ -91,6 +96,16 @@ void main() {
       reason: 'button borders come from the contrasted tokens, not the captured originals',
     );
     expect(strong.chipTheme.side?.color, tokens.lineStrong);
+  });
+
+  test('high contrast keeps Économie product tokens inside its own theme', () {
+    final base = economieTheme(EconomieTokens.light, Brightness.light);
+    final strong = highContrastTheme(base);
+    final tokens = strong.extension<EconomieTokens>()!;
+    expect(tokens.text2, EconomieTokens.light.text1);
+    expect(tokens.line, EconomieTokens.light.lineStrong);
+    expect(tokens.signal, EconomieTokens.light.signal);
+    expect(strong.extension<DutivaTokens>()!.signal, EconomieTokens.light.signal);
   });
 
   test('high contrast keeps Wellness its own theme while strengthening it', () {

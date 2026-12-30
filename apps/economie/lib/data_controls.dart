@@ -97,6 +97,7 @@ Future<ArtifactOutcome> _finishArtifact({
     outcome = ArtifactOutcome.saveFailed;
   } else if (outcome == null && context.mounted) {
     outcome = await showAdaptiveDialog<ArtifactOutcome>(
+      animationStyle: motionStyle(context),
       context: context,
       builder: (dialogContext) => AlertDialog.adaptive(
         content: Text(dialogContext.t(EconomieCommon.artifactOutcomeUnknown)),
@@ -188,6 +189,7 @@ class _DataControlsPanelState extends State<DataControlsPanel> {
 
   Future<void> _erase() async {
     final ok = await showAdaptiveDialog<bool>(
+      animationStyle: motionStyle(context),
       context: context,
       builder: (dialogContext) => AlertDialog.adaptive(
         title: Text(dialogContext.t(EconomieCommon.eraseLocalData)),
@@ -363,6 +365,7 @@ class _DataControlsPanelState extends State<DataControlsPanel> {
 
 Future<void> showBackupSheet(BuildContext context, Workspace workspace, {ArtifactSharer? share}) =>
     showModalBottomSheet<void>(
+      sheetAnimationStyle: motionStyle(context),
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -528,6 +531,7 @@ Future<void> showRestoreSheet(
   Workspace workspace, {
   BackupPicker? pickBackup,
 }) => showModalBottomSheet<void>(
+  sheetAnimationStyle: motionStyle(context),
   context: context,
   isScrollControlled: true,
   showDragHandle: true,
@@ -771,6 +775,7 @@ class _RestoreSheetState extends State<RestoreSheet> {
 
 Future<void> showCsvSheet(BuildContext context, Workspace workspace, {ArtifactSharer? share}) =>
     showModalBottomSheet<void>(
+      sheetAnimationStyle: motionStyle(context),
       context: context,
       isScrollControlled: true,
       showDragHandle: true,

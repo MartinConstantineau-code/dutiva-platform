@@ -16,6 +16,7 @@ import 'workspace.dart';
 /// Opens the quick-entry sheet for a new entry or one existing correction.
 Future<void> showEntrySheet(BuildContext context, Workspace workspace, {TransactionRow? row}) =>
     showModalBottomSheet<void>(
+      sheetAnimationStyle: motionStyle(context),
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -127,7 +128,7 @@ class _EntrySheetState extends State<EntrySheet> {
 
   Future<void> _pickDate() async {
     final today = _today ?? _date ?? DateTime.now();
-    final picked = await showDatePicker(
+    final picked = await showAccessibleDatePicker(
       context: context,
       initialDate: _date ?? today,
       firstDate: DateTime(2000),
@@ -147,7 +148,10 @@ class _EntrySheetState extends State<EntrySheet> {
   }
 
   Future<void> _pickTime() async {
-    final picked = await showTimePicker(context: context, initialTime: _time ?? TimeOfDay.now());
+    final picked = await showAccessibleTimePicker(
+      context: context,
+      initialTime: _time ?? TimeOfDay.now(),
+    );
     if (picked != null && mounted) {
       setState(() {
         _timeTouched = picked != _time;
@@ -159,14 +163,15 @@ class _EntrySheetState extends State<EntrySheet> {
   Future<bool> _confirmRounding(AmountEvaluation evaluation) async {
     final rounded = evaluation.roundedMinor;
     if (rounded == null) return false;
-    final accepted = await showDialog<bool>(
+    final accepted = await showAdaptiveDialog<bool>(
+      animationStyle: motionStyle(context),
       context: context,
       builder: (dialogContext) => AlertDialog.adaptive(
         title: Text(dialogContext.t(EconomieCommon.roundingTitle)),
         content: Text(
           dialogContext.tf(EconomieCommon.roundingBody, {
             'exact': evaluation.exactText,
-            'rounded': moneyText(dialogContext, rounded, 'CAD'),
+            'rounded': moneyText(dialogContext, rounded, 'CAD', sensitive: false),
           }),
         ),
         actions: [
@@ -326,7 +331,8 @@ class _EntrySheetState extends State<EntrySheet> {
   Future<void> _delete() async {
     final row = widget.row;
     if (row == null) return;
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showAdaptiveDialog<bool>(
+      animationStyle: motionStyle(context),
       context: context,
       builder: (dialogContext) => AlertDialog.adaptive(
         title: Text(dialogContext.t(EconomieCommon.deleteEntryTitle)),

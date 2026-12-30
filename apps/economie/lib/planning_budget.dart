@@ -17,6 +17,7 @@ import 'workspace.dart';
 /// Opens the effective-dated monthly limit sheet for one bucket.
 Future<void> showBudgetLimitSheet(BuildContext context, Workspace workspace, Category category) =>
     showModalBottomSheet<void>(
+      sheetAnimationStyle: motionStyle(context),
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -200,6 +201,7 @@ class _BudgetLimitSheetState extends State<BudgetLimitSheet> {
 /// Opens the exact budget-room transfer sheet.
 Future<void> showBudgetTransferSheet(BuildContext context, Workspace workspace) =>
     showModalBottomSheet<void>(
+      sheetAnimationStyle: motionStyle(context),
       context: context,
       isScrollControlled: true,
       showDragHandle: true,

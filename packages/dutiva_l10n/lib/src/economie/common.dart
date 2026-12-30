@@ -95,6 +95,14 @@ abstract final class EconomieCommon {
     'Reduces animation even when the device does not ask for it.',
     'Réduit les animations même si l’appareil ne le demande pas.',
   ); // [FR self-authored]
+  static const hideCountsHint = Msg(
+    'Turns money amounts and entry counts into bullets in summaries and lists. Exact forms still show what you type.',
+    'Transforme les montants et les décomptes en puces dans les sommaires et les listes. Les formulaires exacts montrent toujours ce que vous tapez.',
+  ); // [FR self-authored]
+  static const focusModeHint = Msg(
+    'Keeps exact ledger totals close and leaves pace and optional interpretation detail out.',
+    'Garde les totaux exacts du registre visibles et omet le rythme et les interprétations facultatives.',
+  ); // [FR self-authored]
   static const dataControls = Msg('Data controls', 'Contrôles des données'); // [FR self-authored]
   static const system = Msg('System', 'Système'); // [FR self-authored]
   static const light = Msg('Light', 'Clair'); // [FR self-authored]

@@ -16,6 +16,7 @@ import 'workspace.dart';
 /// Opens the presently observed balance check for one account.
 Future<void> showReconcileSheet(BuildContext context, Workspace workspace, Account account) =>
     showModalBottomSheet<void>(
+      sheetAnimationStyle: motionStyle(context),
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -179,6 +180,7 @@ Future<void> showReconciliationHistorySheet(
   Workspace workspace,
   Account account,
 ) => showModalBottomSheet<void>(
+  sheetAnimationStyle: motionStyle(context),
   context: context,
   isScrollControlled: true,
   showDragHandle: true,

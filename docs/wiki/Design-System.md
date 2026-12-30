@@ -121,7 +121,8 @@ than a per-app treatment:
 
 - `dutiva_access` owns the seven device-local access settings. High
   contrast (`<app>.high_contrast`) strengthens text, secondary text,
-  borders and controls inside the product palette, and joins the
+  borders and controls inside the product palette, including product token
+  overlays such as Économie's controlled accent tokens, and joins the
   device's own high-contrast request; it is not a separate theme.
 - `dutiva_design/motion.dart` owns `motionStyle(context)` plus the
   picker and Cupertino-popup wrappers for surfaces Flutter does not
@@ -296,7 +297,8 @@ drawing its own:
   settings). `DesktopKeys` gives the keyboard Escape (back a page, or out
   of a field), Home, End, Page Up and Page Down (the page in view),
   Ctrl+K or ⌘K (the find box, `showQuickFind`: places and, in HR,
-  people, cases and templates) and Ctrl+1… (Alt+1… in the browser, whose
+  people, cases and templates; Alt+K too in the browser, which keeps
+  Ctrl+K for its own search/address bar) and Ctrl+1… (Alt+1… in the browser, whose
   Ctrl+digits switch tabs). `FocusRingLayer` draws one ring around the
   key in focus when the keyboard moves it. `MarginWheel` lets the wheel
   over a narrow column's margins scroll it (Wellness's `ReadingColumn`).

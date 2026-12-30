@@ -30,7 +30,7 @@
     ]
   },
   "generated_by": "python3 tool/gen_validation_index.py",
-  "record_count": 302,
+  "record_count": 303,
   "records": [
     {
       "commit": null,
@@ -4447,6 +4447,27 @@
       "superseded_by": null,
       "supersedes": null,
       "title": "Validation 0269 \u2014 \u00c9conomie Wave R1 bounded AI insight evidence and surface"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-30",
+      "environment": "local",
+      "explicit_fields": [
+        "date",
+        "environment",
+        "products",
+        "result"
+      ],
+      "kind": "focused validation",
+      "metadata_source": "explicit",
+      "path": "0270-economie-wave-r1-polish.md",
+      "products": [
+        "economie"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0270 \u2014 \u00c9conomie Wave R1 polish and accessibility pass"
     },
     {
       "commit": null,

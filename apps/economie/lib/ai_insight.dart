@@ -1,6 +1,7 @@
 // Explicitly member-triggered bounded AI interpretation. Exact deterministic
 // Activity facts remain the fallback and are rendered beside this surface.
 
+import 'package:dutiva_access/dutiva_access.dart';
 import 'package:dutiva_bridge/economie.dart';
 import 'package:dutiva_design/economie.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
@@ -70,6 +71,7 @@ class _AiInsightCardState extends State<AiInsightCard> {
 
   @override
   Widget build(BuildContext context) {
+    if (AccessScope.of(context).focusMode) return const SizedBox.shrink();
     final settings = widget.workspace.aiSettings;
     final endpoint = settings?.endpoint;
     final consent = settings?.ownEndpointConsent == AiConsentState.given;

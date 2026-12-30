@@ -1,6 +1,7 @@
 // Deterministic Activity intelligence: exact core facts beside clearly labelled
 // arithmetic pace evidence. Flutter formats the report; it does not calculate it.
 
+import 'package:dutiva_access/dutiva_access.dart';
 import 'package:dutiva_bridge/economie.dart';
 import 'package:dutiva_design/economie.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
@@ -111,6 +112,7 @@ class _ActivityIntelligenceCardState extends State<ActivityIntelligenceCard> {
     ActivityPaceReport? pace,
   ) {
     showModalBottomSheet<void>(
+      sheetAnimationStyle: motionStyle(context),
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -185,7 +187,7 @@ class _ActivityIntelligenceCardState extends State<ActivityIntelligenceCard> {
                     label: row.month,
                     value: moneyText(sheetContext, row.netExpenseMinor, allSummary.currency),
                     detail: sheetContext.tf(EconomieCommon.entriesLabel, {
-                      'count': '${row.transactionCount}',
+                      'count': sensitiveCount(sheetContext, row.transactionCount),
                     }),
                   ),
               ],
@@ -217,6 +219,7 @@ class _ActivityIntelligenceCardState extends State<ActivityIntelligenceCard> {
     final monthSummary = _monthSummary;
     final allSummary = _allSummary;
     final pace = _pace;
+    final focus = AccessScope.of(context).focusMode;
     final hasNoFacts =
         !_loading &&
         !_failed &&
@@ -277,12 +280,13 @@ class _ActivityIntelligenceCardState extends State<ActivityIntelligenceCard> {
                 ),
                 _FactChip(
                   label: context.tf(EconomieCommon.entriesLabel, {
-                    'count': '${monthSummary.total.transactionCount}',
+                    'count': sensitiveCount(context, monthSummary.total.transactionCount),
                   }),
                 ),
               ],
             ),
-            if (pace != null &&
+            if (!focus &&
+                pace != null &&
                 (pace.total.currentTransactionCount > 0 ||
                     pace.total.previousTransactionCount > 0)) ...[
               const SizedBox(height: Space.lg),
@@ -301,7 +305,7 @@ class _ActivityIntelligenceCardState extends State<ActivityIntelligenceCard> {
                 context.tf(EconomieCommon.paceCurrentBody, {
                   'current': moneyText(context, pace.total.currentNetExpenseMinor, pace.currency),
                   'previous': moneyText(context, pace.total.previousNetExpenseMinor, pace.currency),
-                  'days': '${pace.elapsedDays}',
+                  'days': sensitiveCount(context, pace.elapsedDays),
                 }),
               ),
               const SizedBox(height: Space.sm),
@@ -324,16 +328,18 @@ class _ActivityIntelligenceCardState extends State<ActivityIntelligenceCard> {
                 }),
               ),
             ],
-            const SizedBox(height: Space.sm),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                key: const ValueKey('open-activity-detailed-facts'),
-                onPressed: () => _showDetailedFacts(monthSummary, allSummary, pace),
-                icon: const Icon(LucideIcons.chartNoAxesColumn, size: 18),
-                label: Text(context.t(EconomieCommon.detailedFacts)),
+            if (!focus) ...[
+              const SizedBox(height: Space.sm),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  key: const ValueKey('open-activity-detailed-facts'),
+                  onPressed: () => _showDetailedFacts(monthSummary, allSummary, pace),
+                  icon: const Icon(LucideIcons.chartNoAxesColumn, size: 18),
+                  label: Text(context.t(EconomieCommon.detailedFacts)),
+                ),
               ),
-            ),
+            ],
           ],
         ],
       ),

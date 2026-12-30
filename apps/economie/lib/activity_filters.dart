@@ -57,6 +57,7 @@ Future<ActivityHistoryFilter?> showActivityFilterSheet(
   Workspace workspace,
   ActivityHistoryFilter current,
 ) => showModalBottomSheet<ActivityHistoryFilter>(
+  sheetAnimationStyle: motionStyle(context),
   context: context,
   isScrollControlled: true,
   showDragHandle: true,

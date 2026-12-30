@@ -278,6 +278,7 @@ Future<void> showRecurringSheet(
   Workspace workspace, {
   RecurringRuleRow? rule,
 }) => showModalBottomSheet<void>(
+  sheetAnimationStyle: motionStyle(context),
   context: context,
   isScrollControlled: true,
   showDragHandle: true,
@@ -337,7 +338,7 @@ class _RecurringSheetState extends State<RecurringSheet> {
 
   Future<void> _pickDate() async {
     final now = DateTime.now();
-    final picked = await showDatePicker(
+    final picked = await showAccessibleDatePicker(
       context: context,
       initialDate: _nextDue ?? now,
       firstDate: DateTime(now.year - 2),
@@ -474,7 +475,8 @@ class _RecurringSheetState extends State<RecurringSheet> {
   Future<void> _archive() async {
     final rule = _rule;
     if (rule == null) return;
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showAdaptiveDialog<bool>(
+      animationStyle: motionStyle(context),
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(dialogContext.t(EconomieCommon.archiveRecurring)),

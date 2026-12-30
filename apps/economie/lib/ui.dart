@@ -142,8 +142,13 @@ String minorUnitsText(int minor) {
   return '${negative ? '-' : ''}$whole.$fraction';
 }
 
-String moneyText(BuildContext context, int minor, String currency) =>
-    formatMoney(minorUnitsText(minor), currency, french: context.isFrench);
+String moneyText(BuildContext context, int minor, String currency, {bool sensitive = true}) {
+  final formatted = formatMoney(minorUnitsText(minor), currency, french: context.isFrench);
+  return sensitive && AccessScope.of(context).hideCounts ? '•••' : formatted;
+}
+
+String sensitiveCount(BuildContext context, int count) =>
+    AccessScope.of(context).hideCounts ? '•••' : '$count';
 
 /// A sensitive-number hero, quieted to words when hide-counts access is on.
 class AmountHero extends StatelessWidget {
@@ -154,8 +159,7 @@ class AmountHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final access = AccessScope.of(context);
-    final shown = access.hideCounts ? '•••' : moneyText(context, minor, currency);
+    final shown = moneyText(context, minor, currency);
     return Text(
       shown,
       textAlign: TextAlign.center,

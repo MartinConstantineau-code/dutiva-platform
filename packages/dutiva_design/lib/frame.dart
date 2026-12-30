@@ -532,6 +532,7 @@ class DesktopKeys extends StatelessWidget {
         const SingleActivator(LogicalKeyboardKey.pageUp): const _PageIntent(down: false),
         const SingleActivator(LogicalKeyboardKey.pageDown): const _PageIntent(down: true),
         SingleActivator(LogicalKeyboardKey.keyK, control: !apple, meta: apple): const _FindIntent(),
+        if (kIsWeb) const SingleActivator(LogicalKeyboardKey.keyK, alt: true): const _FindIntent(),
         for (var i = 0; i < math.min(destinations, 9); i++)
           SingleActivator(
             LogicalKeyboardKey(LogicalKeyboardKey.digit1.keyId + i),
