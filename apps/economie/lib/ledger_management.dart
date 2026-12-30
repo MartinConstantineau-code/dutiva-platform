@@ -17,6 +17,7 @@ import 'workspace.dart';
 /// Opens the account creation/editing surface.
 Future<void> showAccountSheet(BuildContext context, Workspace workspace, {Account? account}) =>
     showModalBottomSheet<void>(
+      sheetAnimationStyle: motionStyle(context),
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -127,7 +128,8 @@ class _AccountSheetState extends State<AccountSheet> {
     if (account == null) return;
     final archive = account.archivedAtMs == null;
     if (archive) {
-      final confirmed = await showDialog<bool>(
+      final confirmed = await showAdaptiveDialog<bool>(
+        animationStyle: motionStyle(context),
         context: context,
         builder: (dialogContext) => AlertDialog.adaptive(
           title: Text(dialogContext.t(EconomieCommon.archiveAccount)),
@@ -299,6 +301,7 @@ class _AccountSheetState extends State<AccountSheet> {
 /// Opens the bucket creation/editing surface.
 Future<void> showBucketSheet(BuildContext context, Workspace workspace, {Category? category}) =>
     showModalBottomSheet<void>(
+      sheetAnimationStyle: motionStyle(context),
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -408,7 +411,8 @@ class _BucketSheetState extends State<BucketSheet> {
     if (category == null) return;
     final archive = category.archivedAtMs == null;
     if (archive) {
-      final confirmed = await showDialog<bool>(
+      final confirmed = await showAdaptiveDialog<bool>(
+        animationStyle: motionStyle(context),
         context: context,
         builder: (dialogContext) => AlertDialog.adaptive(
           title: Text(dialogContext.t(EconomieCommon.archiveBucket)),

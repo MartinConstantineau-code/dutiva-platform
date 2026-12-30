@@ -12,6 +12,7 @@
 // and what its focus keeps is its own: it reads [AccessScope.of].
 
 import 'package:dutiva_design/dutiva_design.dart';
+import 'package:dutiva_design/economie.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:material_ui/material_ui.dart';
@@ -169,6 +170,8 @@ ThemeData highContrastTheme(ThemeData base) {
     lineStrong: t.text2,
     heroText2: t.heroText,
   );
+  EconomieTokens contrastEconomie(EconomieTokens t) =>
+      t.copyWith(text2: t.text1, text3: t.text2, line: t.lineStrong, lineStrong: t.text2);
 
   // Rebuild the component themes, not only their colours: navigation,
   // cards, buttons, chips and fields captured the uncontrasted tokens when
@@ -180,11 +183,23 @@ ThemeData highContrastTheme(ThemeData base) {
   if (base.extension<WellnessTokens>() case final t?) {
     extensions[WellnessTokens] = contrastWellness(t);
   }
+  if (base.extension<EconomieTokens>() case final t?) {
+    extensions[EconomieTokens] = contrastEconomie(t);
+  }
   var themed = base;
   // Wellness carries the shared token extension beside its own; prefer its
   // product builder so its permitted title face and feature theme survive.
   if (base.extension<WellnessTokens>() case final t?) {
     themed = wellnessTheme(contrastWellness(t), base.brightness).copyWith(
+      extensions: extensions.values,
+      textTheme: base.textTheme,
+      primaryTextTheme: base.primaryTextTheme,
+      splashFactory: base.splashFactory,
+      highlightColor: base.highlightColor,
+      shadowColor: base.shadowColor,
+    );
+  } else if (base.extension<EconomieTokens>() case final t?) {
+    themed = economieTheme(contrastEconomie(t), base.brightness).copyWith(
       extensions: extensions.values,
       textTheme: base.textTheme,
       primaryTextTheme: base.primaryTextTheme,

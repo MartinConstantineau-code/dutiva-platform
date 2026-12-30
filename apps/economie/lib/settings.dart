@@ -79,6 +79,8 @@ class SettingsScreen extends StatelessWidget {
           hints: const {
             AccessSetting.lowStimulation: EconomieCommon.lowStimulationHint,
             AccessSetting.reduceMotion: EconomieCommon.reduceMotionHint,
+            AccessSetting.hideCounts: EconomieCommon.hideCountsHint,
+            AccessSetting.focusMode: EconomieCommon.focusModeHint,
           },
           onChanged: (setting, on) {
             Feel.selection();

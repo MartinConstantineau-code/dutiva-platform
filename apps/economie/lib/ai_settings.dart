@@ -75,7 +75,8 @@ class _AiSettingsPanelState extends State<AiSettingsPanel> {
   Future<void> _clearEndpoint() async {
     final clearedText = context.t(EconomieCommon.endpointCleared);
     final failedText = context.t(EconomieCommon.endpointClearFailed);
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showAdaptiveDialog<bool>(
+      animationStyle: motionStyle(context),
       context: context,
       builder: (dialogContext) => AlertDialog.adaptive(
         title: Text(dialogContext.t(EconomieCommon.clearEndpoint)),
@@ -129,7 +130,8 @@ class _AiSettingsPanelState extends State<AiSettingsPanel> {
       }
       return;
     }
-    final accepted = await showDialog<bool>(
+    final accepted = await showAdaptiveDialog<bool>(
+      animationStyle: motionStyle(context),
       context: context,
       builder: (dialogContext) => AlertDialog.adaptive(
         title: Text(dialogContext.t(EconomieCommon.aiDataDisclosureTitle)),
@@ -299,7 +301,7 @@ class _AiSettingsPanelState extends State<AiSettingsPanel> {
             const SizedBox(height: Space.sm),
             Quiet(
               context.tf(EconomieCommon.aiAuditCount, {
-                'count': '${settings.validatedGenerationCount}',
+                'count': sensitiveCount(context, settings.validatedGenerationCount),
               }),
             ),
           ],
