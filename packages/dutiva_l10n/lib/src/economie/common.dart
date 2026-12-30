@@ -96,10 +96,6 @@ abstract final class EconomieCommon {
     'Réduit les animations même si l’appareil ne le demande pas.',
   ); // [FR self-authored]
   static const dataControls = Msg('Data controls', 'Contrôles des données'); // [FR self-authored]
-  static const dataControlsPending = Msg(
-    'Backup, restore, export and erase controls are part of Wave R1, but their screens are not built yet.',
-    'Les contrôles de sauvegarde, de restauration, d’exportation et d’effacement font partie de la vague R1, mais leurs écrans ne sont pas encore construits.',
-  ); // [FR self-authored]
   static const system = Msg('System', 'Système'); // [FR self-authored]
   static const light = Msg('Light', 'Clair'); // [FR self-authored]
   static const dark = Msg('Dark', 'Sombre'); // [FR self-authored]
@@ -362,7 +358,12 @@ abstract final class EconomieCommon {
   static const colorLavender = Msg('Lavender', 'Lavande'); // [FR self-authored]
   static const colorTerracotta = Msg('Terracotta', 'Terre cuite'); // [FR self-authored]
 
-  static const recentEntries = Msg('Recent entries', 'Opérations récentes'); // [FR self-authored]
+  static const transactionHistory = Msg('History', 'Historique'); // [FR self-authored]
+  static const loadMore = Msg('Load more', 'Charger plus'); // [FR self-authored]
+  static const historyLoadFailed = Msg(
+    'Économie could not load this part of the history. Try again.',
+    'Économie n’a pas pu charger cette partie de l’historique. Réessayez.',
+  ); // [FR self-authored]
   static const noTransactionsYet = Msg(
     'No entries yet',
     'Aucune opération encore',
@@ -601,6 +602,162 @@ abstract final class EconomieCommon {
   static const ledgerWas = Msg('Ledger was', 'Le registre était'); // [FR self-authored]
   static const observedWas = Msg('Observed was', 'Le solde observé était'); // [FR self-authored]
   static const exactDifference = Msg('Difference', 'Différence'); // [FR self-authored]
+
+  static const backupIntro = Msg(
+    'Backups are encrypted with your passphrase. Économie cannot recover a forgotten passphrase.',
+    'Les copies sont chiffrées avec votre phrase secrète. Économie ne peut pas récupérer une phrase secrète oubliée.',
+  ); // [FR self-authored]
+  static const createEncryptedBackup = Msg(
+    'Create encrypted backup',
+    'Créer une copie chiffrée',
+  ); // [FR self-authored]
+  static const backupPassphrase = Msg(
+    'Backup passphrase',
+    'Phrase secrète de la copie',
+  ); // [FR self-authored]
+  static const confirmPassphrase = Msg(
+    'Confirm passphrase',
+    'Confirmer la phrase secrète',
+  ); // [FR self-authored]
+  static const passphraseRule = Msg(
+    'Use at least 12 characters. Write it down somewhere safe before saving the backup.',
+    'Utilisez au moins 12 caractères. Notez-la en lieu sûr avant d’enregistrer la copie.',
+  ); // [FR self-authored]
+  static const passphraseMismatch = Msg(
+    'The two passphrases do not match.',
+    'Les deux phrases secrètes ne correspondent pas.',
+  ); // [FR self-authored]
+  static const createBackup = Msg('Create backup', 'Créer la copie'); // [FR self-authored]
+  static const backupCreated = Msg(
+    'The backup file was finished and Économie recorded the result.',
+    'Le fichier de copie a été terminé et Économie a enregistré le résultat.',
+  ); // [FR self-authored]
+  static const backupCreateFailed = Msg(
+    'Économie could not create or finish this backup. Nothing was silently saved.',
+    'Économie n’a pas pu créer ou terminer cette copie. Rien n’a été enregistré silencieusement.',
+  ); // [FR self-authored]
+  static const artifactOutcomeUnknown = Msg(
+    'This device cannot say what happened to the file. Choose the true result so Économie’s receipt is accurate.',
+    'Cet appareil ne peut pas dire ce qui est arrivé au fichier. Choisissez le vrai résultat pour que le reçu d’Économie soit exact.',
+  ); // [FR self-authored]
+  static const artifactWasSaved = Msg('It was saved', 'Il a été enregistré'); // [FR self-authored]
+  static const artifactWasShared = Msg('It was shared', 'Il a été partagé'); // [FR self-authored]
+  static const artifactWasDiscarded = Msg(
+    'I discarded it',
+    'Je l’ai abandonné',
+  ); // [FR self-authored]
+  static const artifactDidFail = Msg('It failed', 'Cela a échoué'); // [FR self-authored]
+  static const artifactDiscarded = Msg(
+    'The generated file was discarded and Économie recorded that choice.',
+    'Le fichier généré a été abandonné et Économie a enregistré ce choix.',
+  ); // [FR self-authored]
+  static const restoreEncryptedBackup = Msg(
+    'Restore encrypted backup',
+    'Restaurer une copie chiffrée',
+  ); // [FR self-authored]
+  static const chooseBackupFile = Msg(
+    'Choose backup file',
+    'Choisir le fichier de copie',
+  ); // [FR self-authored]
+  static const backupFileChosen = Msg(
+    'File chosen: {name}',
+    'Fichier choisi : {name}',
+  ); // [FR self-authored]
+  static const reviewBackup = Msg('Review backup', 'Examiner la copie'); // [FR self-authored]
+  static const restoreNow = Msg('Restore now', 'Restaurer maintenant'); // [FR self-authored]
+  static const backupFreshTarget = Msg(
+    'This backup can become the ledger on this device.',
+    'Cette copie peut devenir le registre sur cet appareil.',
+  ); // [FR self-authored]
+  static const backupSameVault = Msg(
+    'This backup belongs to this same ledger. Matching rows are not duplicated.',
+    'Cette copie appartient à ce même registre. Les lignes identiques ne sont pas dupliquées.',
+  ); // [FR self-authored]
+  static const backupDifferentVault = Msg(
+    'This backup comes from a different ledger. Restoring merges it into the ledger already here without adopting the other identity.',
+    'Cette copie provient d’un registre différent. La restauration la fusionne dans le registre déjà ici sans adopter l’autre identité.',
+  ); // [FR self-authored]
+  static const backupPreviewCounts = Msg(
+    'Rows that can be added: {insertable}. Rows already identical: {identical}. Conflicting rows: {conflicting}. Rows blocked because they were deleted here: {tombstoned}.',
+    'Lignes pouvant être ajoutées : {insertable}. Lignes déjà identiques : {identical}. Lignes en conflit : {conflicting}. Lignes bloquées parce qu’elles ont été supprimées ici : {tombstoned}.',
+  ); // [FR self-authored]
+  static const backupConflictsStop = Msg(
+    'Conflicting rows stop the whole restore. Export or review the conflict before trying again.',
+    'Les lignes en conflit arrêtent toute la restauration. Exportez ou examinez le conflit avant de réessayer.',
+  ); // [FR self-authored]
+  static const confirmMergeBackup = Msg(
+    'I understand this merges another ledger into the data already on this device.',
+    'Je comprends que cela fusionne un autre registre dans les données déjà sur cet appareil.',
+  ); // [FR self-authored]
+  static const restoreComplete = Msg(
+    'Restore finished. Économie reloaded the ledger without duplicating matching rows.',
+    'La restauration est terminée. Économie a rechargé le registre sans dupliquer les lignes identiques.',
+  ); // [FR self-authored]
+  static const restoreFailed = Msg(
+    'Économie could not restore this backup. Check the file and passphrase; nothing partial was written.',
+    'Économie n’a pas pu restaurer cette copie. Vérifiez le fichier et la phrase secrète; rien de partiel n’a été écrit.',
+  ); // [FR self-authored]
+  static const csvExportTitle = Msg('Exact CSV export', 'Export CSV exact'); // [FR self-authored]
+  static const csvExportBody = Msg(
+    'Create a human-readable exact CSV for the dates you choose. Empty dates include everything.',
+    'Créez un CSV exact lisible pour les dates choisies. Des dates vides incluent tout.',
+  ); // [FR self-authored]
+  static const startDateOptional = Msg(
+    'Start date (optional)',
+    'Date de début (facultative)',
+  ); // [FR self-authored]
+  static const endDateOptional = Msg(
+    'End date (optional)',
+    'Date de fin (facultative)',
+  ); // [FR self-authored]
+  static const dateHint = Msg('YYYY-MM-DD', 'AAAA-MM-JJ'); // [FR self-authored]
+  static const createCsv = Msg('Create CSV', 'Créer le CSV'); // [FR self-authored]
+  static const csvCreated = Msg(
+    'The CSV file was finished and Économie recorded the result.',
+    'Le fichier CSV a été terminé et Économie a enregistré le résultat.',
+  ); // [FR self-authored]
+  static const csvCreateFailed = Msg(
+    'Économie could not create or finish this CSV. Check the dates and try again.',
+    'Économie n’a pas pu créer ou terminer ce CSV. Vérifiez les dates et réessayez.',
+  ); // [FR self-authored]
+  static const eraseLocalData = Msg(
+    'Erase local data',
+    'Effacer les données locales',
+  ); // [FR self-authored]
+  static const eraseLocalBody = Msg(
+    'This permanently erases the ledger contents in this app on this device, including the local encrypted vault and the secret key kept by the app. Backup files you already saved are separate. Setup is offered again; other device preferences stay in place. This cannot be undone.',
+    'Cela efface définitivement le contenu du registre dans cette app sur cet appareil, y compris le coffre chiffré local et la clé secrète conservée par l’app. Les copies déjà enregistrées sont séparées. La configuration est proposée de nouveau; les autres préférences de l’appareil restent en place. Cela ne peut pas être annulé.',
+  ); // [FR self-authored]
+  static const eraseLocalConfirm = Msg(
+    'Erase permanently',
+    'Effacer définitivement',
+  ); // [FR self-authored]
+  static const eraseComplete = Msg(
+    'Local ledger data was erased. Setup is available again.',
+    'Les données locales du registre ont été effacées. La configuration est de nouveau disponible.',
+  ); // [FR self-authored]
+  static const eraseFailed = Msg(
+    'Économie could not erase the local ledger. Try again.',
+    'Économie n’a pas pu effacer le registre local. Réessayez.',
+  ); // [FR self-authored]
+  static const artifactHistory = Msg(
+    'File history',
+    'Historique des fichiers',
+  ); // [FR self-authored]
+  static const noArtifactHistory = Msg(
+    'No backup or export files have been created yet.',
+    'Aucun fichier de copie ou d’export n’a encore été créé.',
+  ); // [FR self-authored]
+  static const artifactGenerated = Msg('generated', 'généré'); // [FR self-authored]
+  static const artifactSaved = Msg('saved', 'enregistré'); // [FR self-authored]
+  static const artifactShared = Msg('shared', 'partagé'); // [FR self-authored]
+  static const artifactDiscardedEvent = Msg('discarded', 'abandonné'); // [FR self-authored]
+  static const artifactSaveFailedEvent = Msg(
+    'save failed',
+    'enregistrement échoué',
+  ); // [FR self-authored]
+  static const artifactBackupKind = Msg('backup', 'copie'); // [FR self-authored]
+  static const artifactCsvKind = Msg('CSV export', 'export CSV'); // [FR self-authored]
 
   static const failed = Msg(
     'Something went wrong. Try again.',

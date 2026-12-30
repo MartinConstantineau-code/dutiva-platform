@@ -74,7 +74,7 @@ class _ShellState extends State<Shell> with PlacesShell<Shell> {
           placeRoute<void>(
             path: '/settings',
             label: PlaceLabel((context) => context.t(EconomieCommon.settings)),
-            builder: (_) => SettingsScreen(prefs: widget.prefs),
+            builder: (_) => SettingsScreen(prefs: widget.prefs, workspace: widget.workspace),
           ),
         ])
       : null;

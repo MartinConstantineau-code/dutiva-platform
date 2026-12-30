@@ -15,9 +15,9 @@ import 'package:dutiva_web/web_vault.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:path_provider/path_provider.dart';
 
 import 'core_port.dart';
+import 'native_reset.dart';
 import 'setup.dart';
 import 'shell.dart';
 import 'ui.dart';
@@ -32,21 +32,18 @@ const languageKey = '$prefsApp.language';
 const paletteKey = '$prefsApp.palette';
 const setupDoneKey = '$prefsApp.setup.done';
 
-/// Native vault key names stay product-scoped.
-const nativeVaultKeyName = 'dutiva.economie.db_key.v1';
-
 /// Opens the real Rust vault on this device or in this browser.
 Future<Workspace> openWorkspace() async {
   await RustLibEconomie.init();
   final EconomieCore core;
+  var vaultGeneration = 0;
   if (kIsWeb) {
     core = await openWebCore();
   } else {
-    final key = await nativeVaultKey(keyName: nativeVaultKeyName);
-    final dir = await getApplicationSupportDirectory();
-    core = await EconomieCore.open(dbPath: '${dir.path}/economie.db', key: key);
+    vaultGeneration = await readNativeVaultGeneration();
+    core = await openNativeEconomieVault(vaultGeneration);
   }
-  return Workspace.open(RustEconomieCore(core));
+  return Workspace.open(RustEconomieCore(core), vaultGeneration: vaultGeneration);
 }
 
 typedef PrefWriter = Future<void> Function(String key, String? value);

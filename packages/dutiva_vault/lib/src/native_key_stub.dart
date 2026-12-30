@@ -23,6 +23,13 @@ Future<void> writeNativeVaultKey({
   Future<bool> Function()? secretServiceAvailable,
 }) => throw UnsupportedError('native vault keys are unavailable in this build');
 
+/// Deletes a native vault key. Unsupported without dart:io.
+Future<void> deleteNativeVaultKey({
+  required String keyName,
+  FlutterSecureStorage? storage,
+  Future<bool> Function()? secretServiceAvailable,
+}) => throw UnsupportedError('native vault keys are unavailable in this build');
+
 /// Reads or generates a native vault key. Unsupported without dart:io.
 Future<Uint8List> nativeVaultKey({
   required String keyName,

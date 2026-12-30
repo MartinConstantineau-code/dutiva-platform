@@ -13,16 +13,17 @@ int _compareCategoryNames(Category a, Category b) {
 }
 
 class Workspace extends ChangeNotifier {
-  Workspace._(this.core);
+  Workspace._(this.core, this.vaultGeneration);
 
   /// Opens the workspace and reads the records the shell needs now.
-  static Future<Workspace> open(EconomieCorePort core) async {
-    final workspace = Workspace._(core);
+  static Future<Workspace> open(EconomieCorePort core, {int vaultGeneration = 0}) async {
+    final workspace = Workspace._(core, vaultGeneration);
     await workspace.reload();
     return workspace;
   }
 
-  final EconomieCorePort core;
+  EconomieCorePort core;
+  int vaultGeneration;
   List<Account> accounts = const [];
   List<Category> categories = const [];
   List<TransactionRow> recentTransactions = const [];
@@ -30,6 +31,7 @@ class Workspace extends ChangeNotifier {
   List<RecurringRuleRow> recurringRules = const [];
   List<RecurringReviewItem> recurringReviewItems = const [];
   AccountSummary? summary;
+  int revision = 0;
   String? todayIso;
   String? currentMonth;
 
@@ -93,6 +95,12 @@ class Workspace extends ChangeNotifier {
     ];
   }
 
+  Future<void> replaceCore(EconomieCorePort next, {required int vaultGeneration}) async {
+    core = next;
+    this.vaultGeneration = vaultGeneration;
+    await reload();
+  }
+
   Future<void> reload() async {
     final nowMs = DateTime.now().millisecondsSinceEpoch;
     final timezone = await core.deviceTimezone();
@@ -133,6 +141,7 @@ class Workspace extends ChangeNotifier {
     recurringReviewItems = nextRecurringReviewItems;
     todayIso = nextToday;
     currentMonth = nextMonth;
+    revision += 1;
     notifyListeners();
   }
 }

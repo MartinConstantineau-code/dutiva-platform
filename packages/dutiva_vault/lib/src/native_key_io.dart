@@ -106,6 +106,24 @@ Future<void> writeNativeVaultKey({
   }
 }
 
+/// Deletes a native vault key after explicit destructive erasure. Missing key
+/// material is already erased for this purpose; platform-store failures throw.
+Future<void> deleteNativeVaultKey({
+  required String keyName,
+  FlutterSecureStorage? storage,
+  Future<bool> Function()? secretServiceAvailable,
+}) async {
+  if (!await _serviceAvailable(secretServiceAvailable)) {
+    throw const NativeKeyStoreFailure('delete', 'secret_service_unavailable');
+  }
+  final store = storage ?? const FlutterSecureStorage();
+  try {
+    await store.delete(key: keyName);
+  } on Object catch (error) {
+    throw _storeFailure('delete', error);
+  }
+}
+
 /// Reads the install's native vault key or generates and writes one when it
 /// is absent. Existing malformed material is never overwritten.
 Future<Uint8List> nativeVaultKey({

@@ -28,10 +28,14 @@ dependencies:
     path: ../../packages/dutiva_web
   flutter:
     sdk: flutter
+  # Picking an encrypted backup without a storage permission, including in the browser.
+  file_selector: ^1.1.0
   lucide_icons_flutter: ^4.0.2
   material_ui: ^1.11.1
   # Where the encrypted ledger lives on a device.
   path_provider: ^2.1.6
+  # Generated backup/CSV bytes leave the device only through the platform's share/download sheet.
+  share_plus: ^13.3.1
   # Language, theme and access, kept between visits.
   shared_preferences: ^2.5.6
 

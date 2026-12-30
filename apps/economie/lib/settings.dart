@@ -9,12 +9,15 @@ import 'package:dutiva_l10n/economie.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
+import 'data_controls.dart';
 import 'ui.dart';
+import 'workspace.dart';
 
 class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({super.key, required this.prefs});
+  const SettingsScreen({super.key, required this.prefs, required this.workspace});
 
   final Prefs prefs;
+  final Workspace workspace;
 
   @override
   Widget build(BuildContext context) => EconomiePage(
@@ -78,10 +81,7 @@ class SettingsScreen extends StatelessWidget {
         ),
       ),
       const SizedBox(height: Space.lg),
-      EconomieCard(
-        title: context.t(EconomieCommon.dataControls),
-        body: context.t(EconomieCommon.dataControlsPending),
-      ),
+      DataControlsPanel(workspace: workspace, prefs: prefs),
     ],
   );
 }
