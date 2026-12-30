@@ -30,6 +30,12 @@ abstract class EconomieCore implements RustOpaqueInterface {
 
   Future<List<Category>> categoriesVisible({required ArchiveVisibility visibility});
 
+  /// The member-local civil date for an instant in an explicit IANA timezone.
+  static Future<String> civilDate({required int nowMs, required String timezone}) => RustLibEconomie
+      .instance
+      .api
+      .crateApiEconomieEconomieCoreCivilDate(nowMs: nowMs, timezone: timezone);
+
   Future<String> createAccount({required NewAccount input});
 
   Future<String> createCategory({required NewCategory input});
@@ -39,6 +45,10 @@ abstract class EconomieCore implements RustOpaqueInterface {
   Future<String> createTransaction({required NewTransaction input});
 
   Future<void> deleteTransaction({required DeleteTransaction input});
+
+  /// The device zone's IANA name, when the platform exposes one.
+  static Future<String?> deviceTimezone() =>
+      RustLibEconomie.instance.api.crateApiEconomieEconomieCoreDeviceTimezone();
 
   Future<void> editAccount({required EditAccount input});
 
@@ -69,6 +79,17 @@ abstract class EconomieCore implements RustOpaqueInterface {
 
   Future<void> markArtifact({required MarkArtifactInput input});
 
+  /// The first monthly due date on or after the member-local current civil date.
+  static Future<String> nextMonthlyDueOn({
+    required int nowMs,
+    required String timezone,
+    required int anchorDay,
+  }) => RustLibEconomie.instance.api.crateApiEconomieEconomieCoreNextMonthlyDueOn(
+    nowMs: nowMs,
+    timezone: timezone,
+    anchorDay: anchorDay,
+  );
+
   /// Opens or creates Économie's encrypted accountless product vault.
   static Future<EconomieCore> open({required String dbPath, required List<int> key}) =>
       RustLibEconomie.instance.api.crateApiEconomieEconomieCoreOpen(dbPath: dbPath, key: key);
@@ -79,6 +100,24 @@ abstract class EconomieCore implements RustOpaqueInterface {
         text: text,
         minorUnitExponent: minorUnitExponent,
       );
+
+  /// Parses non-negative member-entered decimal text into exact minor units.
+  static Future<int> parseNonnegativeAmountMinor({
+    required String text,
+    required int minorUnitExponent,
+  }) => RustLibEconomie.instance.api.crateApiEconomieEconomieCoreParseNonnegativeAmountMinor(
+    text: text,
+    minorUnitExponent: minorUnitExponent,
+  );
+
+  /// Parses signed member-entered decimal text into exact minor units.
+  static Future<int> parseSignedAmountMinor({
+    required String text,
+    required int minorUnitExponent,
+  }) => RustLibEconomie.instance.api.crateApiEconomieEconomieCoreParseSignedAmountMinor(
+    text: text,
+    minorUnitExponent: minorUnitExponent,
+  );
 
   Future<BackupPreviewReport> previewBackup({required String passphrase, required List<int> bytes});
 

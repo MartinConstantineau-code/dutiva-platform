@@ -5,6 +5,7 @@
 //! rewrites the day the member saw then. The zone is resolved by the platform
 //! on devices and by `Intl` in the browser.
 
+#[cfg(any(feature = "journal", feature = "trades"))]
 use jiff::Timestamp;
 #[cfg(feature = "trades")]
 use jiff::civil::date;
@@ -16,7 +17,7 @@ pub(crate) fn system_zone() -> Option<TimeZone> {
 }
 
 /// The device zone's IANA name, when the platform exposes one.
-#[cfg(feature = "mira")]
+#[cfg(any(feature = "mira", feature = "economie"))]
 pub(crate) fn system_zone_name() -> Option<String> {
     system_zone()?.iana_name().map(str::to_owned)
 }

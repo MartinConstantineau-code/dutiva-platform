@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -773748183;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -839855436;
 
 // Section: executor
 
@@ -597,6 +597,41 @@ fn wire__crate__api__economie__EconomieCore_categories_visible_impl(
         },
     )
 }
+fn wire__crate__api__economie__EconomieCore_civil_date_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "EconomieCore_civil_date",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_now_ms = <i64>::sse_decode(&mut deserializer);
+            let api_timezone = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let output_ok =
+                        crate::api::economie::EconomieCore::civil_date(api_now_ms, api_timezone)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__economie__EconomieCore_create_account_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -857,6 +892,39 @@ fn wire__crate__api__economie__EconomieCore_delete_transaction_impl(
                         &*api_that_guard,
                         api_input,
                     )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__economie__EconomieCore_device_timezone_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "EconomieCore_device_timezone",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok =
+                        Ok::<_, ()>(crate::api::economie::EconomieCore::device_timezone())?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -1381,6 +1449,45 @@ fn wire__crate__api__economie__EconomieCore_mark_artifact_impl(
         },
     )
 }
+fn wire__crate__api__economie__EconomieCore_next_monthly_due_on_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "EconomieCore_next_monthly_due_on",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_now_ms = <i64>::sse_decode(&mut deserializer);
+            let api_timezone = <String>::sse_decode(&mut deserializer);
+            let api_anchor_day = <i64>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let output_ok = crate::api::economie::EconomieCore::next_monthly_due_on(
+                        api_now_ms,
+                        api_timezone,
+                        api_anchor_day,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__economie__EconomieCore_open_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -1443,6 +1550,81 @@ fn wire__crate__api__economie__EconomieCore_parse_amount_minor_impl(
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
                     let output_ok = crate::api::economie::EconomieCore::parse_amount_minor(
+                        api_text,
+                        api_minor_unit_exponent,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__economie__EconomieCore_parse_nonnegative_amount_minor_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "EconomieCore_parse_nonnegative_amount_minor",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_text = <String>::sse_decode(&mut deserializer);
+            let api_minor_unit_exponent = <u32>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let output_ok =
+                        crate::api::economie::EconomieCore::parse_nonnegative_amount_minor(
+                            api_text,
+                            api_minor_unit_exponent,
+                        )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__economie__EconomieCore_parse_signed_amount_minor_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "EconomieCore_parse_signed_amount_minor",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_text = <String>::sse_decode(&mut deserializer);
+            let api_minor_unit_exponent = <u32>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let output_ok = crate::api::economie::EconomieCore::parse_signed_amount_minor(
                         api_text,
                         api_minor_unit_exponent,
                     )?;
@@ -4320,218 +4502,248 @@ fn pde_ffi_dispatcher_primary_impl(
             rust_vec_len,
             data_len,
         ),
-        11 => wire__crate__api__economie__EconomieCore_create_account_impl(
+        11 => wire__crate__api__economie__EconomieCore_civil_date_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        12 => wire__crate__api__economie__EconomieCore_create_category_impl(
+        12 => wire__crate__api__economie__EconomieCore_create_account_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        13 => wire__crate__api__economie__EconomieCore_create_recurring_rule_impl(
+        13 => wire__crate__api__economie__EconomieCore_create_category_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        14 => wire__crate__api__economie__EconomieCore_create_transaction_impl(
+        14 => wire__crate__api__economie__EconomieCore_create_recurring_rule_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        15 => wire__crate__api__economie__EconomieCore_delete_transaction_impl(
+        15 => wire__crate__api__economie__EconomieCore_create_transaction_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        16 => wire__crate__api__economie__EconomieCore_edit_account_impl(
+        16 => wire__crate__api__economie__EconomieCore_delete_transaction_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        17 => wire__crate__api__economie__EconomieCore_edit_category_impl(
+        17 => wire__crate__api__economie__EconomieCore_device_timezone_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        18 => wire__crate__api__economie__EconomieCore_edit_recurring_rule_impl(
+        18 => wire__crate__api__economie__EconomieCore_edit_account_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        19 => wire__crate__api__economie__EconomieCore_edit_transaction_impl(
+        19 => wire__crate__api__economie__EconomieCore_edit_category_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        20 => wire__crate__api__economie__EconomieCore_erase_local_data_impl(
+        20 => wire__crate__api__economie__EconomieCore_edit_recurring_rule_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        21 => wire__crate__api__economie__EconomieCore_evaluate_amount_helper_impl(
+        21 => wire__crate__api__economie__EconomieCore_edit_transaction_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        22 => wire__crate__api__economie__EconomieCore_export_backup_impl(
+        22 => wire__crate__api__economie__EconomieCore_erase_local_data_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        23 => wire__crate__api__economie__EconomieCore_export_csv_impl(
+        23 => wire__crate__api__economie__EconomieCore_evaluate_amount_helper_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        24 => wire__crate__api__economie__EconomieCore_log_recurring_occurrence_impl(
+        24 => wire__crate__api__economie__EconomieCore_export_backup_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        25 => wire__crate__api__economie__EconomieCore_mark_artifact_impl(
+        25 => wire__crate__api__economie__EconomieCore_export_csv_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        26 => wire__crate__api__economie__EconomieCore_open_impl(port, ptr, rust_vec_len, data_len),
-        27 => wire__crate__api__economie__EconomieCore_parse_amount_minor_impl(
+        26 => wire__crate__api__economie__EconomieCore_log_recurring_occurrence_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        28 => wire__crate__api__economie__EconomieCore_preview_backup_impl(
+        27 => wire__crate__api__economie__EconomieCore_mark_artifact_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        29 => wire__crate__api__economie__EconomieCore_process_due_recurring_impl(
+        28 => wire__crate__api__economie__EconomieCore_next_monthly_due_on_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        30 => wire__crate__api__economie__EconomieCore_recent_transactions_impl(
+        29 => wire__crate__api__economie__EconomieCore_open_impl(port, ptr, rust_vec_len, data_len),
+        30 => wire__crate__api__economie__EconomieCore_parse_amount_minor_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        31 => wire__crate__api__economie__EconomieCore_reconcile_account_impl(
+        31 => wire__crate__api__economie__EconomieCore_parse_nonnegative_amount_minor_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        32 => wire__crate__api__economie__EconomieCore_recurring_review_items_impl(
+        32 => wire__crate__api__economie__EconomieCore_parse_signed_amount_minor_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        33 => wire__crate__api__economie__EconomieCore_recurring_rules_impl(
+        33 => wire__crate__api__economie__EconomieCore_preview_backup_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        34 => wire__crate__api__economie__EconomieCore_recurring_rules_visible_impl(
+        34 => wire__crate__api__economie__EconomieCore_process_due_recurring_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        35 => wire__crate__api__economie__EconomieCore_restore_account_impl(
+        35 => wire__crate__api__economie__EconomieCore_recent_transactions_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        36 => wire__crate__api__economie__EconomieCore_restore_backup_impl(
+        36 => wire__crate__api__economie__EconomieCore_reconcile_account_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        37 => wire__crate__api__economie__EconomieCore_restore_category_impl(
+        37 => wire__crate__api__economie__EconomieCore_recurring_review_items_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        38 => wire__crate__api__economie__EconomieCore_restore_recurring_rule_impl(
+        38 => wire__crate__api__economie__EconomieCore_recurring_rules_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        39 => wire__crate__api__economie__EconomieCore_restore_vault_snapshot_impl(
+        39 => wire__crate__api__economie__EconomieCore_recurring_rules_visible_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        40 => wire__crate__api__economie__EconomieCore_set_budget_allocation_impl(
+        40 => wire__crate__api__economie__EconomieCore_restore_account_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        41 => wire__crate__api__economie__EconomieCore_set_recurring_active_impl(
+        41 => wire__crate__api__economie__EconomieCore_restore_backup_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        42 => wire__crate__api__economie__EconomieCore_set_recurring_automation_impl(
+        42 => wire__crate__api__economie__EconomieCore_restore_category_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        43 => wire__crate__api__economie__EconomieCore_skip_recurring_occurrence_impl(
+        43 => wire__crate__api__economie__EconomieCore_restore_recurring_rule_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        44 => wire__crate__api__economie__EconomieCore_transaction_page_impl(
+        44 => wire__crate__api__economie__EconomieCore_restore_vault_snapshot_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        45 => wire__crate__api__economie__EconomieCore_transfer_budget_limit_impl(
+        45 => wire__crate__api__economie__EconomieCore_set_budget_allocation_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        46 => wire__crate__api__economie__EconomieCore_vault_changes_impl(
+        46 => wire__crate__api__economie__EconomieCore_set_recurring_active_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        47 => wire__crate__api__economie__EconomieCore_vault_snapshot_impl(
+        47 => wire__crate__api__economie__EconomieCore_set_recurring_automation_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        48 => wire__crate__api__economie__EconomieCore_skip_recurring_occurrence_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        49 => wire__crate__api__economie__EconomieCore_transaction_page_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        50 => wire__crate__api__economie__EconomieCore_transfer_budget_limit_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        51 => wire__crate__api__economie__EconomieCore_vault_changes_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        52 => wire__crate__api__economie__EconomieCore_vault_snapshot_impl(
             port,
             ptr,
             rust_vec_len,

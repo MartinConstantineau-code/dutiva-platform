@@ -17,7 +17,8 @@
       "press",
       "ops",
       "sentinel",
-      "library"
+      "library",
+      "economie"
     ],
     "result": [
       "failed",
@@ -29,7 +30,7 @@
     ]
   },
   "generated_by": "python3 tool/gen_validation_index.py",
-  "record_count": 296,
+  "record_count": 297,
   "records": [
     {
       "commit": null,
@@ -4320,6 +4321,27 @@
       "superseded_by": null,
       "supersedes": null,
       "title": "Validation 0263 \u2014 Library DLS1 spec-15 coverage completion"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-30",
+      "environment": "local",
+      "explicit_fields": [
+        "date",
+        "environment",
+        "products",
+        "result"
+      ],
+      "kind": "focused validation",
+      "metadata_source": "explicit",
+      "path": "0264-economie-wave-r1-setup-browser.md",
+      "products": [
+        "economie"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0264 \u2014 \u00c9conomie Wave R1 setup browser evidence"
     },
     {
       "commit": null,

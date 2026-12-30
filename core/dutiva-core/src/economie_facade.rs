@@ -248,6 +248,48 @@ impl EconomieCore {
         self.store().economie_list_artifact_receipts()
     }
 
+    /// The device zone's IANA name, when the platform exposes one.
+    #[must_use]
+    pub fn device_timezone() -> Option<String> {
+        crate::member_zone::system_zone_name()
+    }
+
+    /// The member-local civil date for an instant in an explicit IANA timezone.
+    ///
+    /// # Errors
+    /// `invalid_economie: bad_timezone` or `bad_time` when the inputs cannot form a
+    /// calendar date.
+    pub fn civil_date(now_ms: i64, timezone: &str) -> Result<String> {
+        crate::economie::economie_civil_date(now_ms, timezone)
+    }
+
+    /// The first monthly due date on or after the member-local current civil date.
+    ///
+    /// # Errors
+    /// `invalid_economie` when the timezone, instant or anchor day is invalid.
+    pub fn next_monthly_due_on(now_ms: i64, timezone: &str, anchor_day: i64) -> Result<String> {
+        crate::economie::economie_next_monthly_due_on(now_ms, timezone, anchor_day)
+    }
+
+    /// Parses member-entered signed decimal text — an account position may be zero
+    /// or negative — into exact minor units through the single conversion path.
+    ///
+    /// # Errors
+    /// `invalid_economie: bad_amount` when the text is not exact for the exponent.
+    pub fn parse_signed_amount_minor(text: &str, minor_unit_exponent: u32) -> Result<i64> {
+        crate::economie::economie_parse_signed_amount_minor(text, minor_unit_exponent)
+    }
+
+    /// Parses member-entered decimal text for a value that may be zero but never
+    /// negative into exact minor units through the single conversion path.
+    ///
+    /// # Errors
+    /// `invalid_economie: bad_amount` when the text is negative or not exact for
+    /// the exponent.
+    pub fn parse_nonnegative_amount_minor(text: &str, minor_unit_exponent: u32) -> Result<i64> {
+        crate::economie::economie_parse_nonnegative_amount_minor(text, minor_unit_exponent)
+    }
+
     /// Parses member-entered decimal text to exact minor units through the single conversion path.
     ///
     /// # Errors

@@ -5,6 +5,7 @@ import 'package:dutiva_access/dutiva_access.dart';
 import 'package:dutiva_design/economie.dart';
 import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
+import 'package:dutiva_l10n/economie.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -20,15 +21,22 @@ abstract final class Feel {
 
 /// A plain page in the shared adaptive frame.
 class EconomiePage extends StatelessWidget {
-  const EconomiePage({super.key, required this.title, this.actions, required this.children});
+  const EconomiePage({
+    super.key,
+    required this.title,
+    this.actions,
+    this.footer,
+    required this.children,
+  });
 
   final Msg title;
   final List<Widget>? actions;
+  final Widget? footer;
   final List<Widget> children;
 
   @override
   Widget build(BuildContext context) =>
-      DutivaPage(title: context.t(title), actions: actions, children: children);
+      DutivaPage(title: context.t(title), actions: actions, footer: footer, children: children);
 }
 
 /// Secondary words.
@@ -75,6 +83,46 @@ class EconomieCard extends StatelessWidget {
         ],
       ),
     ),
+  );
+}
+
+/// The controlled accent choices, shown as words plus the actual accent.
+class PalettePicker extends StatelessWidget {
+  const PalettePicker({super.key, required this.value, required this.onChanged});
+
+  final EconomiePaletteChoice value;
+  final ValueChanged<EconomiePaletteChoice> onChanged;
+
+  static Msg name(EconomiePaletteChoice choice) => switch (choice) {
+    EconomiePaletteChoice.forest => EconomieCommon.paletteForest,
+    EconomiePaletteChoice.navy => EconomieCommon.paletteNavy,
+    EconomiePaletteChoice.gold => EconomieCommon.paletteGold,
+    EconomiePaletteChoice.clay => EconomieCommon.paletteClay,
+  };
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: Space.sm,
+    runSpacing: Space.sm,
+    children: [
+      for (final choice in EconomiePaletteChoice.values)
+        ChoiceChip(
+          key: ValueKey('palette-${choice.name}'),
+          selected: choice == value,
+          onSelected: (_) {
+            Feel.selection();
+            onChanged(choice);
+          },
+          avatar: DecoratedBox(
+            decoration: BoxDecoration(
+              color: economiePaletteTokens(choice, Theme.of(context).brightness).signal,
+              shape: BoxShape.circle,
+            ),
+            child: const SizedBox(width: 14, height: 14),
+          ),
+          label: Text(context.t(name(choice))),
+        ),
+    ],
   );
 }
 
